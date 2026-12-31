@@ -96,9 +96,10 @@ class GuidedSetup(unittest.TestCase):
     def test_cpu_guided_setup_requests_only_the_foreground_model(self):
         models = guided.model_registry.Registry(art.locks())
         with TemporaryDirectory() as folder:
+            home = Path(folder).resolve()   # like the runtime home; Windows may name the folder RUNNER~1
             for gpu in (False, True):
                 steps = guided.template_steps(art, gpu=gpu)
-                plan = guided.installation.Plan(Path(folder), models, steps, art.missing_packages, check_tools=False)
+                plan = guided.installation.Plan(home, models, steps, art.missing_packages, check_tools=False)
                 ids = {item.info["id"] for item in plan.required}
                 if gpu:
                     self.assertIn("plugin.models.sam3.aemotion-5eac5d5.sam3.safetensors", ids)
