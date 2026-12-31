@@ -1,6 +1,6 @@
 # Artpipe
 
-A command-line toolkit that makes game art: 2D pictures, layers and sprites, plus sound, video and 3D. It works
+A command-line toolkit that makes art assets for most purposes: 2D pictures, layers and sprites, plus sound, video and 3D. It works
 through a calling AI agent, by hand, or from simple screens in ComfyUI. Tools, models and results stay in this folder.
 
 ## Install
