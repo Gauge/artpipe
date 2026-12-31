@@ -23,15 +23,16 @@ AUDIO_RATE = 48000
 def _probe_video(path: Path) -> dict:
     proc = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
-         "stream=codec_type,width,height,r_frame_rate,avg_frame_rate,duration,start_time",
-         "-show_entries", "format=duration", "-of", "json", str(path)],
+         "stream=index,codec_type,width,height,r_frame_rate,avg_frame_rate,start_time,channels:stream_disposition=default",
+         "-of", "json", str(path)],
         capture_output=True, text=True, check=True,
     )
     info = json.loads(proc.stdout)
     vstream = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
     if vstream is None:
         raise ValueError(f"{path.name} has no video stream")
-    astream = next((s for s in info.get("streams", []) if s.get("codec_type") == "audio"), None)
+    audio = (s for s in info.get("streams", []) if s.get("codec_type") == "audio")
+    astream = max(audio, key=lambda s: (s.get("disposition", {}).get("default", 0), s.get("channels", 0)), default=None)
     late = float(astream.get("start_time") or 0) - float(vstream.get("start_time") or 0) if astream else 0.0
     rates = []
     for key in ("avg_frame_rate", "r_frame_rate"):
@@ -42,7 +43,7 @@ def _probe_video(path: Path) -> dict:
     return {
         "fps": fps,
         "size": (int(vstream["width"]), int(vstream["height"])),
-        "has_audio": astream is not None,
+        "audio_index": astream["index"] if astream else None,
         "audio_late_s": late,
         # Phones film with a changing rate: the frames then need their own times, not one step each.
         "steady": len(rates) < 2 or abs(rates[0] - rates[1]) < .005 * rates[1],
@@ -92,13 +93,18 @@ def _load_source(path: Path, staging: Path, idx: int, keep_audio: bool) -> dict:
     if not files:
         raise ValueError(f"{path.name} decoded zero video frames")
     audio = None
-    if keep_audio and probe["has_audio"]:
+    if keep_audio and probe["audio_index"] is not None:
         aproc = subprocess.run(
-            ["ffmpeg", "-nostdin", "-v", "error", "-i", str(path),
-             "-vn", "-ar", str(AUDIO_RATE), "-ac", "2", "-f", "f32le", "pipe:1"],
+            ["ffmpeg", "-nostdin", "-v", "error", "-threads", threads, "-i", str(path),
+             "-map", f"0:{probe['audio_index']}", "-ar", str(AUDIO_RATE), "-ac", "2", "-f", "f32le", "pipe:1"],
             capture_output=True,
         )
-        if aproc.returncode == 0 and len(aproc.stdout) >= 8:
+        # One bad packet leaves a short gap and an empty track holds no sound. FFmpeg fails when nothing of a track decodes.
+        if aproc.returncode:
+            problem = aproc.stderr.decode(errors="replace").strip()[-400:]
+            raise RuntimeError(f"audio decode failed on {path.name}: {problem}. To go on without its sound, set keep_audio: false "
+                               "(videocut) or keep_source_audio: false (videoexport)")
+        if len(aproc.stdout) >= 8:
             audio = _on_picture_time(np.frombuffer(aproc.stdout, dtype="<f4").reshape(-1, 2), probe["audio_late_s"])
     with Image.open(files[0]) as im:  # the decoder has applied the rotation of a phone clip
         size = im.size
@@ -126,7 +132,13 @@ def _pixels(item, size: tuple[int, int]) -> np.ndarray:
     """RGBA pixels of a frame: a file, or (frame, frame, share of the second) inside a dissolve."""
     if isinstance(item, tuple):
         a, b, alpha = item
-        mixed = (1.0 - alpha) * _pixels(a, size).astype(np.float32) + alpha * _pixels(b, size).astype(np.float32)
+        first, second = _pixels(a, size), _pixels(b, size)
+        weight_a = (1.0 - alpha) * first[..., 3:]
+        weight_b = alpha * second[..., 3:]
+        opacity = weight_a + weight_b
+        premultiplied = weight_a * first[..., :3] + weight_b * second[..., :3]
+        colour = np.divide(premultiplied, opacity, out=premultiplied, where=opacity > 0)
+        mixed = np.concatenate([colour, opacity], axis=-1)
         return np.clip(np.rint(mixed), 0, 255).astype(np.uint8)
     return np.asarray(_fit_rgba(item, size), dtype=np.uint8)
 
@@ -229,7 +241,7 @@ def run(step: dict, dest: Path, resolve, render) -> Path:
 
             frames_arr = []
             for k in range(out_count):
-                rel_out = (k + 0.5) / out_fps if out_count > 1 else 0.0
+                rel_out = (k + 0.5) / out_fps if out_count > 1 else seg_out_dur / 2
                 if rev:
                     src_t = e_time - rel_out * speed
                 else:

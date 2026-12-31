@@ -48,6 +48,24 @@ def _multi_hit_take(sr: int = 16000, channels: int = 1, noise_amp: float = 0.002
 
 
 class SampleEditTests(unittest.TestCase):
+    def test_split_detects_hits_in_stereo_that_cancel_in_mono(self):
+        rate = 16000
+        signal = np.zeros(rate)
+        hit = .5 * np.sin(2 * np.pi * 400 * np.arange(rate // 10) / rate)
+        for start in (rate // 5, 3 * rate // 5):
+            signal[start:start + len(hit)] = hit
+        src = _write_wav(self.tree / "stéréo.wav", np.column_stack((signal, -signal)), rate)
+        dest = self.tree / "out"
+        dest.mkdir()
+        result = sample.run(registry.normalize({"kind": "sampleedit", "input": str(src), "mode": "oneshot"}),
+                            dest, Path, None)
+        clips = json.loads(result.read_text())["oneshots"]
+        self.assertEqual(len(clips), 2)
+        for clip, onset in zip(clips, (.2, .6)):
+            self.assertAlmostEqual(clip["onset_s"], onset, delta=.015)
+            pcm, _ = wavcheck.read_wav16(dest / clip["file"])
+            np.testing.assert_array_equal(pcm[:, 0], -pcm[:, 1])
+
     def test_layer_plan_names_aligned_exports_and_preflight_errors(self):
         from capabilities.sampleedit import plan
 
@@ -250,8 +268,8 @@ class SampleEditTests(unittest.TestCase):
         doc = json.loads(path.read_text())
         self.assertEqual(doc["source"], {"sample_rate": 8017, "channels": 2, "frames": 17637, "seconds": 2.19995,
                                          "peak_dbfs": -4.28, "rms_dbfs": -20.2})
-        self.assertEqual(doc["analysis"], {"noise_floor_dbfs": -51.37, "active_threshold_dbfs": -39.37,
-                                           "release_threshold_dbfs": -45.37})
+        self.assertEqual(doc["analysis"], {"noise_floor_dbfs": -51.31, "active_threshold_dbfs": -39.31,
+                                           "release_threshold_dbfs": -45.31})
         self.assertEqual(doc["counts"], {"oneshots": 2, "ambience": 1, "total": 3, "total_clipped_samples": 0})
         self.assertEqual(doc["oneshots"], [
             {"id": "tap_02", "file": "exports/oneshots/tap_02.wav", "start_s": .233753, "onset_s": .244480,

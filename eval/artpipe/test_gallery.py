@@ -109,7 +109,34 @@ class HtmlStructureValidator(HTMLParser):
 
 
 class GalleryInMemoryInvariantTests(unittest.TestCase):
-    """Zero-I/O invariant tests across varied generated inputs."""
+    """Invariant tests across varied generated inputs."""
+
+    def test_export_keeps_an_unrelated_temporary_file_beside_the_html(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            sibling = home / "review.tmp"
+            sibling.write_bytes(b"another program's notes")
+            result = gallery.build(home=home, out="review.html")
+            self.assertTrue(Path(result["path"]).is_file())
+            self.assertEqual(sibling.read_bytes(), b"another program's notes")
+
+    def test_export_refuses_to_replace_user_files_but_refreshes_its_own_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            for name, contents in (("project.json", b'{"assets":[]}'),
+                                   ("index.html", b"<!DOCTYPE html><title>Project notes</title>")):
+                with self.subTest(name=name):
+                    existing = home / name
+                    existing.write_bytes(contents)
+                    with self.assertRaisesRegex(ValueError, "Refusing to replace"):
+                        gallery.build(home=home, out=name)
+                    self.assertEqual(existing.read_bytes(), contents)
+            out = home / "review.html"
+            gallery.build(home=home, out=out.name)
+            with out.open("a", encoding="utf-8") as stream:
+                stream.write("<!-- from last build -->")
+            gallery.build(home=home, out=out.name)
+            self.assertNotIn("from last build", out.read_text(encoding="utf-8"))
 
     def test_human_review_classification_matrix(self):
         cases = [

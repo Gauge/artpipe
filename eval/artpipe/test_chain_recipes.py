@@ -174,6 +174,19 @@ class WorkflowRecipes(unittest.TestCase):
         route = main.routes_for_host(["chain_moving_picture"])
         self.assertIn("soft words", route["start"])
 
+    def test_moving_picture_plan_matches_ambience_to_the_delivered_frames(self):
+        brief = {"goal": "chain_moving_picture", "seed": 7}
+        picture = {"engine": "klein", "steps": 12, "sampler": "euler", "scheduler": "normal"}
+        cases = [({"drift": {"frames": 97, "fps": 16}}, 97 / 16),
+                 ({"drift": {"frames": 97, "fps": 16, "loop": True}, "movie": {"fps": 24}}, 4),
+                 ({"drift": {"frames": 97}, "ambience": {"seconds": 2}}, 2)]
+        for overrides, expected in cases:
+            with self.subTest(overrides=overrides):
+                result = main.plan({**brief, "overrides": {"picture": picture, "bed": {"seconds": 8}, **overrides}})
+                self.assertTrue(result["ok"], result)
+                self.assertEqual(next(step["seconds"] for step in result["steps"] if step["id"] == "ambience"),
+                                 expected)
+
     def test_trial_sends_one_line_from_the_project_with_the_requested_model(self):
         for model, resumed in (("model-a", False), ("model-b", True)):
             with self.subTest(model=model, resumed=resumed):

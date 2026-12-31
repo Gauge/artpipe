@@ -259,5 +259,14 @@ def expand(brief, known):
         job["steps"][index] = step
     if goal == "chain_video":
         _video_edits(job["steps"], overrides)
+    elif goal == "chain_moving_picture" and "seconds" not in overrides.get("ambience", {}):
+        stages = {step["id"]: step for step in job["steps"]}
+        drift, movie = stages["drift"], stages["movie"]
+        fps = movie.get("fps") if movie.get("fps") is not None else drift.get("fps")
+        frames = drift.get("frames")
+        if (movie.get("input") in ("@drift", "@drift/frames.json", "@drift/frames")
+                and movie.get("audio") == "@ambience" and type(frames) is int and frames > 1
+                and type(fps) in (int, float) and fps > 0):
+            stages["ambience"]["seconds"] = (frames - int(bool(drift.get("loop")))) / fps
     job["seed"] = brief.get("seed", job["seed"])
     return job

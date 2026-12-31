@@ -110,10 +110,12 @@ def split_sentences(text: str) -> list[str]:
         if not line:
             continue
         start = 0
-        for match in re.finditer(r"([.!?…]+)(\s+)", line):
+        for match in re.finditer(r'''([.!?…]+)(["'”’»)“«]*)\s+''', line):
             if match.group(1) == "." and _is_nonterminal_dot(line, match.start(1), match.end(1)):
                 continue
-            seg = line[start:match.end(1)].strip()
+            if match.group(2) and line[match.end():match.end() + 1].islower():
+                continue  # A quotation can end inside a sentence: “Run!” she shouted.
+            seg = line[start:match.end(2)].strip()
             if seg:
                 sentences.append(seg)
             start = match.end()

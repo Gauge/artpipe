@@ -232,6 +232,14 @@ class VoiceRuntimeTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(split(text), [text])
 
+    def test_quoted_sentences_get_their_own_cues(self):
+        split = voice.sound.split_sentences
+        self.assertEqual(split('“The door is locked.” “Try the window.”'),
+                         ['“The door is locked.”', '“Try the window.”'])
+        self.assertEqual(split('"Run!" she shouted. "The gate is open."'),
+                         ['"Run!" she shouted.', '"The gate is open."'])
+        self.assertEqual(split("„Die Tür ist zu.“ „Nimm das Fenster.“"), ["„Die Tür ist zu.“", "„Nimm das Fenster.“"])
+
     def test_split_sentences_and_phonemes_preserve_abbreviations_times_and_decimals(self):
         import shutil
         text = "Platform 14B departs at 06:45 with 3.14 tons. Did Dr. Patel meet Mr. J. Smith?"

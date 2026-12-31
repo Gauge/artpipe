@@ -19,7 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
@@ -1154,6 +1154,48 @@ class WebFormatsTests(unittest.TestCase):
                     # Bounding box closely preserved
                     bbox_err = float(np.abs(dec_pts.min(axis=0) - src_pts.min(axis=0)).max())
                     self.assertLess(bbox_err / src_diag, 1e-3)
+
+    def test_webimage_follows_the_source_display_orientation(self):
+        from capabilities.webimage import run
+
+        src = self.tmp / "photo été.jpg"
+        image = Image.new("RGB", (8, 4), "red")
+        image.paste("blue", (4, 0, 8, 4))
+        exif = image.getexif()
+        exif[274] = 6
+        image.save(src, quality=100, subsampling=0, exif=exif)
+        with Image.open(src) as image:
+            displayed = ImageOps.exif_transpose(image).tobytes()
+        steps = {
+            "still": ({}, "image.webp"),
+            "derivative": ({"lossless": True, "method": 4, "quality": 80,
+                            "derivatives": [{"name": "portrait", "size": [4, 8]}]}, "derivatives/portrait.png"),
+        }
+        for name, (options, relative) in steps.items():
+            with self.subTest(name=name):
+                dest = self.tmp / name
+                dest.mkdir()
+                run.run({"input": str(src), **options}, dest, Path, None)
+                with Image.open(dest / relative) as delivered:
+                    self.assertEqual(delivered.size, (4, 8))
+                    self.assertEqual(delivered.convert("RGB").tobytes(), displayed)
+
+    def test_avif_q100_does_not_claim_lossless_rgb(self):
+        from PIL import features
+        from capabilities.webimage import run
+
+        if not features.check("avif"):
+            self.skipTest("Pillow built without AVIF")
+        src = self.tmp / "swatches.png"
+        image = Image.new("RGB", (8, 8))
+        image.putdata([(n * 11 % 256, n * 23 % 256, n * 47 % 256) for n in range(64)])
+        image.save(src)
+        row = run.run({"input": str(src), "formats": ["avif"], "avif_lossless": True}, self.tmp, Path, None)
+        info = json.loads(row.read_text())["encoded"]["avif"]
+        self.assertEqual(info["quality"], 100)
+        with Image.open(self.tmp / "image.avif") as decoded:
+            self.assertNotEqual(decoded.convert("RGB").tobytes(), image.tobytes())
+        self.assertFalse(info["lossless"])
 
     def test_webimage_refuses_a_file_that_lost_its_alpha(self):
         from capabilities.webimage import run, variants

@@ -15,6 +15,7 @@ import math
 import os
 from pathlib import Path
 import re
+import secrets
 import struct
 import sys
 from urllib.parse import quote
@@ -32,6 +33,14 @@ MESH_EXTS = {".glb", ".gltf"}
 
 AUDIO_KINDS = {"audio", "voice", "music", "sfx", "audioloop", "audiopack", "sfxvar", "uisound"}
 PIXEL_KINDS = {"pixelize", "voxstack"}
+GALLERY_HEADER = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artpipe Review Gallery</title>
+<style>
+"""
 AGENT_MARKERS = {
     "agent", "worker", "codex", "claude", "gemini", "bot",
     "automated", "auto", "llm", "ai",
@@ -128,7 +137,7 @@ def add_parser(sub):
     cmd.add_argument(
         "--out",
         default="output/gallery/index.html",
-        help="output HTML path relative to runtime home (default: output/gallery/index.html)",
+        help="new or previously generated gallery HTML path relative to runtime home (default: output/gallery/index.html)",
     )
 
 
@@ -177,6 +186,32 @@ def _resolve_under_home(home, rel_or_abs):
     if not resolved.is_relative_to(home):
         raise ValueError(f"Output path must stay under runtime home {home}: {rel_or_abs}")
     return resolved
+
+
+def _write_export(path, data, *, replace=True):
+    """Replace a completed export using a temporary file owned by this writer."""
+    temp = path.with_name(f".gallery-{secrets.token_hex(8)}.tmp")
+    stream = temp.open("xb")
+    try:
+        with stream:
+            stream.write(data)
+        if replace:
+            temp.replace(path)
+        else:
+            art_paths.publish_new(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def _gallery_exists(path):
+    if not path.exists():
+        return False
+    if path.is_file():
+        signature = GALLERY_HEADER.encode("utf-8")
+        with path.open("rb") as stream:
+            if stream.read(2 * len(signature)).replace(b"\r\n", b"\n").startswith(signature):
+                return True
+    raise ValueError(f"Refusing to replace {path}: choose a new gallery output file")
 
 
 def _timestamp_from_run_id(run_id):
@@ -669,9 +704,7 @@ def _get_or_make_waveform(wav_path, thumbs_dir, stats):
         return None, meta
     thumbs_dir.mkdir(parents=True, exist_ok=True)
     png_bytes = _render_waveform_png(envelope, meta=meta)
-    tmp = thumb_path.with_suffix(".tmp")
-    tmp.write_bytes(png_bytes)
-    tmp.replace(thumb_path)
+    _write_export(thumb_path, png_bytes)
     stats["thumbs_generated"] += 1
     return thumb_path, meta
 
@@ -1968,6 +2001,7 @@ def build(
         raise ValueError("--limit must be a positive integer")
     home = art_paths._resolve(Path(home if home is not None else resolve_runtime_home(code_root)))
     out_path = _resolve_under_home(home, out)
+    _gallery_exists(out_path)
     gallery_dir = out_path.parent
     thumbs_dir = gallery_dir / "thumbs"
 
@@ -2044,9 +2078,7 @@ def build(
         missing_media=missing_media,
     )
     gallery_dir.mkdir(parents=True, exist_ok=True)
-    tmp_path = out_path.with_suffix(".tmp")
-    tmp_path.write_text(html_doc, encoding="utf-8")
-    tmp_path.replace(out_path)
+    _write_export(out_path, html_doc.encode("utf-8"), replace=_gallery_exists(out_path))
 
     return {
         "ok": True,
@@ -2598,14 +2630,7 @@ def _render_html(*, showcase_html="", gallery_dir, card_pairs, ear_pairs, before
         )
 
     src = counts["sources_scanned"]
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Artpipe Review Gallery</title>
-<style>
-:root {{
+    return f"""{GALLERY_HEADER}:root {{
   --bg: #0f1318; --panel: #161c24; --panel-2: #1c242f; --border: #2a3442;
   --text: #e6edf5; --muted: #93a1b3; --accent: #5cc8ff; --ok: #3fb950;
   --warn: #d29922; --fail: #f85149; --info: #58a6ff;

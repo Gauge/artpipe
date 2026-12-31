@@ -261,6 +261,21 @@ class SubtitlesTests(unittest.TestCase):
         vtt = subtitles.format_cues(cues, fmt="vtt")
         self.assertEqual(vtt.count(" --> "), 2)
 
+    def test_wrapped_cues_remain_in_time_order_across_overlapping_speakers(self):
+        cues = [
+            {"start": 0, "end": 8, "text": "A quiet room. The rain drips. A door opens and someone walks inside."},
+            {"start": 1, "end": 2, "text": "Yes."},
+        ]
+        for structured in (False, True):
+            with self.subTest(structured=structured):
+                text = subtitles.format_cues(cues, structured=structured, line_length=18)
+                starts = [line.split(" --> ")[0] for line in text.splitlines() if " --> " in line]
+                self.assertGreater(len(starts), len(cues))
+                self.assertEqual(starts, sorted(starts))
+                self.assertIn("00:00:01.000 --> 00:00:02.000\nYes.", text)
+                with self.assertRaisesRegex(ValueError, "previous cue|monotonic"):
+                    subtitles.format_cues(cues[::-1], structured=structured, line_length=18)
+
     def test_bad_times_and_malformed_cues(self):
         bad_cases = [
             [],

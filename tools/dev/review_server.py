@@ -16,6 +16,7 @@ import secrets
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urlsplit
 
@@ -33,6 +34,7 @@ import samples_past
 import showcase
 from quality import LOG, latest, review_key
 from paths import code_root, contained, root_alias
+from render_lock import file_lock
 from review_animation import animation
 import review_index as index
 
@@ -52,17 +54,29 @@ def is_loopback(host):
 def access_key(home):
     """Return the stored LAN access key, creating it once (owner-only, git-ignored)."""
     path = contained(home, KEY_FILE)
-    try:
-        key = path.read_text(encoding="utf8").strip()
-    except FileNotFoundError:
-        key = ""
+
+    def read():
+        try:
+            return path.read_text(encoding="utf8").strip()
+        except FileNotFoundError:
+            return ""
+
+    key = read()
     if len(key) < 32:
-        key = secrets.token_urlsafe(32)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.unlink(missing_ok=True)
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w", encoding="utf8") as out:
-            out.write(key + "\n")
+        candidate = secrets.token_urlsafe(32)
+        with file_lock(contained(home, "data/artpipe/locks/gallery-access.lock"), track=False):
+            key = read()
+            if len(key) < 32:
+                staged = None
+                try:
+                    with tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=path.parent, delete=False) as out:
+                        staged = Path(out.name)
+                        out.write(candidate + "\n")
+                    staged.replace(path)
+                finally:
+                    if staged is not None:
+                        staged.unlink(missing_ok=True)
+                key = candidate
     try:
         os.chmod(path, 0o600)  # also tightens a key file made by hand or by an older version
     except OSError:
@@ -391,18 +405,22 @@ class Handler(BaseHTTPRequestHandler):
         size = path.stat().st_size
         start, end = 0, size - 1
         headers = {"Accept-Ranges": "bytes"}
-        match = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
-        if match:
-            start = int(match[1])
-            end = min(int(match[2] or end), end)
+        match = re.fullmatch(r"bytes=([0-9]*)-([0-9]*)", self.headers.get("Range", ""), re.IGNORECASE)
+        partial = match is not None and bool(match[1] or match[2])
+        if partial:
+            if match[1]:
+                start = int(match[1])
+                end = min(int(match[2] or end), end)
+            else:
+                start = max(0, size - int(match[2]))
             if start > end:
-                return self.send_error(416)
+                return self.reply(b"", "text/plain", status=416, **{**headers, "Content-Range": f"bytes */{size}"})
             headers["Content-Range"] = f"bytes {start}-{end}/{size}"
         mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         if download or path.suffix.lower() == ".svg":
             headers["Content-Disposition"] = "attachment"
         with path.open("rb") as f:
-            self.headers_for(mime, end-start+1, 206 if match else 200, own=path.is_relative_to(UI), **headers)
+            self.headers_for(mime, end-start+1, 206 if partial else 200, own=path.is_relative_to(UI), **headers)
             if size:
                 self.connection.sendfile(f, start, end-start+1)
 

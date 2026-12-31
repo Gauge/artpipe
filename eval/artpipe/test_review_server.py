@@ -151,6 +151,24 @@ class ReviewTests(unittest.TestCase):
             response = client.getresponse()
             return response.status, response.read(), response
 
+    def test_media_serves_byte_ranges_from_the_end(self):
+        with server.ReviewServer(self.home) as app:
+            app.refresh()
+            audio = next(k for k, item in app.catalog.items.items() if item["type"] == "audio")
+            worker = threading.Thread(target=app.serve_forever, args=(.01,), daemon=True)
+            worker.start()
+            try:
+                for request, expected in (("bytes=-2", (206, b"io", "bytes 3-4/5")),
+                                          ("bytes=-99", (206, b"audio", "bytes 0-4/5")),
+                                          ("bytes=5-", (416, b"", "bytes */5")),
+                                          ("bytes=-0", (416, b"", "bytes */5"))):
+                    with self.subTest(request=request):
+                        status, content, response = self.call(app, "GET", f"/media/{audio}", {"Range": request})
+                        self.assertEqual((status, content, response.getheader("Content-Range")), expected)
+            finally:
+                app.shutdown()
+                worker.join(1)
+
     def test_media_accepts_the_legacy_root_alias_but_rejects_links_below_it(self):
         with tempfile.TemporaryDirectory() as folder:
             alias = Path(folder) / "previous-path"
@@ -240,6 +258,19 @@ class ReviewTests(unittest.TestCase):
             self.assertNotIn(b"private", body, path)
             self.assertNotIn(b"root:", body, path)
             self.assertNotEqual(status, 200, path)
+
+    def test_first_lan_start_keeps_the_key_published_by_another_start(self):
+        key_file = self.home / server.KEY_FILE
+        key_file.parent.mkdir(parents=True)
+        winner, candidate = "a" * 43, "b" * 43
+
+        def concurrent_start_enters():
+            key_file.write_text(winner + "\n")
+            return candidate
+
+        with patch.object(server.secrets, "token_urlsafe", side_effect=lambda _: concurrent_start_enters()):
+            self.assertEqual(server.access_key(self.home), winner)
+        self.assertEqual(key_file.read_text(), winner + "\n")
 
     def test_lan_bind_checks_host_and_origin_on_posts(self):
         app = self.lan_server()

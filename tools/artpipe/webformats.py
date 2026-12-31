@@ -1407,7 +1407,7 @@ def encode_web_image(
 ) -> dict:
     """Encode an image to lossless/lossy WebP or AVIF via Pillow and verify decode."""
     import depth_map
-    from PIL import Image, features
+    from PIL import Image, ImageOps, features
 
     if fmt not in IMAGE_FORMATS:
         raise ValueError(f"web image format must be one of {IMAGE_FORMATS}")
@@ -1418,8 +1418,8 @@ def encode_web_image(
 
     src = Path(src)
     dest = Path(dest)
-    with Image.open(src) as im:
-        im.load()
+    with Image.open(src) as source:
+        im = ImageOps.exif_transpose(source)
         src_size = [im.width, im.height]
         has_alpha = "A" in im.getbands() or "transparency" in im.info
         prepared = depth_map.eight_bit(im).convert("RGBA" if has_alpha else "RGB")
@@ -1460,7 +1460,7 @@ def encode_web_image(
     out_bytes = dest.stat().st_size
     return {
         "format": fmt,
-        "lossless": bool(lossless),
+        "lossless": fmt == "webp" and bool(lossless),
         "quality": 100 if (fmt == "avif" and lossless) else int(quality),
         "size": src_size,
         "mode": out_mode,

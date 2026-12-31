@@ -113,6 +113,15 @@ def directory_playback(directory, count):
     return data
 
 
+def is_sequence(path):
+    """Whether the file is a frames.json that Artpipe wrote. Other programs use the name too."""
+    try:
+        info = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(info, dict) and info.get("schema") == SCHEMA
+
+
 def read_sequence(source, *, image_header=None):
     """Only inherit playback defaults from a validated frames.json and its sibling PNGs."""
     info = json.loads(source.read_text(encoding="utf-8-sig"))

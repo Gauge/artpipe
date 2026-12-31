@@ -58,6 +58,40 @@ class InterpolateTests(unittest.TestCase):
             for i, path in enumerate(paths):
                 self.assertEqual(path.read_bytes(), (out / f"{i * 3:04d}.png").read_bytes())
 
+    def test_registered_directory_and_metadata_use_the_same_playback(self):
+        self.square(30, 0)
+        self.square(42, 1)
+        metadata = vid2sheet.write_sequence(self.root, 2, 12, [125, 93], [37, 70], "fixed", True,
+                                            "additive-src-alpha")
+
+        def worker(command, *, input, **kwargs):
+            spec = json.loads(input)
+            rife_worker.generate([Path(path) for path in spec["paths"]], Path(spec["folder"]),
+                                 spec["count"], spec["loop"], lambda a, b, t: a)
+            return interpolate.subprocess.CompletedProcess(command, 0)
+
+        with mock.patch.object(interpolate, "rife_status", return_value={"rife_installed": True}), \
+                mock.patch.object(interpolate.subprocess, "run", side_effect=worker):
+            for source in (self.src, metadata):
+                with self.subTest(source=source.name):
+                    out = self.root / ("out-" + source.name)
+                    out.mkdir()
+                    result = interpolate.interpolate({"input": str(source)}, out, Path, self.fail)
+                    defaults, frames = vid2sheet.read_sequence(result)
+                    self.assertEqual(defaults, {"fps": 24, "loop": True, "pivot": [37/125, 70/93],
+                                                "blend": "additive-src-alpha"})
+                    self.assertEqual(len(frames), 4)
+
+    def test_a_frames_json_of_another_program_leaves_the_folder_usable(self):
+        self.square(30, 0)
+        self.square(42, 1)
+        for text in ('{"frames": {}, "meta": {"app": "another"}}', "not JSON"):
+            self.src.with_name("frames.json").write_text(text)
+            with (self.subTest(text=text), mock.patch.object(interpolate, "rife_status", return_value={"rife_installed": True}),
+                  mock.patch.object(interpolate.subprocess, "run", side_effect=InterruptedError("reached the worker")),
+                  tempfile.TemporaryDirectory() as out, self.assertRaisesRegex(InterruptedError, "reached the worker")):
+                interpolate.interpolate({"input": str(self.src)}, Path(out), Path, self.fail)
+
     def test_a_hard_cut_gets_no_ghost_of_both_shots(self):
         def shot(folder, scenes):
             folder.mkdir()

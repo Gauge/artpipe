@@ -159,12 +159,19 @@ def _structured(raw_cues: object, limit: int) -> object:
     if not limit or not isinstance(cues, list):
         return raw_cues
     out = []
+    last_start = -math.inf
     for cue in cues:
-        if (not isinstance(cue, dict) or cue.get("words") or not isinstance(cue.get("text"), str) or _LINE_BREAKS.search(cue["text"])
+        if not isinstance(cue, dict) or type(cue.get("start")) not in (int, float):
+            return raw_cues  # Let the delivery validator diagnose the invalid source cue.
+        if cue["start"] < last_start:
+            raise ValueError("Cue starts must be monotonic")
+        last_start = cue["start"]
+        if (cue.get("words") or not isinstance(cue.get("text"), str) or _LINE_BREAKS.search(cue["text"])
                 or not all(type(cue.get(k)) in (int, float) for k in ("start", "end")) or not cue["text"].strip()):
             out.append(cue)
         else:
             out.extend(dict(cue, start=a, end=b, text=t) for a, b, t in _spread(cue["start"], cue["end"], pages(cue["text"], limit)))
+    out.sort(key=lambda cue: cue["start"])
     return dict(raw_cues, cues=out) if isinstance(raw_cues, dict) else out
 
 
@@ -226,7 +233,7 @@ def _parse_cues(raw_cues: object, fmt: str, offset_ms: int | float, limit: int =
         parsed.extend((a, b, _escape(text, fmt)) for a, b, text in _spread(start_ms, end_ms, shown))
         prev_raw_start = raw_start
         prev_start_ms = start_ms
-    return parsed
+    return sorted(parsed, key=lambda cue: cue[0])
 
 
 def files(job):

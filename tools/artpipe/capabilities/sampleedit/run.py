@@ -30,15 +30,18 @@ def _write_wav16(path: Path, pcm: np.ndarray, sample_rate: int) -> None:
         out.writeframes(pcm.astype("<i2", copy=False).tobytes())
 
 
-def _envelope_rms(mono: np.ndarray, sr: int, win_ms: float = 10.0, hop_ms: float = 5.0) -> tuple[np.ndarray, int, int]:
+def _envelope_rms(samples: np.ndarray, sr: int, win_ms: float = 10.0, hop_ms: float = 5.0) -> tuple[np.ndarray, int, int]:
     win = max(8, int(round(sr * win_ms / 1000.0)))
     hop = max(4, int(round(sr * hop_ms / 1000.0)))
-    n = len(mono)
+    n = len(samples)
+    power = samples * samples
+    if power.ndim == 2:
+        # Average channel energy so phase cancellation in a mono mix cannot hide a hit.
+        power = power.mean(axis=1)
     if n <= win:
-        rms = float(np.sqrt(np.mean(mono * mono))) if n > 0 else 0.0
+        rms = float(np.sqrt(np.mean(power))) if n > 0 else 0.0
         return np.array([rms], dtype=np.float64), win, hop
-    sq = mono * mono
-    csum = np.concatenate(([0.0], np.cumsum(sq)))
+    csum = np.concatenate(([0.0], np.cumsum(power)))
     starts = np.arange(0, n - win + 1, hop)
     means = (csum[starts + win] - csum[starts]) / win
     return np.sqrt(np.maximum(means, 0.0)), win, hop
@@ -346,8 +349,7 @@ def _build_ambience_bed(
         for a, b in long_spans:
             seg_arr = trimmed[a:b]
             if (b - a) > need + hop and len(audible):
-                t_mono = np.mean(seg_arr, axis=1)
-                t_rms, _, t_hop = _envelope_rms(t_mono, sr, win_ms=50.0, hop_ms=25.0)
+                t_rms, _, t_hop = _envelope_rms(seg_arr, sr, win_ms=50.0, hop_ms=25.0)
                 win_f = max(2, int(round(need / t_hop)))
                 if len(t_rms) > win_f:
                     for i in range(0, len(t_rms) - win_f + 1):
@@ -431,7 +433,7 @@ def run(step: dict, dest: Path, resolve, render) -> Path:
     samples = pcm_in.astype(np.float64) / 32768.0
     mono = np.mean(samples, axis=1)
     n_frames = samples.shape[0]
-    rms, _, hop = _envelope_rms(mono, sr)
+    rms, _, hop = _envelope_rms(samples, sr)
     floor_db, active_db, release_db = _estimate_thresholds(
         rms, step.get("noise_floor_db"), step["threshold_margin_db"]
     )

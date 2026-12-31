@@ -61,6 +61,56 @@ class VideocutTests(unittest.TestCase):
                 sound = np.abs(np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, 2)[:, 0].astype(int))
         self.assertAlmostEqual(np.argmax(sound > 3000) / 48000, 0.4, delta=.03)
 
+    def test_the_default_sound_track_uses_its_own_timing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = self._make_mp4_with_tone(root, "first", hz=440)
+            second = self._make_mp4_with_tone(root, "second", hz=880)
+            clip = root / "commentaire tardif.mp4"
+            subprocess.run(["ffmpeg", "-y", "-nostdin", "-v", "error", "-i", str(second), "-itsoffset", "0.4",
+                            "-i", str(first), "-map", "0:v", "-map", "1:a", "-map", "0:a", "-c:v", "copy",
+                            "-c:a", "aac", "-ac:a:1", "2", "-disposition:a:0", "0", "-disposition:a:1", "default",
+                            str(clip)], check=True)
+            with wave.open(str(self._cut(root, clip) / "audio.wav")) as w:
+                sound = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, 2)[:, 0].astype(float)
+        self.assertAlmostEqual(np.argmax(np.abs(sound) > 3000) / 48000, 0, delta=.03)
+        frequencies = np.abs(np.fft.rfft(sound[24000:43200]))
+        self.assertAlmostEqual(np.argmax(frequencies) * 48000 / 19200, 880, delta=3)
+
+    def test_requested_audio_reports_an_unreadable_track(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clip = self._make_mp4_with_tone(root, "damaged-audio")
+            packets = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                                      "packet=pos,size", "-of", "json", str(clip)],
+                                     capture_output=True, text=True, check=True)
+            with clip.open("r+b") as stream:
+                for packet in json.loads(packets.stdout)["packets"]:
+                    stream.seek(int(packet["pos"]))
+                    stream.write(bytes(int(packet["size"])))
+            with self.assertRaisesRegex((RuntimeError, ValueError), "audio decode failed"):
+                self._cut(root, clip)
+            self._cut(root, clip, keep_audio=False)
+
+    def test_a_bad_packet_or_an_empty_track_does_not_stop_the_cut(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clip = self._make_mp4_with_tone(root, "scratched")
+            empty = root / "empty track.mp4"
+            subprocess.run(["ffmpeg", "-y", "-nostdin", "-v", "error", "-i", str(clip), "-ss", "50", "-i", str(clip),
+                            "-map", "0:v", "-map", "1:a", "-c", "copy", str(empty)], check=True)
+            packets = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                                                 "packet=pos,size", "-of", "json", str(clip)],
+                                                capture_output=True, text=True, check=True).stdout)["packets"]
+            bad = packets[len(packets) // 2]
+            with clip.open("r+b") as stream:
+                stream.seek(int(bad["pos"]))
+                stream.write(bytes(int(bad["size"])))
+            with wave.open(str(self._cut(root, clip) / "audio.wav")) as w:
+                sound = np.abs(np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(int))
+            self.assertGreater((sound > 100).mean(), .8)
+            self.assertFalse((self._cut(root, empty) / "audio.wav").exists())
+
     def test_colours_survive_a_chain_of_films(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -91,6 +141,27 @@ class VideocutTests(unittest.TestCase):
                     Image.new("RGB", size, (200, 200, 200)).save(folder / f"{i:04d}.png")
                 edge[name] = np.asarray(Image.open(self._cut(root, first, folder) / "frames/0002.png"))[:, 0, :3].mean()
         self.assertEqual(edge, {"near": 200, "square": 0})
+
+    def test_one_frame_reverse_uses_the_frame_inside_the_cut(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clip = self._make_seq(root, "source", 4, (20, 10, 0))
+            for reverse in (False, True):
+                with self.subTest(reverse=reverse):
+                    dest = self._cut(root, clip, start=0.1, end=0.2, reverse=reverse)
+                    with Image.open(dest / "frames/0000.png") as image:
+                        self.assertEqual(image.getpixel((0, 0)), (26, 16, 6, 255))
+
+    def test_crossfade_does_not_mix_in_hidden_colour(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            red = self._make_seq(root, "red", 2, (255, 0, 0))
+            clear = self._make_seq(root, "clear", 2, (0, 0, 255))
+            for path in (clear.parent / "frames").glob("*.png"):
+                Image.new("RGBA", (64, 48), (0, 0, 255, 0)).save(path)
+            dest = self._cut(root, red, clear, crossfade_s=0.1)
+            with Image.open(dest / "frames/0001.png") as image:
+                self.assertEqual(image.getpixel((0, 0)), (255, 6, 6, 128))
 
     def test_a_changing_frame_rate_keeps_its_times(self):
         """Ten frames at 20 fps and then ten at 5 fps: the picture that starts at 0.5 s has to start there in the cut too."""
