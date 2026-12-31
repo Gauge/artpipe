@@ -2,7 +2,7 @@
 
 ## Repository licence
 
-Artpipe's own code, guides and workflow files are under the [Apache License 2.0](../../LICENSE). Copyright 2026 the Artpipe contributors.
+Artpipe's own code, guides and workflow files are under the [MIT License](../../LICENSE). Copyright 2026 the Artpipe contributors.
 Code taken from other projects keeps its licence, as the [third-party notices](../../THIRD_PARTY_NOTICES.md) say. Models, tools and packages that Artpipe downloads are not part of it: each has its own terms below.
 
 ## Restricted terms on installed weights

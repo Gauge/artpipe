@@ -62,7 +62,7 @@ Make models and scenes, rig characters and export directional sprites. Thin feat
 
 ## Licence
 
-Artpipe is under the [Apache License 2.0](LICENSE). Models and tools it downloads have their [own terms](docs/artpipe/LICENSES.md).
+Artpipe is under the [MIT License](LICENSE). Models and tools it downloads have their [own terms](docs/artpipe/LICENSES.md).
 
 ## Guides
 

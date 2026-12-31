@@ -78,7 +78,7 @@ Set `./art config --set three_d=false` to hide 3D.
 
 - **System**: x86-64 Linux with glibc, or x86-64 Windows, with Git. Guided setup finds Python 3.11.4 or newer or offers to download it. On Windows it installs the picture screens; Blender and the separate worker environments need [manual setup](SETUP-WINDOWS.md). Without Bash, replace `./art` with `python art.py`.
 - **CPU vs GPU**: atlases, `fx`, `uikit`, `fontatlas`, `airnoise` and `livesplash` export run on CPU. CUDA workflows need an NVIDIA GPU with driver 580 or newer. Picture generation with `klein` at 1024 px has run on an 8 GiB card with system-memory offload; heavier video, 3D and optional models need more card or system memory.
-- **Space, fit and licences**: check downloads with `./art install --dry-run --job JOB`, memory with `./art doctor --job JOB` ([SETUP.md](SETUP.md)), and commercial terms with `./art route GOAL`, `./art models NAME` or `./art licenses`. Anima (`engine=anime`) requires non-commercial, non-production use. Artpipe itself is under the [Apache License 2.0](../../LICENSE).
+- **Space, fit and licences**: check downloads with `./art install --dry-run --job JOB`, memory with `./art doctor --job JOB` ([SETUP.md](SETUP.md)), and commercial terms with `./art route GOAL`, `./art models NAME` or `./art licenses`. Anima (`engine=anime`) requires non-commercial, non-production use. Artpipe itself is under the [MIT License](../../LICENSE).
 
 ## How to start
 

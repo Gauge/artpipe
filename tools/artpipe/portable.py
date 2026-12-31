@@ -30,7 +30,7 @@ def package_files(root):
     """The files of the export: programs, workflow data, guides and the pages they link to. No inputs, outputs or weights."""
     patterns = [
         "setup.lock.json","comfyui.requirements.txt","workflows/artpipe/setup/*.txt",
-        "art","art.cmd","art.py","AGENTS.md","README.md","LICENSE","THIRD_PARTY_NOTICES.md","comfyui.lock.json","comfyui.changes.md",
+        "art","art.cmd","art.py","AGENTS.md","README.md","LICENSE","licenses/*.txt","THIRD_PARTY_NOTICES.md","comfyui.lock.json","comfyui.changes.md",
         ".gitignore",".gitattributes",
         "comfyui_nodes/**/*.py","comfyui_nodes/**/*.json","comfyui_nodes/**/*.jpg",
         "tools/artpipe/capabilities/*/*.py","tools/artpipe/capabilities/*/manifest.json",

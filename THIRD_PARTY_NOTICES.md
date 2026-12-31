@@ -1,6 +1,6 @@
 # Third-party notices
 
-Artpipe is under the [Apache License 2.0](LICENSE). These parts contain code from other projects and keep their notices.
+Artpipe is under the [MIT License](LICENSE). These parts contain code from other projects and keep their notices.
 Models and tools that Artpipe downloads are listed in [docs/artpipe/LICENSES.md](docs/artpipe/LICENSES.md).
 
 | Part | From | Licence |
@@ -8,7 +8,7 @@ Models and tools that Artpipe downloads are listed in [docs/artpipe/LICENSES.md]
 | `tools/artpipe/cutout_models.py` | [BiRefNet](https://github.com/ZhengPeng7/BiRefNet), Copyright (c) 2024 ZhengPeng | MIT |
 | `tools/artpipe/cutout_models.py` | [BEN2](https://github.com/PramaLLC/BEN2), Copyright (c) 2025 Prama LLC | MIT |
 | `tools/artpipe/cutout_models.py` | [Swin Transformer](https://github.com/microsoft/Swin-Transformer), Copyright (c) Microsoft Corporation, used by both | MIT |
-| `tools/artpipe/pixelmatte.py` | [PixelMatte](https://github.com/WhiteYC/PixelMatte) and [Diffusers](https://github.com/huggingface/diffusers), changed as its header says | [Apache-2.0](LICENSE) |
+| `tools/artpipe/pixelmatte.py` | [PixelMatte](https://github.com/WhiteYC/PixelMatte) and [Diffusers](https://github.com/huggingface/diffusers), changed as its header says | [Apache-2.0](licenses/Apache-2.0.txt) |
 | `tools/dev/review_ui/three/` | [three.js](https://github.com/mrdoob/three.js), Copyright 2010-2023 three.js authors | MIT |
 | `tools/dev/review_ui/three/meshopt_decoder.module.js` | [meshoptimizer](https://github.com/zeux/meshoptimizer), Copyright (C) 2016-2022 Arseny Kapoulkine | MIT |
 | `eval/artpipe/comfygraph/golden_shift_node/` | made for the tests | [its own licence](eval/artpipe/comfygraph/golden_shift_node/LICENSE) |
