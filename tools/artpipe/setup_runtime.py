@@ -79,7 +79,7 @@ def hardware(root, pci=Path("/sys/bus/pci/devices")):
     return {**info, "devices": cards, "cpu_only": not cards, "support": support_meta}
 
 
-def screen_cards(root):
+def template_cards(root):
     from paths import BOOTSTRAP_PLACEMENT
     from setup_settings import configured_gpu_device
 

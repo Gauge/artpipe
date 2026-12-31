@@ -72,6 +72,21 @@ def settings(home, life):
     (folder / "setup.json").write_text(json.dumps(doc), encoding="utf-8")
 
 
+@contextlib.contextmanager
+def picture_reader(home):
+    """A vision model named by the user, for the one kind whose plan asks for it. The settings are put back afterwards."""
+    import art_config
+    path = art_config.install_path(home)
+    before = path.read_bytes()
+    url = art_config.load(home=home).endpoint("comfy")["url"]
+    art_config.store(["roles.vision=eye", "endpoints.eye.type=openai", f"endpoints.eye.url={url}", "endpoints.eye.model=picture-reader",
+                      "endpoints.eye.metered=false"], home=home, env={})
+    try:
+        yield
+    finally:
+        path.write_bytes(before)
+
+
 def weights(home, rows):
     """A models folder after changes by hand: files cut short, renamed, linked to nowhere, and the rest missing."""
     for index, row in enumerate(rows):
@@ -474,7 +489,8 @@ def walk(home, life, part=0, parts=1, every=1):
         """The answer. A command that should be refused with `refusal` and is not, or otherwise, is a fault."""
         nonlocal count
         count += 1
-        answer, exc = call(*words)
+        with picture_reader(home) if name.endswith("machine_read") else contextlib.nullcontext():
+            answer, exc = call(*words)
         if refusal and exc is None:
             faults.append((name, " ".join(words), "not refused: " + json.dumps(answer)[:300]))
         elif exc is not None and not (refusal and refusal in str(exc)):

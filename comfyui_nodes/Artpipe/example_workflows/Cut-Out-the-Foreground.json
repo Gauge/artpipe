@@ -1,0 +1,1268 @@
+{
+  "last_node_id": 16,
+  "last_link_id": 19,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        490
+      ],
+      "size": [
+        286,
+        328
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            2,
+            4,
+            7,
+            11,
+            17
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "artpipe-example-cup.jpg",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        360,
+        490
+      ],
+      "size": [
+        286,
+        65
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "slot_index": 0,
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel"
+      },
+      "widgets_values": [
+        "birefnet.safetensors"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "RemoveBackground",
+      "pos": [
+        720,
+        490
+      ],
+      "size": [
+        286,
+        85
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "slot_index": 0,
+          "links": [
+            3,
+            12,
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [
+        1024
+      ]
+    },
+    {
+      "id": 4,
+      "type": "InvertMask",
+      "pos": [
+        1080,
+        490
+      ],
+      "size": [
+        286,
+        42
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        1440,
+        490
+      ],
+      "size": [
+        286,
+        62
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "SaveImage",
+      "pos": [
+        0,
+        1135
+      ],
+      "size": [
+        286,
+        255
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "artpipe/Cut-Out-the-Foreground/transparent"
+      ],
+      "title": "Save transparent"
+    },
+    {
+      "id": 7,
+      "type": "GetImageSize",
+      "pos": [
+        360,
+        1135
+      ],
+      "size": [
+        286,
+        82
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "slot_index": 0,
+          "links": [
+            8,
+            14
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "slot_index": 1,
+          "links": [
+            9,
+            15
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 8,
+      "type": "EmptyImage",
+      "pos": [
+        720,
+        1135
+      ],
+      "size": [
+        286,
+        154
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 8,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 9,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        512,
+        512,
+        1,
+        16711935
+      ]
+    },
+    {
+      "id": 9,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        1080,
+        1135
+      ],
+      "size": [
+        286,
+        151
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 10
+        },
+        {
+          "name": "source",
+          "type": "IMAGE",
+          "link": 11
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "widgets_values": [
+        0,
+        0,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "type": "PreviewImage",
+      "pos": [
+        1440,
+        1135
+      ],
+      "size": [
+        286,
+        232
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Magenta check"
+    },
+    {
+      "id": 11,
+      "type": "EmptyImage",
+      "pos": [
+        720,
+        1353
+      ],
+      "size": [
+        286,
+        154
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 14,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 15,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        512,
+        512,
+        1,
+        1579032
+      ]
+    },
+    {
+      "id": 12,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        1080,
+        1350
+      ],
+      "size": [
+        286,
+        151
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "source",
+          "type": "IMAGE",
+          "link": 17
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "widgets_values": [
+        0,
+        0,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "type": "PreviewImage",
+      "pos": [
+        1440,
+        1431
+      ],
+      "size": [
+        286,
+        232
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Dark check"
+    },
+    {
+      "id": 14,
+      "type": "MarkdownNote",
+      "title": "Start here",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        1120,
+        215
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# Cut out what stands in front\n\nChoose a picture in **Load Image** and press **Run**. Compare the two previews before using the transparent file.\n\n**Install the models from the Artpipe folder**\n\n`./art install --component birefnet`\n\nOn Windows, type `.\\art` in place of `./art`.\n\n**Model files.** The command puts them in place. For a ComfyUI of your own, download them into these folders of `ComfyUI/models`:\n\n- `birefnet.safetensors` in `background_removal` from [Comfy-Org/BiRefNet](https://huggingface.co/Comfy-Org/BiRefNet)"
+      ],
+      "color": "#355b74",
+      "bgcolor": "#252a2d"
+    },
+    {
+      "id": 15,
+      "type": "Note",
+      "title": "How to use this stage: Find the subject",
+      "pos": [
+        0,
+        338
+      ],
+      "size": [
+        860,
+        88
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Choose the picture and check thin edges. Try a working resolution of 768 to 1024 pixels."
+      ],
+      "color": "#355b74",
+      "bgcolor": "#252a2d"
+    },
+    {
+      "id": 16,
+      "type": "Note",
+      "title": "How to use this stage: Save and check the edge",
+      "pos": [
+        0,
+        983
+      ],
+      "size": [
+        860,
+        88
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Save the transparent picture. Inspect the magenta and dark previews for holes and halos."
+      ],
+      "color": "#32695a",
+      "bgcolor": "#252a2d"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "MASK"
+    ],
+    [
+      4,
+      1,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      4,
+      0,
+      5,
+      1,
+      "MASK"
+    ],
+    [
+      6,
+      5,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      1,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      7,
+      0,
+      8,
+      0,
+      "INT"
+    ],
+    [
+      9,
+      7,
+      1,
+      8,
+      1,
+      "INT"
+    ],
+    [
+      10,
+      8,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      1,
+      0,
+      9,
+      1,
+      "IMAGE"
+    ],
+    [
+      12,
+      3,
+      0,
+      9,
+      2,
+      "MASK"
+    ],
+    [
+      13,
+      9,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      7,
+      0,
+      11,
+      0,
+      "INT"
+    ],
+    [
+      15,
+      7,
+      1,
+      11,
+      1,
+      "INT"
+    ],
+    [
+      16,
+      11,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      1,
+      0,
+      12,
+      1,
+      "IMAGE"
+    ],
+    [
+      18,
+      3,
+      0,
+      12,
+      2,
+      "MASK"
+    ],
+    [
+      19,
+      12,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Find the subject",
+      "color": "#6fb1dc",
+      "font_size": 28,
+      "flags": {},
+      "bounding": [
+        -22,
+        273,
+        1770,
+        573
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Save and check the edge",
+      "color": "#5fc3a5",
+      "font_size": 28,
+      "flags": {},
+      "bounding": [
+        -22,
+        918,
+        1770,
+        773
+      ]
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        145,
+        135
+      ]
+    },
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          342,
+          504
+        ],
+        "linkIds": [
+          2,
+          4,
+          11,
+          17
+        ]
+      },
+      {
+        "id": 2,
+        "pos": [
+          342,
+          573
+        ],
+        "linkIds": [
+          2
+        ],
+        "parentId": 1
+      },
+      {
+        "id": 3,
+        "pos": [
+          702,
+          573
+        ],
+        "linkIds": [
+          2
+        ],
+        "parentId": 2
+      },
+      {
+        "id": 4,
+        "pos": [
+          702,
+          524
+        ],
+        "linkIds": [
+          2
+        ],
+        "parentId": 3
+      },
+      {
+        "id": 5,
+        "pos": [
+          342,
+          593
+        ],
+        "linkIds": [
+          4
+        ],
+        "parentId": 1
+      },
+      {
+        "id": 6,
+        "pos": [
+          1422,
+          593
+        ],
+        "linkIds": [
+          4
+        ],
+        "parentId": 5
+      },
+      {
+        "id": 7,
+        "pos": [
+          1422,
+          504
+        ],
+        "linkIds": [
+          4
+        ],
+        "parentId": 6
+      },
+      {
+        "id": 8,
+        "pos": [
+          1413,
+          504
+        ],
+        "linkIds": [
+          5
+        ]
+      },
+      {
+        "id": 9,
+        "pos": [
+          1413,
+          524
+        ],
+        "linkIds": [
+          5
+        ],
+        "parentId": 8
+      },
+      {
+        "id": 10,
+        "pos": [
+          1744,
+          504
+        ],
+        "linkIds": [
+          6
+        ]
+      },
+      {
+        "id": 11,
+        "pos": [
+          1744,
+          909
+        ],
+        "linkIds": [
+          6
+        ],
+        "parentId": 10
+      },
+      {
+        "id": 12,
+        "pos": [
+          -26,
+          909
+        ],
+        "linkIds": [
+          6
+        ],
+        "parentId": 11
+      },
+      {
+        "id": 13,
+        "pos": [
+          -26,
+          1149
+        ],
+        "linkIds": [
+          6
+        ],
+        "parentId": 12
+      },
+      {
+        "id": 14,
+        "pos": [
+          304,
+          504
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 15,
+        "pos": [
+          304,
+          900
+        ],
+        "linkIds": [
+          7
+        ],
+        "parentId": 14
+      },
+      {
+        "id": 16,
+        "pos": [
+          -27,
+          900
+        ],
+        "linkIds": [
+          7
+        ],
+        "parentId": 15
+      },
+      {
+        "id": 17,
+        "pos": [
+          -27,
+          1408
+        ],
+        "linkIds": [
+          7
+        ],
+        "parentId": 16
+      },
+      {
+        "id": 18,
+        "pos": [
+          342,
+          1408
+        ],
+        "linkIds": [
+          7
+        ],
+        "parentId": 17
+      },
+      {
+        "id": 19,
+        "pos": [
+          342,
+          1149
+        ],
+        "linkIds": [
+          7
+        ],
+        "parentId": 18
+      },
+      {
+        "id": 20,
+        "pos": [
+          342,
+          935
+        ],
+        "linkIds": [
+          11,
+          17
+        ],
+        "parentId": 1
+      },
+      {
+        "id": 21,
+        "pos": [
+          1062,
+          935
+        ],
+        "linkIds": [
+          11
+        ],
+        "parentId": 20
+      },
+      {
+        "id": 22,
+        "pos": [
+          1062,
+          1169
+        ],
+        "linkIds": [
+          11
+        ],
+        "parentId": 21
+      },
+      {
+        "id": 23,
+        "pos": [
+          1053,
+          504
+        ],
+        "linkIds": [
+          12,
+          18
+        ]
+      },
+      {
+        "id": 24,
+        "pos": [
+          1053,
+          1189
+        ],
+        "linkIds": [
+          12
+        ],
+        "parentId": 23
+      },
+      {
+        "id": 25,
+        "pos": [
+          702,
+          1149
+        ],
+        "linkIds": [
+          14
+        ]
+      },
+      {
+        "id": 26,
+        "pos": [
+          702,
+          1367
+        ],
+        "linkIds": [
+          14
+        ],
+        "parentId": 25
+      },
+      {
+        "id": 27,
+        "pos": [
+          693,
+          1169
+        ],
+        "linkIds": [
+          15
+        ]
+      },
+      {
+        "id": 28,
+        "pos": [
+          693,
+          1387
+        ],
+        "linkIds": [
+          15
+        ],
+        "parentId": 27
+      },
+      {
+        "id": 29,
+        "pos": [
+          1062,
+          1367
+        ],
+        "linkIds": [
+          16
+        ]
+      },
+      {
+        "id": 30,
+        "pos": [
+          1062,
+          1364
+        ],
+        "linkIds": [
+          16
+        ],
+        "parentId": 29
+      },
+      {
+        "id": 31,
+        "pos": [
+          1044,
+          935
+        ],
+        "linkIds": [
+          17
+        ],
+        "parentId": 20
+      },
+      {
+        "id": 32,
+        "pos": [
+          1044,
+          1384
+        ],
+        "linkIds": [
+          17
+        ],
+        "parentId": 31
+      },
+      {
+        "id": 33,
+        "pos": [
+          1053,
+          1404
+        ],
+        "linkIds": [
+          18
+        ],
+        "parentId": 23
+      },
+      {
+        "id": 34,
+        "pos": [
+          1422,
+          1364
+        ],
+        "linkIds": [
+          19
+        ]
+      },
+      {
+        "id": 35,
+        "pos": [
+          1422,
+          1445
+        ],
+        "linkIds": [
+          19
+        ],
+        "parentId": 34
+      }
+    ],
+    "linkExtensions": [
+      {
+        "id": 2,
+        "parentId": 4
+      },
+      {
+        "id": 4,
+        "parentId": 7
+      },
+      {
+        "id": 5,
+        "parentId": 9
+      },
+      {
+        "id": 6,
+        "parentId": 13
+      },
+      {
+        "id": 7,
+        "parentId": 19
+      },
+      {
+        "id": 11,
+        "parentId": 22
+      },
+      {
+        "id": 12,
+        "parentId": 24
+      },
+      {
+        "id": 14,
+        "parentId": 26
+      },
+      {
+        "id": 15,
+        "parentId": 28
+      },
+      {
+        "id": 16,
+        "parentId": 30
+      },
+      {
+        "id": 17,
+        "parentId": 32
+      },
+      {
+        "id": 18,
+        "parentId": 33
+      },
+      {
+        "id": 19,
+        "parentId": 35
+      }
+    ]
+  },
+  "version": 0.4
+}

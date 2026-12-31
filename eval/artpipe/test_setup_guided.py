@@ -76,8 +76,8 @@ class GuidedSetup(unittest.TestCase):
         plan = SimpleNamespace(required=[model])
         with (patch.object(guided.setup_settings, "storage_facts", return_value={"disk_free_bytes": 0}),
               patch.object(guided, "answers", return_value={"downloads": "no"}),
-              patch.object(guided.setup_runtime, "screen_cards", return_value=[]),
-              patch.object(guided, "screen_steps", return_value=[]),
+              patch.object(guided.setup_runtime, "template_cards", return_value=[]),
+              patch.object(guided, "template_steps", return_value=[]),
               patch.object(guided.installation, "Plan", return_value=plan),
               patch.object(guided.model_registry, "Registry"),
               patch.object(guided, "record_downloads"),
@@ -91,12 +91,12 @@ class GuidedSetup(unittest.TestCase):
         self.assertEqual(tools.call_args.args, ({"comfy", "ffmpeg"},))
         models.assert_not_called()
         self.assertIn("leave", out.getvalue())
-        self.assertIn("the screens need their models", out.getvalue())
+        self.assertIn("The templates need their models", out.getvalue())
 
-    def test_screen_models_follow_the_named_cutout_option(self):
+    def test_template_models_follow_the_named_cutout_option(self):
         models = guided.model_registry.Registry(art.locks())
         for named in (False, True):
-            steps = guided.screen_steps(art, named=named)
+            steps = guided.template_steps(art, named=named)
             plan = guided.installation.Plan(art.runtime_home, models, steps, art.missing_packages, check_tools=False)
             ids = {item.info["id"] for item in plan.required}
             self.assertEqual("plugin.models.sam3.aemotion-5eac5d5.sam3.safetensors" in ids, named)

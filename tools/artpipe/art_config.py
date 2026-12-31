@@ -332,9 +332,6 @@ ENV = [
 ]
 
 
-PAGE_ADDRESS = "ARTPIPE_PAGE_ADDRESS"     # set by the nodes of the simple screens for what they start; it wins over everything
-
-
 def spec(path: str):
     """(pattern, parser, schema, default, help) for a dotted key, or None."""
     parts = path.split(".")
@@ -621,25 +618,9 @@ def load(home=None, *, project=None, env=None, job=None) -> Config:
             invalid.append({"key": key, "from": "job", "error": "is recorded only in a settings file, by your user"})
             job.pop(key)
         merge(job, "job")
-    if page := env.get(PAGE_ADDRESS):
-        _only_this_page(values, origin, page)
     for key in [k for k, v in values.items() if v is None]:
         values.pop(key)
     return Config(values, origin, unknown=unknown, invalid=invalid, files=files, project=name, home=h)
-
-
-def _only_this_page(values, origin, address):
-    """Work that a simple screen started belongs to the ComfyUI it runs in: no role, alias or service of the settings counts."""
-    if not is_loopback(address):
-        raise ConfigProblem("page_address", PAGE_ADDRESS, "a simple screen works only with the ComfyUI on this computer",
-                            "open the screen at http://127.0.0.1")
-    for key in [k for k in values if k.startswith(("roles.", "endpoints."))]:
-        values.pop(key)
-        origin.pop(key, None)
-    # Its input and output folders may be other ones than ours, so files go through its address.
-    for key, value in (("roles.generate", "comfy"), ("endpoints.comfy.url", address), ("endpoints.comfy.location", "local"),
-                       ("endpoints.comfy.shared_files", False)):
-        values[key], origin[key] = value, f"env:{PAGE_ADDRESS}"
 
 
 # ---- endpoints, keys and terms --------------------------------------------------------------

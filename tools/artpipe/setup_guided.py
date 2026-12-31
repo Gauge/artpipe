@@ -1,4 +1,4 @@
-"""Interactive installation of the three picture screens."""
+"""Interactive installation of ComfyUI and its starter workflow models."""
 
 from contextlib import redirect_stderr
 import json
@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-import comfy_apps
+import comfy_workflows
 import installation
 import model_registry
 from paths import code_root, runtime_home
@@ -56,18 +56,19 @@ def answers(storage, launcher):
     return setup_settings.load()
 
 
-def screen_steps(art, *, named=False):
-    choices = comfy_apps.choices()
-    fields = {"number": 17, "how_many": 1, "kind": next(iter(choices["kinds"])),
-              "shape": next(iter(choices["shapes"])), "words": "A blue cup", "picture": "$picture"}
-    steps = []
-    requests = [("generate", {}), ("change", {}), ("cutout", {})]
+def template_steps(art, *, named=False):
+    import choice
+
+    requests = [
+        {"goal": "image", "prompt": "A blue cup", **choice.middle("image", {"engine": "klein"})},
+        {"goal": "cutout", "engine": "birefnet", "input": "$picture"},
+    ]
     if named:
-        requests.append(("cutout", {"what": "cup"}))
-    for app, overrides in requests:
-        job = comfy_apps.JOBS[app]({**fields, **overrides})
-        steps.extend(art.validate(art.chosen(job), slots={})["steps"])
-    return steps
+        requests.append({"steps": [{
+            "id": "find", "kind": "comfygraph", "graph": comfy_workflows.NAMED_GRAPH,
+            "files": ["$picture"], "set": {"2.image": {"file": 0}}, "save": {"mask.png": "6"},
+        }]})
+    return [step for job in requests for step in art.validate(art.chosen(job), slots={})["steps"]]
 
 
 def progress(**fields):
@@ -128,7 +129,7 @@ def start(launcher, cards):
     from comfy_launch import interpreter
     from comfy_server import HOST, PORT
 
-    links = comfy_apps.links(PORT, HOST)
+    links = comfy_workflows.links(PORT, HOST)
     if ask("Start ComfyUI now?", "yes", None, ("yes", "no")) == "yes":
         python = str(interpreter(runtime_home / "comfyui"))
         env = {**os.environ, "ARTPIPE_PYTHON": python}
@@ -146,9 +147,9 @@ def start(launcher, cards):
         result = json.loads(child.stdout)
         if not result["ok"]:
             raise ValueError(result.get("error") or f"Run {launcher} comfy start for details")
-        links = result.get("screens", {})
+        links = result.get("templates", {})
         if not links:
-            raise ValueError("The running ComfyUI did not report the Artpipe screens")
+            raise ValueError("The running ComfyUI did not report the Artpipe templates")
     else:
         tell(f"Start it later with {launcher} comfy start.")
     for name, address in links.items():
@@ -160,8 +161,8 @@ def install(art, launcher):
     tell(f"Free space: {(storage['disk_free_bytes'] or 0) / GIB:.1f} GiB.")
     settings = answers(storage, launcher)
     models = model_registry.Registry(art.locks())
-    cards = setup_runtime.screen_cards(runtime_home)
-    steps = screen_steps(art, named=bool(cards))
+    cards = setup_runtime.template_cards(runtime_home)
+    steps = template_steps(art, named=bool(cards))
 
     def build(deep=False):
         return installation.Plan(runtime_home, models, steps, art.missing_packages, deep=deep, check_tools=False)
@@ -186,15 +187,14 @@ def install(art, launcher):
         if download_models:
             if error := plan.storage_error():
                 raise ValueError(error["detail"])
-            tell(f"Screen models to download ({plan.download / GIB:.2f} GiB):")
+            tell(f"Starter workflow models to download ({plan.download / GIB:.2f} GiB):")
             for item in missing:
                 tell(f"  {item.info['id']} ({item.download / GIB:.2f} GiB; {item.info['license']}).")
         else:
-            tell("Your download setting leaves the screen models to install later.")
-    optional = [name for name, kind in comfy_apps.choices()["kinds"].items() if kind["engine"] == "zimage"]
-    tell(f"{' and '.join(optional)} are optional; add their model with {launcher} install --component zimage.")
+            tell("Your download setting leaves the workflow models to install later.")
+    tell("Each template lists the files it needs and the commands to install any additional models.")
     if not cards:
-        tell("Cut out by name requires a supported NVIDIA card; leave the field empty to cut out what is in front.")
+        tell("On this setup, use Cut out what stands in front. The other templates need a supported NVIDIA card.")
     if ask("Continue with setup?", "yes", None, ("yes", "no")) == "no":
         tell(INTERRUPTED)
         return 1
@@ -209,11 +209,11 @@ def install(art, launcher):
     if download_models or not missing:
         installation.install(build, runtime_home, progress)
         record_downloads(plan)
-        tell("The picture screens are ready.")
+        tell("The starter workflow models are ready.")
     else:
         for item in missing:
             tell(f"Install {item.info['id']} when you are ready with {launcher} install --component {item.info['id']}.")
-        tell("ComfyUI is ready to start; the screens need their models to make pictures.")
+        tell("ComfyUI is ready to start. The templates need their models to make pictures.")
     start(launcher, cards)
     return 0
 

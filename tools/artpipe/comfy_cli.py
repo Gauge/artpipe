@@ -7,7 +7,7 @@ from pathlib import Path
 def add_parser(sub):
     parser = sub.add_parser("comfy", help="inspect and manage local ComfyUI")
     commands = parser.add_subparsers(dest="comfy_command", required=True)
-    for name in ("comfy_env", "comfy_server", "comfy_sandbox", "comfy_apps"):
+    for name in ("comfy_env", "comfy_server", "comfy_sandbox"):
         if Path(__file__).with_name(name + ".py").is_file():
             module = importlib.import_module(name)
             before = set(commands.choices)

@@ -1,0 +1,1440 @@
+{
+  "last_node_id": 17,
+  "last_link_id": 21,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        505
+      ],
+      "size": [
+        286,
+        328
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            3,
+            6,
+            9,
+            13,
+            19
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "artpipe-example-cup.jpg",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+        0,
+        897
+      ],
+      "size": [
+        286,
+        105
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CheckpointLoaderSimple"
+      },
+      "widgets_values": [
+        "sam3.safetensors"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "pos": [
+        360,
+        505
+      ],
+      "size": [
+        286,
+        129
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "cup"
+      ],
+      "title": "Prompt"
+    },
+    {
+      "id": 4,
+      "type": "SAM3_Detect",
+      "pos": [
+        720,
+        505
+      ],
+      "size": [
+        286,
+        211
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 2
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 4
+        },
+        {
+          "name": "bboxes",
+          "type": "BOUNDING_BOX",
+          "link": null
+        },
+        {
+          "name": "positive_coords",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "negative_coords",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "masks",
+          "type": "MASK",
+          "slot_index": 0,
+          "links": [
+            5,
+            14,
+            20
+          ]
+        },
+        {
+          "name": "bboxes",
+          "type": "BOUNDING_BOX",
+          "slot_index": 1,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SAM3_Detect"
+      },
+      "widgets_values": [
+        0.75,
+        2,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "type": "InvertMask",
+      "pos": [
+        1080,
+        505
+      ],
+      "size": [
+        286,
+        42
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 0,
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        1440,
+        505
+      ],
+      "size": [
+        286,
+        62
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        0,
+        1319
+      ],
+      "size": [
+        286,
+        255
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "artpipe/Cut-Out-by-Name/transparent"
+      ],
+      "title": "Save transparent"
+    },
+    {
+      "id": 8,
+      "type": "GetImageSize",
+      "pos": [
+        360,
+        1319
+      ],
+      "size": [
+        286,
+        82
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "slot_index": 0,
+          "links": [
+            10,
+            16
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "slot_index": 1,
+          "links": [
+            11,
+            17
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "EmptyImage",
+      "pos": [
+        720,
+        1319
+      ],
+      "size": [
+        286,
+        154
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 10,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 11,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        512,
+        512,
+        1,
+        16711935
+      ]
+    },
+    {
+      "id": 10,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        1080,
+        1319
+      ],
+      "size": [
+        286,
+        151
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 12
+        },
+        {
+          "name": "source",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "widgets_values": [
+        0,
+        0,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewImage",
+      "pos": [
+        1440,
+        1319
+      ],
+      "size": [
+        286,
+        232
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Magenta check"
+    },
+    {
+      "id": 12,
+      "type": "EmptyImage",
+      "pos": [
+        720,
+        1537
+      ],
+      "size": [
+        286,
+        154
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 16,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 17,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyImage"
+      },
+      "widgets_values": [
+        512,
+        512,
+        1,
+        1579032
+      ]
+    },
+    {
+      "id": 13,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        1080,
+        1534
+      ],
+      "size": [
+        286,
+        151
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 18
+        },
+        {
+          "name": "source",
+          "type": "IMAGE",
+          "link": 19
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "widgets_values": [
+        0,
+        0,
+        false
+      ]
+    },
+    {
+      "id": 14,
+      "type": "PreviewImage",
+      "pos": [
+        1440,
+        1615
+      ],
+      "size": [
+        286,
+        232
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Dark check"
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "title": "Start here",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        1120,
+        230
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# Cut out by name\n\nChoose a picture in **Load Image**, name the object in **Prompt** and press **Run**. Compare the two previews before using the transparent file.\n\n**Install the models from the Artpipe folder**\n\n`./art install --component sam3`\n\nOn Windows, type `.\\art` in place of `./art`.\n\n**Model files.** The command puts them in place. For a ComfyUI of your own, download them into these folders of `ComfyUI/models`:\n\n- `sam3.safetensors` in `checkpoints` from [AEmotionStudio/sam3](https://huggingface.co/AEmotionStudio/sam3)"
+      ],
+      "color": "#355b74",
+      "bgcolor": "#252a2d"
+    },
+    {
+      "id": 16,
+      "type": "Note",
+      "title": "How to use this stage: Find the subject",
+      "pos": [
+        0,
+        353
+      ],
+      "size": [
+        860,
+        88
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Use a short name for a visible object. Try a threshold of 0.5 to 0.75 and 0 to 5 refinement iterations. Lower the threshold if it misses the object."
+      ],
+      "color": "#355b74",
+      "bgcolor": "#252a2d"
+    },
+    {
+      "id": 17,
+      "type": "Note",
+      "title": "How to use this stage: Save and check the edge",
+      "pos": [
+        0,
+        1167
+      ],
+      "size": [
+        860,
+        88
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Save the transparent picture. Inspect the magenta and dark previews for holes and halos."
+      ],
+      "color": "#32695a",
+      "bgcolor": "#252a2d"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      1,
+      3,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      1,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      5,
+      4,
+      0,
+      5,
+      0,
+      "MASK"
+    ],
+    [
+      6,
+      1,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      5,
+      0,
+      6,
+      1,
+      "MASK"
+    ],
+    [
+      8,
+      6,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      9,
+      1,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      8,
+      0,
+      9,
+      0,
+      "INT"
+    ],
+    [
+      11,
+      8,
+      1,
+      9,
+      1,
+      "INT"
+    ],
+    [
+      12,
+      9,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      1,
+      0,
+      10,
+      1,
+      "IMAGE"
+    ],
+    [
+      14,
+      4,
+      0,
+      10,
+      2,
+      "MASK"
+    ],
+    [
+      15,
+      10,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      8,
+      0,
+      12,
+      0,
+      "INT"
+    ],
+    [
+      17,
+      8,
+      1,
+      12,
+      1,
+      "INT"
+    ],
+    [
+      18,
+      12,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      19,
+      1,
+      0,
+      13,
+      1,
+      "IMAGE"
+    ],
+    [
+      20,
+      4,
+      0,
+      13,
+      2,
+      "MASK"
+    ],
+    [
+      21,
+      13,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Find the subject",
+      "color": "#6fb1dc",
+      "font_size": 28,
+      "flags": {},
+      "bounding": [
+        -22,
+        288,
+        1770,
+        742
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Save and check the edge",
+      "color": "#5fc3a5",
+      "font_size": 28,
+      "flags": {},
+      "bounding": [
+        -22,
+        1102,
+        1770,
+        773
+      ]
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        145,
+        135
+      ]
+    },
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          342,
+          931
+        ],
+        "linkIds": [
+          1
+        ]
+      },
+      {
+        "id": 2,
+        "pos": [
+          342,
+          519
+        ],
+        "linkIds": [
+          1
+        ],
+        "parentId": 1
+      },
+      {
+        "id": 3,
+        "pos": [
+          702,
+          911
+        ],
+        "linkIds": [
+          2
+        ]
+      },
+      {
+        "id": 4,
+        "pos": [
+          702,
+          519
+        ],
+        "linkIds": [
+          2
+        ],
+        "parentId": 3
+      },
+      {
+        "id": 5,
+        "pos": [
+          333,
+          519
+        ],
+        "linkIds": [
+          3,
+          6,
+          13,
+          19
+        ]
+      },
+      {
+        "id": 6,
+        "pos": [
+          333,
+          652
+        ],
+        "linkIds": [
+          3
+        ],
+        "parentId": 5
+      },
+      {
+        "id": 7,
+        "pos": [
+          693,
+          652
+        ],
+        "linkIds": [
+          3
+        ],
+        "parentId": 6
+      },
+      {
+        "id": 8,
+        "pos": [
+          693,
+          539
+        ],
+        "linkIds": [
+          3
+        ],
+        "parentId": 7
+      },
+      {
+        "id": 9,
+        "pos": [
+          684,
+          519
+        ],
+        "linkIds": [
+          4
+        ]
+      },
+      {
+        "id": 10,
+        "pos": [
+          684,
+          559
+        ],
+        "linkIds": [
+          4
+        ],
+        "parentId": 9
+      },
+      {
+        "id": 11,
+        "pos": [
+          333,
+          734
+        ],
+        "linkIds": [
+          6
+        ],
+        "parentId": 5
+      },
+      {
+        "id": 12,
+        "pos": [
+          1422,
+          734
+        ],
+        "linkIds": [
+          6
+        ],
+        "parentId": 11
+      },
+      {
+        "id": 13,
+        "pos": [
+          1422,
+          519
+        ],
+        "linkIds": [
+          6
+        ],
+        "parentId": 12
+      },
+      {
+        "id": 14,
+        "pos": [
+          1413,
+          519
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 15,
+        "pos": [
+          1413,
+          539
+        ],
+        "linkIds": [
+          7
+        ],
+        "parentId": 14
+      },
+      {
+        "id": 16,
+        "pos": [
+          1744,
+          519
+        ],
+        "linkIds": [
+          8
+        ]
+      },
+      {
+        "id": 17,
+        "pos": [
+          1744,
+          1093
+        ],
+        "linkIds": [
+          8
+        ],
+        "parentId": 16
+      },
+      {
+        "id": 18,
+        "pos": [
+          -26,
+          1093
+        ],
+        "linkIds": [
+          8
+        ],
+        "parentId": 17
+      },
+      {
+        "id": 19,
+        "pos": [
+          -26,
+          1333
+        ],
+        "linkIds": [
+          8
+        ],
+        "parentId": 18
+      },
+      {
+        "id": 20,
+        "pos": [
+          304,
+          519
+        ],
+        "linkIds": [
+          9
+        ]
+      },
+      {
+        "id": 21,
+        "pos": [
+          304,
+          1084
+        ],
+        "linkIds": [
+          9
+        ],
+        "parentId": 20
+      },
+      {
+        "id": 22,
+        "pos": [
+          -27,
+          1084
+        ],
+        "linkIds": [
+          9
+        ],
+        "parentId": 21
+      },
+      {
+        "id": 23,
+        "pos": [
+          -27,
+          1592
+        ],
+        "linkIds": [
+          9
+        ],
+        "parentId": 22
+      },
+      {
+        "id": 24,
+        "pos": [
+          342,
+          1592
+        ],
+        "linkIds": [
+          9
+        ],
+        "parentId": 23
+      },
+      {
+        "id": 25,
+        "pos": [
+          342,
+          1333
+        ],
+        "linkIds": [
+          9
+        ],
+        "parentId": 24
+      },
+      {
+        "id": 26,
+        "pos": [
+          333,
+          1119
+        ],
+        "linkIds": [
+          13,
+          19
+        ],
+        "parentId": 5
+      },
+      {
+        "id": 27,
+        "pos": [
+          1062,
+          1119
+        ],
+        "linkIds": [
+          13
+        ],
+        "parentId": 26
+      },
+      {
+        "id": 28,
+        "pos": [
+          1062,
+          1353
+        ],
+        "linkIds": [
+          13
+        ],
+        "parentId": 27
+      },
+      {
+        "id": 29,
+        "pos": [
+          1053,
+          519
+        ],
+        "linkIds": [
+          14,
+          20
+        ]
+      },
+      {
+        "id": 30,
+        "pos": [
+          1053,
+          1373
+        ],
+        "linkIds": [
+          14
+        ],
+        "parentId": 29
+      },
+      {
+        "id": 31,
+        "pos": [
+          702,
+          1333
+        ],
+        "linkIds": [
+          16
+        ]
+      },
+      {
+        "id": 32,
+        "pos": [
+          702,
+          1551
+        ],
+        "linkIds": [
+          16
+        ],
+        "parentId": 31
+      },
+      {
+        "id": 33,
+        "pos": [
+          693,
+          1353
+        ],
+        "linkIds": [
+          17
+        ]
+      },
+      {
+        "id": 34,
+        "pos": [
+          693,
+          1571
+        ],
+        "linkIds": [
+          17
+        ],
+        "parentId": 33
+      },
+      {
+        "id": 35,
+        "pos": [
+          1062,
+          1551
+        ],
+        "linkIds": [
+          18
+        ]
+      },
+      {
+        "id": 36,
+        "pos": [
+          1062,
+          1548
+        ],
+        "linkIds": [
+          18
+        ],
+        "parentId": 35
+      },
+      {
+        "id": 37,
+        "pos": [
+          1044,
+          1119
+        ],
+        "linkIds": [
+          19
+        ],
+        "parentId": 26
+      },
+      {
+        "id": 38,
+        "pos": [
+          1044,
+          1568
+        ],
+        "linkIds": [
+          19
+        ],
+        "parentId": 37
+      },
+      {
+        "id": 39,
+        "pos": [
+          1053,
+          1588
+        ],
+        "linkIds": [
+          20
+        ],
+        "parentId": 29
+      },
+      {
+        "id": 40,
+        "pos": [
+          1422,
+          1548
+        ],
+        "linkIds": [
+          21
+        ]
+      },
+      {
+        "id": 41,
+        "pos": [
+          1422,
+          1629
+        ],
+        "linkIds": [
+          21
+        ],
+        "parentId": 40
+      }
+    ],
+    "linkExtensions": [
+      {
+        "id": 1,
+        "parentId": 2
+      },
+      {
+        "id": 2,
+        "parentId": 4
+      },
+      {
+        "id": 3,
+        "parentId": 8
+      },
+      {
+        "id": 4,
+        "parentId": 10
+      },
+      {
+        "id": 6,
+        "parentId": 13
+      },
+      {
+        "id": 7,
+        "parentId": 15
+      },
+      {
+        "id": 8,
+        "parentId": 19
+      },
+      {
+        "id": 9,
+        "parentId": 25
+      },
+      {
+        "id": 13,
+        "parentId": 28
+      },
+      {
+        "id": 14,
+        "parentId": 30
+      },
+      {
+        "id": 16,
+        "parentId": 32
+      },
+      {
+        "id": 17,
+        "parentId": 34
+      },
+      {
+        "id": 18,
+        "parentId": 36
+      },
+      {
+        "id": 19,
+        "parentId": 38
+      },
+      {
+        "id": 20,
+        "parentId": 39
+      },
+      {
+        "id": 21,
+        "parentId": 41
+      }
+    ]
+  },
+  "version": 0.4
+}

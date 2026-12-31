@@ -648,9 +648,9 @@ def bootstrap(root, python):
             raise ValueError(f"{PINS} does not match {LOCK}")
         freeze, flavor = pins, None
         if os.name == "nt":
-            from setup_runtime import screen_cards
+            from setup_runtime import template_cards
 
-            flavor = "cuda" if screen_cards(root) else "cpu"
+            flavor = "cuda" if template_cards(root) else "cpu"
             freeze = _windows_freeze(pins, flavor)
         version = _run(python, "-I", "-B", "-c", "import platform;print(platform.python_version())",
                        env=environment(root)).strip()

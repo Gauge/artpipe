@@ -9,8 +9,8 @@ import subprocess
 PYTHON = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
 START_DEADLINE = "ARTPIPE_COMFY_START_DEADLINE"
 START_TIMEOUT = 600
-PACK, PACK_ENV = "comfyui_nodes", "ARTPIPE_COMFY_APPS"
-PACK_FROM = "ARTPIPE_COMFY_APPS_FROM"      # the checkout whose ./art asked for the start, handed on to the service that does it
+PACK, PACK_ENV = "comfyui_nodes", "ARTPIPE_COMFY_TEMPLATES"
+PACK_FROM = "ARTPIPE_COMFY_TEMPLATES_FROM"
 WORD_FINDER = "models/sam3/aemotion-5eac5d5"
 
 
@@ -47,30 +47,58 @@ def handed_on():
 
 
 def pack_note():
-    """What a start says when the simple screens stay out without anybody having asked for that."""
+    """Report an accidentally missing template pack."""
     pack = checkout() / PACK
     if os.environ.get(PACK_ENV) == "0" or pack.is_dir():
         return {}
-    return {"simple_screens": f"left out: {pack} is missing. Restore it from Git and start ComfyUI again to get them."}
+    return {"workflow_templates": f"{pack} is missing. Restore it from Git and start ComfyUI again to load the templates."}
 
 
 def start_flags(comfy, flags, code, home, port):
-    """What every managed start adds: the pack of the simple screens, and the custom nodes that may load."""
+    """Add the templates and select the pinned custom nodes to load."""
     pack = pack_flags(code, home, port)
+    if pack:
+        input_dir = Path(flags[flags.index("--input-directory") + 1]) if "--input-directory" in flags else comfy / "input"
+        from comfy_workflows import MASKED_SAMPLE, SAMPLE
+
+        for name in (SAMPLE, MASKED_SAMPLE):
+            install_sample(Path(code) / PACK, input_dir, name)
     return [*pack, *node_flags(comfy, flags, Path(code) / PACK if pack else None)]
 
 
+def install_sample(pack, input_dir, name):
+    """Give Load Image a runnable example without overwriting an existing file."""
+    from tempfile import NamedTemporaryFile
+
+    from paths import publish_new
+
+    source = pack / "Artpipe" / name
+    target = input_dir / name
+    if not source.is_file() or target.exists():
+        return
+    input_dir.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=input_dir, suffix=".tmp", delete=False) as fresh:
+        staged = Path(fresh.name)
+        try:
+            fresh.write(source.read_bytes())
+            fresh.close()
+            publish_new(staged, target)
+        except FileExistsError:
+            pass
+        finally:
+            staged.unlink(missing_ok=True)
+
+
 def pack_flags(code, home, port):
-    """Load the node pack of this checkout beside the pinned ones. ComfyUI's folder and its lock stay as they are, and the pack always
-    fits the tool. ARTPIPE_COMFY_APPS=0 leaves it out."""
+    """Register this checkout's templates alongside ComfyUI's installed packs."""
     pack = Path(code) / PACK
     if os.environ.get(PACK_ENV) == "0" or not pack.is_dir():
         return []
     # A file for each checkout and port: two starts at the same time must not read the path of the other.
     mark = hashlib.sha256(str(Path(code).resolve()).encode()).hexdigest()[:10]
-    paths = Path(home) / f"data/artpipe/comfy/apps/{int(port)}-{mark}.yaml"
+    paths = Path(home) / f"data/artpipe/comfy/templates/{int(port)}-{mark}.yaml"
     # JSON is YAML, and quotes any path. The word finder is a whole checkpoint in a folder of its own.
-    text = json.dumps({"artpipe_apps": {"base_path": str(home), "custom_nodes": str(pack), "checkpoints": WORD_FINDER}}) + "\n"
+    text = json.dumps({"artpipe_templates": {"base_path": str(home), "custom_nodes": str(pack), "checkpoints": WORD_FINDER}}) + "\n"
     if not paths.is_file() or paths.read_text() != text:
         paths.parent.mkdir(parents=True, exist_ok=True)
         fresh = paths.with_suffix(f".{os.getpid()}.tmp")

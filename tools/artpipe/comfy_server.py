@@ -705,15 +705,15 @@ def _idle(pid):
         time.sleep(min(5, delay / 2))
 
 
-def _screens():
-    """Links to the simple screens this server really offers. A start never fails over them."""
-    import comfy_apps
+def _templates():
+    """Links to the templates this server offers."""
+    import comfy_workflows
     try:
         offered = api("/workflow_templates").get("Artpipe") or []
     except (OFFLINE, AttributeError):
         return {}
-    links = {name: link for name, link in comfy_apps.links(PORT, HOST).items() if name.replace(" ", "-") in offered}
-    return {"screens": links} if links else {}
+    links = comfy_workflows.links(PORT, HOST, offered=offered)
+    return {"templates": links} if links else {}
 
 
 def _default_profile():
@@ -745,7 +745,7 @@ def command(args):
     cmd = args.comfy_command
     if cmd == "start":
         info = start(args.profile, args.idle_timeout, getattr(args, "steps", None), args.startup_timeout)
-        return {**info, **_screens()} if info["ok"] and LOCAL else info
+        return {**info, **_templates()} if info["ok"] and LOCAL else info
     if cmd == "stop":
         return stop()
     if cmd == "health":

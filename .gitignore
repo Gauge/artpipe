@@ -158,8 +158,10 @@ oauth*
 *.mkv
 *.webm
 
-# Thumbnails of the simple screens in ComfyUI.
-!/comfyui_nodes/*/example_workflows/*.jpg
+# Source pictures and gallery previews supplied with the ComfyUI templates.
+!/comfyui_nodes/Artpipe/artpipe-example-cup.jpg
+!/comfyui_nodes/Artpipe/artpipe-example-painted-lemon.png
+!/comfyui_nodes/Artpipe/example_workflows/*.jpg
 
 # Shippable known-answer set (project-generated outputs only; third-party sources stay fetched by hash).
 !/eval/artpipe/shipset/store/**
