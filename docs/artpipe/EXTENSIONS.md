@@ -6,7 +6,7 @@ verified: 7752c897f
 # User extensions
 Read when: registering your own workflow, provider or measurement
 
-Set `ARTPIPE_PROJECT=NAME` to select project settings or edit them with `./art config --project NAME`. The settings file is `projects/NAME/config.json` under the extensions directory. `defaults.KIND.FIELD` fills omitted step fields. `limits.NAME.min`, `.max` or `.eq` changes the matching user-check bound. Results mark such limits as project values and unvalidated.
+Set `ARTPIPE_PROJECT=NAME` to select a project: `./art config` then reads and changes its settings. `--project NAME` does so for one command. The settings file is `projects/NAME/config.json` under the extensions directory. `defaults.KIND.FIELD` fills omitted step fields. `limits.NAME.min`, `.max` or `.eq` changes the matching user-check bound. Results mark such limits as project values and unvalidated.
 
 Put extensions under runtime `data/artpipe/extensions/`, or set `ARTPIPE_EXTENSIONS`. Use `./art describe extensions` to list manifests and problems. Execute only trusted adapters and checks.
 

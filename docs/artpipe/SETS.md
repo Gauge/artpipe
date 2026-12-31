@@ -32,7 +32,7 @@ Keep one shared registry folder per character set under the canonical runtime ho
 
 ## Policy rules
 
-- `review` refuses gate failures.
+- `review` refuses blind reviews of gate failures.
 - `accept` requires a validated rerunnable recipe file, a passing gate, and the policy's blind reviews (default: at least 2 blind reviews scoring `>= 8.0`; `--self` / `--type self` never count as blind). `init --min-reviews` sets the count (`>= 1`); recipe and gate requirements cannot be disabled.
 - `reject` (`./art set reject REGISTRY SLOT --reason "..."`) archives a failed candidate without altering an existing accepted image.
 - `import` migrates pre-registry assets and marks items lacking a validated recipe (or `--not-rebuildable`) as `"accepted, not rebuildable"`.

@@ -8,7 +8,7 @@ Read when: planning, running, recovering or delivering a job
 
 ## Plan and run
 
-`./art plan JOB --save NAME` validates a JSON file, inline object or standard input (`-`). Supply one `goal` brief or a `steps` array. Pin seeds. Read `needs`, `estimated_seconds` and eligible `bundle` IDs. `--brief` hides step details. Saved jobs live in `data/artpipe/jobs/`. If the requested name is taken, the plan saves using a free name and reports `saved_as` and `save_note`.
+`./art plan JOB --save NAME` validates a JSON file, inline object or standard input (`-`). Supply one `goal` brief or a `steps` array. Pin seeds. Read `needs`, `estimated_seconds` and eligible `bundle` IDs. `--brief` hides step details. Saved jobs live in `data/artpipe/jobs/`. If a saved job, or a file or folder beside `art.py`, already has the name, the plan saves using a free name and reports `saved_as` and `save_note`.
 
 Use [doctor and install preview](SETUP.md#check-a-job) before `./art run NAME`. Read the returned manifest path under `output/artpipe/RUN_ID/`. `--detach` lets the run outlive its shell and logs to `runner.log`. On `state: starting`, read its `log` and never start again. Follow `next`. `./art cancel RUN` addresses that run. Never clear another job. See `./art run --help` for cache, timeout, processor overlap and priority.
 

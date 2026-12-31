@@ -23,7 +23,7 @@ When nobody can answer, `./art setup --unattended` fills unanswered fields. It a
 ./art install --dry-run --job JOB
 ```
 
-Read `not_ok`, each step’s `runnability` and the [resource estimates](TIMES.md). Follow `setup_fix_cmd` for supported tools and `fix_cmd` for weights or registration when returned. If ComfyUI reports `model_paths_restart`, wait until the managed server is idle, follow `stop_cmd`, repeat the install and follow `start_cmd`. Never stop or restart it while another job uses it.
+Doctor fails when a step can never run on this machine. Read `not_ok`, each step’s `runnability` and the [resource estimates](TIMES.md). Follow `setup_fix_cmd` for supported tools and `fix_cmd` for weights or registration when returned. If ComfyUI reports `model_paths_restart`, wait until the managed server is idle, follow `stop_cmd`, repeat the install and follow `start_cmd`. Never stop or restart it while another job uses it.
 
 Repeat an interrupted install to reuse verified files. Review conflicts before moving unmanaged files. Use [ComfyUI maintenance](COMFY.md) for drift. Record verified downloads with `./art licenses --download ID` using the IDs from the runtime’s `data/artpipe/downloads.jsonl`. See `./art setup --help` for tool stages and `./art install --help` for weight selection.
 

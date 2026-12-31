@@ -6,7 +6,7 @@ verified: 7752c897f
 # Plan a repaint
 Read when: changing a selected area or extending a canvas
 
-Supply `input`, `prompt` and exactly one of `mask` (grayscale: white edits, black preserves), `box` (`[left, top, right, bottom]` pixels), `element` (a named part or `foreground`), or `pad` (`[left, top, right, bottom]` added pixels). Extending flat or pixel art can soften colours or break the pixel grid.
+Supply `input`, `prompt` and exactly one of `mask` (grayscale: white edits, black preserves), `box` (`[left, top, right, bottom]` pixels), `element` (a named part or `foreground`), or `pad` (`[left, top, right, bottom]` added pixels). Extending flat or pixel art can soften colours or break the pixel grid. Masks and boxes count pixels of the picture as shown, with a photo’s orientation applied. `outline_only: true` shows the selection without a method or model.
 
 Use repaint when you can mark the area to change. For removing an object, see [removal](../REMOVALS.md). For adding or replacing a whole object by name, see [edit](edit.md#add-or-replace-one-thing). For a CPU colour remap of a selection, see [recolour](../workflows/images.md#one-image-several-colourways).
 

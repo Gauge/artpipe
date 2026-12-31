@@ -10,7 +10,7 @@ Read when: reading a quality check result, choosing a check or setting media hea
 
 Step checks write JSON reports in output folders and leave input files unchanged; some options run local models and write diagnostic files.
 
-- **[glbcheck](kinds/glbcheck.md):** container integrity, geometry and action readiness. Invalid structure stops before the report; `warnings` are informational (`ok` stays true).
+- **[glbcheck](kinds/glbcheck.md):** container integrity, geometry and action readiness. Invalid structure fails the step, and `glbcheck.json` then holds only the error; `warnings` are informational (`ok` stays true).
 - **[wavcheck](kinds/wavcheck.md):** levels, clipping, loop continuity and beat alignment. Any entry in `warnings` sets `ok` to false.
 - **[qacheck](kinds/qacheck.md):** ranks comparable images, frame sequences, audio or binary glTF (GLB) files against metric limits (`ranking`, no `ok` field); `hard_failures` exclude a take from `ranking`.
 - **[animqa](kinds/animqa.md):** timing and registration checks on sprite frames; inspect diagnostic sheets and playback at target speed.
@@ -30,7 +30,7 @@ Findings report view, element, metric, value, limit and `ok`; failing masked fin
 ./art inspect turn_01.png turn_02.png --checks seams,palette --ref approved.png --brief brief/ --crop head --short
 ```
 
-`--diag` runs offline processor checks to rule out broken images without judging quality or passing/failing them. Run without `--style` by default (a declared style uses narrower ranges). Opt-in groups (`text`, `hands`, `body`, `prompt`, `quality`, `safety`) run only when named and produce no range findings; `--diag text` reads text when PaddleOCR (`PP-OCRv4`) weights are staged. `findings` lists exact facts (`kind: "fact"`) then out-of-range metrics (`kind: "outside_range"`) with `range_of`, `clean_outside` and `associated` settings (from `--settings` or embedded PNG metadata); multi-image calls add `batch` near-duplicate metrics. Run `./art describe inspect` for all checks, fields, cost and reliability:
+`--diag` runs offline processor checks to rule out broken images without judging quality or passing/failing them. Run without `--style` by default (a declared style uses narrower ranges). Opt-in groups (`text`, `hands`, `body`, `prompt`, `quality`, `safety`) run only when named and produce no range findings; `--diag text` reads text when PaddleOCR (`PP-OCRv4`) weights are staged. `findings` lists exact facts (`kind: "fact"`) then out-of-range metrics (`kind: "outside_range"`) with the names of `associated` settings. Each metric holds its `range_of`, `clean_outside` and the setting values (from `--settings` or embedded PNG metadata); multi-image calls add `batch` near-duplicate metrics. Run `./art describe inspect` for all checks, fields, cost and reliability:
 
 ```sh
 ./art inspect render.png --diag
