@@ -486,6 +486,13 @@ Checked the following original assets against publisher terms on 2026-12-16. The
 
 Research corpus, local use only: about 1,800 highly liked, rated-safe (`nsfw=None`) Civitai images with their prompts, generation settings and reaction counts, collected through the public [Civitai REST API](https://github.com/civitai/civitai/wiki/REST-API-Reference) (`/api/v1/images`, `/api/v1/models`; no account key) with a 1.2 s spacing and back-off on rate limits. Images come from `image.civitai.com`. Each image stays under its creator's terms and the terms of the model it was made with ([Civitai terms](https://civitai.com/content/tos)); none carries a licence that lets us redistribute it. The corpus sits under `data/artpipe/civitai/gap_corpus/` and is never committed, shipped, shown in the gallery, used to train or fine-tune a model, or used as a reference for a caller's character. It feeds coverage maps and reproduction scores only; reports quote ids, counts and similarity numbers. Collector: `tools/artpipe/gap_corpus.py`. Embeddings use the SigLIP so400m weights already listed below.
 
+## Example pictures of the ComfyUI templates (2026-12-30)
+
+The two example pictures and the eight previews in `comfyui_nodes/Artpipe/` are project outputs and may be used, changed and passed on.
+The example, a blue mug with a lemon, was generated from words alone with FLUX.2 klein 4B (Apache-2.0 weights). Its painted copy carries a
+selection made with Segment Anything 3 (SAM License). The previews were made with the model each template names, among them Z-Image-Turbo
+(Apache-2.0), Stable Diffusion XL (CreativeML Open RAIL++-M: outputs are ours, its use restrictions travel with them) and BiRefNet (MIT).
+
 ## Shippable known-answer set (2026-12-18)
 
 `eval/artpipe/shipset/` ships the bench and `./art tune` reference cases (see `eval/artpipe/shipset/README.md`).

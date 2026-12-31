@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/part_levels.py, tools/artpipe/part_joints.py, tools/artpipe/part_trees.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: part_levels (hands, feet, face parts and fingers)
 Read when: changing how limbs, hands, faces and fingers are cut, the two-signs rule or the part trees

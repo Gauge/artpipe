@@ -1,14 +1,12 @@
 ---
 audience: caller
 covers: [tools/artpipe/dircheck.py, tools/artpipe/refcheck.py]
-verified: 4f35f1ff4
+verified: ffb0f4dad
 ---
 # dircheck: do the directions match
-Read when: checking a 4, 8 or 16-direction sheet or a character reference set
+Read when: checking a 4, 8 or 16-direction sheet or a character reference set.
 
-`dircheck` is a QA step for 4/8/16-direction sheets from 3D bakes (`atlas.json` or `frames/`) or AI multi-view renders (manifest JSON, subdirectories, or grid PNGs). It writes `dircheck.json` and never edits or promotes assets. Reference-set `fix_passes` also write deterministic outputs under `refcheck/`.
-
-`workflows/artpipe/dircheck.json` checks four drawn sides of a lantern.
+`dircheck` inspects 4/8/16-direction sheets (`atlas.json`, `frames/`, manifest JSON, subdirectories, or grid PNGs) and writes `dircheck.json` without editing source assets. For character reference inventories, `fix_passes` also writes deterministic passes under `refcheck/`.
 
 ```sh
 ./art run workflows/artpipe/dircheck.json
@@ -16,14 +14,14 @@ Read when: checking a 4, 8 or 16-direction sheet or a character reference set
 ./art make dircheck '{"input":"path/to/sheet.png","columns":4,"directions":8,"mirror_pairs":[],"identity_check":true}'
 ```
 
-- **Do the views agree**: these rules hold for every solid shape and always count. Opposite views are equally wide (within 10%) and their centres mirror each other. Under a level camera no single view differs in height or ground line. No picture serves two directions, unless the thing looks alike after that turn. Four unnamed rows may be in any order; names such as `front`, `ne` or `90` let it find two swapped views. A single mirrored view can go unseen.
-- **Shape drift**: height drift between directions, pivot drift (`anchor`: `bottom-center`, `centroid` or `bbox-center`) and the overlap of `mirror_pairs`. A long animal really is taller seen from the front, so these only fill `notes` until you set `max_height_drift_ratio` (try `0.08`), `max_pivot_drift_px` (`4`) or `min_mirror_iou` (`0.8`); `mirror_pairs: []` skips the last.
-- **Color, normals & timing** — foreground Oklab mean drift is always reported. Only an explicit `max_palette_drift` limit can flag it. Optional normal maps are checked for unit length (`normal_unit_tol` defaults to `0.15`) and `nz > 0` (`max_bad_normal_ratio` defaults to `0.02`). Frame counts and timing must match across directions (`max_timing_drift_ms` defaults to `1.0`).
-- **Optional identity check**: set `"identity_check": true` (`min_identity_similarity`: `0.6`) to score cross-view cosine similarity with the already-installed DINOv3 ViT-L/16 weights (`comfyui/models/clip_vision/dino_v3_vit_l.safetensors`, or `models/clip_vision/dino_v3_vit_l.safetensors` in the shared model store; DINOv3 License; read-only, 0 MB download). Set `"strict": true` to fail the run on hard failures.
+- **View agreement (always checked):** opposite views must match in width (within 10%) with mirrored centres; under a level camera no single view differs in height or ground line; distinct directions cannot reuse identical frames unless symmetric. Naming directions (`front`, `ne`, `90`) catches swapped views; a single mirrored view can go unseen.
+- **Shape drift (notes until limits are set):** height drift, pivot drift (`anchor`: `bottom-center`, `centroid`, `bbox-center`) and `mirror_pairs` overlap only emit notes unless you set `max_height_drift_ratio` (for example `0.08`), `max_pivot_drift_px` (`4`), or `min_mirror_iou` (`0.8`). Pass `mirror_pairs: []` to skip mirroring checks.
+- **Colour, normals and timing:** foreground Oklab drift is reported and only fails when `max_palette_drift` is set. Optional normal maps check unit length (`normal_unit_tol` default `0.15`) and `nz > 0` (`max_bad_normal_ratio` default `0.02`). Frame counts and timing must match across directions (`max_timing_drift_ms` default `1.0`).
+- **Identity and strict mode:** `"identity_check": true` (`min_identity_similarity` default `0.6`) scores cross-view cosine similarity using installed DINOv3 ViT-L/16 weights (`dino_v3_vit_l.safetensors` under `models/clip_vision/`; DINOv3 License). Set `"strict": true` to fail the run on hard errors.
 
 ## Character reference sets
 
-When `input` is an element inventory(`artpipe.char3d.inventory/1`: views with `yaw`, elements with a mask per view, `layer`, `pair`), it measures framing, landmark and element rows, front/back mirror, visual hull, left/right pairs, CIEDE2000 palette drift, part counts and image faults (specks, halos, banding, blur, background, paste seams). Each failure names the view, element, value, limit, highlight mask and sheet cell. `fix_passes` (0–8) writes guarded deterministic fixes into `refcheck/pass-N/` (reframe, clear specks, recolour inside a mask, mirror the passing side of a pair). A fix is kept only if measuring again shows fewer failures and no new one. What is left gets repair masks and prompts. Other options: `checks`, `tolerances`, `accept` (`ELEMENT:CHECK:VIEW`), `removal` (`…{view}…{element}…` images), `masks` (`inventory`, `sam3` or `vlmsam`; `sam3` is the default when an inventory carries no mask files), `mask_threshold` and `mask_min_threshold`. Each pass writes sheet layouts (`breakdown*-layout.json`) for `./art sheet`. See [REFCHECK.md](../REFCHECK.md).
+When `input` is an element inventory (`artpipe.char3d.inventory/1`: views with `yaw`, elements with per-view masks, `layer`, `pair`), `dircheck` checks framing, landmarks, front/back mirror, visual hull, left/right pairs, CIEDE2000 palette drift, part counts and image faults (specks, halos, banding, blur, background, paste seams). `fix_passes` (`0..8`) writes deterministic fixes into `refcheck/pass-N/` and keeps a fix only when failures drop with zero new ones; remaining issues emit repair masks, prompts and `breakdown*-layout.json` for `./art sheet`. Options include `checks`, `tolerances`, `accept` (`ELEMENT:CHECK:VIEW`), `removal` (`…{view}…{element}…` images), `masks` (`inventory`, `sam3`, `vlmsam`; defaults to `sam3` when mask files are absent), `mask_threshold` and `mask_min_threshold`. See [REFCHECK.md](../REFCHECK.md).
 
 ```sh
 ./art make dircheck '{"input":"path/to/inventory.json","fix_passes":3}'

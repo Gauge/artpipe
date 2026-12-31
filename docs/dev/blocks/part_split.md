@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/part_split.py, tools/artpipe/part_own.py, tools/artpipe/capabilities/partsplit/, eval/artpipe/blocks/partsplit/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: part_split (named sub-parts of a found element)
 Read when: changing the fine part split, the whole-part step `partsplit`, the part tree or their bench

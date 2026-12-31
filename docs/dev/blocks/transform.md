@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/transform.py, tools/artpipe/transform_grid.py, eval/artpipe/blocks/transform/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: transform
 Read when: changing the transform block or its bench

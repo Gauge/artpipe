@@ -1,28 +1,26 @@
 ---
 audience: caller
 covers: [tools/artpipe/visual.py, tools/artpipe/tile_redraw.py, tools/artpipe/tile_period.py, tools/artpipe/gapfill.py]
-verified: 4f35f1ff4
+verified: eac92cad8
 ---
 # tile: a picture that repeats
 Read when: removing seams, or making a pattern from a formula
 
 Fields and defaults: `./art describe tile`.
 
-`tile` makes opposite edges meet and writes `repeat-check.png`. A regular pattern such as brick is cropped to whole repeats. Where opposite edges differ, a copy shifted by half covers the borders, cut where the two differ least, so some details appear twice. The border-cut path does not average opposite edge pixels together, and an already periodic tile is preserved. This needs no card and is the default.
+`tile` joins opposite edges on CPU (no GPU needed by default) and writes `repeat-check.png`. Regular patterns (such as brick) crop to whole repeats; already periodic tiles stay unchanged; mismatched borders are bridged by a half-shifted copy cut along a minimum-difference seam (some details can repeat, without averaging opposite edges). Measured pixel-art tiles preserve their exact palette and warn if a wrap seam remains.
 
-A measured pixel tile keeps its exact palette. If the wrap measure still finds a seam, the result names it and asks you to inspect `repeat-check.png`. The shifted-cross redraw does not preserve an exact pixel palette.
+```sh
+./art plan '{"goal":"tile","input":"input/stone.png","seed":17}' --save stone-tile
+```
 
 ## Whole pieces at the border: `redraw`
 
-The cut goes through stones, tiles and boards that lie on it. Set `redraw: true` to generate the cross over both seams so that whole pieces can lie there. For example, set `edit_engine: "klein"` and use the steps, sampler and scheduler from the plan's `liked` settings. This is useful for pebbles, bark, roof tiles, planks and patterns of small motifs.
+Set `redraw: true` (with e.g. `edit_engine: "klein"` and liked sampling settings) to regenerate a cross covering 19% of each edge (reaching about 1/8 further to route between pieces, keeping the rest byte-identical) so whole pebbles, bark, roof tiles or planks bridge the seam without slicing them.
 
-- It needs ComfyUI and a compatible GPU. It makes up to four versions, until one is filled and lines up. `./art doctor` gives the time and memory for your machine.
-- The cross covers 19% of each side. From there the new part may reach up to an eighth of the side further, to run between pieces. The rest of the picture stays exactly as it is. Above 2 megapixels the cross is generated smaller and enlarged.
-- `prompt` says what the picture shows.
-- Few large motifs, such as leaves as big as a third of the picture, come out badly either way. Try generating such a print with `tileable` and inspect the repeats.
-- When no version is good the border is cut, and the result says so. A regular pattern that can be cropped to whole repeats is cropped, without a model. A picture with holes is always cut.
-
-The `material` goal generates a surface; inspect it, then follow with `tile` and `normalmap`.
+- Requires ComfyUI and a GPU (`./art doctor` shows fit); generates up to four attempts until filled and aligned, downscaling above 2 MP. Does not preserve an exact pixel-art palette.
+- Describe the texture in `prompt`. Very large motifs (~1/3 of canvas) perform poorly either way — generate with `tileable` instead.
+- Falls back to border-cut if no attempt succeeds; croppable regular patterns and images with holes always skip the model. For surfaces, generate with goal `material`, inspect, then chain `tile` and `normalmap`.
 
 ## Periodic fields
 
@@ -30,8 +28,8 @@ The `material` goal generates a surface; inspect it, then follow with `tile` and
 {"goal":"tile","seed":17,"size":[256,128],"field":{"layers":[{"shape":"disc","repeat":[8,4],"radius":0.42},{"shape":"wave","repeat":[8,1],"offset":[0.25,0],"op":"multiply"}],"stops":[[0,"#283145"],[1,"#f4c265"]]}}
 ```
 
-Use `tile` for a single linear grayscale PNG, or add increasing [position, "#rrggbb"] stops for an sRGB image. Size defaults to the input dimensions. In `materialset` pbr mode the same field supplies height before color mapping. Layer values are sampled at texel centres with no edge correction. Inspect repeat-check.png and the wrap steps and slope changes in field.json or materialset.json. Opposite edge samples represent adjacent positions.
+Generates a linear grayscale PNG or an sRGB image via increasing `[position, "#rrggbb"]` `stops` (`size` defaults to input; in `materialset` `pbr` mode the same `field` drives height). Inspect `repeat-check.png` and wrap metrics in `field.json` or `materialset.json`.
 
-- Use `disc`, horizontal `wave`, horizontal sawtooth `gradient`, `constant`, seeded `noise`, input `alpha` or `distance`. Distance falls from one on alpha ≥ 0.5 to zero at radius × shorter image side, including across wraps. Disc radius is in cell units. Both radii default to 0.25.
-- `repeat` gives integer counts [x,y] from 1 to 1024. For noise those counts specify lattice cells across one periodic field. Choose counts dividing the resolution for pixel-aligned repetitions. `offset` shifts sampling in periods (noise uses lattice cells).
-- Each layer scales by `amount` from zero to one. After the first layer, combine with `op` using multiply (default), add, subtract, min or max. The result clamps to [0,1] after each operation.
+- Shapes: `disc` (radius in cells), horizontal `wave`, sawtooth `gradient`, `constant`, seeded `noise`, input `alpha`, or `distance` (falls from 1 on `alpha >= 0.5` to 0 at `radius × shorter side` across wraps; default radius `0.25`).
+- `repeat: [x, y]` (`1..1024`; lattice cells for `noise`; divide resolution cleanly for pixel alignment) and `offset` (periods; for `noise` a fraction of a lattice cell, whole cells change nothing).
+- Scale layers by `amount` (`0..1`) and combine with `op` (`multiply` default, `add`, `subtract`, `min`, `max`), clamping to `[0, 1]` after each op.

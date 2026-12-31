@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/corpus.py, tools/dev/corpus_calibrate.py, tools/dev/corpus_media.py, eval/artpipe/corpus/]
-verified: 33f852f9c
+verified: 783f00803
 ---
 # Validation corpus
 Read when: selecting or maintaining validation inputs.

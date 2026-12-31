@@ -1,25 +1,31 @@
 ---
 audience: caller
 covers: [tools/artpipe/sheet.py]
-verified: 4f35f1ff
+verified: 7752c897f
 ---
 # Labelled sheets with `./art sheet`
 Read when: laying pictures out side by side for review
 
-## Owner checkpoint sheets
+## Layout and command
 
-`./art sheet LAYOUT --out DIR` writes a large labeled sheet from a small JSON layout, so one character can be followed from its source to the final 3D result. A layout has `title`, `columns` and `rows`; a row has a `label` and `cells`. A cell is a path, `@RUN:step/output` (or `@step` with a layout `run`), or an object with `image`, `caption`, `empty`, `overlay` (outline of another image's silhouette) and `difference`. `--out` is a `.png` path, or a folder that gets a dated PNG, `latest.png` and `latest.jpg`. A row with `from` takes the first filled row marked `best` from another layout, or the first filled row if none is marked (`pick` can select a row index or `best`); if no row is available it becomes an empty row, so a journey sheet rebuilds from the others. Relative paths sit under the runtime home. Figures keep their aspect, are never upscaled, and carry their true size in the caption. A missing or unbuilt image draws as a labeled empty cell and is listed under `missing` (pass `--strict` to fail instead). Text may be in any script this machine has a font for; characters without one show as their code, such as [U+16F00], and are named under `warnings`. Set `"coordinates": true` to letter the columns and number the rows like a spreadsheet; each cell in the sheet's JSON gets its `cell` name (`B3`). A cell `border` (`#RRGGBB`) draws a thick frame, for example red around a failing check.
+`./art sheet LAYOUT --out OUT [--strict]` renders a labeled comparison sheet from a JSON layout file, inline JSON or `-` (standard input). A layout takes `title`, `columns` and `rows` (up to 160 rows, 16 columns, 400 million pixels), with optional `run`, `base`, `flatten` and `coordinates`.
 
-Use the same view columns on every sheet: source, front, three-quarter front, side, three-quarter back, back. Close-up sheets may use their own. Build one sheet per checkpoint, each with a labeled row per method or attempt and a caption of method, model, seed and date:
+Each row has `label` and either `cells` or `from`. A cell is a path, `@RUN:step/output` (`@step` with a layout `run`), or an object with `image`, `caption`, `empty`, `overlay` (silhouette outline of another image), `difference` and `border` (`#RRGGBB` frame). A `from` row imports the first filled `best` row (or first filled row; override with `pick` and column indices in `take`) from another layout or set registry, falling back to an empty row when none is built so a journey sheet rebuilds incrementally.
+
+Relative paths resolve under the runtime home (or `base`). Passing a `.png` path to `--out` writes that file, its `.jpg` preview and `.json` report; passing a folder writes a timestamped PNG plus `latest.png` and `latest.jpg`. Images keep aspect ratio, are never upscaled and show their true pixel size in captions. Missing images render as labeled empty cells and appear under `missing` (`--strict` fails instead). Uncovered Unicode glyphs show as `[U+...]` and appear in `warnings`. `"coordinates": true` labels columns A, B, … and rows 1, 2, … and writes `cell` names (`B3`) into the JSON report.
+
+## Checkpoint sheets
+
+Use consistent view columns (`source`, `front`, `three-quarter front`, `side`, `three-quarter back`, `back`) across character sheets, with one row per attempt captioned by method, model, seed and date:
 
 | # | Checkpoint | Shows |
 | --- | --- | --- |
-| C0 | Source | The source illustrations and the corpus references for each view |
-| C1 | Reference set | The generated A-pose turnaround, and the face, expression, hand and hair close-ups |
-| C2 | Stripping | Per view: full, without accessories, without hair, bodysuit body, then hair, clothing and accessories alone; and each named object alone and removed |
-| C3 | Body 3D | Base body renders beside the bodysuit references, with a silhouette overlay row |
-| C4 | Parts 3D | Hair, clothing and accessories alone, then fitted on the body; each named object alone and removed |
-| C5 | Assembled 3D | The full textured character under the reference rows, plus rows that match the 3D to each reference with overlay, difference and scores |
-| C6 | Rig and motion | Posed frames that show deformation |
+| C0 | Source | Source illustrations and corpus references per view |
+| C1 | Reference set | A-pose turnaround plus face, expression, hand and hair close-ups |
+| C2 | Stripping | Per view: full, without accessories, without hair, bodysuit, then isolated and removed items |
+| C3 | Body 3D | Base body renders beside bodysuit references with silhouette overlays |
+| C4 | Parts 3D | Hair, clothing and accessories alone and fitted, plus isolated/removed objects |
+| C5 | Assembled 3D | Textured character under reference rows with overlay, difference and scores |
+| C6 | Rig and motion | Posed frames showing deformation |
 | C7 | Face | Reference expressions against 3D expressions |
-| Journey | All stages | The best row of each checkpoint, with a labeled empty row for any stage not built yet |
+| Journey | All stages | Best row of each checkpoint, with labeled empty rows for unbuilt stages |

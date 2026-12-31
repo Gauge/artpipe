@@ -1,42 +1,22 @@
 ---
 audience: caller
 covers: [art.cmd, tools/artpipe/bootstrap_python.ps1, tools/artpipe/setup_windows.py]
-verified: 4f35f1ff4
+verified: 7752c897f
 ---
 # Install Artpipe on Windows
-Read when: the machine runs Windows
+Read when: installing on Windows
 
-Install [Git for Windows](https://gitforwindows.org/) and make sure `git` works in
-a new terminal. Unpack or clone Artpipe into a short path such as `C:\artpipe`.
-Open a terminal in that folder. In Command Prompt run `art setup --guided`.
-In PowerShell run `.\art setup --guided`.
+Install [Git for Windows](https://gitforwindows.org/) and unpack or clone Artpipe. Run `art setup --guided` in Command Prompt or `.\art setup --guided` in PowerShell, from an interactive terminal in the checkout.
 
-Setup finds 64-bit Python 3.11.4 or newer or offers to download its pinned
-copy. It asks about downloads, model storage and commercial use, then shows the
-sizes before installing. Press Enter to accept a suggestion. Rerun the same
-command to resume after stopping it. Use the links it prints to open the
-[picture screens](COMFY-APPS.md).
+The launcher finds Python 3.11.4 or newer or offers the pinned Python download in guided setup. Automatic tool setup needs x86-64 Windows. The `ARTPIPE_PYTHON` override is checked for Python version. Guided setup reuses saved answers and asks about any still needed. Rerun it to continue after interruption. Open the [editable workflows](COMFY-WORKFLOWS.md) from the printed links. Generating, changing, enlarging and cutting out by name need a supported NVIDIA driver and graphics processor. **Cut out what stands in front** can run on the processor.
 
-Generate pictures, Change a picture and cutting out by name need an NVIDIA card
-with a current driver. Without one, Cut out works on the processor for what stands
-in front. Photo and Painting require the optional Z-Image model, available through
-`.\art install --component zimage`.
+Setup, start and the foreground cutout are tested on Windows Server without a graphics card. Windows with an NVIDIA card and Blender workers on Windows are not tested.
 
-The Windows launcher also takes ordinary commands such as `.\art list` and
-`.\art setup` for JSON. Keep job paths relative to the checkout with forward slashes.
-The project's GitHub checks run guided setup on Windows Server without a graphics
-card, in a folder with a space in its name. They install ComfyUI and its tools,
-start it on the processor and open all three links. The Cut out screen has also made
-a clean cutout there. Generating pictures with an NVIDIA card on Windows is untested.
+For machine-readable setup use `.\art setup`. If Python is missing, use guided setup first or supply it. Keep job paths relative to the checkout, with forward slashes.
 
 ## Other tools
 
-Automatic setup covers Python, uv, FFmpeg, a project-local Visual C++ runtime
-and the pinned ComfyUI environment.
-Stages that need another Windows build report that they are unavailable.
-For those, Artpipe can run under WSL2 with
-[GPU passthrough](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute)
-and the [Linux setup](SETUP.md). Keep that checkout on the Linux filesystem.
+Automatic setup covers Python, uv, FFmpeg, the project-local Visual C++ runtime and the pinned ComfyUI environment. `manual_setup` can identify unsupported stages or an unsupported Windows architecture. For Linux-only stages use Windows Subsystem for Linux 2 with [graphics processor passthrough](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute) and [Linux setup](SETUP.md). Keep that checkout on the Linux filesystem.
 
 1. For Blender workers, use the corresponding portable Windows Blender ZIP. Verify its SHA-256, record the source and licence, and unpack under `packages`.
-2. Set `ARTPIPE_BLENDER` to the full path to `blender.exe`. Follow the worker's Windows package requirements before installing its dependencies.
+2. Set `ARTPIPE_BLENDER` to the full path to `blender.exe`. Follow the worker’s Windows package requirements before installing its dependencies.

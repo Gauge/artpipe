@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/regress.py, tools/dev/regress_metrics.py, eval/artpipe/regress/]
-verified: 4f35f1ff4
+verified: 783f00803
 ---
 # Render regression
 Read when: running or reviewing a render comparison.

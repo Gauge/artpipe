@@ -1,7 +1,7 @@
 ---
 audience: caller
 covers: [tools/artpipe/asset25d.py]
-verified: 4f35f1ff4
+verified: eac92cad8
 ---
 # The 2.5D record
 Read when: reading or writing 25d.json
@@ -25,7 +25,7 @@ package files and PNG dimensions using only the standard library.
 - `directions[]` gives unique IDs and unit vectors from object to camera. `clips[]` groups by unique (name, direction ID
   or null) and declares loop and ordered `keys` with frame index and positive integer `duration_ms`.
   Keys can carry events and root motion deltas [x,y,z,yaw] in metres and radians. Mirroring reflects pivot and normal X.
-- Keep scene cameras, layer order, impostor spheres, sockets and engine resources in linked `attachments` by role.
+- Keep scene cameras, layer order, impostor spheres and engine resources in linked `attachments` by role. Store sockets in the top-level `sockets` object with one sample per frame.
   Diorama layers can be pages. Impostor cells are frames. Rigged or animated GLBs remain self-contained sources.
 - `provenance` records kind, seed, code digest, input digests and the transitive model license chain.
   Snapshot each component's ID, SHA-256, source, license and commercial-use status including encoders, adapters and bases.

@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/upscale.py, tools/artpipe/visual.py, tools/artpipe/refine.py, eval/artpipe/blocks/upscale/, eval/artpipe/test_upscale_block.py, workflows/artpipe/models/upscale.json, workflows/artpipe/models/hfa2k-plksr.json, workflows/artpipe/models/animesharp-rcan.json]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: upscale
 Read when: changing the upscale step, its engine choice or its bench

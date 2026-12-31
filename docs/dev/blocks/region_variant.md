@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/region_variant.py, tools/artpipe/capabilities/region_variant/, eval/artpipe/blocks/regionvariant/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: region_variant (registered variants of one region)
 Read when: changing region variants, their registration, part cutting, checks or bench

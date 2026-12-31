@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/light_split.py, tools/artpipe/light_models.py, tools/artpipe/flatlit.py, eval/artpipe/blocks/lightsplit/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: light_split (albedo, shading, highlight, normals and light per layer; flat-lit export)
 Read when: changing the light split, its model engines, the `artpipe.flatlit/1` export or its bench

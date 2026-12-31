@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/segment.py, eval/artpipe/blocks/segment/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: segment
 Read when: changing the segment block or its bench

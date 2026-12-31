@@ -1,7 +1,7 @@
 ---
 audience: caller
 covers: [tools/artpipe/atlaspack.py]
-verified: 4f35f1ff4
+verified: eac92cad8
 ---
 # atlaspack: trimmed atlases with pages
 Read when: packing trimmed sprites or interface parts tightly

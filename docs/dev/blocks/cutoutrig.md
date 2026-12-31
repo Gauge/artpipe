@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/capabilities/cutoutrig/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: cutoutrig (a flat figure stands and walks)
 Read when: changing how a figure cut by partsplit is posed, how its joints are closed, or what counts as a walk

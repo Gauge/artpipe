@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/layer_check.py, tools/artpipe/layer_move.py, tools/artpipe/layer_motion.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: layer_check and layer_move (checks and move test of a split picture)
 Read when: changing what a layer set is checked for, the move sheets, or the known scenes

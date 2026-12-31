@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/art_config.py, tools/artpipe/user_extensions.py, tools/artpipe/model_records.py, tools/artpipe/main.py]
-verified: 4f35f1ff4
+verified: 5cb620e86
 ---
 # Configuration and extensions
 Read when: changing settings, endpoints or local extension contracts.
@@ -13,6 +13,8 @@ Status: implemented. Use `./art config --offline --full` to see effective settin
 `user_extensions.py` validates registered graphs, adapters and checks. The [extension guide](../../artpipe/EXTENSIONS.md) describes their contracts. `model_records.py` reads pinned model and component records and maintains the generated indexes. `./art check` reports index drift.
 
 ## Configuration boundaries
+
+A canary is a small verification job that checks a ComfyUI installation before acceptance.
 
 | Protection | Rule |
 |---|---|

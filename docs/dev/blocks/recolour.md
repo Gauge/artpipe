@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/recolour.py, tools/artpipe/capabilities/recolour/, eval/artpipe/blocks/recolour/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: recolour
 Read when: changing the recolour block or its bench

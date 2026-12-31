@@ -1,81 +1,48 @@
 ---
 audience: caller
-covers: [tools/artpipe/checks/, tools/artpipe/inspect*.py, tools/artpipe/fastdiag*.py, tools/artpipe/glbcheck.py, tools/artpipe/wavcheck.py, tools/artpipe/qacheck.py, tools/artpipe/refcheck.py, tools/artpipe/dircheck.py, tools/artpipe/animqa*.py]
-verified: 4f35f1ff4
+covers: [tools/artpipe/checks/, tools/artpipe/inspect*.py, tools/artpipe/fastdiag*.py, tools/artpipe/glbcheck.py, tools/artpipe/wavcheck.py, tools/artpipe/qacheck.py, tools/artpipe/refcheck.py, tools/artpipe/dircheck.py, tools/artpipe/animqa*.py, tools/artpipe/health*.py]
+verified: 7752c897f
 ---
 # Checks
-Read when: reading a QA check result or choosing a check
+Read when: reading a quality check result, choosing a check or setting media health limits
 
-## How checks report
+## Step checks
 
-Step checks write JSON reports in output folders and return paths. Checks preserve the input files. Some options run local models and write additional outputs. `glbcheck` and `wavcheck` have `ok` and `warnings`; `glbcheck` warnings are informational, while `wavcheck` warnings make `ok` false. `qacheck` measures takes and returns `ranking` (no `ok` field); takes carry `hard_failures` that exclude them from `ranking`. `dircheck` reports `hard_failures` across directions and sets `ok` false when any exist.
+Step checks write JSON reports in output folders and leave input files unchanged; some options run local models and write diagnostic files.
 
-## glbcheck
-
-[GLB checks](kinds/glbcheck.md) measure container integrity, geometry and action readiness. Invalid structure can stop the step before the report.
-
-## wavcheck
-
-[WAV checks](kinds/wavcheck.md) measure levels, clipping, loop continuity and beat alignment. Read `warnings` before accepting a file.
-
-## qacheck
-
-[Take comparison](kinds/qacheck.md) ranks comparable images, frame sequences, audio or GLB files against your metric limits. The ranking excludes hard failures. Inspect eligible takes before choosing.
+- **[glbcheck](kinds/glbcheck.md):** container integrity, geometry and action readiness. Invalid structure stops before the report; `warnings` are informational (`ok` stays true).
+- **[wavcheck](kinds/wavcheck.md):** levels, clipping, loop continuity and beat alignment. Any entry in `warnings` sets `ok` to false.
+- **[qacheck](kinds/qacheck.md):** ranks comparable images, frame sequences, audio or binary glTF (GLB) files against metric limits (`ranking`, no `ok` field); `hard_failures` exclude a take from `ranking`.
+- **[animqa](kinds/animqa.md):** timing and registration checks on sprite frames; inspect diagnostic sheets and playback at target speed.
+- **[dircheck](kinds/dircheck.md):** shape, palette, timing and pivot agreement across views; any entry in `hard_failures` sets `ok` to false. With an element inventory, it runs [refcheck](#refcheck).
 
 ## refcheck
 
-`refcheck` measures a multi-view character reference set element by element. Measurements use no AI/human judgement; loading an inventory without masks can generate them via default `sam3` (`masks=inventory` uses existing masks). Run it through `dircheck` with an inventory as `input`.
+Run `refcheck` through `dircheck` with an element inventory as `input`. Measurements use no artificial intelligence or human judgement; missing masks are generated via default `sam3` unless `masks=inventory` selects existing masks. It checks framing, row alignment, front/back mirror symmetry, silhouette hull reprojection, left/right pair symmetry, 3-colour Lab palette against the medoid view, connected-part counts and surface faults (specks, background spread, halo, banding, blur ratio, paste seams).
 
-**What it catches:**
-- Framing: edge crop; crown and sole rows against median of other views
-- Rows: element/landmark top and bottom; exposed references, occluded ends checked directionally
-- Mirror: back view against the flipped front view (common rotation axis), whole figure and per element
-- Hull: per-row silhouette carving, reprojected; missing or extra figure and element labels
-- Pairs: left against mirrored right: area, length, width profile, palette
-- Palette: 3-colour Lab palette per element against the medoid view (CIEDE2000, kL=2)
-- Counts: connected parts against the inventory, or against the other views
-- Faults: specks, background spread, halo, banding, blur ratio, straight paste seams
-
-**How to read it:**
-Findings give view, element, metric, value, limit and `ok`; failing masked findings include `highlight` in `report.json`, and sheet/cell entries live in `failing.json`. Limits come from the spread measured on consistent sets and are never raised to make a set pass. See [reference checks](REFCHECK.md) for the full check table and limits.
-
-## animqa
-
-[Animation checks](kinds/animqa.md) flag timing and registration problems in sprite frames. Use the diagnostic sheets to find suspect frames and watch the animation at its intended speed.
-
-## dircheck
-
-[Direction checks](kinds/dircheck.md) measure how shape, palette, timing and pivots agree between views. With an element inventory, it can also run [reference checks](#refcheck).
+Findings report view, element, metric, value, limit and `ok`; failing masked findings include `highlight` in `report.json` and sheet entries in `failing.json`. Limits come from consistent-set spread and are never raised to make a set pass. See [REFCHECK.md](REFCHECK.md) for the full table and limits.
 
 ## inspect
 
-`./art inspect` answers measured questions about images and ranks two or more of them, returning measurements and verdicts and never images.
+`./art inspect IMAGE...` returns measured verdicts and ranks two or more images without returning images: `pass`, `verdict`, `score`, `fails`, plus `pick` and `ranking` for batches (`--short` trims output). Use `--checks` (`fast`, `all` or named checks; automatic when omitted), `--ref`, `--brief` and `--crop`:
 
-```
+```sh
 ./art inspect turn_01.png turn_02.png --checks seams,palette --ref approved.png --brief brief/ --crop head --short
 ```
 
-Each image comes back with `pass`, `verdict`, `score`, `fails` and its check measurements, and two or more images add `pick` and a `ranking`; `--short` keeps only verdicts, failures, reasons and ranks. `--checks` names the checks to run (`fast` and `all` also work, omitting it selects automatically), `--ref` compares against another image, `--brief` against a character brief, and `--crop` narrows to a box or a named region such as `head`.
+`--diag` runs offline processor checks to rule out broken images without judging quality or passing/failing them. Run without `--style` by default (a declared style uses narrower ranges). Opt-in groups (`text`, `hands`, `body`, `prompt`, `quality`, `safety`) run only when named and produce no range findings; `--diag text` reads text when PaddleOCR (`PP-OCRv4`) weights are staged. `findings` lists exact facts (`kind: "fact"`) then out-of-range metrics (`kind: "outside_range"`) with `range_of`, `clean_outside` and `associated` settings (from `--settings` or embedded PNG metadata); multi-image calls add `batch` near-duplicate metrics. Run `./art describe inspect` for all checks, fields, cost and reliability:
 
-### Fast diagnostics
-
-`--diag` rapidly rules out functionally broken images on CPU, offline; it does not judge quality. Run it without `--style` by default; a declared style's narrower rows flag many more normal images. `--diag text` reports glyph-like lines, corner marks and overlays, and reads text when PP-OCRv4 weights are staged ([recognition cutoff](https://www.paddleocr.ai/main/en/version2.x/ppocr/blog/inference_args.html)).
-
-```
+```sh
 ./art inspect render.png --diag
-./art inspect render.png --diag --style pixel_art
-./art inspect a.png b.png c.png --diag noise,guidance --settings '{"cfg": 12, "steps": 6}'
 ./art inspect edited.png --diag --init source.png --settings '{"denoise": 0.45}'
 ```
 
-Each image gets `groups` (file, catastrophic, noise, guidance, resolution, tone, sharpness, framing, matte, style, sheet; `input` with `--init`). Opt-in groups (`text`, `hands`, `body`, `prompt`, `quality`, `safety`) run only when named, and their ranges never produce findings. Each metric comes with:
-- `value`
-- `range`: the normal range of all reference images. A high-confidence pixel-art detection selects its coarse row; a declared `--style` selects that style's row.
-- `range_of`: the row and sample count used for this metric
-- `outside`: `low`, `high` or null
-- `clean_outside`: fraction of held-out clean images outside that metric’s row
-- `associated`: the settings known to move this metric, with their declared values
+## Media health
 
-`findings` lists exact facts first (`kind: "fact"`: a truncated file, a black or magenta frame, JPEG pixel art, an aspect beyond the training buckets), then the metrics outside their range (`kind: "outside_range"`), furthest first. Each result's `clean_outside` is the held-out clean rate of any range finding. Without `--settings`, settings embedded in the PNG are read. Two or more images add a `batch` block with near-duplicate pairs. Nothing here passes or fails an image.
+Every step records `result.health` (batch members: `batch[].health`) with `media`, `metrics` and `elapsed_ms` (measured after structural decoding); `./art status RUN --full` includes `unavailable` reasons. Health records stay in the run and do not alter outputs.
 
-See `./art describe inspect` for every check with its output fields, cost and reliability, and the diagnostic groups.
+Run `./art describe KIND --full` for per-media metric names (`image`, `animation`, `audio`, `video`, `mesh`, `text`, `other`). Optional scans (`integrated_lufs`, `true_peak_dbtp`, video frame scans, animation clip and palette scans) run only when named in `health.measure` or `health.limits`.
+
+Measurement caveats: `uv_coverage` checks `TEXCOORD_0` attribute availability and cannot assess UV packing (unchecked mesh topology stays `null`); `flicker` (mean absolute luma second difference / 510) is raised by fast motion and cuts; `language` uses transcript evidence or a function-word and script heuristic, which can be ambiguous or misidentified on short, mixed or unsupported text; `integrated_lufs` and `true_peak_dbtp` can be `null` on silence or clips under 400 ms; single animation frames have no seam or jitter.
+
+Only `health.limits` gate a step: set inclusive `min`/`max`, or `eq` alone (required for `language` and `texture_sizes`), for example `"health":{"limits":{"open_edges":{"max":0},"triangles":{"min":1}}}`. A limit also requests its metric; missing or inapplicable values fail the active limit. Structural, renderer and plugin checks still apply.

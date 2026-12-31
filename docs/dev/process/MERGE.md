@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/nvme-sync, tools/dev/testrun.py, tools/dev/docs_tool.py, tools/artpipe/main.py]
-verified: 4f35f1ff4
+verified: 389757eb7
 ---
 # Merge
 Read when: submitting or integrating a change.

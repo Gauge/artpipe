@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/cutout.py, tools/artpipe/cutout_models.py, tools/artpipe/pixelmatte.py, eval/artpipe/blocks/cutout/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: cutout
 Read when: changing the cutout block or its bench

@@ -4,7 +4,7 @@ covers: [tools/artpipe/uisound.py]
 verified: 4f35f1ff4
 ---
 # uisound: interface sounds
-Read when: making clicks and chimes for a game interface
+Read when: making clicks and chimes for an interface
 
 Fields and defaults: `./art describe uisound`.
 

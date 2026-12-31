@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/]
-verified: 4f35f1ff4
+verified: 5cb620e86
 ---
 # Developer tools
 Read when: changing developer commands, validation, the corpus, review or staged tools.

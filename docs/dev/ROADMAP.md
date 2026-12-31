@@ -1,9 +1,9 @@
 ---
 audience: dev
 covers: [tools/artpipe/layer_*.py, tools/artpipe/vision_findings.py, tools/artpipe/broker.py, tools/artpipe/capabilities/]
-verified: 4f35f1ff4
+verified: 389757eb7
 ---
-# After Artpipe 1.0
+# Open work
 Read when: choosing release follow-up work.
 
 | ID | Rank | Work |
@@ -24,8 +24,8 @@ Read when: choosing release follow-up work.
 
 ## Closed
 
-See the [1.0 release guide](../artpipe/RELEASE-1.0.md) for shipped work.
+See [capabilities and limits](../artpipe/RELEASE-1.0.md) for the current workflow scope.
 
 ## Parked
 
-See [Removed commands and migration](../artpipe/REMOVALS.md).
+See [project scope](../artpipe/DECISIONS.md#scope-and-priorities) for work kept in the project that uses the assets.

@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/part_find.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: part_find (second signs for body parts)
 Read when: choosing a finder for body parts, or changing the people models or the second hand model

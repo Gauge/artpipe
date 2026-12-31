@@ -1,6 +1,6 @@
 # ComfyUI changes
 
-Applied through ./art comfy. Newest last.
+This operational record is appended by `./art comfy` when it applies an update, restores a snapshot, or records installed licences. A canary is a validation render that checks an environment change. For current pins and drift, use `./art comfy verify`.
 
 | Date (UTC) | Change | Licence | Decision | Canary | Snapshot |
 | --- | --- | --- | --- | --- | --- |

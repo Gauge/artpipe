@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/line_split.py, tools/artpipe/capabilities/line_split/, eval/artpipe/blocks/linesplit/, eval/artpipe/test_line_split.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: line_split
 Read when: changing the line-art split, its line search or its bench

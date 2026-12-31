@@ -1,34 +1,26 @@
 ---
 audience: caller
 covers: [tools/artpipe/rigging.py, tools/artpipe/rig_scene.py]
-verified: 4f35f1ff4
+verified: 573d3c586
 ---
-# rig: bones in a 3D model
-Read when: binding a static character or prop to a skeleton
+# rig: bind a model to joints
+Read when: binding a static character or adding shapes to a rest skin
 
-Fields and defaults: `./art describe rig`.
-
-Use a static, self-contained GLB without a skin or clips from `mesh`, `meshprep` or another tool.
+Supply a self-contained binary glTF file (`.glb`) without skins, animation or morph targets for binding. Check `./art describe rig --full` for fields. `rigged.glb` or its step reference feeds [retarget](retarget.md).
 
 ```sh
-./art make rig '{"input":"input/body.glb","seed":17,"skinning":"heat","max_influences":4,"proxy_resolution":96,"max_fallback_fraction":0.05}'
+./art make rig '{"input":"input/body.glb","seed":17,"skinning":"heat","max_fallback_fraction":0.05}'
 ```
 
-Pass the returned `rigged.glb` or `@step` to [retarget](retarget.md). UniRig predicts joints. Blender binds each mesh with heat weights. A mesh that heat covers only in part, such as hollow trousers, takes all its weights from the nearest face of a watertight voxel copy.
-Set `skinning` to `proxy` for all vertices. `proxy_resolution` counts voxels along the longest axis. Raise it to 128 when wide sleeves or skirts stick to what they touch. The inside of a wide sleeve can still tear a little without a warning when the arm swings back, so look at a walk from the front and the side. Heat and proxy binding report the fraction of vertices that needed distance weights. Set `max_fallback_fraction` to reject a result above your limit. The example chooses 5%. Selecting `distance` or `rigid` directly bypasses heat.
-For offline binding without weights, set `skeleton` to `humanoid` for a T-pose facing −Y in Blender (a warning names template bones that lie outside the figure), or supply ordered `template` landmarks as in `./art describe rig`.
-The step also bends every joint by 30 degrees. If more than 3% of the skin that a joint moves comes apart, it follows the wrong limb, and a warning names the joints and another `skinning` to try (`bend` in `skeleton.json`). Review method counts and fractions in `skeleton.json` under `binding`, then inspect `glbcheck.json`, bends, seams and foot contact at game size. For multipart meshes, `"skinning":"island"` binds each connected shell to the bone segment nearest its bounding-box centre. This keeps wide parts together and counts them under `rigid`. Seams sharing a two-sided edge are joined for this decision. Check adjacent shells such as badges and helmets. A single welded body would follow one bone.
+UniRig predicts joints and Blender binds the mesh. Heat binding can fall back on a voxel proxy for a partly covered mesh. Choose `skinning: "proxy"` to use a proxy for every vertex. `proxy_resolution` is measured along its longest axis. A higher resolution can help separate touching sleeves and skirts. Check `binding` and `bend` in `skeleton.json`. `max_fallback_fraction` can reject excessive distance fallback under heat or proxy binding. The bend check warns if more than 3% of a joint’s affected skin comes apart in a 30-degree bend. Review seams, feet and the front and side of a walk. A sleeve can tear even with no warning.
 
-Use `rigid_parts` such as `{"Badge":"chest","Brow.L":"head"}` to bind named pieces to one joint each. Split pieces that cross a moving joint first, with [meshparts](../../../tools/artpipe/capabilities/meshparts/README.md).
-
-Hair locks, hats, glasses and brows that are separate shells above the shoulders take no weight from the arms, so they stay put when the arms go down. `skeleton.json` counts them under `binding.free_of_arms`. Pieces that reach down to the shoulder joints or close around the neck, such as long hair, hoods, collars and scarves, keep their weights, as does everything on a figure without two arms. `island`, `rigid` and `rigid_parts` are not changed.
-
-Plates that span two joints bend with both. A binding that fails stops before `rigged.glb` is written and leaves `skeleton.json`.
+For separately moving shells, `skinning: "island"` binds each connected shell to one nearby bone. A welded body would follow one bone. For explicit attachments use `rigid_parts`, for example `{"Badge":"chest"}`. Split a panel that spans a moving joint first with [meshparts](../../../tools/artpipe/capabilities/meshparts/README.md). Separate pieces above both shoulders can lose arm weights to keep them still in an arms-down pose. Long hair or collars reaching the shoulders can retain arm weights. Check `binding.free_of_arms` and inspect the motion. If binding fails, read `skeleton.json` before trying another method.
 
 ## UniRig
 
-The [UniRig](https://github.com/VAST-AI-Research/UniRig) worker uses the 1.44 GB skeleton checkpoint. `"device":"cuda"` is the default. Without a card, without the CUDA installation or after an error there, the step stops and says why; name `"device":"cpu"` to use the processor. A seed draws the same random numbers on both. The model takes 5 to 20 s and 6.7 GB of card memory (measured on a 16 GiB card), whatever the size of the mesh. An idle ComfyUI is asked to free its memory first. On the processor it takes about 3 minutes with 8 threads, and about half an hour when the machine is busy. More than 8 threads hardly help, because copying memory is the limit. Neural skin prediction with Pointcept remains separate.
-Install the worker and checkpoint on Linux x86_64 with `./art setup rig`, or by stage: `./art setup --tools --stage unirig` for CPU, `./art setup --tools --stage unirig-cuda` for an NVIDIA card (3.9 GB download, 6.6 GB on disk), and `./art install rig` for the weights.
+Default prediction uses `device: "cuda"`. An unavailable or failed graphics worker stops the step. Select `device: "cpu"` explicitly for processor prediction. Use `./art setup rig`, or install the worker with `./art setup --tools --stage unirig` for the processor or `./art setup --tools --stage unirig-cuda` for a graphics processor (Linux x86-64, 6.6 GB on disk, about 6.7 GB of card memory). Install weights with `./art install rig`. Use doctor to check requirements.
+
+For binding without prediction weights, use `skeleton: "humanoid"` for a T-pose facing Blender’s −Y, or provide ordered `template` landmarks instead of `skeleton`. Review any out-of-body joints.
 
 ## Registered shapes
 
@@ -36,6 +28,6 @@ Install the worker and checkpoint on Linux x86_64 with `./art setup rig`, or by 
 {"goal":"rig","input":"input/neutral.glb","skeleton":"existing","morph_targets":[{"name":"Close","input":"input/closed.glb","pairs":[[18,27]]}]}
 ```
 
-Supply an unanimated neutral without targets. Choose `existing` for an already bound neutral, omitting binding options. This appends position deltas without re-exporting the original indices, skin weights or materials. For a static neutral use the usual binding options instead. Blender may then split or reorder vertices for export. Bring every expression or corrective as a static mesh in the same rest frame. Each GLB needs one binary buffer, dense float positions, triangles, one node per mesh and matching transforms, mesh order, primitive order, vertex order and indices. The tool checks topology. It cannot recognize a swapped landmark if the indices still match.
+Use `skeleton: "existing"` on a neutral with an existing rest skin and no clips or morphs. Supply `morph_targets` and omit binding options. This appends position deltas without changing existing indices, weights or materials. A static neutral can receive normal binding as well, and Blender can reorder or split vertices on export.
 
-Each target starts at zero. Optional `pairs` use zero-based input vertex indices concatenated in mesh and primitive order. Use opposing lip points to check closure. `skeleton.json` reports pair distances, largest displacement, maximum float reconstruction error over registered vertices and intersecting triangle pairs at neutral and full weight. Intersection counts exclude shared corners and may include intentional overlaps between parts. These are rest-shape measurements. Inspect combinations, shading and extreme joint poses separately. To carry body motion onto a different surface, use `"transfer_morphs":["Close"]` on `charfit` with the appropriate body node.
+Target files must be static and registered to the neutral in the same rest frame. Use one binary buffer, dense float positions, triangle primitives, one node per mesh, matching transforms and matching mesh, primitive, vertex and index order. Matching indices cannot detect swapped landmarks. Each target starts at zero. Optional `pairs` use zero-based input indices concatenated by mesh and primitive. Check pair distances, displacement, reconstruction error and intersection counts in `skeleton.json`. Inspect mixed expressions, shading and extreme joint poses separately. For fitting a separate surface, see `./art describe charfit --full` for `transfer_morphs`.

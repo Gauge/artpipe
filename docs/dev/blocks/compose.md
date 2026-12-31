@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/compose.py, tools/artpipe/raster_layers.py, tools/artpipe/capabilities/compose/, eval/artpipe/blocks/compose/, eval/artpipe/test_compose.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: compose
 Read when: changing the compose block or its bench

@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/nvme-art, tools/dev/nvme-stage, tools/dev/nvme-sync, tools/dev/runtime_view.py]
-verified: 33f852f9c
+verified: 389757eb7
 ---
 # Staged development
 Read when: optionally using a local staged copy of the tools or models on a separate fast drive.

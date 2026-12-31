@@ -1,20 +1,17 @@
 ---
 audience: caller
 covers: [tools/artpipe/impostor*.py]
-verified: 4f35f1ff4
+verified: 573d3c586
 ---
 # impostor: a flat stand-in for a distant model
-Read when: baking a 3D model to view-dependent billboards
+Read when: baking a model to view-dependent billboards
 
-Fields and defaults: `./art describe impostor`.
+Supply a self-contained binary glTF file (`.glb`) with embedded buffers and textures. Blender samples the first pose. Use `./art describe impostor --full` for fields.
 
-Run `./art run workflows/artpipe/impostor.json` to make a procedural GLB and bake all five maps with CPU Cycles.
-For a self-contained asset, use `./art make impostor '{"input":"input/prop.glb","mode":"full","grid":8,"size":128}'`.
-Use `"mode":"hemi"` (default) above the horizon, `"full"` for underside views, or `"cylindrical"` for one wrapping strip around +Y.
-The octahedral layout has `grid` rows and columns. A strip has `grid` columns. Frame 1 of the GLB is sampled.
-Each `size`-pixel square includes `padding` on every edge. Increase `samples` for thin details.
-`passes` defaults to `["albedo","normal","depth"]`. Add `"orm"` for source occlusion (white if absent), roughness and metallic, or `"emissive"` for emission clipped to SDR.
-Use `@lod/albedo.png` after a step named `lod`. All PNGs use straight coverage alpha. Load albedo and emissive as sRGB and other maps as linear data.
-Decode view normals as `normalize(2 * RGB - 1)` with +Y up and +Z toward the camera. Depth R spans the sphere diameter from near (0) to far (1).
-`impostor.json` records top-left cells, view directions, a bounding sphere and a bottom-center pivot in glTF coordinates.
-Place a unit XY quad at the sphere center and scale uniformly by twice the radius. For pivot-relative placement subtract `pivot` from the center. Use linear filtering without mipmaps and check silhouettes, pole transitions and alpha cutoff at the intended LOD distance.
+```sh
+./art make impostor '{"input":"input/prop.glb","mode":"full","grid":8,"size":128}'
+```
+
+Use `hemi` above the horizon, `full` for underside views, or `cylindrical` for one strip around +Y. Octahedral bakes have `grid` rows and columns. Each tile reserves `padding`. The colour, normal and depth maps share one layout. Add `orm` for occlusion/roughness/metallic and `emissive` for emission. Interpret colour and emission as standard colour, other maps as linear data and alpha as straight coverage.
+
+Decode normals with `normalize(2 * RGB - 1)`, +Y up and +Z toward the view. Depth’s red channel runs from zero near to one far across the sphere diameter. Read view directions, tile locations, radius, centre and pivot in `impostor.json`. Put a square billboard at the centre and scale it to twice the radius. Subtract the pivot for pivot-relative placement. Use linear filtering without mipmaps and inspect the silhouette, poles and alpha cutoff at the switch distance.

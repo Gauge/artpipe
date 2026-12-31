@@ -1,44 +1,25 @@
 ---
 audience: caller
-covers: [tools/artpipe/broker*.py]
-verified: 4f35f1ff4
+covers: [tools/artpipe/broker*.py, tools/artpipe/job_queue.py, tools/artpipe/callers.py, tools/artpipe/segment.py, tools/artpipe/detached_run.py]
+verified: 7752c897f
 ---
-# GPU and saved-job queues
-Read when: a job is waiting or you want to run saved jobs in order
+# Graphics processor and saved-job queues
+Read when: your job is waiting or you want to run saved jobs in order
 
-## GPU tickets
+## Graphics processor tickets
 
-Worktrees that share a runtime home share the same GPU broker. Each ComfyUI
-prompt and direct GPU operation gets a ticket. Each GPU has its own queue.
-CPU steps bypass GPU admission.
+Worktrees sharing a runtime share the broker. Each graphics processor has its own queue. ComfyUI and direct card work use tickets. A capacity retry can reuse a ticket. Work requiring no card bypasses admission.
 
-- `./art queue` or `./art queue list` shows unfinished tickets. Add `--all` for terminal tickets.
-- `./art queue status ID` reads the ticket ID from your progress event or run graph record.
-  A ComfyUI prompt ID identifies the prompt separately.
-- `./art run JOB --priority 2` sets the priority. Two is the caller default.
-  Ready tickets go by priority and then submission time, with long waits gaining precedence.
-- `./art queue cancel ID` requests cancellation of the named ticket or prompt.
-  Check `cancelled` to see whether cancellation was confirmed.
-- `./art cancel RUN` cancels an individual Artpipe run. Never clear another job.
+- `./art queue list` lists tickets. `./art queue status ID` takes the ticket ID from progress or the run graph. `./art queue cancel ID` also takes the ticket ID, separate from the ComfyUI prompt ID. Check `cancelled` for confirmation.
+- `./art run JOB --priority 2` sets caller priority. Handoffs and places held between steps can change the order. Ordinary ready tickets are ranked by priority and submission time, with tickets aged at least 180 seconds ranked first by arrival.
+- `./art run JOB --share-gpu` is an opt-in for supported CUDA cutout and SAM 3 on POSIX systems outside benchmark groups. Sharing requires a ready first ticket, room on the card and in system memory, and a live peer on the same card when sharing with another job.
 
-Read `reason`, the resource estimate and the reported free memory. A ticket
-short of memory can wait while others run. An idle managed server can unload
-weights to free memory. See [who holds the card](CARD-HOLDER.md) and
-[how times are estimated](TIMES.md#local-step-measurements).
+## Who holds the card
 
-If a run was interrupted, use `./art status RUN` and follow `next` or `collect`.
-For details on waiting prompts and finished outputs, see [Runs](RUNS.md#status-and-recover).
+Read `reason`, `holder` and `warning` in run or ticket status. Check the estimated requirements and free memory. A shortfall can leave one job waiting while another runs. `gpu_idle_seconds` reports sampled low use. `overdue` combines idleness with longer-than-usual runtime. Loading and offload can look idle. Ask the caller before intervening. Never clear another job.
 
-`./art run JOB --share-gpu` lets supported CUDA cutout and SAM 3 workers share
-a single NVIDIA card on POSIX when both jobs opt in and the broker has comparable
-measurements. The broker checks that both reservations fit. Other work takes an
-exclusive lease.
+A stalled segmentation worker can time out between pictures. The broker can end an eligible worker on Linux after a confirmed caller exit. A detached run can outlive its launcher. A ComfyUI prompt can outlive its client. Read run status and follow `next` or `collect`. See [recovery](RUNS.md#status-and-recover) and [resource estimates](TIMES.md).
 
 ## Saved jobs
 
-`./art queue add JOB` snapshots a validated job. `./art queue run` works through
-saved jobs in the foreground. See `./art describe catalog` for options.
-`./art queue status NUMBER` reads a saved job and its attempts.
-`./art queue retry NUMBER` makes a failed saved job eligible for another attempt.
-Run `./art queue run` to process it. A saved-job number is local to its checkout
-and card. Check the card selector if two cards have the same number.
+`./art queue add JOB` snapshots an existing job file. Pass the path returned by plan or a checkout-local file. `./art queue run` processes saved jobs in the foreground. `./art queue status NUMBER` shows attempts. `./art queue retry NUMBER` requires a failed job with at most three attempts recorded. Run the queue again to process it. Saved numbers are local to the checkout and card. Check the selector if cards have the same number. See `./art describe catalog` for selectors.

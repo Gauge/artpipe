@@ -1,50 +1,34 @@
 ---
 audience: caller
 covers: [tools/artpipe/visual.py, tools/artpipe/depth_map.py]
-verified: 4f35f1ff4
+verified: 7752c897f
 ---
 # depth: how far away each pixel is
 Read when: making a depth map from a picture
 
-Fields and defaults: `./art describe depth`.
+Fields and defaults: `./art describe depth`. The map stores relative depth with white for near pixels. An outline can look clean while interior relief is wrong, so inspect the shading.
 
-An outline may look right while the relief inside it is wrong. The map gives relative depth, with white for near pixels. Put a picture at `input/view.png` or use your own path in the project.
+## Choosing an engine
 
-## Which model
+- `da2_small` (default): inverse distance without ComfyUI on a graphics card or processor; requires a mask to clip the sky.
+- `engine: da3` (Depth Anything 3 Base): plain distance; inspect heads, thin parts and clear or reflective surfaces.
+- `variant: depth-mono` (Depth Anything 3 Mono): estimates its own sky mask; inspect near edges for halos and distant foliage for smearing.
 
-- The default, `da2_small`, estimates inverse distance without ComfyUI. It can use a GPU or CPU. It needs a mask to clip the sky.
-- `engine: da3`, DA3 Base, can use plain distance. Inspect heads, thin parts and clear or reflective surfaces.
-- `variant: depth-mono`, DA3 Mono, estimates its own sky mask. Inspect nearby outlines for halos and distant foliage for smearing.
-
-A step without `engine` takes DA3 when it asks for something only DA3 has: `model`, `variant`, `resolution`, `offload`,
-`weight_dtype`, `"distance":"plain"`, or `sky_clip` without a mask. So does the map of a `diorama` with `mode` `relief`.
-The plan says so under `picked`.
+Omitting `engine` switches automatically to `da3` (reported in `picked`) when the step sets any `da3`-only field (`model`, `variant`, `resolution`, `offload`, `weight_dtype`), `"distance":"plain"`, `sky_clip` without a `mask`, or feeds a `diorama` with `mode: relief`.
 
 ```json
 {"goal":"depth","input":"input/view.png","variant":"depth-mono","sky_clip":true}
 ```
 
-`sky_clip` sends the sky that Mono finds behind everything else. Leave it out for drawings with flat colours or white paper: there it finds only patches of sky. Use a mask for those.
+`sky_clip` pushes detected sky to black (far). Omit it on flat-colour drawings or white paper where Mono finds only patches of sky; supply a mask instead.
 
-## A finer map
+## Precision, spacing and horizon
 
-- `"bits":16` writes 65536 levels instead of 256. Smooth surfaces lose their terraces. Every Artpipe step that takes a depth map reads both.
-- `"distance":"inverse"` spreads the levels over what is near and flattens what is far. That is what V2 Small makes. `plain`, the DA3 default, spreads them evenly over the whole distance.
+- `"bits":16` writes 65,536 levels instead of 256 to remove banding on smooth surfaces; all Artpipe depth consumers read both.
+- `"distance":"inverse"` (`da2_small` supports `inverse` only; `da3` supports both `plain` and `inverse`) gives more precision near the camera; `plain` (`da3` default) spreads levels evenly.
 
-The PNG text field `artpipe_depth` of such a map records engine, distance and bits. A map without it holds plain distance in 8 bits.
+Generated maps record engine, distance and bit depth in the PNG text tag `artpipe_depth`; only 8-bit plain maps from `da3` have no tag. With `da3` and `bits: 16` or `distance: inverse`, the step also keeps `pass-01.exr` (OpenEXR) with raw float distances (larger is farther); `da2_small` writes no OpenEXR file.
 
-With DA3 and 16 bits or `inverse`, the step also keeps `pass-01.exr`, the model's own plain distances: there a larger number is farther. V2 Small writes no EXR.
-
-## Which map for which step
-
-- `relight`: leave `depth` out. It makes its own fine map with V2 Small.
-- `diorama` with `mode` `relief` turns the map straight into distance: use `plain`.
-- `diorama` with cards only needs the order. Without `depth` it makes its own with DA3.
-
-## A known horizon
-
-For a known horizon, add `"depth":{"sky_clip":true,"mask":"input/sky.png"}` to a backdrop brief.
-Use a matching grayscale mask with white sky, black land and gray for partial coverage.
-White pushes sky to black (far) in the depth map. Check the horizon against the distant terrain.
-DA3 Base needs the mask. Mono works with or without one, V2 Small takes only a mask.
-Clipping defaults to off. In a standalone `depth` step put these options next to `input`.
+- `relight`: omit `depth`; it computes its own `da2_small` map.
+- `diorama`: `mode: relief` needs `plain` distance; card mode only needs ordering and generates its own `da3` map if omitted.
+- Known horizon: add `"depth":{"sky_clip":true,"mask":"input/sky.png"}` on a `backdrop` brief (or set `sky_clip` and `mask` directly on a `depth` step) using a matching grayscale mask (white sky, black land, grey partial). `da3` Base and `da2_small` require the mask; Mono works with or without one.

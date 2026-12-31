@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/textblock.py, tools/artpipe/capabilities/textblock/, eval/artpipe/blocks/textblock/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: textblock
 Read when: changing the textblock block (find and remove text) or its bench

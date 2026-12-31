@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/gallery.py, tools/dev/feed.py, tools/dev/review_server.py, tools/dev/quality.py]
-verified: 4f35f1ff4
+verified: 783f00803
 ---
 # Review gallery
 Read when: running the local gallery or checking its inputs.

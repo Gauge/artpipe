@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/vectorise.py, tools/artpipe/planar.py, eval/artpipe/blocks/vectorise/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: vectorise
 Read when: changing the vectorise block or its bench

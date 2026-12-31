@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/keypoints.py, tools/artpipe/capabilities/keypoints/, eval/artpipe/blocks/keypoints/, eval/artpipe/test_keypoints.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: keypoints
 Read when: changing named points, their confidence, layer pivots or the keypoints bench

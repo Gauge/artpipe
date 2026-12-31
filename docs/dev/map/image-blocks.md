@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/transform.py, tools/artpipe/transform_grid.py, tools/artpipe/recolour.py, tools/artpipe/cutout.py, tools/artpipe/cutout_models.py, tools/artpipe/named_cut.py, tools/artpipe/compose.py, tools/artpipe/segment.py, tools/artpipe/vectorise.py, tools/artpipe/planar.py, tools/artpipe/soft_matte.py, tools/artpipe/regions.py, tools/artpipe/raster_layers.py, tools/artpipe/indexed.py, tools/artpipe/grain.py, tools/artpipe/element_crop.py, tools/artpipe/repaint.py, tools/artpipe/element_masks.py, tools/artpipe/element_transform.py, tools/artpipe/worker_run.py, tools/artpipe/leased_run.py, tools/artpipe/layerset.py, tools/artpipe/psd.py, tools/artpipe/layer_cleanup.py, tools/artpipe/layer_fill.py, tools/artpipe/layer_discover.py, tools/artpipe/layer_build.py, tools/artpipe/layer_depth.py, tools/artpipe/layer_matte.py, tools/artpipe/layer_shadow.py, tools/artpipe/layer_fill_model.py, tools/artpipe/layer_steps.py, tools/artpipe/layer_import.py, tools/artpipe/joint_under.py, tools/artpipe/textblock.py, tools/artpipe/cutout_*.py, tools/artpipe/draft_*.py, tools/artpipe/face_find.py, tools/artpipe/face_net.py, tools/artpipe/flat_pixel.py, tools/artpipe/layer_*.py, tools/artpipe/light_*.py, tools/artpipe/mask_distance.py, tools/artpipe/part_*.py, tools/artpipe/pixel_layers.py, tools/artpipe/pixel_lines.py, tools/artpipe/pixelmatte.py, tools/artpipe/region_variant.py, tools/artpipe/relight*.py, tools/artpipe/remove_shared.py, tools/artpipe/seam_cut.py, tools/artpipe/seam_option.py, tools/artpipe/line_split.py, tools/artpipe/uneven_grid.py]
-verified: 33f852f9c
+verified: 5cb620e86
 ---
 # Image building blocks
 Read when: changing masks, layered images, raster transforms or vector tracing.

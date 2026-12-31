@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/sprites.py, tools/artpipe/pixelize.py, tools/artpipe/atlaspack.py, tools/artpipe/autotile.py, tools/artpipe/autotile_edges.py, tools/artpipe/flipbook.py, tools/artpipe/normalmap.py, tools/artpipe/asset25d.py, tools/artpipe/shadowproxy.py, tools/artpipe/tile3d.py, tools/artpipe/vid2sheet.py, tools/artpipe/webformats.py, tools/artpipe/dirsprite*.py, tools/artpipe/litsprite*.py, tools/artpipe/impostor*.py, tools/artpipe/diorama*.py, tools/artpipe/voxstack*.py, tools/artpipe/depth_map.py, tools/artpipe/flatlit.py, tools/artpipe/ground_shade.py, tools/artpipe/photo_rim.py, tools/artpipe/tile_period.py, tools/artpipe/tile_redraw.py, tools/artpipe/turn3d*.py]
-verified: 4f35f1ff4
+verified: 5cb620e86
 ---
 # Sprites and 2.5D assets
 Read when: changing sprites, atlases, tiles, lighting maps or 2.5D export.

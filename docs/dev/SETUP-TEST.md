@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [setup.lock.json, tools/artpipe/setup_tools.py, tools/artpipe/setup_runtime.py, eval/artpipe/test_setup.py]
-verified: 4f35f1ff4
+verified: 389757eb7
 ---
 # Setup validation
 Read when: testing a change to installed tool requirements.

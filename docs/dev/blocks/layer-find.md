@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/layer_discover.py, tools/artpipe/layer_own.py, tools/artpipe/layer_parts.py, tools/artpipe/layer_again.py, tools/artpipe/layer_sets.py, tools/artpipe/layer_ground.py, tools/artpipe/layer_runs.py, tools/artpipe/capabilities/layerfind/, eval/artpipe/blocks/layerfind/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: find, own, order
 Read when: changing how the things in a picture are found, which pixel belongs to whom, or who is in front

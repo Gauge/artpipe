@@ -1,30 +1,20 @@
 ---
 audience: caller
 covers: [tools/artpipe/capabilities/textblock/, tools/artpipe/textblock*.py]
-verified: 4f35f1ff4
+verified: 7752c897f
 ---
 # Plan text recognition
 Read when: reading or removing text in an image
 
-Set `input` and use `mode: find` to get recognized text, boxes and letter masks.
-`./art route textblock` shows which scripts the engines support and fit.
+Supply `input` with `mode: find` to return recognized strings, boxes and tight letter masks. Run `./art route textblock` for script support and machine fit.
 
-- The default `ppocr_v5` reads Latin with accents, Chinese, Japanese, Korean, Cyrillic and Arabic on the CPU, also
-  two scripts on one sign. It leaves Greek, Hebrew, Thai and Indic letters unread and warns. Words made only of
-  capitals that look Latin (МОСКВА, ΝΟΤΑ) come back as Latin. Name `script` when you know it: a reader that cannot
-  read it is then refused.
-- `ppocr` reads only Latin without accents and Chinese. Other scripts can come back as Latin look-alikes.
-- Use `ppocr_v5` for turned or drawn Latin lettering. Check the number of words against the picture.
-- `florence2` can help on stylised Latin lettering. Other scripts can return wrong letters without a warning.
-- `qwen3_vl` reads only the regions the text finder marks. Inspect the marks before relying on it. Use doctor to check device fit.
+- `ppocr_v5` (default, CPU) reads Latin with accents, Chinese, Japanese, Korean, Cyrillic and Arabic, including two scripts on one sign, as well as rotated or drawn Latin lettering. It leaves Greek, Hebrew, Thai and Indic unread with a warning; all-caps look-alikes (МОСКВА, ΝΟΤΑ) read as Latin. Set `script` when known so an engine that cannot read it fails at plan time. Check word counts against the image.
+- `ppocr` (CPU) reads unaccented Latin and Chinese only; other scripts can return Latin look-alikes.
+- `florence2` helps on stylised or rotated Latin lettering, but invents wrong letters on other scripts without warning.
+- `qwen3_vl` reads only regions located by the text detector; inspect masks first and run `./art doctor` to check device fit.
 
-Check for leftover letters and visible fill. For an invented signature or scribble, use `mode: remove` with `mark_boxes: [[left, top, right, bottom]]` in
-pixels. It masks only the pen strokes in each box. `find` can miss such marks. Look at the lower edge yourself.
+`mode: remove` also writes a clean image and transparent text layer. Zero detected text is valid. Flat grounds fill deterministically on CPU; elsewhere `fill: lama` (default) continues lines and shapes, while `fill: cpu` is faster and often matches grass, gravel and fur more closely. Wide text over textured scenes can leave fragments or patches.
 
-`mode: remove` adds a clean image and transparent text layer. Flat grounds are filled exactly. Elsewhere `fill: lama`,
-the default, continues lines and shapes. On grass, gravel and fur the plain
-`fill: cpu` was closer, and it is several times quicker;
-wide text over textured backgrounds can leave artifacts. Zero detected text is a valid result.
+For signatures or scribbles missed by `find`, run `mode: remove` with `mark_boxes: [[left, top, right, bottom]]` in pixels to mask contrasting pen strokes inside each box; inspect edges yourself for leftover strokes or visible fill.
 
-[Full textblock contract](../../../tools/artpipe/capabilities/textblock/README.md)
-covers fill settings, output fields and bench results.
+See the [textblock contract](../../../tools/artpipe/capabilities/textblock/README.md) and `./art describe textblock --full` for fill options and outputs.

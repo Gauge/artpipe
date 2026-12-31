@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/repaint.py, tools/artpipe/element_crop.py, tools/artpipe/extend_layer.py, tools/artpipe/capabilities/repaint/, eval/artpipe/blocks/repaint/, eval/artpipe/blocks/extend/, tools/artpipe/extend_blend.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: repaint
 Read when: changing the repaint block (inpaint and extend), its crop helpers or its bench

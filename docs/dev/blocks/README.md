@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/, eval/artpipe/blocks/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block guides
 Read when: changing a block or its validation.

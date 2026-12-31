@@ -3,7 +3,7 @@ Read when: checking project decisions and design rules for Artpipe
 
 ## Scope and priorities
 
-- Build a local AI toolset for autonomous, end-to-end game asset production. Cover 2D, 3D, particles, SFX, voice and music. Keep agent instructions short. <!-- policy -->
+- Build local AI art generation and tooling workflows for any project. Cover pictures, layers, sprites, sound effects, voice, music, video and 3D, with use through a calling AI agent, by hand or in ComfyUI. Keep agent instructions short. <!-- policy -->
 - Research workflow options first. Build by usefulness and breadth. Get workflows working before tuning them. <!-- policy -->
 - Prioritize widely shared asset work such as icons, UI kits, font atlases, sound, music, voice, characters, props, backgrounds, textures and tiles, cutouts, sprite animation and atlases, effects sheets and meshes. The full suite includes 2.5D assets and animation plus baseline audio, SFX and music. General workflows take precedence under resource limits. Give 2.5D no extra weight. <!-- policy -->
 - Keep tools generic. Agents choose what fits. Examples illustrate possibilities. Avoid tiers, phases, workflow presets and built-in policies. Report costs and let agents choose, including slow RAM offload for models exceeding the configured device's VRAM. <!-- policy -->
@@ -13,9 +13,11 @@ Read when: checking project decisions and design rules for Artpipe
 - Keep outputs engine-agnostic. Generic, engine-neutral exports stay; Godot, Unity, Unreal and Tiled emitters, scripts and shaders are out of scope. Exclude in-engine tests from the default suite. <!-- policy -->
 - Scope is runnable generative workflows, their building blocks and checks, and single-machine support to discover, plan, install, run, check, recover, review and queue them. Multi-machine lanes and remote nodes, store and release packaging (`presskit`, `releaseaudit`, `provenance`), game writing (`writing`), video assembly (`assemble`) and `cutaway` are removed. Large-model graphs stay as ordinary workflows with measured memory needs. Developer tools (tests, benches, gallery, regressions, corpus, model sweep) live in `tools/dev/`, `eval/` and `docs/dev/`, outside the shipped `./art`. <!-- policy -->
 - Setup and install fetch weights as requested. `three_d=false` hides 3D, including character steps 4 to 6. <!-- policy -->
-- Linux is the primary platform. On Windows, guided setup installs the [picture screens](COMFY-APPS.md); see the [Windows guide](SETUP-WINDOWS.md) for the rest. <!-- policy -->
+- Linux is the primary platform. On Windows, guided setup installs the [ComfyUI workflow templates](COMFY-WORKFLOWS.md); see the [Windows guide](SETUP-WINDOWS.md) for the rest. <!-- policy -->
 
 ## Runtime and storage
+
+A canary is a small validation render that checks a proposed ComfyUI change against a saved reference.
 
 - Keep code, installs, models and caches under the project root. Use Git worktrees with shared heavy folders (`comfyui/`, `models/` and virtual environments) in the main checkout. Avoid per-worktree copies. <!-- policy -->
 - Optional staged development (`../dev/NVME-DEV.md`): keep canonical Git, originals, accepted work and feedback local, leave host filesystem mounts unchanged, and stage heavy development copies on a separate fast drive only when configured via environment variables. <!-- policy -->

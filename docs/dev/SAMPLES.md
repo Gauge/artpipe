@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/dev/samples*.py, eval/artpipe/samples/]
-verified: 33f852f9c
+verified: 783f00803
 ---
 # Sample reports
 Read when: building or reviewing a sample report.
@@ -18,4 +18,4 @@ Use `tools/dev/art-dev samples --help` and the selected subcommand's help. Run f
 
 For stock inputs, set `ARTPIPE_SAMPLE_STOCK` to the stock database or set `ARTPIPE_DEV_ROOT` to the staging directory containing it. For configured remote lanes, use `--on LANE` and set `ARTPIPE_SAMPLES_GENERAL_LANE` if a lane may accept every kind.
 
-An automated finding is evidence for review. Judge the requested result separately and record the mark on the sample. The [recipe contract](SAMPLE_RECIPES.md) and [3D input notes](SAMPLE_MODELS.md) describe inputs.
+An automated finding is evidence for review. Judge the requested result separately and record the mark on the sample. The [recipe and 3D input contract](SAMPLE_RECIPES.md) describes inputs.

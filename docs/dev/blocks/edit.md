@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/pixel_edits.py, tools/artpipe/visual.py, tools/artpipe/compose.py, tools/artpipe/repaint.py, tools/artpipe/edit_recipe.py, eval/artpipe/blocks/edit/, eval/artpipe/test_edit_block.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: edit
 Read when: changing the instruction-edit step (`edit` with `klein` or `qwenedit`), its size and alpha finish, or its bench

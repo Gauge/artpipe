@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [tools/artpipe/relight.py, tools/artpipe/relight_redraw.py, tools/artpipe/capabilities/relight/, eval/artpipe/blocks/relight/]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: relight (new lights on any picture, layer stack or flat-lit folder)
 Read when: changing the relight block, its light model or its bench

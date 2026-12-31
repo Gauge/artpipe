@@ -1,39 +1,38 @@
 ---
 audience: caller
 covers: [tools/artpipe/animqa*.py]
-verified: 4f35f1ff4
+verified: ffb0f4dad
 ---
 # animqa: does this animation play cleanly
-Read when: measuring foot slide, pops and loop jumps
+Read when: measuring foot slide, pops, timing and loop jumps in an animation.
 
-Run `./art run workflows/artpipe/animqa.json` for a CPU example. Use `./art describe animqa` for all options and thresholds.
-`./art make animqa '{"input":"input/frames","fps":12,"loop":true,"contact_masks":"input/contacts"}'` checks naturally ordered, equal-size PNGs.
-`./art make animqa '{"input":"input/walk.png","directions":4,"columns":8,"padding":2}'` checks four rows independently, excluding two gutter pixels per side.
-Use `@take/frames`, `@take/frames.json` or `@take/atlas.json` in a job. A raw PNG sheet requires `columns` (frames per direction). Supply one sheet of equal-size, unrotated, untrimmed frames or the original sequence before packing. Set `directions` to split consecutive equal-length clips.
-The step inherits loop playback (otherwise true). Set `loop:false` for one-shots. Each loop compares the wrap with its own interior median.
-`max_seam_delta` limits excess mean premultiplied RGBA change on visible pixels. `max_flow_jump_px` limits excess 90th-percentile DIS velocity change on either side of the wrap.
-Supply a matching PNG sheet or directory of planted contact masks (alpha or white on black). Keep continuous contacts in screen order. Empty masks mean airborne. Supplying `contact_masks` requires `check_contacts:true`; for effects without masks, use `check_contacts:false`.
-By default, without masks, horizontal flow in the lowest ground band estimates contact, catching body drag, opposite-foot scissor skating, and bidirectional sliding on the spot while letting a steady side-view walk stride pass. `max_slide_px` limits adjacent planted movement in screen pixels.
-By default a frame is compared with its neighbours and the clip's own motion. Setting `max_pivot_jitter_px`, `max_slide_px`, `min_iou` or `max_flow_jump_px` makes that number a hard limit. Frame-local findings in `qa.json` include a frame and, when measurable, a place box.
+Run `./art describe animqa` for all options and defaults.
 
-| Codes in `qa.json` | What is wrong |
+```sh
+./art run workflows/artpipe/animqa.json
+./art make animqa '{"input":"input/frames","fps":12,"loop":true,"contact_masks":"input/contacts"}'
+./art make animqa '{"input":"input/walk.png","directions":4,"columns":8,"padding":2}'
+```
+
+## Inputs and limits
+
+Pass `@take/frames`, `@take/frames.json`, `@take/atlas.json`, a naturally sorted directory of equal-size PNGs, or a single untrimmed, unrotated PNG sheet with `columns` (frames per direction). Set `directions` to check equal-length rows independently, and `padding` to exclude gutter pixels. Use transparent, fixed-camera renders (camera motion, foot switches and low texture confuse screen-space estimates). Split clips over 64 megapixels (`8192×8192`) total, counting a minimum 32×32 flow patch per frame. Each direction needs at least 2 frames, and the check for a jump in motion at the loop needs 3.
+
+`loop` inherits playback metadata (default `true`; set `false` for one-shots). Each loop compares its wrap against its interior median (`max_seam_delta` on visible premultiplied RGBA; `max_flow_jump_px` on 90th-percentile DIS optical-flow velocity).
+
+Supply matching planted `contact_masks` (alpha or white on black; empty = airborne) with `check_contacts: true` (required when masks are given). Set `check_contacts: false` for effects without contacts. Without masks, horizontal flow in `ground_band_px` estimates contact slide (`max_slide_px`). Explicit `max_pivot_jitter_px`, `max_slide_px`, `min_iou` or `max_flow_jump_px` turn those checks into hard limits. `durations_ms` declares expected holds (for an atlas) or observed durations (for PNGs), compared within `timing_tolerance_ms` (once per clip or in direction order). Set `max_pop` (`0..1`, default `1` off) to flag spikes in `pop` / `peak_frame`.
+
+## Reading `qa.json` and review sheets
+
+| Codes in `qa.json` | Meaning |
 |---|---|
-| `silhouette_pop`, `pivot_jitter`, `missing_part`, `stray_speck` | One frame has another shape or place, a hole, or a loose spot |
-| `light_jump`, `color_jump`, `opacity_jump`, `blurred_frame` | One frame is painted differently |
-| `repeated_frame`, `frames_out_of_order`, `missing_step`, `loop_repeats_frame` | The order or number of frames is wrong. Drop the last frame of a loop that repeats its first |
-| `light_flicker`, `color_flicker`, `figure_hops`, `figure_shakes` | Alternating or cycling flicker, hops or shakes across the clip (4+ frames) |
-| `scale_drift`, `foot_slide` | A change in height and area, or horizontal motion at a possible ground contact |
-| `cut_by_edge`, `background_in_hole`, `full_frame_silhouette`, `empty_silhouette` | Cut off at any edge (including bottom), backdrop trapped in an enclosed hole, full-frame backdrop left in, or an empty frame |
+| `silhouette_pop`, `pivot_jitter`, `missing_part`, `stray_speck` | Shape/position jump, hole, or loose speck |
+| `light_jump`, `color_jump`, `opacity_jump`, `blurred_frame` | Single-frame paint or blur jump |
+| `repeated_frame`, `frames_out_of_order`, `missing_step`, `loop_repeats_frame` | Ordering or count error (drop duplicate end frame on loops) |
+| `light_flicker`, `color_flicker`, `figure_hops`, `figure_shakes` | Cycling flicker, hops or shakes across 4+ frames |
+| `scale_drift`, `foot_slide` | Size drift or horizontal slip at ground contact |
+| `cut_by_edge`, `background_in_hole`, `full_frame_silhouette`, `empty_silhouette` | Edge clip, trapped background, unmasked backdrop, or blank frame |
 
-It often misses two lost frames in a smooth motion, small holes, shifts of a few pixels in fast motion, and lost feet. Loose sparks and dust get no figure checks.
+Zero-based issues in `qa.json` carry a frame and optional box: `severity: "error"` sets `ok: false`; `severity: "note"` flags review items (scale drift, possible limb occlusions, edge touches, subtle colour/repeat notes, inferred contacts and default loop-flow notes). Findings emit warnings without failing the run.
 
-`max_pivot_jitter_px` limits deviations from neighboring midpoints for silhouette centroids and atlas or explicit normalized top-left `pivots`. `min_iou` sets minimum silhouette intersection over union.
-With an atlas, `durations_ms` declares expected holds. With PNGs it supplies observed durations. Compare against explicit or inherited `fps`, otherwise median timing, within `timing_tolerance_ms`.
-Supply schedules and pivots once per clip or in direction order. With no durations the report marks timing unmeasured.
-Read zero-based issues in `qa.json`. `severity: "error"` makes `ok` false. `severity: "note"` asks for review at the stated frame and place. Scale changes, possible limb occlusions, small edge touches, ambiguous white pockets, subtle local colour changes, isolated interior repeats, inferred contact motion and default optical-flow seam findings are notes. Findings generate CLI warnings and leave the run successful. Review the source asset at speed before staging it.
-For loops up to 48 px on both sides, a single-leg jump or a missing step can go undetected, so the report asks for review, compares the largest last-to-first change with the usual frame-to-frame change, and names `loop-preview-800.png` for inspection at 800%.
-Inspect `silhouettes.png` at 1× using `alpha_threshold`. In `flow.png` hue shows outgoing direction and brightness shows speed. In `contacts.png` red marks sliding, green marks contact.
-Use transparent, fixed-camera renders. Camera motion, changing poses, foot switches and low texture can confuse these screen-space estimates.
-Split clips above 64 MiPixels (`8192×8192`) in total, counting a minimum 32×32 flow patch per frame. Flow continuity requires at least three frames.
-
-`pop` is the largest change between two frames above the median of its direction, and `peak_frame` the frame it leads to. Set `max_pop` between 0 and 1 to flag a jump; the default of 1 leaves it off.
+Watch the source clip at playback speed. For small loops (up to 48 px per side), inspect `loop-preview-800.png` at 800%. Check `silhouettes.png` (`alpha_threshold`), `flow.png` (hue = direction, brightness = speed), and `contacts.png` (red = slide, green = contact). `animqa` can miss two dropped frames in smooth motion, small holes, few-pixel shifts in fast motion, and lost feet; loose sparks and dust skip figure checks.

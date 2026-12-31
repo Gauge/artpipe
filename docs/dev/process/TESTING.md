@@ -1,26 +1,32 @@
 ---
 audience: dev
-covers: [tools/dev/testrun.py, tools/dev/mutate*.py, eval/artpipe/test_*.py]
-verified: 4f35f1ff4
+covers: [tools/dev/testrun.py, tools/dev/art_dev.py, tools/dev/mutate*.py, eval/artpipe/test_*.py, eval/artpipe/held_tests.txt]
+verified: 389757eb7
 ---
 # Testing
-Read when: writing or changing a test.
+Read when: writing, selecting or running a test.
 
 ## Write the check
 
-Measure the final output against a known answer or check an invariant. Prove that a known-bad input fails and a valid input passes. Use temporary inputs and mock model calls. The offline runner guards shared runtime directories and blocks connections to the managed ComfyUI port.
+Measure final outputs against a known answer or invariant, proving a known-bad input fails and a valid input passes. Use temporary fixtures and mock model calls; the offline runner guards shared runtime directories and blocks connections to the managed ComfyUI port.
 
-The runner discovers `eval/**/test_*.py` and `tools/artpipe/capabilities/**/test_*.py`. Use an existing optional-tool gate where appropriate. The test summary records skips.
+The runner discovers `eval/**/test_*.py` and `tools/artpipe/capabilities/**/test_*.py`. Gate optional tools with existing skip helpers and inspect reported skips before treating a pass as coverage for optional tools.
 
 ## Run tests
 
-From the worktree root use `tools/dev/art-dev test` for the full offline suite and `tools/dev/art-dev test --changed` for affected modules. Supply a ref after `--changed` to compare against that ref's merge base instead of main. The default time budget is 300 seconds. Use [Test runner options](../TESTING.md) for selection and reports.
+Run `tools/dev/art-dev test` (default 300-second budget; `--help` lists all options) from the worktree root:
 
-For a single module or test case use the unittest command in the [developer guide](../README.md#environment). Run render benches separately. See [Bench](BENCH.md).
+- `--changed [REF]` selects affected tests against `REF` (default `main`); inspect `selection` in the report.
+- `--three-d-off` runs with `ARTPIPE_THREE_D=0`; tests listed in `eval/artpipe/held_tests.txt` require 3D ([3D switch](../HELD-3D.md)).
+- `--details` adds per-case timings and file counts; `--report` reads recent history.
+- `--coverage` requires the optional coverage package in `tools/dev/devtools.txt`. `--disk` disables private tmpfs test scratch.
+
+For one module or test case, use the `"$PY"` unittest command in the [developer guide](../README.md#environment). Run render benches separately ([Bench](BENCH.md)).
+For the DirectX normal map’s green-channel sign, run `"$PY" -m unittest test_normalmap.NormalmapMathTests.test_bump_orientation_opengl_vs_directx` from `eval/artpipe`.
 
 ## Mutation score
 
-`tools/dev/art-dev mutate --help` lists the mutation modes. `plan` selects module mutations and relevant tests. `batch` runs the plan and saves completed module results. `report` reads those results. Use an ignored output directory. A module needs a passing clean run before a mutant can be scored.
+Use `tools/dev/art-dev mutate --help` (`plan`, `batch`, `report`) with an ignored output directory; a module needs a passing clean run before scoring mutants.
 
 ## Agent benchmark
 

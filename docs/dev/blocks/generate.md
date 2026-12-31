@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [eval/artpipe/blocks/generate/, eval/artpipe/test_generate_block.py, tools/artpipe/visual.py, tools/artpipe/model_profiles.py, tools/artpipe/pixelize.py, tools/artpipe/choice.py]
-verified: 4f35f1ff4
+verified: f4ca6e35a
 ---
 # Block: generate
 Read when: changing the `image` step's engine choice, its recommended settings or its bench

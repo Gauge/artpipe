@@ -1,7 +1,7 @@
 ---
 audience: dev
 covers: [eval/artpipe/agent_eval.py]
-verified: 4f35f1ff4
+verified: 783f00803
 ---
 # Artpipe agent benchmark
 Read when: running or changing the agent benchmark.

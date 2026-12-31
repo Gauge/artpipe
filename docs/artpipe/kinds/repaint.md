@@ -1,32 +1,29 @@
 ---
 audience: caller
 covers: [tools/artpipe/repaint.py, tools/artpipe/visual.py, tools/artpipe/paint_join.py, tools/artpipe/extend_blend.py, tools/artpipe/capabilities/repaint/]
-verified: 48000f9b4
+verified: 7752c897f
 ---
 # Plan a repaint
 Read when: changing a selected area or extending a canvas
 
-Supply `input`, `prompt` and one of `mask` (grayscale), `box` ([left, top, right, bottom]),
-`element` (a named part or foreground), or `pad` ([left, top, right, bottom] added pixels).
-For an object that should leave the picture, see [removal](../REMOVALS.md). For a new or replacement object guided by its name, see [edit](edit.md#add-or-replace-one-thing). Use repaint when you can mark the region you want to change.
-Extending flat or pixel art can soften colours or break the pixel grid.
-White edits and black preserves. A surface change that keeps the object's shape uses
-`method: surface`; `method: reshape` permits a different outline on opaque pictures.
-For colour alone, name the desired colour in `prompt`; `paste_check` allows the colours it asks for. Colours the words keep, replace or only point at ("keep the red roof", "the red door") are still flagged. Add hex values in `intended_colours`, for example `["#357856"]`, to pin exact shades or lock them with `colour_mode: "lock"`. With `intended_colours` and no method or engine, existing jobs keep `paint`. Name `method: surface` or `method: fill` to use the palette there.
-For a CPU colour remap of an existing selection, use
-[recolour](../workflows/images.md#one-image-several-colourways).
-Other methods include `fill` for replacement and `mend` for a defect.
-Set `method` explicitly on masked `repaint` (`paint`, `fill`, `surface`, `reshape`, or `mend`); when omitted, `./art plan` stops and asks rather than guessing from prompt words. `fill` keeps the source picture's checkpoint, LoRAs, sampler, cfg and prompt when known, otherwise Klein. Optional installed helpers (`inpaint_model`, `inpaint_controlnet`) are named in the plan and never added automatically. See [method selection](repair.md#name-the-method).
+Supply `input`, `prompt` and exactly one of `mask` (grayscale: white edits, black preserves), `box` (`[left, top, right, bottom]` pixels), `element` (a named part or `foreground`), or `pad` (`[left, top, right, bottom]` added pixels). Extending flat or pixel art can soften colours or break the pixel grid.
 
-`./art route repaint` shows engines, settings and fit. `./art describe repaint` gives
-the exact fields. A redraw can change any visible feature inside the editable region. In a masked edit on the same canvas, repaint preserves pixels outside the edited region. Use `protect` for areas inside a wide selection that must stay.
-Review `paste.json` and compare at delivery size. If `seam_band` is high, inspect
-`paste_check.seam_band_box` first ([left, top, right, bottom] in output pixels).
-An outline that Klein's whole redraw also has there does not count. A straight cut
-or old paint left along the mask does: widen the mask to hold the whole thing.
-Check for a separate join, halo or shifted edge before changing the mask.
-Use several intended hex colours when the material includes distinct shades.
-The detail score can also rise when the request adds texture.
+Use repaint when you can mark the area to change. For removing an object, see [removal](../REMOVALS.md). For adding or replacing a whole object by name, see [edit](edit.md#add-or-replace-one-thing). For a CPU colour remap of a selection, see [recolour](../workflows/images.md#one-image-several-colourways).
 
-[Full repaint contract](../../../tools/artpipe/capabilities/repaint/README.md)
-covers engine constraints, edge checks, local sampling and extension. For a speck left in a good removal, use `method: mend` with a box for context and a tighter `fault_box` or `fault_mask` for the paste.
+Set `method` explicitly on masked `repaint` (`paint`, `fill`, `surface`, `reshape` or `mend`); omitting it (without a non-Klein `engine` or paint-only option) stops `./art plan` to ask rather than guessing from prompt words.
+
+- `fill` replaces the masked area, keeping the source picture's checkpoint, LoRAs, sampler, `cfg` and (when omitted) prompt when known, else Klein.
+- `surface` changes material or colour while keeping shape; `reshape` allows a new outline on opaque pictures.
+- `mend` fixes stains, scratches or a speck left after removal (use a wider `box` for context and a tighter `fault_box` or `fault_mask` for the paste).
+- Optional installed SDXL helpers (`inpaint_model`, `inpaint_controlnet`) are named in the plan and never enabled automatically. See [method selection](repair.md#name-the-method).
+
+Name desired colours in `prompt`: `paste_check` allows asked-for colours while flagging colours mentioned only to keep, replace or locate ("keep the red roof", "the red door"). Add hex values in `intended_colours` (for example `["#357856"]`, using several shades for varied materials) to allow exact colours, or lock them with `colour_mode: "lock"`.
+
+`./art route repaint` shows engines, settings and fit; `./art describe repaint --full` lists all fields. Everything under the mask is regenerated while unmasked pixels stay byte-identical, except `method: reshape`, which can also paste where a new shape extends past the old outline; use `protect` to preserve areas inside a wide selection.
+
+```sh
+./art plan '{"goal":"repaint","input":"input/picture.png","element":"hat","method":"fill","prompt":"a red cap","seed":17}' --save hat-fill
+./art doctor --job hat-fill
+```
+
+Review `paste.json` at delivery size. When `seam_band` is high, inspect `paste_check.seam_band_box` (`[left, top, right, bottom]` in output pixels): widen the mask for a straight cut or leftover paint, ignore an outline matching Klein's whole redraw, and expect higher detail scores when adding texture. See the [repaint contract](../../../tools/artpipe/capabilities/repaint/README.md) for engine limits, edge checks and extension rules.
