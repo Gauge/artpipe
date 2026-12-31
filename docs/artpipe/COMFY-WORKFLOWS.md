@@ -6,7 +6,7 @@ verified: 7752c897f
 # Artpipe workflows in ComfyUI
 Read when: generating or editing on the ComfyUI canvas
 
-Open a template link from interactive [setup](SETUP.md) or the `templates` field of `./art comfy start`. In the browser, choose **Templates**, then **Artpipe**. The [tools-only archive](PORTABLE.md) includes these graphs.
+Open a template link from interactive [setup](SETUP.md) or the `templates` field of `./art comfy start`. In the browser, choose **Templates**, then **Artpipe**. A server that was already running when Artpipe was installed or updated lacks the new templates and the model of **Cut out by name**. When it is idle, run `./art comfy stop`, then `./art comfy start`. The [tools-only archive](PORTABLE.md) includes these graphs.
 
 Model loaders, prompts, sizes, seeds, batch size and sampling controls are visible on the canvas. Add compatible low-rank adaptation weights with **Load LoRA** between the loader and the nodes that take its model and text encoder. Use **Save As** for your own graph.
 
