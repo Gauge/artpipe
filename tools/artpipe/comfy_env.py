@@ -829,6 +829,8 @@ def _running_from(root):
 
 
 def _offline(root):
+    from broker import owner_exited
+
     # Never send stop, cancel or queue edits, even when the server appears idle.
     ports = set(_configured_local_port()) or {8188}
     for port in sorted(ports):
@@ -851,9 +853,7 @@ def _offline(root):
         pid = int(data) if record.suffix == ".pid" else json.loads(data)["pid"]
         if type(pid) is not int or pid <= 0:
             raise ValueError(f"Invalid ComfyUI PID in {record.name}")
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
+        if owner_exited({"host": socket.gethostname(), "pid": pid}):
             continue
         err = LiveServer("ComfyUI process still running. Stop it when idle with ./art comfy stop before applying.")
         err.fix_cmd = err.next = "./art comfy stop"

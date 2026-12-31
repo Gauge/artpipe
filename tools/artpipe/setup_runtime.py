@@ -182,10 +182,11 @@ def install(root, manager, stages, model_args, report, lock):
         return step(name, tools.python, name, path=root,
                     installed=archive_installed(root, lock, name))
 
-    if stages:
+    worker_stages = stages.intersection(lock["environments"])
+    if "comfy" in stages or worker_stages:
         step("uv", tools.binary, "uv", path=tools.packages, installed=(tools.packages / "uv").exists())
     worker_archive = "worker_python" if "worker_python" in lock["archives"] else "python"
-    python = python_stage(worker_archive) if stages.intersection(lock["environments"]) else None
+    python = python_stage(worker_archive) if worker_stages else None
     if "comfy" in stages:
         comfy_python = python if python is not None and worker_archive == "python" else python_stage("python")
         if "msvc-runtime" in lock["archives"]:

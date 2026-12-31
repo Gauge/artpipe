@@ -177,6 +177,30 @@ class ComfyEnvironmentContracts(unittest.TestCase):
         self.assertEqual({call.args[0] for call in connect.call_args_list},
                          {("127.0.0.1", 8989)})
 
+    def test_windows_offline_guard_checks_a_recorded_pid_without_signalling(self):
+        import broker
+
+        output = self.root / "output"
+        output.mkdir()
+        (output / "comfyui-8989.lock").write_text('{"pid":123}')
+        kernel = Mock()
+        kernel.OpenProcess.return_value = 10
+        kernel.WaitForSingleObject.return_value = 258
+        with (patch.object(env, "_configured_local_port", return_value=(8988,)),
+              patch.object(env, "_running_from", return_value=[]),
+              patch.object(env.socket, "create_connection", side_effect=ConnectionRefusedError),
+              patch.object(env.os, "kill", side_effect=OSError("console-control failure")) as signal_process,
+              patch.object(broker, "os", SimpleNamespace(name="nt")),
+              patch.object(broker, "_windows_kernel", return_value=kernel)):
+            with self.assertRaisesRegex(env.LiveServer, "process still running"):
+                env._offline(self.root)
+            kernel.OpenProcess.return_value = 0
+            kernel.GetLastError.return_value = 87
+            env._offline(self.root)
+        signal_process.assert_not_called()
+        kernel.WaitForSingleObject.assert_called_once_with(10, 0)
+        kernel.CloseHandle.assert_called_once_with(10)
+
     def test_offline_guard_ignores_unrelated_8188_when_other_local_port_configured(self):
         def connect(addr, timeout=2):
             if addr == ("127.0.0.1", 8188):

@@ -1103,7 +1103,7 @@ def _store(path, h, pairs, unset, *, project, home, by, env):
         if not sep:
             raise ValueError(f"Expected key=value, got {pair!r}")
         if project and key in INSTALL_ONLY:
-            raise ValueError(f"{key} is set for the whole install; set it without --project")
+            raise ValueError(f"{key} is set for the whole install; set it without --project or ARTPIPE_PROJECT")
         parsed.append((key, parse(key, raw.strip())))
     if by != "user" and any(k.endswith(".terms.accepted_by") for k, _ in parsed):
         raise ValueError("terms.accepted_by records your user's acceptance: ask your user, then pass --by user")
@@ -1440,6 +1440,8 @@ def endpoint_probes(cfg, budget, *, include_comfy=True, roles=ROLES):
 def command(args, hardware=None) -> dict:
     """`./art config [--set K=V ...] [--unset K ...] [--project NAME] [--explain K] [--full] [--json-schema] [--offline]`."""
     project = getattr(args, "project", None)
+    if project is None:
+        project = os.environ.get("ARTPIPE_PROJECT") or None
     if getattr(args, "json_schema", False):
         return {"ok": True, "schema": json_schema()}
     if args.set or args.unset:
@@ -1465,7 +1467,7 @@ def command(args, hardware=None) -> dict:
 
 def add_parser(sub):
     p = sub.add_parser("config", help="detected facts, current settings and problems; --set to change")
-    p.add_argument("--set", nargs="+", action="extend", metavar="KEY=VALUE", help="store settings (install file, or --project)")
+    p.add_argument("--set", nargs="+", action="extend", metavar="KEY=VALUE", help="store settings (selected project, or install file)")
     p.add_argument("--unset", nargs="+", action="extend", metavar="KEY", help="remove settings from the same file")
     p.add_argument("--project", help="read or write EXTENSIONS/projects/NAME/config.json (default ARTPIPE_PROJECT)")
     p.add_argument("--explain", metavar="KEY", help="help, type, default and current value of one key")

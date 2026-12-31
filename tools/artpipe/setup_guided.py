@@ -56,14 +56,12 @@ def answers(storage, launcher):
     return setup_settings.load()
 
 
-def template_steps(art, *, named=False):
+def template_steps(art, *, gpu=False):
     import choice
 
-    requests = [
-        {"goal": "image", "prompt": "A blue cup", **choice.middle("image", {"engine": "klein"})},
-        {"goal": "cutout", "engine": "birefnet", "input": "$picture"},
-    ]
-    if named:
+    requests = [{"goal": "cutout", "engine": "birefnet", "input": "$picture"}]
+    if gpu:
+        requests.insert(0, {"goal": "image", "prompt": "A blue cup", **choice.middle("image", {"engine": "klein"})})
         requests.append({"steps": [{
             "id": "find", "kind": "comfygraph", "graph": comfy_workflows.NAMED_GRAPH,
             "files": ["$picture"], "set": {"2.image": {"file": 0}}, "save": {"mask.png": "6"},
@@ -151,7 +149,8 @@ def start(launcher, cards):
         if not links:
             raise ValueError("The running ComfyUI did not report the Artpipe templates")
     else:
-        tell(f"Start it later with {launcher} comfy start.")
+        profile = "" if cards else " --profile cpu"
+        tell(f"Start it later with {launcher} comfy start{profile}.")
     for name, address in links.items():
         tell(f"{name}: {address}")
 
@@ -162,7 +161,7 @@ def install(art, launcher):
     settings = answers(storage, launcher)
     models = model_registry.Registry(art.locks())
     cards = setup_runtime.template_cards(runtime_home)
-    steps = template_steps(art, named=bool(cards))
+    steps = template_steps(art, gpu=bool(cards))
 
     def build(deep=False):
         return installation.Plan(runtime_home, models, steps, art.missing_packages, deep=deep, check_tools=False)

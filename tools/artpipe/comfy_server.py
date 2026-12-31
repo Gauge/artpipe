@@ -375,8 +375,7 @@ def health(*, deadline=None):
     if not LOCAL:
         info["unmanaged"] = "configured address is not the local managed server (./art config)"
     try:
-        record = _record()
-        if _process(record):
+        if LOCAL and _process(record := _record()):
             info.update(managed=True, **{k: record[k] for k in ("pid", "owner", "profile", "flags", "idle_timeout")})
             if sys.platform == "linux" and comfy_unit.owns(record["pid"]):
                 info["unit"] = comfy_unit.UNIT
@@ -393,7 +392,7 @@ def health(*, deadline=None):
         depth = queue() if deadline is None else queue(timeout=_startup_remaining(deadline))
         info.update(ok=True, nodes=len(nodes), version=stats["system"].get("comfyui_version"), queue=depth)
     except OFFLINE as exc:
-        info.update(ok=False, error=str(exc), log_tail=tail())
+        info.update(ok=False, error=str(exc), log_tail=tail() if LOCAL else [])
     return info
 
 

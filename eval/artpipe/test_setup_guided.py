@@ -93,14 +93,24 @@ class GuidedSetup(unittest.TestCase):
         self.assertIn("leave", out.getvalue())
         self.assertIn("The templates need their models", out.getvalue())
 
-    def test_template_models_follow_the_named_cutout_option(self):
+    def test_cpu_guided_setup_requests_only_the_foreground_model(self):
         models = guided.model_registry.Registry(art.locks())
-        for named in (False, True):
-            steps = guided.template_steps(art, named=named)
-            plan = guided.installation.Plan(art.runtime_home, models, steps, art.missing_packages, check_tools=False)
-            ids = {item.info["id"] for item in plan.required}
-            self.assertEqual("plugin.models.sam3.aemotion-5eac5d5.sam3.safetensors" in ids, named)
-            self.assertTrue({"flux.klein4b", "klein.qwen3", "klein.vae", "birefnet"} <= ids)
+        with TemporaryDirectory() as folder:
+            for gpu in (False, True):
+                steps = guided.template_steps(art, gpu=gpu)
+                plan = guided.installation.Plan(Path(folder), models, steps, art.missing_packages, check_tools=False)
+                ids = {item.info["id"] for item in plan.required}
+                if gpu:
+                    self.assertIn("plugin.models.sam3.aemotion-5eac5d5.sam3.safetensors", ids)
+                    self.assertTrue({"flux.klein4b", "klein.qwen3", "klein.vae", "birefnet"} <= ids)
+                else:
+                    self.assertEqual(ids, {"birefnet"})
+                    self.assertLess(plan.download, 2 * guided.GIB)
+
+    def test_start_later_names_the_cpu_profile_when_there_is_no_supported_card(self):
+        with patch.object(guided, "ask", return_value="no"), redirect_stdout(io.StringIO()) as out:
+            guided.start("./art", [])
+        self.assertIn("Start it later with ./art comfy start --profile cpu.", out.getvalue())
 
     def test_frozen_windows_environments_keep_pytorch_versions(self):
         pins = (ROOT / comfy_env.PINS).read_text(encoding="utf-8")

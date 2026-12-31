@@ -126,6 +126,21 @@ class ModelFetchAndSweepTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid data_offsets"):
             model_fetch.inspect_safetensors_isolated(bad_file)
 
+    def test_isolated_inspector_rejects_unloadable_tensor_payloads(self):
+        cases = (
+            ({"t": {"dtype": "F32", "shape": [2], "data_offsets": [0, 4]}}, b"\0" * 4, "tensor byte count"),
+            ({"t": {"dtype": "F32", "shape": [1], "data_offsets": [1, 5]}}, b"\0" * 5, "invalid data_offsets"),
+            ({"a": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]},
+              "b": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]}}, b"\0" * 4, "invalid data_offsets"),
+        )
+        path = self.home / "corrupt.safetensors"
+        for header, body, message in cases:
+            with self.subTest(header=header):
+                raw = json.dumps(header).encode()
+                path.write_bytes(struct.pack("<Q", len(raw)) + raw + body)
+                with self.assertRaisesRegex(ValueError, message):
+                    model_fetch.inspect_safetensors_isolated(path)
+
     def test_redirect_handler_strips_authorization_across_hosts(self):
         handler = model_fetch._SafeRedirectHandler()
         req = model_fetch.urllib.request.Request(
@@ -503,6 +518,7 @@ class ModelFetchAndSweepTests(unittest.TestCase):
             # Without --as, the metadata supplies the installed ID. The zero cap still permits reuse.
             with mock.patch.object(model_fetch, "resolve_reference", return_value=({
                 "suggested_id": "confirmed-mini", "leaf_name": "mini.safetensors", "expected_sha256": lora_sha,
+                "source_url": ok_confirm["model"]["source_url"], "download_url": ok_confirm["model"]["download_url"],
             }, "")):
                 reused = model_fetch.fetch("org/repo/mini.safetensors", home=self.home, reserve_bytes=0)
             self.assertTrue(reused["reused"])
@@ -1874,6 +1890,30 @@ class ModelFetchContractTests(unittest.TestCase):
         self.assertEqual((log["status"], log["sha256"]), ("verified", resolved["expected_sha256"]))
         self.assertNotIn("fixture-token", json.dumps(log))
 
+    def test_fetch_license_row_stays_in_the_fetched_model_table(self):
+        doc = self.home / "LICENSES.md"
+        body = ("# Fixture\n\n## Fetched 2D character evaluation models\n\n"
+                "| Local path and pinned source | License | Bytes | SHA-256 |\n"
+                "|---|---|---:|---|\n")
+        after = "\nThe current weights have separate notes.\n\n## Other downloads\n\nOther notes.\n"
+        doc.write_text(body + after, encoding="utf-8")
+        record = {"id": "fixture", "sha256": "d" * 64, "license": {"name": "MIT"},
+                  "path": "models/fixture.safetensors", "version": "1", "bytes": 16,
+                  "source_url": "https://example.invalid/weights"}
+        self.assertTrue(self.fetch.append_license_log(doc, record))
+        text = doc.read_text(encoding="utf-8")
+        self.assertTrue(text.endswith(after), text)
+        self.assertTrue(text.removeprefix(body).startswith("| [models/fixture.safetensors]"), text)
+
+    def test_fetch_license_section_without_a_table_gets_one(self):
+        doc = self.home / "LICENSES.md"
+        doc.write_text("# Fixture\n\n## Fetched 2D character evaluation models\n\nNotes.\n\n## Other downloads\n", encoding="utf-8")
+        record = {"id": "fixture", "sha256": "d" * 64, "license": {"name": "MIT"}, "path": "models/fixture.safetensors",
+                  "version": "1", "bytes": 16, "source_url": "https://example.invalid/weights"}
+        self.assertTrue(self.fetch.append_license_log(doc, record))
+        section = doc.read_text(encoding="utf-8").partition("Notes.\n\n")[2].partition("\n\n## Other downloads\n")[0].splitlines()
+        self.assertEqual([line[:7] for line in section], ["| Local", "|---|--", "| [mode"])
+
     def test_fetch_rejects_inconsistent_content_length_and_honors_reserve(self):
         fixture = make_safetensors_bytes({"fixture.weight": ("F32", [1], b"\0" * 4)})
         resolved = {"provider": "huggingface", "title": "Example", "version": "3", "hinted_type": "checkpoint",
@@ -1892,6 +1932,58 @@ class ModelFetchContractTests(unittest.TestCase):
         self.assertEqual(list((self.home / "data/artpipe/models/staging").iterdir()), [])
         log = json.loads((self.home / self.fetch.DOWNLOAD_LOG).read_text())
         self.assertEqual(log["status"], "failed")
+
+    def test_fetch_rejects_a_different_source_for_an_existing_id(self):
+        fixture = make_safetensors_bytes({"fixture.weight": ("F32", [1], b"\0" * 4)})
+        first = {"provider": "huggingface", "title": "Fixture", "version": self.asc,
+                 "source_url": f"https://huggingface.co/fixture/one/blob/{self.asc}/model.safetensors",
+                 "download_url": f"https://huggingface.co/fixture/one/resolve/{self.asc}/model.safetensors",
+                 "leaf_name": "model.safetensors", "suggested_id": "fixture",
+                 "expected_bytes": len(fixture), "expected_sha256": None, "license": {"name": "MIT"}}
+        second = {**first, "source_url": first["source_url"].replace("/one/", "/two/"),
+                  "download_url": first["download_url"].replace("/one/", "/two/")}
+        options = {"home": self.home, "dev": True, "reserve_bytes": 0}
+        with (mock.patch.object(self.fetch, "resolve_reference", side_effect=[(first, ""), (second, ""), (second, "")]),
+              mock.patch.object(self.fetch, "_opener") as opener,
+              mock.patch.object(self.fetch, "check_configured_device_fit", return_value={}),
+              mock.patch.object(self.fetch, "build_host_fingerprint", return_value={})):
+            opener.return_value.open.return_value = _FakeHTTPResponse(fixture)
+            installed = self.fetch.fetch("hf:fixture/one", model_id="fixture", **options)
+            self.assertTrue(self.fetch.fetch(first["source_url"], model_id="fixture", **options)["reused"])
+            for id_ in ("fixture", None):
+                with self.subTest(model_id=id_), self.assertRaisesRegex(ValueError, "already exists with different files"):
+                    self.fetch.fetch("hf:fixture/two", model_id=id_, **options)
+            opener.return_value.open.assert_called_once()
+        self.assertEqual((self.home / installed["model"]["path"]).read_bytes(), fixture)
+
+    def test_fetch_reuses_the_same_file_offline_and_after_an_upstream_commit(self):
+        fixture = make_safetensors_bytes({"fixture.weight": ("F32", [1], b"\0" * 4)})
+        first = {"provider": "huggingface", "title": "Fixture", "version": self.asc,
+                 "source_url": f"https://huggingface.co/fixture/one/blob/{self.asc}/sub/model.safetensors",
+                 "download_url": f"https://huggingface.co/fixture/one/resolve/{self.asc}/sub/model.safetensors",
+                 "leaf_name": "model.safetensors", "suggested_id": "fixture", "expected_bytes": len(fixture),
+                 "expected_sha256": hashlib.sha256(fixture).hexdigest(), "license": {"name": "MIT"}}
+        moved = {**first, "source_url": first["source_url"].replace(self.asc, "f" * 40),
+                 "download_url": first["download_url"].replace(self.asc, "f" * 40)}
+        options = {"home": self.home, "dev": True, "reserve_bytes": 0}
+        with (mock.patch.object(self.fetch, "resolve_reference", side_effect=[(first, ""), (moved, "")]) as resolve,
+              mock.patch.object(self.fetch, "_opener") as opener,
+              mock.patch.object(self.fetch, "check_configured_device_fit", return_value={}),
+              mock.patch.object(self.fetch, "build_host_fingerprint", return_value={})):
+            opener.return_value.open.return_value = _FakeHTTPResponse(fixture)
+            self.fetch.fetch("hf:fixture/one", model_id="fixture", **options)
+            for ref in ("hf:fixture/one", "fixture/one/sub/model.safetensors", f"hf:fixture/one@{self.asc}"):
+                with self.subTest(ref=ref):
+                    self.assertTrue(self.fetch.fetch(ref, model_id="fixture", **options)["reused"])
+            resolve.assert_called_once()
+            self.assertTrue(self.fetch.fetch("hf:fixture/one", **options)["reused"])
+            opener.return_value.open.assert_called_once()
+        record = {"source_url": first["source_url"]}
+        for ref in ("hf:fixture/one/other.safetensors", "hf:fixture/one@v2", "hf:fixture/two", "civitai:12"):
+            self.assertFalse(self.fetch._asks_for(ref, record), ref)
+        civitai = {"source_url": "https://civitai.com/models/12?modelVersionId=34"}
+        self.assertEqual([self.fetch._asks_for(ref, civitai) for ref in ("civitai:12", "civitai:version/34", "civitai:12@35")],
+                         [True, True, False])
 
     def test_fetch_slug_model_metadata_fallbacks_and_optional_fields(self):
         self.assertEqual(self.fetch._slug("17 texture"), "m-17-texture")

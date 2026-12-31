@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -50,7 +51,12 @@ def download(row, dest):
         if dest.stat().st_size == size and digest(dest, algorithm) == row[algorithm]:
             return 0
         raise ValueError(f"Existing file differs from {algorithm}, preserved {dest}")
-    offset = partial.stat().st_size if partial.exists() else 0
+    offset = 0
+    if partial.exists():
+        info = partial.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError(f"Invalid partial file, preserved {partial}")
+        offset = info.st_size
     if shutil.disk_usage(dest.parent).free < size - offset:
         raise OSError(f"Insufficient disk space for {dest.name}")
     if offset < size:
@@ -69,9 +75,12 @@ def download(row, dest):
             with partial.open("ab" if offset else "wb") as out:
                 while block := response.read(1024 ** 2):
                     if out.tell() + len(block) > size:
-                        partial.unlink()
-                        raise ValueError(f"Unexpected download size for {dest.name}")
+                        break
                     out.write(block)
+            if block:
+                # Windows cannot remove the partial while our write handle is open.
+                partial.unlink()
+                raise ValueError(f"Unexpected download size for {dest.name}")
     if partial.stat().st_size < size:
         raise OSError(f"Interrupted download of {dest.name}, rerun setup to resume")
     if partial.stat().st_size != size or digest(partial, algorithm) != row[algorithm]:

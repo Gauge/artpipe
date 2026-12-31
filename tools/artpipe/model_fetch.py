@@ -93,9 +93,11 @@ import stat
 import struct
 import sys
 
-VALID_DTYPES = {
-    "BOOL", "U8", "I8", "F8_E5M2", "F8_E4M3", "F8_E8M0", "F4",
-    "I16", "U16", "F16", "BF16", "I32", "U32", "F32", "F64", "I64", "U64",
+DTYPE_BITS = {
+    "F4": 4,
+    "BOOL": 8, "U8": 8, "I8": 8, "F8_E5M2": 8, "F8_E4M3": 8, "F8_E8M0": 8,
+    "I16": 16, "U16": 16, "F16": 16, "BF16": 16, "I32": 32, "U32": 32, "F32": 32,
+    "F64": 64, "I64": 64, "U64": 64,
 }
 DTYPE_LABELS = {
     "F16": "fp16", "BF16": "bf16", "F32": "fp32", "F64": "fp64",
@@ -142,6 +144,7 @@ meta = {str(k): str(v)[:1000] for k, v in (meta or {}).items()}
 
 data_limit = size - 8 - hlen
 dtype_bytes = {}
+spans = []
 keys = []
 tensor_count = 0
 for k, info in header.items():
@@ -155,7 +158,7 @@ for k, info in header.items():
     dt = info.get("dtype")
     shape = info.get("shape")
     offs = info.get("data_offsets")
-    if dt not in VALID_DTYPES:
+    if dt not in DTYPE_BITS:
         raise SystemExit(f"refused: unsupported tensor dtype {dt!r}")
     if not isinstance(shape, list) or any(type(d) is not int or d < 0 for d in shape):
         raise SystemExit(f"refused: invalid shape on {k!r}")
@@ -163,10 +166,29 @@ for k, info in header.items():
             or any(type(o) is not int for o in offs)
             or offs[0] < 0 or offs[1] < offs[0] or offs[1] > data_limit):
         raise SystemExit(f"refused: invalid data_offsets on {k!r}")
-    dtype_bytes[dt] = dtype_bytes.get(dt, 0) + (offs[1] - offs[0])
+    length = offs[1] - offs[0]
+    bits = DTYPE_BITS[dt]
+    empty = 0 in shape
+    limit = (1 << (8 * struct.calcsize("P"))) - 1 if empty else length * 8
+    for dim in shape:
+        bits *= dim or 1
+        if bits > limit:
+            raise SystemExit(f"refused: invalid tensor byte count on {k!r}")
+    if (0 if empty else bits) != length * 8:
+        raise SystemExit(f"refused: invalid tensor byte count on {k!r}")
+    spans.append(tuple(offs))
+    dtype_bytes[dt] = dtype_bytes.get(dt, 0) + length
 
 if tensor_count == 0:
     raise SystemExit("refused: safetensors contains zero tensors")
+
+end = 0
+for start, stop in sorted(spans):
+    if start != end:
+        raise SystemExit("refused: invalid data_offsets (gap or overlap)")
+    end = stop
+if end != data_limit:
+    raise SystemExit("refused: invalid data_offsets (incomplete payload coverage)")
 
 all_keys = [k for k in header if k != "__metadata__"]
 key_sample = " ".join(all_keys[:300]).lower()
@@ -674,6 +696,20 @@ def parse_reference(ref: str) -> dict:
         if rev2:
             revision = rev2
     return {"provider": "huggingface", "repo": f"{org}/{repo}", "revision": revision, "filename": filename}
+
+
+def _asks_for(ref: str, record: dict) -> bool:
+    """Whether a reference names the source of a fetched file, without asking the network."""
+    asked = parse_reference(ref)
+    try:
+        made = parse_reference(record.get("source_url") or "")
+    except ValueError:
+        return False
+    if asked.get("filename", "") is None:       # the repository's only weight file
+        asked.pop("filename")
+    if asked.get("revision") == "main":     # the record names the commit that main was then
+        asked.pop("revision")
+    return all(made.get(key) == value for key, value in asked.items())
 
 
 def _extract_hf_license(meta: dict, repo: str, sha: str, siblings: set[str], token: str) -> dict:
@@ -1374,18 +1410,23 @@ def append_license_log(doc_path: Path, record: dict) -> bool:
         f"| [{record['path']}]({record['source_url']}) (`{record['id']}`, version `{record['version']}`) "
         f"| {lic_cell} | {record['bytes']:,} | `{record['sha256']}` |"
     )
-    if heading not in text:
+    columns = "| Local path and pinned source | License | Bytes | SHA-256 |\n|---|---|---:|---|\n"
+    section = re.search(rf"(?m)^{re.escape(heading)}$", text)
+    if section is None:
         block = (
             f"\n{heading}\n\n"
             "Verified `.safetensors` weights fetched and inspected via `./art fetch` (`python -I` header and SHA-256 check). "
             "No licence gate is applied at fetch time; the calling agent reviews the recorded terms before commercial delivery.\n\n"
-            "| Local path and pinned source | License | Bytes | SHA-256 |\n"
-            "|---|---|---:|---|\n"
-            f"{row}\n"
+            f"{columns}{row}\n"
         )
         doc_path.write_text(text.rstrip() + "\n" + block, encoding="utf-8")
     else:
-        doc_path.write_text(text.rstrip() + "\n" + row + "\n", encoding="utf-8")
+        body = text[section.end():].partition("\n## ")[0]
+        table = re.search(r"(?m)^\|.+$(?:\n^\|.+$)+", body)
+        end = section.end() + (table.end() if table else len(body.rstrip()))
+        if table is None:
+            row = f"\n{columns}{row}"
+        doc_path.write_text(text[:end] + "\n" + row + text[end:], encoding="utf-8")
     return True
 
 
@@ -1418,7 +1459,8 @@ def fetch(
         early_id = profiles._name(model_id)
         with render_lock(lock_file):
             existing_early = fetched_records(home).get(early_id)
-            if existing_early and (home / existing_early["path"]).is_file():
+            if (existing_early and _asks_for(ref, existing_early)
+                    and (home / existing_early["path"]).is_file()):
                 inspected = inspect_safetensors_isolated(home / existing_early["path"])
                 if inspected["sha256"] == existing_early["sha256"] and inspected["bytes"] == existing_early["bytes"]:
                     if write_license:
@@ -1460,8 +1502,10 @@ def fetch(
         existing = fetched_records(home).get(chosen_id)
         if existing:
             existing_file = home / existing["path"]
-            if (existing_file.is_file()
-                    and (not resolved["expected_sha256"] or existing["sha256"] == resolved["expected_sha256"])):
+            expected = resolved["expected_sha256"]
+            same_file = (existing["sha256"] == expected if expected
+                         else existing.get("download_url") == resolved["download_url"])
+            if existing_file.is_file() and same_file:
                 inspected = inspect_safetensors_isolated(existing_file)
                 if inspected["sha256"] == existing["sha256"] and inspected["bytes"] == existing["bytes"]:
                     if write_license:

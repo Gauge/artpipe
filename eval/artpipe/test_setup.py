@@ -149,10 +149,34 @@ class SetupTests(unittest.TestCase):
     @patch.object(tools, "urlopen")
     def test_more_bytes_than_pinned_are_discarded(self, fetch):
         fetch.return_value = response(b"abcdef")
-        with self.assertRaisesRegex(ValueError, "Unexpected download size"):
-            tools.download(pin(b"abcd"), self.dest)
+        unlink = Path.unlink
+        with self.part.open("xb") as partial:
+            def unlink_closed(path):
+                self.assertTrue(partial.closed, "Close the partial before deleting it on Windows")
+                unlink(path)
+
+            with (patch.object(Path, "open", return_value=partial),
+                  patch.object(Path, "unlink", autospec=True, side_effect=unlink_closed),
+                  self.assertRaisesRegex(ValueError, "Unexpected download size")):
+                tools.download(pin(b"abcd"), self.dest)
         self.assertFalse(self.dest.exists())
         self.assertFalse(self.part.exists())
+
+    @patch.object(tools, "urlopen")
+    def test_restart_preserves_a_partial_with_another_name(self, fetch):
+        saved = self.root / "saved-partial"
+        saved.write_bytes(b"abc")
+        try:
+            os.link(saved, self.part)
+        except OSError as exc:
+            self.skipTest(f"Hard links unavailable: {exc}")
+        fetch.return_value = response(b"abcdef")
+        with self.assertRaisesRegex(ValueError, "partial.*preserved"):
+            tools.download(pin(b"abcdef"), self.dest)
+        self.assertEqual(saved.read_bytes(), b"abc")
+        self.assertTrue(self.part.samefile(saved))
+        self.assertFalse(self.dest.exists())
+        fetch.assert_not_called()
 
     def test_run_returns_the_stripped_stdout_of_the_command(self):
         self.assertEqual(tools.run(sys.executable, "-c", "print('pinned')"), "pinned")
@@ -562,6 +586,24 @@ class SetupTests(unittest.TestCase):
             self.assertIn("Git", setup.command(["comfy"], root=self.root)["error"])
             install.assert_called_once()
 
+    def test_setup_reuses_installed_ffmpeg_without_fetching_uv(self):
+        row = setup.pins()["archives"]["ffmpeg"]
+        dest = self.root / "packages/ffmpeg"
+        files = [row["executable"], row.get("probe", "bin/ffprobe")]
+        for name in files:
+            executable = dest / name
+            executable.parent.mkdir(parents=True, exist_ok=True)
+            executable.write_bytes(b"already installed")
+        tools.stamp(dest, row["sha256"], files)
+        with (patch.object(tools, "urlopen", side_effect=ConnectionResetError("offline")) as network,
+              patch.object(tools, "run", return_value=f"ffmpeg version {row['version']}") as launch,
+              contextlib.redirect_stderr(io.StringIO())):
+            report = setup.command(["ffmpeg"], root=self.root)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual([stage["stage"] for stage in report["stages"]], ["ffmpeg"])
+        launch.assert_called_once_with(dest / row["executable"], "-version")
+        network.assert_not_called()
+
     @patch.object(setup.sys, "platform", "linux")
     @patch.object(setup.platform, "libc_ver", lambda: ("glibc", "2.39"))
     @patch.object(setup, "hardware", return_value={"os": "linux", "arch": "x86_64"})
@@ -603,15 +645,14 @@ class SetupTests(unittest.TestCase):
         report = {"stages": []}
         with (patch.object(setup, "Tools", return_value=tool),
               patch.object(setup.shutil, "disk_usage",
-                           side_effect=[Mock(free=20 * 2**30), Mock(free=10 * 2**30)]),
+                           side_effect=[Mock(free=20 * 2**30), Mock(free=2**20)]),
               contextlib.redirect_stderr(io.StringIO()),
-              self.assertRaisesRegex(OSError, "Stage blender needs about")):
-            setup.install(self.root, manager, {"blender", "ffmpeg"}, (), report,
-                          {**lock, "stage_space_mib": {**lock["stage_space_mib"], "blender": 12 * 1024}})
-        tool.binary.assert_called_once_with("uv")
+              self.assertRaisesRegex(OSError, "Stage ffmpeg needs about")):
+            setup.install(self.root, manager, {"blender", "ffmpeg"}, (), report, lock)
+        tool.binary.assert_called_once_with("blender")
         tool.python.assert_not_called()
-        self.assertEqual(report["stage"], "blender")
-        self.assertEqual(report["stage_space"]["estimated_peak_additional_bytes"], 12 * 2**30)
+        self.assertEqual(report["stage"], "ffmpeg")
+        self.assertEqual(report["stage_space"]["estimated_peak_additional_bytes"], lock["stage_space_mib"]["ffmpeg"] * 2**20)
 
     def test_setup_uses_the_frozen_comfy_python_and_the_new_worker_python(self):
         lock = json.loads((ROOT / "setup.lock.json").read_text())

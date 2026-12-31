@@ -213,6 +213,21 @@ class ComfyServerContracts(unittest.TestCase):
         self.assertTrue(reply["error"].startswith("Cannot start https://fixture.invalid:"))
         self.assertEqual(server.flag_errors({}, {}), [])
 
+    def test_remote_health_does_not_claim_a_local_process_on_the_same_port(self):
+        record = {"pid": 12, "owner": "fixture", "profile": "cpu", "flags": ["--cpu"], "idle_timeout": 0}
+        with (patch.object(server, "LOCAL", False), patch.object(server, "URL", "https://fixture.invalid:8188"),
+              patch.object(server, "_record", return_value=record) as local_record,
+              patch.object(server, "_process", side_effect=lambda row: Mock() if row else None),
+              patch.object(server, "api", side_effect=[
+                  {"Node": {}}, {"system": {"comfyui_version": "fixture"}, "devices": [{"type": "cuda"}]},
+                  {"queue_running": [], "queue_pending": []},
+              ])):
+            health = server.health()
+        self.assertTrue(health["ok"], health)
+        self.assertFalse(health["managed"])
+        self.assertNotIn("pid", health)
+        local_record.assert_not_called()
+
     def test_service_env_accepts_two_ancestor_path_and_existing_scratch(self):
         anchor = Path(self.root.anchor)
         tool = anchor / "fixture" / "tools"

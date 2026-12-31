@@ -80,6 +80,21 @@ class PrecedenceTests(Base):
         with self.assertRaises(ValueError):
             C.store(["downloads=yes"], project="p1", home=self.home)
 
+    def test_config_edit_uses_the_same_project_as_config_read(self):
+        import argparse
+
+        C.store(["threads=7"], home=self.home)
+        C.store(["threads=3"], project="p1", home=self.home)
+        os.environ["ARTPIPE_PROJECT"] = "p1"
+        parser = argparse.ArgumentParser()
+        C.add_parser(parser.add_subparsers())
+        written = C.command(parser.parse_args(["config", "--set", "threads=2", "--offline"]))
+        self.assertTrue(written["file"].endswith("projects/p1/config.json"))
+        self.assertEqual(self.load().get("threads"), 2)
+        self.assertEqual(self.load(project="").get("threads"), 7)
+        C.command(parser.parse_args(["config", "--unset", "threads", "--offline"]))
+        self.assertEqual(self.load().get("threads"), 7)
+
     def test_extensions_folder_can_live_elsewhere(self):
         with tempfile.TemporaryDirectory() as ext:
             Path(ext, "projects/g").mkdir(parents=True)

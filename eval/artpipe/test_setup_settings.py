@@ -276,6 +276,16 @@ class SetupSettingsTests(unittest.TestCase):
             self.assertTrue(json.loads(out.stdout)["complete"])
             self.assertEqual(json.loads(f.read_text())["answers"]["downloads"]["value"], "no")
 
+    def test_setup_runs_when_python_omits_the_script_folder_from_imports(self):
+        scratch = ROOT / "data/artpipe/tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch, prefix="portable café ") as folder:
+            env = dict(os.environ, ARTPIPE_HOME=folder)
+            actual = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools/artpipe/main.py"), "setup"],
+                                    env=env, capture_output=True, text=True)
+            self.assertEqual(actual.returncode, 0, actual.stderr)
+            self.assertFalse(json.loads(actual.stdout)["complete"])
+
     def test_unattended_rounds_storage_limit_and_facts_use_gib_unit(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
