@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "4276d8d32a69404e": "Supply profile ([[height,radius], ...] spanning 0 to 1) or parts (lathe, band, bosses, tube entri...",
+    "ab4693c077bf8640": "Example multi-part profiles are in workflows/artpipe/lathe-vase.json, lathe-flask.json, and lathe...",
+    "1f00f77afc9dbf89": "The shape option is deprecated for one release.",
+    "b550b16f0760b652": "Use hex RGB for material colors (neutral grey/white defaults).",
+    "0bd838ebd2d039cc": "The editable Blender source stays in the run.",
+    "6e4df03a31bf4a89": "The review bundle includes the GLB.",
+    "a02ce52ec69ccf34": "Use profile or parts directly.",
+    "a9be6246777d66ca": "The shape option emits a deprecation warning."
+  },
+  "moves": {
+    "1f00f77afc9dbf89": {
+      "at": "tools/artpipe/capabilities/lathe/manifest.json#doc",
+      "text": "Use profile or parts directly. The shape option emits a deprecation warning."
+    }
+  }
+}

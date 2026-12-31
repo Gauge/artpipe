@@ -124,6 +124,8 @@
     "text": "The recording is ready."
   },
   "review": "Audition pronunciation, cues and headroom.",
+  "short_guide": true,
+  "guide_doc": "Read when: synthesizing spoken dialogue (`voice.wav`, `audio.json`, `cues.json`) from text.\n\n## Engines and usage\n\n`kokoro` (default) runs on the processor for English with per-sentence cues (`speed` 0.5–2.0). `qwen` adds `language`, delivery `instruction` and single-cue takes (`device`: `auto`, `cpu` or `cuda`). List speakers with `./art route voice --full`:\n\n```sh\n./art plan '{\"goal\":\"voice\",\"text\":\"The recording is ready.\",\"voice\":\"af_heart\",\"seed\":17}' --save line-01\n./art doctor --job line-01\n```\n\nUse `pronunciations` to override spoken spellings without altering captions, or `reference` / `fit` to match a target duration or word anchors (fit adjusts timing only and does not clone voices). See [speech engines, timing and pronunciation](../../../../docs/artpipe/kinds/speech.md).",
   "doc": "Kokoro uses English sentence cues. Qwen supports direction and multilingual speech with a single cue. Use the speakers returned by `./art route voice --full`. Timing, pronunciation and engine choice: docs/artpipe/kinds/speech.md.",
   "cacheable": true,
   "tests": [

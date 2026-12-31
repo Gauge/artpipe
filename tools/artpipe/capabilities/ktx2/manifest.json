@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "ktx2",
+  "short_guide": true,
   "summary": "Encode a texture or sprite atlas to Khronos KTX2 with Basis Universal (ETC1S or UASTC).",
   "group": "delivery",
   "job": {"tool": "delivery"},
@@ -145,11 +146,10 @@
   },
   "review": "Inspect transcoded GPU texture quality on target hardware, especially alpha fringes, gradients and fine sprite edges.",
   "doc": "Uses pinned KTX-Software (Apache-2.0) to encode PNG or raster textures into KTX2 with Basis Universal ETC1S (basis-lz) or UASTC (+ Zstd) and verifies the output with ktx validate and header checks.\n\nSet `verify_mips` to inspect decoded/0.png and every smaller level in order. ktx2.json includes stored payload bytes, normalized channel MAE and alpha coverage at 0.5 or angular error in degrees for reconstructed positive-Z normals. Uses the same uncompressed KTX filter chain and RGBA8 CPU transcode. Device block formats can differ.\n\nTo pack independent 8-bit images before encoding, name input src0 and the entries of sources src1 onward. For example, `\"pack\":[\"src0.r\",\"!src1.g\",\"src2.b\",1]` copies two channels, inverts green and sets opaque alpha. Set color_space to linear for data. packed.png records the exact encoder input.",
+  "guide_doc": "Read when: encoding a raster texture or sprite atlas to validated Khronos KTX2 on CPU with pinned KTX-Software (Apache-2.0).\n\n## Usage\n\nChoose `codec: \"etc1s\"` (default, smaller BasisLZ) or `\"uastc\"` (higher fidelity, optional `zstd` 0–22 and `uastc_rdo`). Set `color_space: \"srgb\"` for colour/albedo or `\"linear\"` for normals/data maps (`normal_mode: true` requires `linear` and cannot combine with `premultiply_alpha: true`).\n\n```sh\n./art plan '{\"goal\":\"ktx2\",\"input\":\"input/sheet.png\",\"codec\":\"uastc\",\"zstd\":9,\"mipmaps\":true}' --save sheet-ktx2\n./art doctor --job sheet-ktx2\n```\n\n- **Channel packing:** supply extra 8-bit images in `sources` (`src1`, `src2`, … after `input` as `src0`) with `pack` (e.g. `[\"src0.r\",\"!src1.g\",\"src2.b\",1]`, `color_space: \"linear\"`); `packed.png` saves the exact encoder input.\n- **Outputs & verification:** writes `texture.ktx2` (checked with `ktx validate`) and `ktx2.json`. Set `verify_mips: true` to decode every level to `decoded/<level>.png` and record channel MAE, alpha coverage or normal angular error.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_webformats.py"
   ],
-  "results": [
-    "6/6 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/ktx2/showcase.json`)."
-  ]
+  "results": []
 }

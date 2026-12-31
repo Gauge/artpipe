@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "d72728fad2abebb6": "model is the number of the model in models, from zero. at is [x, z] or [x, y, z] in metres with y...",
+    "c650d324c01645bc": "With [x, z] the model stands on height zero, or on top of an earlier object when on names it, suc...",
+    "ca1c7deafc001641": "Textures, rigs and clips are kept.",
+    "d04f3e558d671baa": "Clips get the object name in front.",
+    "3930b76b17fb7f7a": "A model placed twice shares its data.",
+    "60e0a599c7a07ae3": "scene.json lists every object with its box and names pairs of boxes that overlap, which is normal...",
+    "9d779b1d502e7ef9": "Example: `\"place\":[{\"model\":0,\"at\":[0,0],\"name\":\"table\"},{\"model\":1,\"at\":[0.2,0],\"height\":0.3,\"on..."
+  }
+}

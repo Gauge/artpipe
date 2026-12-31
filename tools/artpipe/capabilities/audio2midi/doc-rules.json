@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "f9814c952efaae21": "Install the pinned Basic Pitch 0.4.0 wheel with `./art install audio2midi`.",
+    "ece506b50434b9e9": "Artpipe verifies it and reads only the ONNX model on CPU.",
+    "ca4a3a3fcfdaf9d6": "Use a single PCM16 WAV.",
+    "ec2e05f7060896ec": "BPM sets the MIDI clock.",
+    "d37b91bcdec53fb2": "No tempo detection.",
+    "8829c4000dc3af63": "Set grid to 4 for sixteenth-note starts.",
+    "429c215d14a0bdd0": "Review notes.json for original seconds, frame and onset scores, bends in semitones and exported t...",
+    "ff8023ececfcdccb": "Scores are activations, not calibrated probabilities.",
+    "d5b350b609d67ca4": "Lower activation or min_ms for quieter or shorter candidates.",
+    "cbe18ea42ce27018": "All detected notes stay editable.",
+    "ebdc770238439f32": "Overlapping notes keep bends in JSON only.",
+    "5e9aa0a0cf7a77f1": "MIDI assumes ±2 semitones.",
+    "97922a5925ab33df": "Run symbolic.json with the symbolic plugin for a straight-pitch preview.",
+    "02edde0415a67826": "Plan with `./art plan workflows/artpipe/audio2midi.json --inputs '{\"stem\":\"input/stem.wav\"}'`."
+  }
+}

@@ -129,6 +129,8 @@
     "input": "$sprite"
   },
   "review": "Check the feet for gaps, shadow direction and normal orientation.",
+  "short_guide": true,
+  "guide_doc": "Supply a sprite or a `25d.json` package with the selected frame. Optional tangent normals use +Y up. Set the visible crop height in metres and yaw in degrees. Check the grounded pivot and light direction by comparing `lit.png` with `unshadowed.png`. Both images and the scene record are eligible for bundling.",
   "doc": "Provide a sprite or a 25d.json package and frame index. Optional tangent normals use +Y up. Check the grounded pivot by comparing lit.png with unshadowed.png under the same light. Set height in metres for the visible crop and yaw in degrees.",
   "cacheable": false,
   "tests": [

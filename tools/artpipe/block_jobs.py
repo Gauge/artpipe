@@ -44,7 +44,7 @@ BUILTIN = {
     "audio": {"sound effects": {"foley": "single sound effect", "ambienceloop": "generate ambience loops"},
               "music pieces": {"music": "one-shot songs with lyrics or instrumentals",
                                "score": "music loops on the beat"}},
-    "uisound": {"sound effects": {"uisound": "game interface clicks and chimes"}},
+    "uisound": {"sound effects": {"uisound": "interface clicks and chimes"}},
     **{kind: {"helps": main} for main, kinds in {
         "repaint": "repair", "layerise": "layers", "image": "looklock multiview litsprite", "cutoutrig": "animate",
         "particles": "vfx3d", "dirsprite": "voxstack", "relight": "normalmap", "mesh": "meshprep", "modular": "tile3d",

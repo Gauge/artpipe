@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "79f167a07fab50d7": "The last part of step 6 of a [character](../../../../docs/artpipe/SIX-STEPS.md).",
+    "491ac73c3a7d8cc9": "It shows the model the drawing beside the 3D figure, one region and one angle at a time: head, to...",
+    "41e87c97fc9a7465": "Then every pose picture alone.",
+    "0f18f500ac22365e": "All answers about one piece become one line with the pictures that show it, under the id of its l...",
+    "332302b0e1e98401": "What was seen once comes last and says so.",
+    "d40c0d0239ff8b81": "Some things the model often names without a cause, such as an open hand, hidden ears dark gloves ...",
+    "f2c56f3a010b8ff7": "It never passes or refuses anything.",
+    "ceacf5bbe080645e": "Without a vision model it says so in look_here under `why`, and the step goes on.",
+    "535beb939472936b": "It asks as many questions at once as the machine allows (`ARTPIPE_VLM_MAX_SLOTS`); 38 questions t...",
+    "51e94a11a11ee825": "After `minutes`, counted from the first free place of the model, it stops: every region from the ...",
+    "34f94e0720fd338c": "In the recipe of step 6 add this step and deliver its step.json to step.json, so that the page an...",
+    "6dffcabd32390b5a": "`{\"id\":\"eye\",\"kind\":\"dresslook\",\"character\":\"{root}/character.json\",\"objects\":\"@on/objects\"}`",
+    "e4faedf0cbd17278": "For a folder that is finished already: `python tools/artpipe/six_eye.py FOLDER`."
+  }
+}

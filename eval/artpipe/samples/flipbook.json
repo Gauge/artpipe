@@ -1,6 +1,6 @@
 {
   "category": "sprites",
-  "for": "Describes a sheet of effect frames so that a game engine plays it at the right speed.",
+  "for": "Records the frame order and timing of an effect sheet.",
   "lead": [{"file": "sheet/atlas.png", "say": "the sheet", "on": "dark"}, {"file": "sheet/atlas.png", "play": 12, "by": "flipbook.json", "on": "dark", "say": "played as described"}],
   "look_for": "The clip plays all frames in order at the right speed, and the loop has no jump.",
   "say": "{#uvs} frames of {frame_size} pixels on a sheet of {atlas_size}, loop: {loop}, first row at the {origin}.",

@@ -1,6 +1,6 @@
 {
   "name": "chain_3d_character",
-  "description": "Generate a reference, reconstruct and bake a game mesh, then rig, animate and film it from three sides.",
+  "description": "Generate a reference, reconstruct a mesh and bake its textures, then rig, animate and film it from three sides.",
   "seed": 417,
   "steps": [
     {

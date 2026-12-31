@@ -1,6 +1,6 @@
 {
   "category": "3d",
-  "for": "Straightens a photo of a wall and makes it repeat, for use in a game.",
+  "for": "Straightens a photo of a wall into a seamless texture.",
   "lead": [{"file": "in/photo.png", "say": "photo taken at an angle"}, {"file": "albedo.png", "say": "straightened"}, {"file": "albedo.png", "tile": 2, "say": "repeated on a large wall"}],
   "look_for": "The photographed wall is straight and square, keeps its colours and repeats.",
   "show": ["albedo.png", "repeat-check.png"],

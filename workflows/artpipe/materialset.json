@@ -1,7 +1,7 @@
 {
   "name": "materialset",
   "seed": 42,
-  "description": "Generic procedural tileable PBR map set with stated UV conventions and packed ORM.",
+  "description": "Tileable material maps with texture coordinates and packed occlusion, roughness and metallic.",
   "steps": [
     {
       "id": "bricks",

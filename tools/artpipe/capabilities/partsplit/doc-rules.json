@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "d21479677aed16bf": "See docs/artpipe/LAYERS.md for the staged workflow.",
+    "5d28178b775e969f": "Optional second-opinion people models (See-through body parser and Sapiens2) are installed manual...",
+    "83ee543385812ad6": "Every pixel of the figure gets one owner.",
+    "f3dc3ee1a4289aa9": "Loose part masks are cleaned: rims and specks go to the part they touch and match, a solid area t...",
+    "2ca099deefeacca0": "Fine strands and whiskers outside the masks are picked up.",
+    "5bd559d41800279e": "Hair, manes, capes and scarves that pass behind and in front of the body become NAME_back and NAM...",
+    "1c5380411f88f969": "With body, points holds the pose model's body points as [x, y, confidence].",
+    "843c1abaa9916bd9": "Where the mask holds several people, only the main one is split; report.crowd gives the boxes of ...",
+    "f20c369f27b4e604": "Before the cut, tears in the figure's mask are closed where the picture goes on in the figure's c...",
+    "196316917a011d2c": "What a person holds becomes a part of its own, held, and a bag on a strap worn, also where the ma...",
+    "8a5266986caf925a": "In one hand it moves with that hand; in both hands, or on a strap, with the body. tree.json names...",
+    "12ff3f0022041bcd": "A weak find at a hand is not cut but told in the findings. held=false turns this off. report.part...",
+    "30c054955ba9ff8c": "An arm or leg that begins well below the pose's shoulder or hip gets the sleeve or trousers above...",
+    "fae8a2a87bab30d5": "An arm the pose is sure of that is in no part is made from its sleeve and takes its hand. report....",
+    "46b20139668e5e70": "Nothing hidden is filled: use layerfill.",
+    "6537a17752fff4dc": "Limits: works partly on people (arms and shoulders are hardest; crossed arms fail; legs under wid...",
+    "7fb7c7f293ee96a7": "Whiskers, claws and horn tips over busy backdrops can stay behind, loose hair can pull backdrop o...",
+    "acc7b04ba3eededa": "With body and detail, a piece is cut only when two signs agree and otherwise stays on its parent;..."
+  }
+}

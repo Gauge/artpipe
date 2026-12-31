@@ -1,6 +1,6 @@
 {
   "name": "dircheck",
-  "description": "Bake an 8-direction symmetric lathe turntable and run cross-direction consistency QA.",
+  "description": "Check symmetry and alignment across eight views of a vessel.",
   "seed": 42,
   "steps": [
     {

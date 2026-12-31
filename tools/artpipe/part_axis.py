@@ -1,6 +1,6 @@
 """Measure moving parts (axis, plane, angle, camera), complete repeating twins, and build hinged door leaves.
 
-Piece 5 of the layer work (docs/dev/design/LAYERS.md, LAYERS-FORMAT.md).
+See docs/dev/design/LAYERS-FORMAT.md for moving parts and tree fields.
 Functions:
 - `measure(picture, rows, tree, name) -> tree`: measure motion, place, axis, plane and camera (or add a question)
 - `candidates(picture, rows, tree) -> questions`: propose moving-part candidates when the caller names none

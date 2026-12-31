@@ -173,7 +173,9 @@
     "compression": "meshopt"
   },
   "review": "Inspect silhouette, UV seams, shading normals and animation playback in a loader supporting KHR_mesh_quantization and EXT_meshopt_compression.",
-  "doc": "Runs gltfpack and verifies the packed GLB. Add exchange like [\"usd\",\"usdz\",\"fbx\",\"abc\",\"stl\"] to export from the original GLB and inspect the reopened files in exchange.json. Blender samples the first clip. Keep usd/model.usd together with its textures. STL saves the first pose in mm with scale.json and sampled wall and shell checks. For VRM 1.0 supply an already skinned humanoid, authors and explicit license metadata. See docs/artpipe/GLBCHECK.md for field examples, supported rigs and losses.",
+  "short_guide": true,
+  "guide_doc": "Supply a self-contained binary glTF file (`.glb`). Inspect `packed.glb` in a loader supporting the extensions listed in its report. Keep an uncompressed copy for editing region masks. For an existing VRM avatar, enable `keep_nodes` and `keep_materials` so unique names can restore its avatar bindings.\n\nSet `exchange` to export from the original model. Keep the USD model beside its textures. Keep `scale.json` with STL and import as millimetres. Only the first STL pose is saved. For VRM 1.0 supply an already skinned humanoid at rest and approved author and licence metadata. Read `exchange.json` and [the delivery checks](../../../../docs/artpipe/kinds/glbcheck.md#exchange-and-physical-dimensions).",
+  "doc": "Runs gltfpack and verifies the packed GLB. Add exchange like [\"usd\",\"usdz\",\"fbx\",\"abc\",\"stl\"] to export from the original GLB and inspect the reopened files in exchange.json. Blender samples the first clip. Keep usd/model.usd together with its textures. STL saves the first pose in mm with scale.json and sampled wall and shell checks. For VRM 1.0 supply an already skinned humanoid, authors and explicit license metadata. See docs/artpipe/kinds/glbcheck.md for field examples, supported rigs and losses.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_webformats.py",

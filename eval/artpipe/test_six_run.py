@@ -523,6 +523,26 @@ class SixRun(unittest.TestCase):
         self.assertEqual(step["given"], f"{there}/_given")
         self.assertTrue((self.home / there / "_given/front.png").is_file())
 
+    def test_the_sheet_asks_for_sampling_and_plans_with_the_answer(self):
+        shutil.copyfile(Path(six_run.__file__).parents[2] / six_run.RECIPES / "1-sheet.json",
+                        self.home / six_run.RECIPES / "1-sheet.json")
+        path = self.root / "character.json"
+        person = six.read(path)
+        six.write(path, {**person, "sheet_sampling": {"steps": 4}})
+        answer = six_run.go(self.root, new_shapes=False)
+        self.assertEqual(answer["code"], "choose_settings")
+        self.assertEqual(answer["set"], {"sheet_sampling": {"sampler": "?", "scheduler": "?"}})
+        self.assertIn("sampler + scheduler", answer["liked"])
+        self.assertEqual(self.jobs, [])
+        self.assertFalse((self.root / "1-sheet/_run.json").exists())
+
+        sampling = {"steps": 4, "sampler": "euler", "scheduler": "flux2", "cfg": 1}
+        six.write(path, {**person, "sheet_sampling": sampling})
+        self.assertTrue(six_run.go(self.root, new_shapes=False)["working"])
+        step, = self.jobs[0]
+        self.assertEqual({key: step[key] for key in sampling}, sampling)
+        self.assertEqual((step["seed"], six.read(self.root / "1-sheet/_run.json")["tries"]), (7, 1))
+
     def test_a_broken_step_is_named_alone(self):
         """A small model once told its user to mend a later object before a missing picture."""
         self.shape_run()

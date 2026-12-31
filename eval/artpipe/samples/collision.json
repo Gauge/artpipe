@@ -1,6 +1,6 @@
 {
   "category": "3d",
-  "for": "Wraps a model in a simple hidden shape that a game uses to test for contact.",
+  "for": "Wraps a model in a simple hidden shape for contact tests.",
   "look_for": "The blue shape follows the model all round and leaves out only small hollows.",
   "lead": [{"file": "in/model.glb", "say": "the model"}, {"file": "collision.glb", "over": "in/model.glb", "say": "its contact shape, see-through"}],
   "inputs": {"model": {"make": "model", "of": ["prop", "furniture", "tool", "animal"], "is": ["solid"]}},

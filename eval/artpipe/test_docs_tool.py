@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 from pathlib import Path
 import os
 import subprocess
@@ -42,6 +43,48 @@ class DocsToolTests(unittest.TestCase):
         (self.root / "docs/dev").mkdir(parents=True, exist_ok=True)
         (self.root / "docs/artpipe").mkdir(parents=True, exist_ok=True)
         return docs_tool.lint(self.root)
+
+    def test_capability_rules_name_the_reviewed_removals_and_check_destinations(self):
+        cases = (
+            ("layerfind", "Unanswered paint stays attached to its rest layer."),
+            ("meshfix", "It keeps the base colour only: relief, gloss and glow maps are lost."),
+        )
+        for kind, rule in cases:
+            with self.subTest(kind=kind):
+                folder = f"tools/artpipe/capabilities/{kind}"
+                manifest = f"{folder}/manifest.json"
+                record = f"{folder}/doc-rules.json"
+                original = json.loads((ROOT / manifest).read_text(encoding="utf-8"))
+                pins = json.loads((ROOT / record).read_text(encoding="utf-8"))
+                rule_id = next(key for key, label in pins["rules"].items() if label == rule)
+                self.put(manifest, json.dumps(original))
+                self.put(record, json.dumps(pins))
+                self.assertEqual(self.lint()["problems"], [])
+
+                compact = original | {"short_guide": True, "guide_doc": "Read the full description.",
+                                      "doc": original["doc"].replace(rule, "")}
+                self.put(manifest, json.dumps(compact))
+                problems = self.lint()["problems"]
+                self.assertEqual(len(problems), 1)
+                self.assertIn(f"Rule {rule_id} was removed or changed: {rule!r}", problems[0])
+
+                target = f"docs/artpipe/{kind}.md"
+                pins["moves"] = {rule_id: {"at": f"{target}#review", "text": rule}}
+                self.put(record, json.dumps(pins))
+                self.put(target, f"# Topic\n## Other\n{rule}\n\n## Review\nInspect the result.\n")
+                self.assertIn("the confirmed text is missing", self.lint()["problems"][0])
+                self.put(target, f"# Topic\n## Review\n{rule}\n")
+                self.assertEqual(self.lint()["problems"], [])
+
+    def test_game_specific_purpose_is_rejected_in_openings_and_help(self):
+        for name in ("README.md", "AGENTS.md", "docs/artpipe/README.md"):
+            self.put(name, "# Artpipe\n\nLocal game asset production.\n")
+        with mock.patch.object(docs_tool, "art_parser", return_value={
+            "description": "Make art for video games.", "flags": [], "subs": {},
+        }):
+            problems = [p for p in self.lint()["problems"] if "project-wide purpose" in p]
+        self.assertEqual({p.split(":")[0] for p in problems},
+                         {"README.md", "AGENTS.md", "docs/artpipe/README.md", "./art --help"})
 
     def test_unclosed_front_matter_and_word_boundaries_around_comments(self):
         text = "---\naudience: dev\n# A page without a closing delimiter\n"
@@ -510,6 +553,39 @@ class DocsToolTests(unittest.TestCase):
         """The docs command as `--history-report`; docs_tool.STDOUT ("-") stands for no PATH at all."""
         return docs_tool.command(SimpleNamespace(lint=False, coverage=False, stale=False, history_report=path),
                                  self.root, cwd=cwd or self.root)
+
+    def test_style_lint_finds_dates_work_names_and_blind_references(self):
+        self.put("tools/artpipe/capabilities/finder/README.md", (
+            "# Find objects\n"
+            "On 2026-12-30, `team/x11-finder` passed Round 4b.\n"
+            "See above for the shipset. Use the usual fallback.\n"
+            "A canary is a small job that checks an install. Run the canary.\n"
+            "Choose round 2 in the saved layer report.\n"
+            "Read [the report](https://example.test/2026-12-30).\n"
+            "On 30 December 2026, branch `trial/topic` passed round 2 of the audit.\n"
+        ))
+        found = self.lint()
+        rel = "tools/artpipe/capabilities/finder/README.md"
+        expected = [(2, "2026-12-30"), (2, "team/x11-finder"), (2, "Round 4b"),
+                    (7, "30 December 2026"), (7, "branch `trial/topic`"), (7, "round 2 of the audit")]
+        self.assertEqual(found["warnings"], [f"{rel}:{line}: {hit}" for line, hit in expected])
+        self.assertEqual(found["blind_references"], [f"{rel}:3: {hit}" for hit in
+                         ("see above", "the usual fallback", "unexplained shipset")])
+
+    def test_style_lint_leaves_legal_text_comments_and_quoted_output_alone(self):
+        quoted = (
+            "~~~text\nPreviously run on 2026-12-30. See above.\n~~~\n"
+            "> <!-- output -->\n> Previous run on Dec 30, 2026. See above for the shipset.\n"
+            "<!--\nNow on `team/x11-finder`. Use the usual way.\n-->\n"
+            "A peel pass means removing the visible foreground from the source.\n"
+            "Use [`./art describe finder`](#finder) for inputs. Select round 2 for a preview.\n"
+        )
+        self.put("README.md", quoted)
+        self.put("docs/artpipe/LICENSES.md", "The shipset used to be licensed as of 2026-12-30.\n")
+        self.put("THIRD_PARTY_NOTICES.md", "See above for the shipset terms dated 2026-12-30.\n")
+        found = self.lint()
+        self.assertEqual(found["warnings"], [])
+        self.assertEqual(found["blind_references"], [])
 
     def written(self):
         return sorted(p.relative_to(self.root).as_posix() for p in self.root.rglob("*")

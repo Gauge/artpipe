@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "db218fbd9df0312f": "Use an approved synthetic PCM anchor (e.g.",
+    "25dac6370b274145": "`@sample` from `voice`), its transcript, language and stable speaker ID.",
+    "82b54c651d649cdc": "Supply lines with unique `id`, `text` and optional `language` from Qwen voice.",
+    "bf184208cd53c0a6": "Keep anchor and seed fixed to recur.",
+    "43f799ceaa80b869": "See `workflows/artpipe/cast.json`.",
+    "399dce4db265b3aa": "Install with `./art setup --tools cast`, then `./art install cast` (4.1 GB).",
+    "83c06392aae18a0d": "CPU by default.",
+    "a52449769f263350": "`device=cuda` locks the GPU for TTS.",
+    "ff73e35f8aa1390c": "`cast.json` compares speaker embedding cosine, pitch, level, pace and eSpeak phonemes of intended...",
+    "856592629b15c050": "Japanese uses character distance.",
+    "caa2539c7b315755": "This is an intelligibility proxy, sensitive to ASR and language.",
+    "7e3f9d45e6c23731": "Optional gates apply to the worst generated line."
+  }
+}

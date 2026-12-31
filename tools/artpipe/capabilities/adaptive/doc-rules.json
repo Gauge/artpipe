@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "3c9e4b96666159a0": "Set the bar count, tempo and meter.",
+    "f5a03ab93921b5f6": "Optional offsets are signed frames at 48 kHz.",
+    "1647471307cb852b": "Stems are trimmed or padded to the same length. preview.wav averages the aligned stems by default.",
+    "2dbe7b926aa30ee0": "Stingers retain their full tails.",
+    "659bba916c2eebf3": "See layers.json for offsets and lengths."
+  }
+}

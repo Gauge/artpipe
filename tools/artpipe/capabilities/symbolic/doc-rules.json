@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "6b5b7f2a58c5777b": "Compose chords first: pick a bar-by-bar chord progression and write one 1-bar section named after...",
+    "b05fbd1597d7ba35": "Give every part a named role and General MIDI `program` (`0` piano, `11` vibraphone, `12` marimba...",
+    "201c5d779207c338": "Always write a `bass` and at least one chord accompaniment part that follow each bar's chord tone...",
+    "3d1eda14b17a0e67": "For calm and urgent music loops (`workflows/artpipe/chains/chain_music.json`), add an urgent rhyt...",
+    "6961503161c49e09": "Default `synth: \"soundfont\"` renders FluidR3Mono GM (MIT) via TinySoundFont (MIT; `./art install ...",
+    "116c96d39800a8dc": "Notes stop at their written duration.",
+    "9cdc2bd78b262ec3": "Set `synth: \"additive\"` for computed harmonic tones, which ignore `program` (`harmonics`, `gain`,...",
+    "1babac9d1a4783e9": "Optional `events` (`{\"bar\":1,\"meter\":[3,4],\"bpm\":130}`) change meter at bar starts or tempo at qu...",
+    "9eff6a494f2cb1e7": "Their `bar` counts from zero after repeats are expanded.",
+    "d71d05127764a128": "Set `loop: false` for a piece that plays once.",
+    "983d1922469926a4": "`score.json` lists section boundaries and the sample bounds of each note.",
+    "47b9d713ee55e863": "Run `./art models symbolic-soundfont` for licence details."
+  }
+}

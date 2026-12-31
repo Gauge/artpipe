@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "dfde39f1c719285d": "A turn can be seen from about 15 degrees of yaw.",
+    "caa953c9eba870d6": "A figure in one piece holds up to 25 degrees; from about 35 the face crowds against the far edge ...",
+    "351a1d9d167d25df": "A head that turns in front of loose hair shows made-up paint from about 15 degrees.",
+    "bc5d0ed3939dec06": "Pitch holds to about 10.",
+    "38efc9033632c710": "Angles up to 45 and 30 are drawn.",
+    "cae47548a94a0d8a": "Hidden paint comes from the bundle's layers where they have it, otherwise from the part's nearby ...",
+    "a3eb23844e086d13": "Between angles the mesh sliders go with sin(angle) / sin(range); yaw_pitch is the product of the ...",
+    "d1cf2fdef91dc494": "Loose hairs and whiskers that the part masks miss stay behind.",
+    "aca3affb8f2ac8f8": "Where the picture cuts the figure off, the frames continue it past that edge, so no backdrop show...",
+    "1f4ef30a48e762d2": "The mesh ends at the edge.",
+    "52bf109688179223": "No GPU: depth is estimated with Depth Anything V2 Small (Apache-2.0) on the CPU."
+  }
+}

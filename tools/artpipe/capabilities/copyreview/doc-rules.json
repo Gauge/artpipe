@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "8e5edeccde270e24": "Run `./art run workflows/artpipe/copyreview.json`.",
+    "fcb4fa9049d8fb51": "Supply only authorized image lists.",
+    "178de19fa66e66a2": "For whole works, max_distance flags up to that many different bits in a 63-bit grayscale DCT hash...",
+    "a413feb69ed3a568": "The smallest distance over the whole picture, its mirror image and its parts down to 70 percent c...",
+    "2569567d707137b6": "For signatures, logos and wordmarks, min_match flags the strongest normalized edge correlation pe...",
+    "e11c26c1b0c0f729": "Scales multiply template dimensions.",
+    "8fb20ca19ac39828": "Rectangles are [x,y,width,height] in candidate pixels.",
+    "bafa7f9af435813d": "Alpha is composited over gray.",
+    "6c89a73443a47ede": "Set each applicable threshold explicitly. max_flags gates the total.",
+    "a560b7d152be3568": "Copies turned by more than a few degrees, crops below 70 percent and re-lettering can escape dete...",
+    "3d6c00ae62baf910": "Similar layouts can trigger false positives.",
+    "c7ab4d184d8bae11": "Use tightly cropped references with visible edges.",
+    "8f068fe54de20c7f": "Optional shortlist selects the top K works per take.",
+    "0f7a7725d9192e3b": "Ties follow input order.",
+    "6e87ab8e555091a0": "Marks are always checked exhaustively.",
+    "7d85bd05021516ad": "Search can miss matches.",
+    "912edfba6d83ba59": "Set device and max_edge for embedding inference.",
+    "b8e2bb51afca940a": "See workflows/artpipe/shortlist.json."
+  }
+}

@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "mapatlas",
+  "short_guide": true,
   "summary": "Pack registered sprite maps using one albedo trim and UV layout.",
   "group": "sprites",
   "job": {"tool": "delivery"},
@@ -162,11 +163,10 @@
   },
   "review": "Inspect every page for matching corners and edge bleed at the intended mip scale.",
   "doc": "Supply equal-length lists of registered images. Albedo alpha defines the crop. Normal is tangent-space, ORM is occlusion/roughness/metallic and emissive uses sRGB. Depth accepts 8 or 16 bit grayscale. Extrude repeats edge pixels before blank padding. UV bounds use top-left origin and exclude the border. Pivot uses untrimmed coordinates.\nNormal pages use RGBA. RGB inputs get opaque alpha and RGBA inputs retain their coverage.\n\nUse `pack` to copy raw channels in output RGB(A) order, e.g. `[\"orm.b\",\"!orm.g\",\"normal.r\",1]`. Prefix ! to invert (including normal.g for opposite Y), or use a constant 0..1. `pack_space` declares interpretation only. Use 8-bit sources. Every atlas page gets a matching packed image. Use albedo and any supplied map names.",
+  "guide_doc": "Read when: packing registered sprite map channels (albedo, tangent-space normal, depth, ORM, emissive) onto matching atlas pages on CPU.\n\n## Usage\n\nSupply equal-length lists of registered images (`albedo` required; optional `normal`, 8/16-bit grayscale `depth`, `orm`, `emissive`). Albedo alpha determines the trim crop (`trim_alpha`), with `extrude` repeating edge pixels before `padding`. Top-left UV bounds exclude border padding and `pivot` uses untrimmed coordinates.\n\n```sh\n./art plan '{\"goal\":\"mapatlas\",\"albedo\":[\"input/albedo0.png\"],\"normal\":[\"input/normal0.png\"],\"extrude\":2,\"padding\":1}' --save sprite-maps\n./art doctor --job sprite-maps\n```\n\n- Set `normal_y` (`up`/`down`), depth `encoding` (`linear`/`inverse`/`relative`) and `near` (`0`/`1`), and optional `pack` (e.g. `[\"orm.b\",\"!orm.g\",\"normal.r\",1]`, 8-bit sources; `pack_space` declares `linear`/`srgb`).\n- Writes `atlas.json`, `pages/` (RGBA normal pages keep source coverage or opaque alpha for RGB inputs) and `25d.json`.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_capability_mapatlas.py"
   ],
-  "results": [
-    "6/6 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/mapatlas/showcase.json`)."
-  ]
+  "results": []
 }

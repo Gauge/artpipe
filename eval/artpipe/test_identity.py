@@ -45,7 +45,7 @@ class VisualFixture(unittest.TestCase):
 
 class IdentityTests(VisualFixture):
     def test_description_matches_edit_and_brief_accepts_steps(self):
-        with mock.patch.object(sys, "argv", ["art", "describe", "identity"]), contextlib.redirect_stdout(StringIO()) as out:
+        with mock.patch.object(sys, "argv", ["art", "describe", "identity", "--full"]), contextlib.redirect_stdout(StringIO()) as out:
             self.assertEqual(main.cli(), 0)
         self.assertEqual(len(out.getvalue().splitlines()), 1)
         result = json.loads(out.getvalue())

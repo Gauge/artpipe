@@ -123,7 +123,9 @@
     ]
   },
   "review": "Check scale, silhouette and the ground pivot.",
-  "doc": "Supply profile ([[height,radius], ...] spanning 0 to 1) or parts (lathe, band, bosses, tube entries with optional materials). Example multi-part profiles are in workflows/artpipe/lathe-vase.json, lathe-flask.json, and lathe-lantern.json. The shape option is deprecated for one release. Use hex RGB for material colors (neutral grey/white defaults). The editable Blender source stays in the run. The review bundle includes the GLB.",
+  "short_guide": true,
+  "guide_doc": "Supply `profile` as at least two `[height,radius]` pairs or use `parts` for independent surfaces, bands, bosses and tubes. Heights for a whole profile span 0 to 1 and radii scale with its requested height. Use `./art route turntable` for the model plus mesh check and sprite flipbook. The editable Blender source stays with the run. Bundle the binary glTF asset.\n\nSee [the vase job](../../../../workflows/artpipe/lathe-vase.json), [the flask job](../../../../workflows/artpipe/lathe-flask.json) and [the lantern job](../../../../workflows/artpipe/lathe-lantern.json).",
+  "doc": "Supply profile ([[height,radius], ...] spanning 0 to 1) or parts (lathe, band, bosses, tube entries with optional materials). Example multi-part profiles are in workflows/artpipe/lathe-vase.json, lathe-flask.json, and lathe-lantern.json. Use profile or parts directly. The shape option emits a deprecation warning. Use hex RGB for material colors (neutral grey/white defaults). The editable Blender source stays in the run. The review bundle includes the GLB.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_capability_lathe.py"

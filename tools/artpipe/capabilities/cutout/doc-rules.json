@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "1d190dda71404b21": "Start with the [cutout workflow](../../../../docs/artpipe/kinds/cutout.md).",
+    "397323ef30a92f65": "The primary image is pass-01.png, also copied to cutout.png. mask.png stores the alpha channel an...",
+    "65d1dbdbdbd370a2": "- `flat` floods from the border on a plain backdrop.",
+    "2f3b872f498df2eb": "Inspect enclosed pockets before dropping them.",
+    "ebf49cbded67b937": "- `feynobg` is the standard matte.",
+    "0dcdb154dfe3fe04": "Try `birefnet` or `birefnet_matting` when it makes a firm part unexpectedly transparent.",
+    "baf918c49034f33e": "`pixelmatte` can help on soft edges, and `ben2` is another option for glass.",
+    "ae44b344ef6cebb3": "Compare the edge in the intended setting.",
+    "1a11b122309f0eac": "- `named` uses SAM 3 to find each named object, compares the combined outline with a matte and re...",
+    "b6a8c75c68a89120": "It can miss thin features or fail to find a requested object.",
+    "0e56053398d31e9d": "Inspect `finder/preview.png` and the numbered review sheet.",
+    "c975ce05e4e0aed3": "Use a follow-up alpha step for strokes and other adjustments.",
+    "2757eb7c4ae951f0": "- `backdrop` draws contrasting drafts and transfers the selected edge to the source.",
+    "e6538cfe092421c1": "Use `backdrop_drafts` to reuse one or two saved flat-colour drafts.",
+    "9e65b97dc3e1bfa4": "`backdrop_edge: source` refines the outline from source pixels.",
+    "906c7305e7f60942": "Use `draft` for an aligned, hard outline.",
+    "ba3ac605c4ad656a": "- `alpha` starts from existing transparency.",
+    "ff591f8a2a094785": "An imported image needs its original as `opinion_source` for a comparison or an edge-colour corre...",
+    "276ce65e2ac9fcb3": "A cutout contains only the visible part of the subject.",
+    "ee8f6674bf1900fa": "The [layer workflow](../../../../docs/artpipe/LAYERS.md) covers completing covered parts.",
+    "ee577115817396c5": "When the cut writes a review sheet, inspect it before accepting the cutout.",
+    "9c5dbcc1d9a1105f": "Use the resulting numbered places to guide a follow-up alpha step.",
+    "94fdfe6eea06c968": "- `backdrop` generates contrasting drafts and transfers the selected edge to the source."
+  },
+  "moves": {
+    "2757eb7c4ae951f0": {
+      "at": "tools/artpipe/capabilities/cutout/manifest.json#doc",
+      "text": "- `backdrop` generates contrasting drafts and transfers the selected edge to the source."
+    }
+  }
+}

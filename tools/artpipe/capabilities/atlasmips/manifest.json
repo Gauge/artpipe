@@ -36,6 +36,7 @@
   "checks": {},
   "cacheable": false,
   "kind": "atlasmips",
+  "short_guide": true,
   "summary": "Generate coverage-preserving mip levels from atlas, atlaspack or one image.",
   "options": {
     "cutoff": {
@@ -70,5 +71,6 @@
     "eval/artpipe/test_atlasmips.py"
   ],
   "review": "Inspect fine features, atlas gutters, alpha coverage and normal direction at the smallest usable level.",
-  "doc": "Pass @atlas or @pack for a single image or packed atlas metadata, including multiple pages.\nSupply normal as an ordered list to filter registered normals. Keep enough padding for the lowest intended level.\nColor filters in premultiplied space. Coverage correction is per page, with ties and tiny levels limiting precision. A warning and mixed_frames in mips.json name the first level at which neighbouring frames run into each other.\nThe base images stay unchanged. Read dimensions and measured coverage from mips.json."
+  "doc": "Pass @atlas or @pack for a single image or packed atlas metadata, including multiple pages.\nSupply normal as an ordered list to filter registered normals. Keep enough padding for the lowest intended level.\nColor filters in premultiplied space. Coverage correction is per page, with ties and tiny levels limiting precision. A warning and mixed_frames in mips.json name the first level at which neighbouring frames run into each other.\nThe base images stay unchanged. Read dimensions and measured coverage from mips.json.",
+  "guide_doc": "Read when: generating alpha-coverage-preserving mipmap chains on CPU for a single image or single/multi-page atlas.\n\n## Usage\n\nSupply `input` (`atlas.json` from `atlas`/`atlaspack`, or an image), optional ordered tangent-space `normal` pages matching each albedo page, `cutoff` (`1..255`, default `128`, alpha byte visibility threshold) and optional `levels` cap.\n\n```sh\n./art plan '{\"goal\":\"atlasmips\",\"input\":\"input/atlas.json\",\"cutoff\":128,\"levels\":3}' --save atlas-mips\n./art doctor --job atlas-mips\n```\n\n- Colour filters in premultiplied space and preserves alpha coverage per page without altering base images; supply enough atlas padding for the lowest mip level.\n- Writes `levels/` PNGs and `mips.json` (dimensions, measured coverage, and `mixed_frames` naming the first mip level where neighbouring frames bleed together)."
 }

@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "3d301417f7968811": "Exports lossless WebP (default, exact RGB under alpha) and/or optional AVIF using Pillow, verifyi...",
+    "feb6d5e778a420c3": "Alternatively supply derivatives, e.g. [{\"name\":\"wide\",\"size\":[960,400],\"fit\":\"crop\",\"protect\":[[...",
+    "9ef962fd998a54c3": "Each optional rect and protect box is [x,y,width,height] in original pixels.",
+    "1113d39e9125d666": "Crop centres on the selected rectangle then shifts to retain protected boxes where possible.",
+    "9b36f1c0663bd578": "Pad fits inside the canvas.",
+    "85a1cb9d1144bf0c": "Matte flattens alpha and fills padding.",
+    "0e52f0d8351aad70": "JPEG requires matte.",
+    "4edb98ad4263bbb6": "Formats are png (default), jpeg or webp.",
+    "9209e7fc18e98675": "The report lists clipped box indices and budget misses.",
+    "4e2e9bd28868cb06": "Lossy JPEG or WebP searches down from quality.",
+    "24a4869649e1a14d": "Impossible budgets keep the smallest tested file for inspection.",
+    "90c6597b16b607ec": "For a naturally ordered PNG directory set animation, e.g. {\"format\":\"apng\",\"durations_ms\":[80,120...",
+    "e1ba543d652c3a0a": "Supply one duration to repeat or one per frame.",
+    "4c2f8afa760b8d43": "Supply sRGB pixels.",
+    "46e89068b7a02145": "A profile is embedded for APNG and WebP.",
+    "f0c8d106329762e5": "GIF assumes sRGB, needs 10 ms multiples and binary alpha.",
+    "abf5a3eefc775506": "Use alpha \"opaque\" with matte \"#rrggbb\" to flatten.",
+    "56c7d0dba2fa1aea": "Loop 0 repeats indefinitely.",
+    "1edeab2bba5b7e60": "Compare decoded timing, alpha error, endpoint difference and bytes in webimage.json.",
+    "4d406a763a21892b": "Derivatives and animation each replace the original formats export.",
+    "93fc5803e6ad812e": "When either is present, `formats` must be omitted or exactly `['webp']`; other format lists are r...",
+    "0c9f5133af817837": "Animation requires at least two PNGs with matching dimensions.",
+    "f49b3a11435e4f1c": "Ordinary exports produce bundle-eligible `image.webp` and/or `image.avif`; derivatives produce bu...",
+    "0bca44d46c1fb522": "The `webimage.json` report is not bundle-eligible.",
+    "ecb5659bc29972d0": "Exports lossless WebP (default, exact RGB under alpha) and optional AVIF using Pillow.",
+    "7ed99584adefe067": "The exporter verifies the encoded format and dimensions and checks for an alpha channel when the ..."
+  },
+  "moves": {
+    "3d301417f7968811": {
+      "at": "tools/artpipe/capabilities/webimage/manifest.json#doc",
+      "text": "Exports lossless WebP (default, exact RGB under alpha) and optional AVIF using Pillow. The exporter verifies the encoded format and dimensions and checks for an alpha channel when the source needs one."
+    }
+  }
+}

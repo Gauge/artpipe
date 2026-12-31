@@ -1,6 +1,6 @@
 {
   "category": "3d",
-  "for": "Makes a model ready for a game: fewer triangles, one texture, the right size.",
+  "for": "Prepares a model with fewer triangles, one texture and the requested size.",
   "look_for": "Looks like the source with far fewer triangles. No black patches, smears or open seams.",
   "lead": [
     {"file": "in/model.glb", "say": "a dense model", "wire": true, "crop": [0.15, 0.0, 0.7, 1.0]},

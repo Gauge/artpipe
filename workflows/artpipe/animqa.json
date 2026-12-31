@@ -1,6 +1,6 @@
 {
   "name": "Loop review",
-  "description": "Review the silhouette and motion of a small looping effect at its in-game size.",
+  "description": "Review the silhouette and motion of a small looping effect at its intended display size.",
   "seed": 17,
   "steps": [
     {

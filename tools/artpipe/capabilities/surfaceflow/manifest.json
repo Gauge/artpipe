@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "surfaceflow",
+  "short_guide": true,
   "group": "visual",
   "job": {"helps": "particles"},
   "inputs": {
@@ -140,6 +141,7 @@
   },
   "review": "Inspect the tiled loop at speed for stretch, edge jumps, obstacle leaks and pulsing.",
   "doc": "Run `./art run workflows/artpipe/surfaceflow.json`. Supply a repeating texture (or use `tile`) and arrows or an aligned RGBA brush layer.\nDecode linear velocity bytes as (RG − 128) × range_px / 127 using `flow.json`. Foam is normalized velocity change. Halfway through a cycle two copies of the texture overlap: contrast drops by about a tenth and single strokes show twice, so prefer even textures and short arrows. Obstacles taper nearby displacement to keep both sampling phases outside the mask.\nThe report compares the last and first texels on both axes, checks the exact cycle boundary and counts leaks. Use `@asset/atlas.json` with `flipbook`.",
+  "guide_doc": "Read when: baking a seamless periodic flow map, foam mask and two-phase animated surface loop on CPU.\n\n## Usage\n\nSupply a tiling `input` texture (or generate one with `tile`) plus either `arrows` (`[x, y, dx, dy]` in pixels per loop, right/down positive) or a sparse RGBA `paint` direction map (alpha = confidence). Optional grayscale `obstacles` (`128+` stays fixed) tapers nearby displacement so neither sampling phase leaks across the mask.\n\n```sh\n./art plan '{\"goal\":\"surfaceflow\",\"input\":\"input/water-tile.png\",\"arrows\":[[0,0,12,4]],\"count\":24,\"fps\":24}' --save water-flow\n./art doctor --job water-flow\n```\n\nOr run the sample workflow with `./art run workflows/artpipe/surfaceflow.json`.\n\n## Encoding, outputs and limits\n\n- Writes `atlas.png`, `atlas.json` (pass `@asset/atlas.json` to `flipbook`), `velocity.png`, `foam.png` (normalized velocity change), `flow.json`, `preview.webp` and `frames/`.\n- Decode linear velocity bytes as `(RG - 128) * range_px / 127` using `flow.json`.\n- Mid-cycle phase blending lowers contrast by ~10% and doubles isolated strokes: use even textures and short arrows. Structural checks verify `periodic`, `no_leaks` and optional `max_border`.",
   "results": [
     "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/surfaceflow/showcase.json`)."
   ]

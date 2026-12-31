@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "17cf856074f1c444": "Solve analytic 2D two-bone IK, stance foot locks, damped angular spring chains and second-order o...",
+    "3ee153305cbf0dee": "Supply bones inline or via an input rig JSON; loop mode pre-rolls springs and settling across war...",
+    "8cc9b5634157a62c": "Optional max_foot_skate_px and max_loop_seam_px enforce hard acceptance bounds on planted feet an...",
+    "3878b1a714173577": "Outputs emit clip.json (including animate-compatible parts keyframes), a contact strip preview.pn..."
+  }
+}

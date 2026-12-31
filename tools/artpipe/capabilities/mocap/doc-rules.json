@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "b60e61003976059c": "Install with `./art install mocap`.",
+    "b0629f92f9d9736b": "Bind video and rig slots in workflows/artpipe/mocap.json.",
+    "7b05f2a2166ca0f7": "Center a single upright person filling a square crop.",
+    "be0cd35068c1806d": "Input MP4 or WebM, rig from humanoid or map role names (hips, spine, upperarm.l, lowerarm.l, hand...",
+    "d128d9cc683ef27a": "Sample at fps up to max_frames.",
+    "5dadb5e9dd20d13c": "Low-confidence frames interpolate.",
+    "b609111e43d27b15": "When the picture ends below the hips, the legs keep their rest pose and motionqa.json warns legs_...",
+    "946fb16b1ac101da": "Optional symmetric smoothing suppresses jitter without delaying the performance.",
+    "05c4cd1fbd86d745": "End poses stay fixed.",
+    "54c524e716bbb4cf": "Tracks use MediaPipe indices 0–32, hip-relative metres, +Y up and +Z toward camera.",
+    "76c5d43ad3b26608": "In-place swing retargeting omits twist and root travel.",
+    "13cbf4fb104aeab4": "Warnings mark near-floor ankle displacement and joint second differences exceeding skate_m and ji...",
+    "2fd4cb8f7ce5e809": "Use contacts such as [{\"joint\":\"foot.l\",\"start\":2,\"end\":8,\"blend\":1}].",
+    "8eb82553138e4359": "Use actual rig names and zero-based output frames.",
+    "e0c0e6feeea176ef": "The joint and its two immediate parents must be below hips.",
+    "cf4efafb0e7d2a9f": "Hold the first position and orientation or supply a fixed target [x,y,z] in glTF world metres.",
+    "ea53c3d58397ba59": "Blend adds transition frames outside the interval.",
+    "c29a133aef1aab32": "The solve may translate hips for reach. motionqa.json includes before and after errors, horizonta...",
+    "3621b21ebe6f8695": "Inspect transitions and residuals, especially for competing goals.",
+    "486931810e8aee8f": "See docs/artpipe/SPACE.md."
+  }
+}

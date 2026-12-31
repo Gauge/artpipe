@@ -14,7 +14,8 @@ NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}")
 CAP = 10
 MAX_DOC = 18000
 POLICY = """You are the Artpipe caller. This is planning only, and installation and setup are already handled.
-Your tools are action=route (omit goal for the catalogue or set goal), action=describe (kind),
+Your tools are action=route (omit goal for the catalogue, or set goal and optionally way),
+action=describe (kind and optionally field),
 action=read (path to a guide, optional start and end line numbers), action=plan (job JSON object, save a unique short name),
 and action=doctor (job saved by plan). Use file paths exactly as supplied.
 You may also return {"action":"done","job":"saved-name","verdict":"now|here|never","deliverable":"what the job will produce"}
@@ -123,12 +124,20 @@ class Scratch:
         action = obj.get("action")
         if action == "route":
             goal = obj.get("goal")
-            if goal is None:
+            way = obj.get("way")
+            if goal is None and way is None:
                 return self.cli("route")
             if isinstance(goal, str) and not goal.startswith("-") and 0 < len(goal) <= 140:
-                return self.cli("route", goal)
+                if way is None:
+                    return self.cli("route", goal)
+                if type(way) is int and 1 <= way <= 100:
+                    return self.cli("route", goal, "--way", str(way))
         if action == "describe" and valid_name(obj.get("kind")):
-            return self.cli("describe", obj["kind"])
+            field = obj.get("field")
+            if field is None:
+                return self.cli("describe", obj["kind"])
+            if valid_name(field):
+                return self.cli("describe", obj["kind"], "--field", field)
         if action == "read":
             return self.guide(obj)
         if action == "plan" and isinstance(obj.get("job"), dict) and valid_name(obj.get("save")):

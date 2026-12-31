@@ -96,7 +96,9 @@
   "example": {
     "input": "$glb"
   },
-  "doc": "parts.glb holds all parts in place as separate named nodes, ready for meshparts (colour, scale, swap) or rig rigid_parts. pieces/00.glb onwards hold each part alone, in the same place, for scene3d or export. parts.json lists name, file, triangles and size, largest first.\nA generated model is often one connected skin, and loose then gives a single part. Use plane, or material when it has several.\nplane gives Low and High. A cap covers the cut and needs a closed model.",
+  "short_guide": true,
+  "guide_doc": "Supply a static binary glTF (`.glb`) without skins, clips or morph targets. Choose `loose` for disconnected geometry, `material` for separated materials or `plane` to cut a joined shell. For a capped plane cut use a closed source. Check `parts.json` and the cut borders.\n\n`parts.glb` holds named nodes in place for `meshparts` or `rig` with `rigid_parts`. The files under `pieces/` keep each part in the same place for assembly or individual export.",
+  "doc": "Supply a static GLB without skins, clips or morph targets.\nparts.glb holds all parts in place as separate named nodes, ready for meshparts (colour, scale, swap) or rig rigid_parts. pieces/00.glb onwards hold each part alone, in the same place, for scene3d or export. parts.json lists name, file, triangles and size, largest first.\nA generated model is often one connected skin, and loose then gives a single part. Use plane, or material when it has several.\nplane gives Low and High. A cap covers the cut and needs a closed model.",
   "review": "Colour the parts and look at the borders. Check that no part is only a sliver.",
   "results": []
 }

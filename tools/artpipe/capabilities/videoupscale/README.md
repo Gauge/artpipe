@@ -2,76 +2,28 @@
 
 Enlarge a clip with Real-ESRGAN and motion-aligned detail.
 
-Use MP4, WebM, artpipe frames.json or up to 240 naturally sorted PNGs. Video is sampled at its average FPS or at fps. A PNG folder uses playback.json or 24 fps.
-The pinned Real-ESRGAN x4plus (BSD-3-Clause) is anchored to each source frame. Flow blends only the fine detail where colour and round-trip motion agree.
-Use @id for MP4 and @id/frames or @id/frames.json for straight-alpha PNGs. MP4 composites transparency on black and pads odd dimensions.
-MP4 preserves source audio streams by copying their encoded packets. PNG-only inputs have no audio.
+Read when: enlarging a video clip or PNG frame sequence by 2x to 4x with pinned Real-ESRGAN x4plus (BSD-3-Clause) and motion-aligned detail via ComfyUI.
 
-## Example brief
+## Usage and outputs
 
-```json
-{"goal": "videoupscale", "input": "$clip"}
+Supply `input` as MP4, WebM, `frames.json` or up to 240 naturally sorted PNGs (`fps` overrides source rate; PNG folders default to `playback.json` or 24 fps). Set `scale` (2–4, default 2), `stability` (0–1, default 0.45, blending fine detail only where colour and round-trip motion agree) and `frame_batch` (1–4, frames per graphics-card ticket):
+
+```sh
+./art plan '{"goal":"videoupscale","input":"$clip","scale":2,"seed":17}' --inputs '{"clip":"output/clip/frames.json"}' --save enlarge-clip
+./art doctor --job enlarge-clip
 ```
 
-Bind each `$name` slot with `./art plan BRIEF --inputs '{"name":"relative/path"}'`, using the slot name without `$` and a path relative to the checkout.
-
-## Options
-
-See `./art describe videoupscale --full` for the full contract.
-
-| Field | Accepts | Default or requirement | Notes |
-| --- | --- | --- | --- |
-| `input` | `video` or `sequence` or `directory` | Required |  |
-| `scale` | `int` · 2 to 4 | `2` |  |
-| `fps` | `num` · 1 to 120 | `null` |  |
-| `stability` | `num` · 0 to 1 | `0.45` |  |
-| `frame_batch` | `int` · 1 to 4 | `1` | Enlarge this many frames in one GPU ticket. Larger batches use more memory. |
-
-## Outputs
-
-Primary file `video.mp4` via `comfy`.
-
-| File | Type | Bundle eligible |
-| --- | --- | --- |
-| `video.mp4` | `video` | Yes |
-| `frames.json` | `sequence` | Yes |
-| `frames` | `directory` | Yes |
-
-## Requirements
-
-| Requirement | Value |
-| --- | --- |
-| Packages | `PIL`, `numpy`, `cv2` |
-| Commands | `ffmpeg`, `ffprobe` |
-| Nodes | `LoadImage`, `UpscaleModelLoader`, `ImageUpscaleWithModel`, `ImageScale`, `SaveImage`, `ImageBatch`, `ImageCrop`, `SaveAnimatedPNG` |
-
-## Resource estimates
-
-| VRAM (MiB) | RAM (MiB) | Disk (MiB) | Seconds |
-| --- | --- | --- | --- |
-| 4096 | 4096 | Unknown | Unknown |
-
-Measured on the following device classes.
-
-| Vendor | Type | VRAM (GiB) | Architecture | Shared memory |
-| --- | --- | --- | --- | --- |
-| nvidia | cuda | 8 | sm_86 | No |
-
-Models upscale
+Reference `@id` for `video.mp4` (composites transparency onto black, pads odd dimensions and copies source audio packets) or `@id/frames` and `@id/frames.json` for straight-alpha PNGs (no audio on PNG-only inputs).
 
 ## Review
 
 Compare at source playback speed and output size. Watch for fine lines shimmering, double edges and scene-cut bleed.
 
-Use `./art describe videoupscale --full` for integrity overrides.
-
-## Results
-
-- Three default runs on an 8 GB card (seed 17) enlarged 13–16 frames in 12–33 s. Highest sampled device memory was 2706 MiB.
+Run `./art describe videoupscale --full` for fields, defaults, outputs and requirements.
 
 ## Known issues
 
 - Fast motion, repeated patterns, fine compression noise and hard cuts can defeat matching. Stability has no loop closure pass.
 - Source sides must be 8–2048 px and output is limited to 4096 px per side and 8.85 MP. Process longer clips in sections.
 - Output uses constant frame rate and omits HDR metadata.
-- The live bounce and performer clips retained some stair steps and edge halos already present in the sources.
+- Stair-stepping and edge halos already present in the source clip can carry through into the enlarged output.

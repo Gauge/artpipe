@@ -102,6 +102,8 @@
   "right": "$right",
   "pair": true
  },
+ "short_guide": true,
+ "guide_doc": "Give `front` and one or more of `left`, `back` and `right` from the same camera distance or enlargement. Keep framing and pose consistent. Read `views.json` for the shared crop and scale. Inspect the crops before feeding them to the corresponding view inputs of [mesh](../../../../docs/artpipe/kinds/mesh.md).",
  "doc": "Use it before mesh with front, left, back and right. All pictures must come from one camera distance, or from one enlargement.",
  "review": "Look at the four crops: same object, same height, nothing cut off, only one of a pair."
 }

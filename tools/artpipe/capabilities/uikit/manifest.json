@@ -1,9 +1,10 @@
 {
   "version": 1,
   "kind": "uikit",
+  "short_guide": true,
   "summary": "Export interactive HUD widget states, nine-slice metadata, packed state atlas and scaled label-box previews.",
   "group": "delivery",
-  "job": {"game sprites": {"uikit": "buttons, panels and bars for a game interface"}},
+  "job": {"game sprites": {"uikit": "buttons, panels and bars for an interface"}},
   "inputs": {
     "input": {
       "types": [
@@ -170,12 +171,12 @@
   },
   "review": "Inspect state contrast, nine-slice corner preservation, focus ring clarity and label fit in preview.png at target scales.",
   "doc": "Set layout_only for panel.png and uikit.json with nine pixel rectangles and normalized UVs. By default, synthesizes normal, hover, pressed, focus and disabled widget states from a base raster while preserving nine-slice borders.\nPacks all state images into `atlas.png` and `atlas.json` via `atlaspack` with edge extrusion when `padding` is positive, and writes individual PNGs under `states/`. The page grows past 2048 px where the states need it, and a note says so.\nWraps labels inside the padded nine-slice center at each scale. If wrapping needs more room, the preview tries a smaller font down to 10 logical pixels or the requested size if smaller. An unfit label is omitted from the preview, kept in the metadata, and reported with the panel name.\nOther fonts fill in for characters the preview font lacks. Arabic shaping requires Pillow's RAQM layout; without it, a warning says Arabic is neither joined nor drawn right to left. A warning names characters no font here has; the preview shows their codes.\nSupply `max_overflow_ratio` (e.g. `1.0`) to enforce a pass/fail gate when fitted text still exceeds any label box; it cannot be combined with `layout_only`; use `resample: \"nearest\"` for pixel-art HUD widgets.\nUse `\"optical_sizes\":[16,{\"size\":32,\"inset\":2}]` for registered PNG layers and metrics in optical/. See [optical sizes](../../../../docs/artpipe/VISUAL.md).",
+  "guide_doc": "Read when: generating nine-slice interface widget states, packed state atlases, scaled label-box previews or optical icon sizes on CPU.\n\n## Usage\n\nSupply a base `input` PNG and nine-slice `margins: [left, top, right, bottom]` leaving a positive center. Default synthesizes `normal`, `hover`, `pressed`, `focus` and `disabled` into `states/`, `atlas.png`/`atlas.json` (extruded when `padding > 0`), `uikit.json` and `preview.png`. Set `layout_only: true` for `panel.png` and nine-slice rectangles only (cannot combine with `max_overflow_ratio`).\n\n```sh\n./art plan '{\"goal\":\"uikit\",\"input\":\"input/panel.png\",\"margins\":[12,12,12,12],\"label\":\"Confirm\",\"max_overflow_ratio\":1.0}' --save button-kit\n./art doctor --job button-kit\n```\n\n- Use `resample: \"nearest\"` for pixel-art widgets, `scales` / `sizes` / `label_padding` for label fit previews (shrinks down to 10 logical px; Arabic shaping needs Pillow RAQM), and `optical_sizes` (with optional `optical_inputs`) for registered icon layers in `optical/` ([icon sizes](../../../../docs/artpipe/kinds/icon.md)).",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_capability_uikit.py"
   ],
   "results": [
-    "6/7 showcase examples marked `works` and 1 marked `limitation` on 2026-12-16 (`output/showcase/uikit/showcase.json`).",
     "“The circular mask takes a sliver off the ears at both framed sizes.” (`output/showcase/uikit/showcase.json`, `boxbear`)",
     "“The layer files keep those edges available for repositioning.” (`output/showcase/uikit/showcase.json`, `boxbear`)"
   ]

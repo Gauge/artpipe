@@ -51,7 +51,9 @@ def main():
     docs.add_argument("--stale", action="store_true", help="docs whose covered code changed since verified")
     docs.add_argument("--history-report", nargs="?", const="-", metavar="PATH",
                       help="return the history-phrase hit list (warnings) in the JSON, or write it to a new PATH")
-    docs.add_argument("--write", action="store_true")
+    writes = docs.add_mutually_exclusive_group()
+    writes.add_argument("--write", action="store_true")
+    writes.add_argument("--record-rules", action="store_true", help="append rules from a capability's full description")
     corpus.add_parser(sub)
     tests = sub.add_parser("test", help="check recipes and run offline tests")
     if sys.argv[1:2] == ["test"]:
@@ -94,6 +96,8 @@ def main():
         return testrun.command(args, art_main.check)
     if args.command == "docs":
         import docs_tool
+        if args.record_rules and (args.lint or args.stale or args.coverage or args.history_report is not None):
+            raise ValueError("Use --record-rules separately from documentation reports")
         result = docs_tool.command(args, ROOT)
         if result is not None:
             return result
@@ -102,6 +106,10 @@ def main():
             raise ValueError("Expected --lint, --coverage, --stale or a plugin kind")
         if args.kind not in registry.PLUGINS:
             raise ValueError("Expected a plugin kind")
+        if args.record_rules:
+            import doc_rules
+            return {"ok": True, "rules": doc_rules.record(ROOT, registry.BASE / args.kind,
+                                                          registry.PLUGINS[args.kind]["doc"])}
         if args.write:
             return {"ok": True, "guide": registry.write_guide(args.kind)}
         return {"ok": True, "markdown": registry.markdown(registry.PLUGINS[args.kind])}

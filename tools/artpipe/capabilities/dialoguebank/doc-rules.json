@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "3fc44da68a918de5": "Bind speaker profiles, locales and optional direction notes to line IDs via inline options or a s...",
+    "4049008160cc9f5e": "Each line renders through the existing `voice` step (Kokoro CPU for neutral English; Qwen for dir...",
+    "aa89ab6cc6e59fd4": "Speakers without a voice get one each.",
+    "7b4a61c44d422a21": "For Kokoro set voice and speed per speaker.",
+    "10702966f681c7b9": "For Qwen use qwen_voice and describe pace in instruction.",
+    "bef16841d7ba8e39": "The plan and `bank.json` name it.",
+    "6ef1ea4f32e4b5af": "Placeholder syntax, cross-locale parity, cold starts, clipped endings and cue timing are always m...",
+    "a045e8588289b40f": "Provide either a script or inline lines, not both; the lines list must be nonempty (inline or in ...",
+    "2c5f5733a30d62d0": "For Kokoro, the planner additionally requires the onnxruntime package and espeak-ng command."
+  }
+}

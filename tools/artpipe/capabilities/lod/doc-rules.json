@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "105a978a766c8934": "Feed a static GLB directly or via `meshprep` for a grounded, UV-baked source.",
+    "61bc709d3b46ba68": "Run `./art run workflows/artpipe/lod.json`.",
+    "e7a4d824040be92e": "A level loses detail but keeps the closed outer shape: a loose piece that would leave its place b...",
+    "53b7f8f69b9c13a8": "A model of many small pieces therefore stays above its ratio.",
+    "38ab42b39d63e3fc": "Ratios decrease and switch distances increase from the original at zero.",
+    "82ec671056e66679": "Distances use camera-to-pivot metres.",
+    "62b00cb35ac09760": "`lod.json` lists measured counts, bounds, UV0 coverage, `moved` (how far a surface moved, share o...",
+    "741be21e08d22d8e": "`require_uv` rejects missing UVs.",
+    "a436e080cb09dc61": "`max_flat_uv` limits zero-area UV triangles per level.",
+    "73a4a7635f2a0e85": "The contact sheet compares front, side and top silhouettes at 192 px per view.",
+    "3aa54273dd2ba0c6": "`min_iou` checks every reduction against the source.",
+    "032af1875bf6cbad": "Read `@asset/lod1.glb` for the first reduction.",
+    "ac024efdda80daa4": "Feed `@asset` (original) to `collision` for world-aligned colliders on solid meshes.",
+    "da67f0e423127b2b": "Use preserve_materials:[\"foliage\"] to keep crossed leaf cards intact on a branching plant.",
+    "6d8a80f79f08d040": "Ratios then apply to the remaining geometry.",
+    "40d925e9ebfc08ef": "Names must be unique within the GLB.",
+    "e2f23a3fc0a0af1c": "The silhouette check uses geometry and ignores texture transparency."
+  }
+}

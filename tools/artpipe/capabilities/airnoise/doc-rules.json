@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "a45810231140f503": "Use it instead of a sound model for wind and room tone: in blind listening the models' wind and r...",
+    "d892fe7ad034f928": "The last sample runs into the first, so it needs no audioloop step.",
+    "8f6503bb26b4eb58": "Each seed gives other gusts.",
+    "8def84745da35bbd": "The room tone is very quiet noise that no listener has reliably judged: the same listener also he...",
+    "9bb28f489f97d36c": "Plain silence is the alternative.",
+    "0d5a32b297e00a06": "Keep a room tone quiet: raised to the level of a wind it is heard as an airplane cabin. mixprevie...",
+    "a52ab3c59a0e6139": "The ambience step raises quiet beds, so do not send a room tone through it."
+  }
+}

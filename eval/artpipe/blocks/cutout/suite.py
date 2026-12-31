@@ -532,7 +532,7 @@ def _prepare_composite_inputs(case: dict, params: dict, all_cases_by_id: dict, c
 
 
 def _limits_for_item(case: dict, params: dict) -> dict[str, float | int]:
-    """Technical check limits per regime (`OPERATIONS.md` section 4.3)."""
+    """Technical check limits for ordinary and difficult backgrounds or edges."""
     tags = set(case.get("tags") or [])
     bg_k = params.get("bg_kind", "")
     if bg_k == "precomposited":

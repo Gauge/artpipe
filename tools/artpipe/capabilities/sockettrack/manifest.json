@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "sockettrack",
+  "short_guide": true,
   "summary": "Track marked attachment points in both directions with optical flow.",
   "group": "sprites",
   "job": {"helps": "cutoutrig"},
@@ -92,11 +93,10 @@
   },
   "review": "Check tracking.json failures and inspect motion near occlusions or repeated textures.",
   "doc": "Run `./art run workflows/artpipe/sockettrack.json`. Supply one straight-alpha, untrimmed atlas or animmeta sheet with equal cells per clip.\nUse zero-based frames, normalized top-left x/y and clockwise degrees. Mark each socket once or add corrections.\nExisting non-null samples are keys. New marks must use empty slots. Each gap tracks forward, with reverse tracking before the first key.\nEvery step checks reverse flow and estimates rotation from neighboring points. Set fb_px to reject inconsistent flow.\nOn loss the last pose stays hidden until another key. Repeat patterns and symmetric patches can mislead flow.\nSource companion links are retained as source_companions because derived files would be stale. Use animmeta for repacking.",
+  "guide_doc": "Read when: propagating marked attachment sockets across an untrimmed, equal-cell straight-alpha sprite sheet using bidirectional Lucas-Kanade optical flow on CPU.\n\n## Usage\n\nSupply `input` (`atlas.json` or `animmeta.json`) and `anchors` mapping each socket name to one or more `{frame, x, y, angle?}` marks (zero-based frames, normalized top-left `x`/`y` in `[0, 1)`, clockwise degrees; new marks must use empty slots). Set `fb_px` to hide points whose forward-backward round-trip exceeds that threshold, and optional `max_lost`.\n\n```sh\n./art plan '{\"goal\":\"sockettrack\",\"input\":\"input/atlas.json\",\"anchors\":{\"hand\":[{\"frame\":0,\"x\":0.5,\"y\":0.5}]},\"fb_px\":1}' --save track-sockets\n./art doctor --job track-sockets\n```\n\nOr run `./art run workflows/artpipe/sockettrack.json`. Lost points stay hidden until the next key; repeating or symmetric textures can mislead flow. Writes `animmeta.json`, `sheet.png` and `tracking.json` (use `animmeta` to repack afterwards).",
   "cacheable": false,
   "tests": [
     "eval/artpipe/test_capability_sockettrack.py"
   ],
-  "results": [
-    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/sockettrack/showcase.json`)."
-  ]
+  "results": []
 }

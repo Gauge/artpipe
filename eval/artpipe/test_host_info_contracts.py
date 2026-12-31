@@ -117,7 +117,7 @@ class HostInfoContracts(unittest.TestCase):
             {"name": "cuda:3 fixture", "type": "cuda"}, {"type": "cuda"}, {"type": "xpu"}, {"name": "fixture"},
         ])], ["cuda:3", "cuda:4", "xpu:0", "unknown:0"])
         self.assertEqual(host.support_facts({"os": "windows", "arch": "x86_64"}), {
-            "os": "tested", "os_note": "Guided setup installs the picture screens on x86-64 Windows; some other tools need manual setup.",
+            "os": "tested", "os_note": "Guided setup installs the ComfyUI templates on x86-64 Windows. Some other tools need manual setup.",
             "gpu": "cpu_only", "gpu_note": "No GPU accelerator detected; CPU capabilities work and GPU model steps report VRAM requirements.",
             "guide": "docs/artpipe/SETUP-WINDOWS.md",
         })

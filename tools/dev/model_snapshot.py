@@ -335,7 +335,7 @@ def collect(out, tmp, plant=None, migrate_local=False):
         put("models", "tasks", _cli(main, ["models", "--tasks"]))
         kinds = sorted(profiles.FAMILIES)
         for kind in kinds:
-            put("describe", kind, _cli(main, ["describe", kind]))
+            put("describe", kind, _cli(main, ["describe", kind, "--full"]))
             put("models", f"for/{kind}", _cli(main, ["models", "--for", kind, "--offline"]))
         priors = sorted(profiles.load_civitai_defaults().get("by_artpipe_model", {}))
         for target in priors:

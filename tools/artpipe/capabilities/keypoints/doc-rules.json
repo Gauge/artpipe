@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "10d8e9ec5dea915c": "keypoints.json (artpipe.keypoints/1) uses canvas pixels, top-left origin, y down. subjects lists ...",
+    "74809e21f602e97b": "People get body, feet, 21 points per hand and 68 face points; animals get 17 points.",
+    "79fcf3e596e2e8ab": "Every pose runs twice, once mirrored, and points that move between the passes lose confidence; si...",
+    "cd61f7dcf92dbfd2": "It is null when there is no silhouette.",
+    "6a0e1408d1aa729a": "A cast shadow on a backdrop counts as part of the silhouette, so give a mask for exact contacts.",
+    "6eaddda9f530575a": "With layerset, pivots gives each layer x, y, source, parent and confidence.",
+    "3460e6695618a4a7": "Drawn animals and crossed legs are the weak spots.",
+    "aeee5737a61e001e": "Select sam3d_body explicitly for human joints and approximate visibility.",
+    "fcf2aacce8eef2a9": "It runs under a card lease and uses SAM 3 person masks unless you supply a box or mask.",
+    "7ffcf4a088a4e378": "It reports original positions, including off-mask points, and camera depth order per person.",
+    "30c69581a03994b5": "It has no dense face landmarks and does not distinguish mannequins, posters or statues from peopl...",
+    "03956a87f17aad38": "SAM License terms are recorded in docs/artpipe/LICENSES.md."
+  }
+}

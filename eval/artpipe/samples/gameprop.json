@@ -4,7 +4,7 @@
     "laptop",
     "desktop"
   ],
-  "for": "Written as a goal, the way a caller does. Makes a light 3D object for a game.",
+  "for": "Generates a 3D object with baked textures and a triangle budget.",
   "look_for": "The object keeps its shape with few faces, stands on the ground and has its picture on it.",
   "lead": [
     {
@@ -14,7 +14,7 @@
     },
     {
       "file": "sample_meshprep/*.glb",
-      "say": "ready for a game",
+      "say": "prepared mesh",
       "turn": true
     }
   ],

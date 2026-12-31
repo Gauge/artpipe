@@ -144,8 +144,8 @@ GUIDES = {"image": "kinds/image", "inpaint": "kinds/repair", "outpaint": "kinds/
           "img2img": "kinds/repair", "music": "kinds/music", "sfx": "kinds/audio",
           **dict.fromkeys(profiles.ALIASES["image"], "kinds/image")}
 GOAL_GUIDES = {
-    "second_pass": "docs/artpipe/workflows/how-a-picture-is-made.md#5-later-steps-only-those-the-picture-needs",
-    "enlarge": "docs/artpipe/workflows/how-a-picture-is-made.md#5-later-steps-only-those-the-picture-needs",
+    "second_pass": "docs/artpipe/workflows/how-a-picture-is-made.md#later-stages-and-delivery",
+    "enlarge": "docs/artpipe/workflows/how-a-picture-is-made.md#later-stages-and-delivery",
     "portrait": "docs/artpipe/workflows/images.md#pick-the-goal",
     "material": "docs/artpipe/kinds/tile.md",
     "score": "docs/artpipe/workflows/audio.md",
@@ -225,6 +225,8 @@ def guide(kind):
     """The one page to read before using this kind."""
     if kind == "vfx3d":
         return "docs/artpipe/kinds/flipbook.md#blender-vfx-flipbooks"
+    if kind == "multiview":
+        return "docs/artpipe/workflows/images.md#multiview"
     if kind in {"cutout", "guidedvideo", "repaint", "segment", "textblock"}:
         return f"docs/artpipe/kinds/{kind}.md"
     if kind in registry.PLUGINS:
@@ -479,7 +481,7 @@ def describe(kind, schema, *, hidden=None):
         "atlaspack": {"input": "exclusive with frames"},
         "rig": {"template": "exclusive with skeleton"},
         "diorama": {"proxies": "projection only, x for walls and y for ground"},
-        "animexport": {"input": "one untrimmed, unrotated sheet"},
+        "animexport": {"input": "atlas, flipbook or dirsprite JSON. Packed frames need source metadata and companion pages"},
         "animqa": {"columns": "raw sheet only", "contact_masks": "requires check_contacts"},
         "litsprite": {"lights": "photometric only", "bevel": "bevel only",
                       "engine": "depth only", "model,resolution,multiview": "depth with da3 or da3_mono only"},
@@ -579,9 +581,10 @@ def unknown_goal(goal):
     return error
 
 
-def route(goal, kinds, routes):
-    hidden = held.names()
-    held.refuse([goal])
+def route(goal, kinds, routes, *, hidden=None):
+    hidden = held.names() if hidden is None else hidden
+    if goal in held.NAMES and goal in hidden:
+        raise held.Held(held.SAID)
     if goal in held.INNER and goal in hidden:
         raise ValueError(held.INNER[goal])
     if goal is None:
@@ -589,7 +592,7 @@ def route(goal, kinds, routes):
         blocks["combined jobs"] = {
             "chain_2d_character": "2D character with idle and walk",
             "chain_3d_character": "3D figure with bones and motion",
-            "chain_game_pack": "game sprite, sound effect, ambience and music",
+            "chain_game_pack": "prop sprite, sound effect, ambience and music",
             "chain_moving_picture": "layered still to video with depth and sound",
             "chain_music": "matching calm and tense loops",
             "chain_repair": "repair a picture and recording",
@@ -600,7 +603,7 @@ def route(goal, kinds, routes):
                 "blocks": blocks, "tools": tools, "workflows": " ".join(workflows),
                 "all_kinds": "./art list"}
     if goal == "layers":
-        info = route("layerise", kinds, routes)
+        info = route("layerise", kinds, routes, hidden=hidden)
         info["goal"] = "layers"
         info["brief"] = {**info["brief"], "goal": "layers"}
         info["guides"] = ["docs/artpipe/LAYERS.md", *[g for g in info["guides"] if g != "docs/artpipe/LAYERS.md"]]
@@ -624,7 +627,7 @@ def route(goal, kinds, routes):
             typo = unknown_goal(goal)
             if typo.fix_cmd.startswith("./art route "):
                 raise typo
-        answer = route(None, kinds, routes)
+        answer = route(None, kinds, routes, hidden=hidden)
         answer.pop("next")
         return {**answer, "ok": False, "code": "unknown_goal", "fix_cmd": "./art route",
                 "error": "Choose a matching goal, then ./art route GOAL. Ask for a missing required input."}
@@ -633,7 +636,8 @@ def route(goal, kinds, routes):
     modules = list(dict.fromkeys(routes[k] for k in chain))
     schema = contract.describe(deprecations={first})[first]
     info = {
-        "ok": True, "goal": goal, **{k: schema[k] for k in ("limitations",) if k in schema}, **block_jobs.place(goal), "steps": chain,
+        "ok": True, "goal": goal, **{k: schema[k] for k in ("limitations",) if k in schema},
+        **block_jobs.place(goal, hidden=hidden), "steps": chain,
         "required": schema["required"],
         "optional": [k for k in schema["fields"] if k not in fixed and k not in schema["required"]
                      and k not in chain[1:]],

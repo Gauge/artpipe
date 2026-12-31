@@ -1,6 +1,6 @@
 {
   "name": "Paint the next drawing",
-  "description": "Carry the flat colours of a painted key over to the next line drawing.",
+  "description": "Transfer flat colours from a painted key to line art.",
   "seed": 17,
   "steps": [
     {"id": "cel-lines", "kind": "transform", "input": "workflows/artpipe/cel-lines.xpm", "ops": [{"op": "crop", "box": [0, 0, 26, 22]}]},

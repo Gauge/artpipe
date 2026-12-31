@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "b5fa70894fe52fb8": "Attach, transfer and round-trip frame tags, durations, events, sockets, hitboxes and root motion ...",
+    "c6bb002007c7bd51": "Supply target to project metadata onto an edited, repacked, trimmed, rescaled or mirrored sheet u...",
+    "d22940e65974eb62": "Sockets and hitboxes normalize to untrimmed frame [0..1] coordinates and transform accurately und...",
+    "fdb8f2b4a16b452d": "Outputs emit animmeta.json, sheet.png, atlas.json, flipbook.json, animexport.json and 25d.json wi...",
+    "bda2f80cc47a3c94": "Use `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for editable cels and tagged frame r...",
+    "a3591a8c112884ee": "See [indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels)."
+  }
+}

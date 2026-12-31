@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "12f3c87d613b2502": "Supply equal-length lists of registered images.",
+    "547e513e133b3f28": "Albedo alpha defines the crop.",
+    "c0ba06e585a1032f": "Normal is tangent-space, ORM is occlusion/roughness/metallic and emissive uses sRGB.",
+    "9d01e930afc79c68": "Depth accepts 8 or 16 bit grayscale.",
+    "cb8f1831c17c52bb": "Extrude repeats edge pixels before blank padding.",
+    "fad14fbd81e7111e": "UV bounds use top-left origin and exclude the border.",
+    "49dd7a9d4ed1f14f": "Pivot uses untrimmed coordinates.",
+    "25b0c0996c92c325": "Normal pages use RGBA.",
+    "9cd0652a729e3564": "RGB inputs get opaque alpha and RGBA inputs retain their coverage.",
+    "49cd2ba62607f1f6": "Use `pack` to copy raw channels in output RGB(A) order, e.g.",
+    "62e772c8162270ec": "`[\"orm.b\",\"!orm.g\",\"normal.r\",1]`.",
+    "631863708fcdc58e": "Prefix ! to invert (including normal.g for opposite Y), or use a constant 0..1.",
+    "a05c26eb19b4b92d": "`pack_space` declares interpretation only.",
+    "2f81af409e49c27e": "Use 8-bit sources.",
+    "d46cef4da370c554": "Every atlas page gets a matching packed image.",
+    "349ac74f1db0bc74": "Use albedo and any supplied map names."
+  }
+}

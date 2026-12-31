@@ -1,6 +1,6 @@
 {
   "name": "Two clips from one sheet",
-  "description": "Draw a burst of particles and export its sheet as the clips flash and fade.",
+  "description": "Generate a burst of particles and export its sheet as the clips flash and fade.",
   "seed": 317,
   "steps": [
     {"id": "spark", "kind": "particles", "effect": "burst", "palette": ["#3a50ff", "#17eadc", "#eaffff"], "loop": false, "size": [128, 128], "count": 24, "columns": 6, "fps": 24},

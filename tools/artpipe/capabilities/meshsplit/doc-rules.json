@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "46da933121805be9": "parts.glb holds all parts in place as separate named nodes, ready for meshparts (colour, scale, s...",
+    "4151eb293b638662": "A generated model is often one connected skin, and loose then gives a single part.",
+    "f524022176a27b7c": "Use plane, or material when it has several.",
+    "808309dbd1693b04": "plane gives Low and High.",
+    "d7790df8250d5fc5": "A cap covers the cut and needs a closed model.",
+    "6bc49947edea5dab": "Supply a static GLB without skins, clips or morph targets."
+  }
+}

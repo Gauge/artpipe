@@ -1,9 +1,12 @@
 {
  "version": 1,
  "kind": "layerorder",
+ "short_guide": true,
  "summary": "Order elements front to back from occlusion evidence where they overlap and split the picture into visible layers.",
  "group": "visual",
- "job": {"helps": "layerise"},
+ "job": {
+  "helps": "layerise"
+ },
  "engines": {
   "depth_anything_v2_small": {
    "license": "Apache-2.0"
@@ -18,17 +21,23 @@
    "help": "The picture."
   },
   "behind": {
-   "types": ["image"],
+   "types": [
+    "image"
+   ],
    "required": false,
    "help": "Accepted P1, the picture with the front group gone."
   },
   "layerset": {
-   "types": ["layerset"],
+   "types": [
+    "layerset"
+   ],
    "required": false,
    "help": "The set split from P1. Its composite and all its layers are kept."
   },
   "figure": {
-   "types": ["image"],
+   "types": [
+    "image"
+   ],
    "required": false,
    "help": "With front_group: the whole figure cut out of `input`, arms and all, as cutout.png of layeredge. Its outline then says what of the body the picture shows. Without it the colours beside the arm have to tell."
   },
@@ -42,9 +51,21 @@
   }
  },
  "options": {
-  "places": {"type": "object", "default": null, "help": "Answers to the numbered places of front_review, {\"ALL\": \"drop\", \"P1\": \"arm_left\"}, with \"sheet\": the sign on the sheet, so that answers for an older sheet stop. For missing paint drop leaves it on the ground where it is, keep lets it stand on the body, a member's name gives it to that member, and draft takes it off as shade of that member. Detached pieces take keep or drop, places drawn differently draft or drop, shade on the clothes draft or keep. Where a line of the clothes may break there, the place says why, and ALL does not answer it."},
-  "goes_too": {"type": "list", "default": null, "help": "Boxes [x0, y0, x1, y1] of what leaves with the front group though no member holds it, as the shade a hand casts on the clothes. There `behind` is right and `input` counts only at rest. Read them off places/clothes.png of front_review."},
-  "front_review": {"type": "bool", "default": false, "help": "Review the numbered front group on P0. The primary set is the unchanged P1 set."},
+  "places": {
+   "type": "object",
+   "default": null,
+   "help": "Answers to the numbered places of front_review, {\"ALL\": \"drop\", \"P1\": \"arm_left\"}, with \"sheet\": the sign on the sheet, so that answers for an older sheet stop. For missing paint drop leaves it on the ground where it is, keep lets it stand on the body, a member's name gives it to that member, and draft takes it off as shade of that member. Detached pieces take keep or drop, places drawn differently draft or drop, shade on the clothes draft or keep. Where a line of the clothes may break there, the place says why, and ALL does not answer it."
+  },
+  "goes_too": {
+   "type": "list",
+   "default": null,
+   "help": "Boxes [x0, y0, x1, y1] of what leaves with the front group though no member holds it, as the shade a hand casts on the clothes. There `behind` is right and `input` counts only at rest. Read them off places/clothes.png of front_review."
+  },
+  "front_review": {
+   "type": "bool",
+   "default": false,
+   "help": "Review the numbered front group on P0. The primary set is the unchanged P1 set."
+  },
   "front_group": {
    "type": "list",
    "default": null,
@@ -141,6 +162,7 @@
  "tests": [
   "eval/artpipe/test_layer_steps.py"
  ],
- "doc": "See docs/artpipe/LAYERS.md for the staged workflow. Each overlapping pair is ordered from evidence in the regions the two elements share: by default (cue both) the element whose surface runs on into a region is in front and the one meeting an occlusion edge there is behind, with colour deciding where the edge cannot; a depth map, when on (off by default), gives the starting order. An element shown both in front of and behind another (a band around a figure) is split into NAME and NAME_front (strata) from the region cue, because a depth map cannot see both sides of a band. Figure parts follow their figure in the order of their `rank` field (back to front, any scale; parts this tool finds itself bring one). Without it the picture decides and names never do: a part inside another lies on it, else the side whose surface runs on. Pairs left open are `questions` in order.json (three at most, `open_pairs` counts all); answer by setting `rank` in elements.json. From the front back, each layer takes its share of what is still unclaimed and the background takes the rest; alpha is chosen so the stack recomposites to the picture exactly. No hidden pixels are filled yet: open gaps with layerwork (do=gaps) before running layerfill, and run layershadow and layerclean as needed. Two layers with one name are numbered (leg_l, leg_l_2), with a warning. Check order.json.\nFor each independently moving member, take one thing off with edit and operation=remove, front to back, and lift it with layeredge against the next accepted picture as plate. Keep a hand and tool together if they always move together. Use layeredge with shoulder and engine none to check the sleeve outline before drafting. Set input to P0, behind to the last accepted picture and layerset to the set split from that picture. List front_group back to front with each member\u2019s RGBA image, name, and optional parent, pivot [x,y] and round_root. The result keeps P1 intact and marks likely missing source paint outside the named outlines in front-group.png and order.json. Add unasked paint as a separately parented member, or correct the arm outline if the paint goes with it.\nMark shoulder and elbow on one layeredge sheet. Set root_under to the covering piece found on the accepted picture. The upper arm and cap sit beneath it and the forearm sits above it as the upper arm\u2019s child. An optional forearm mask follows a curved elbow cut. Review the group with front_review, then answer every numbered place. For missing paint drop leaves it on the ground where it is, keep lets it stand on the body, and a member\u2019s name adds it to that member\u2019s outline. Detached pieces take keep or drop. Give the sign of the sheet along, {\"sheet\": \"1a2b3c4d\", \"P1\": \"drop\"}, and answers for an older sheet stop. Closed holes containing changed source paint are restored.\n\nShade that a hand casts on the clothes leaves with the group when goes_too holds its box. places/clothes.png of front_review shows where to look. For people and limbs inside a whole scene, see docs/artpipe/LAYERS.md#4-people-and-joints. When an arm lies in front of a held thing, list the thing first and the arms after it. With round_root the paint above the pivot stays on the body as NAME_root, a piece of the body in every later step. round_root \"whole\" keeps the corners of a short wide sleeve.",
+ "doc": "See docs/artpipe/LAYERS.md for the staged workflow. Each overlapping pair is ordered from evidence in the regions the two elements share: by default (cue both) the element whose surface runs on into a region is in front and the one meeting an occlusion edge there is behind, with colour deciding where the edge cannot; a depth map, when on (off by default), gives the starting order. An element shown both in front of and behind another (a band around a figure) is split into NAME and NAME_front (strata) from the region cue, because a depth map cannot see both sides of a band. Figure parts follow their figure in the order of their `rank` field (back to front, any scale; parts this tool finds itself bring one). Without it the picture decides and names never do: a part inside another lies on it, else the side whose surface runs on. Pairs left open are `questions` in order.json (three at most, `open_pairs` counts all); answer by setting `rank` in elements.json. From the front back, each layer takes its share of what is still unclaimed and the background takes the rest; alpha is chosen so the stack recomposites to the picture exactly. No hidden pixels are filled yet: open gaps with layerwork (do=gaps) before running layerfill, and run layershadow and layerclean as needed. Two layers with one name are numbered (leg_l, leg_l_2), with a warning. Check order.json.\nFor each independently moving member, take one thing off with edit and operation=remove, front to back, and lift it with layeredge against the next accepted picture as plate. Keep a hand and tool together if they always move together. Use layeredge with shoulder and engine none to check the sleeve outline before drafting. Set input to P0, behind to the last accepted picture and layerset to the set split from that picture. List front_group back to front with each member’s RGBA image, name, and optional parent, pivot [x,y] and round_root. The result keeps P1 intact and marks likely missing source paint outside the named outlines in front-group.png and order.json. Add unasked paint as a separately parented member, or correct the arm outline if the paint goes with it.\nMark shoulder and elbow on one layeredge sheet. Set root_under to the covering piece found on the accepted picture. The upper arm and cap sit beneath it and the forearm sits above it as the upper arm’s child. An optional forearm mask follows a curved elbow cut. Review the group with front_review, then answer every numbered place. For missing paint drop leaves it on the ground where it is, keep lets it stand on the body, and a member’s name adds it to that member’s outline. Detached pieces take keep or drop. Give the sign of the sheet along, {\"sheet\": \"1a2b3c4d\", \"P1\": \"drop\"}, and answers for an older sheet stop. Closed holes containing changed source paint are restored.\n\nShade that a hand casts on the clothes leaves with the group when goes_too holds its box. places/clothes.png of front_review shows where to look. For people and limbs inside a whole scene, see docs/artpipe/LAYERS.md#4-people-and-joints. When an arm lies in front of a held thing, list the thing first and the arms after it. With round_root the paint above the pivot stays on the body as NAME_root, a piece of the body in every later step. round_root \"whole\" keeps the corners of a short wide sleeve.",
+ "guide_doc": "Read when: ordering overlapping elements front to back into visible layers, or reassembling removed front members (such as arms or held items) over a split background set. Follow the [scene guide](../../../../docs/artpipe/LAYERS.md) for full-scene layering.\n\n## Order elements and split visible layers\n\nPass `input` and `elements` (`elements.json` from [layerfind](../layerfind/README.md) or [layeredge](../layeredge/README.md), or `parts.json` from `segment`).\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"order\",\"kind\":\"layerorder\",\"input\":\"input/still.png\",\"elements\":\"@RUN:edge/elements.json\"}]}' --save order-layers\n```\n\nOverlapping pairs are ordered from shared-region evidence: default `cue: \"both\"` uses surface continuity (`edge`) and falls back to nearby colour (`colour`). `depth` (Depth Anything V2 Small on GPU) is `false` by default because region cues are more reliable on overlapping strata. With `strata: true` (default), an element appearing both in front of and behind another splits into `NAME` and `NAME_front` (`NAME_front2` for a second front piece).\n\nFigure parts follow their `rank` field back to front. Unresolved pairs appear in `questions` (up to three; `open_pairs` counts all) in `order.json`; resolve them by setting `rank` in `elements.json`. Duplicate names are numbered (`leg_l`, `leg_l_2`) with a warning. Layers take unclaimed pixels front to back so the composite matches the source exactly without filling hidden pixels; open gaps with [layerwork](../layerwork/README.md) (`do: \"gaps\"`) before running [layerfill](../layerfill/README.md).\n\n## Reassemble a front group over an accepted removal\n\nFor independently moving front parts (such as arms or a hand holding a tool), remove them front to back with `edit` (`operation: \"remove\"`), lift each with [layeredge](../layeredge/README.md) against the next accepted picture as `plate`, and split the final emptied picture into a layer set. Then run `layerorder` with `input` set to the original picture, `behind` set to the final emptied picture, `layerset` set to the split set from `behind`, and `front_group` listed back to front (omit `elements` and `depth`; leave room in member names for `_forearm` and `_root` suffixes).\n\nEach `front_group` entry needs `name` and full-canvas RGBA `image`, with optional `parent`, `pivot` `[x, y]`, `elbow` `[x, y]` (and `forearm` mask for a curved cut), `bend` (`[[x,y],[x,y]]` or `false`), `round_root` (`true`, `false` or `\"whole\"`), and `root_under` (the covering layer on the emptied set; omit when `round_root: \"whole\"`). If an arm sits in front of a held item, list the held item before the arms.\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"fg\",\"kind\":\"layerorder\",\"input\":\"input/still.png\",\"behind\":\"@RUN_REM:rem/pass-01.png\",\"layerset\":\"@RUN_SET:ord/layerset.json\",\"front_review\":true,\"front_group\":[{\"name\":\"arm_l\",\"image\":\"@RUN_ARM:edge/cutout.png\",\"parent\":\"body\",\"pivot\":[320,410]}]}]}' --save front-review\n```\n\n1. Run with `front_review: true` (and optional `figure` cutout) first. Inspect `front-group.png`, `order.json` and `places/clothes.png`.\n2. Rerun without `front_review`, passing `places` with the sheet sign (`{\"sheet\":\"1a2b3c4d\",\"P1\":\"drop\"}`) to assign missing paint (`drop`, `keep`, `draft`, or a member's name) and `goes_too` boxes `[x0,y0,x1,y1]` for shadows cast on clothes. Answers for an older sheet stop. For limbs inside a whole scene, see [people and joints](../../../../docs/artpipe/LAYERS.md#4-people-and-joints).",
  "cacheable": true
 }

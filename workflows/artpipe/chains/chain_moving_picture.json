@@ -1,6 +1,6 @@
 {
   "name": "chain_moving_picture",
-  "description": "Layer an illustration, relight it and add a small parallax drift with ambience.",
+  "description": "Layer and relight an illustration, then animate camera motion and add ambience.",
   "seed": 417,
   "steps": [
     {

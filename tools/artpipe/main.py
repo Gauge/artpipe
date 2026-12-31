@@ -1042,25 +1042,21 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
     pinned = weight_locks
     import job_fit
     ram, ram_floors = {}, {}
-    # The Cut out screen can bring an already-rendered CPU graph. It still
-    # validates and adopts the files below, but needs no accelerator admission.
-    cpu_graphs = getattr(previous, "cpu_graphs", ())
-    card_steps = [step for step in runtime_steps if step["id"] not in cpu_graphs]
-    needs_gpu = any(steer.backend(step) != "cpu" or job_fit.needs_card(step) for step in card_steps)
+    needs_gpu = any(steer.backend(step) != "cpu" or job_fit.needs_card(step) for step in runtime_steps)
     hardware = diagnostic_hardware(None) if needs_gpu else None
     if needs_gpu and comfy_server.LOCAL and not (hardware.get("devices") or []):
-        ways.require_card(card_steps, hardware, capacity.selections(card_steps, pinned, chosen))
+        ways.require_card(runtime_steps, hardware, capacity.selections(runtime_steps, pinned, chosen))
     ways.require_ram(runtime_steps, hardware)
     installation.Plan(OUT.parents[1], models, runtime_steps,
                       lambda names: inspection + missing_packages(names)).require()
     if needs_gpu:
         resolution = hardware.get("device_resolution") or {}
-        if resolution.get("ok") is False and any(job_fit.needs_card(step, hardware) for step in card_steps):
+        if resolution.get("ok") is False and any(job_fit.needs_card(step, hardware) for step in runtime_steps):
             raise ValueError(resolution["error"])
-        costs = capacity.selections(card_steps, pinned, chosen)
-        ways.require_card(card_steps, hardware, costs)
+        costs = capacity.selections(runtime_steps, pinned, chosen)
+        ways.require_card(runtime_steps, hardware, costs)
         if os.environ.get("ARTPIPE_CARD_UUID") or broker_runner.share_gpu.get():
-            for row in job_fit.rows(card_steps, hardware, costs, steer.backend):
+            for row in job_fit.rows(runtime_steps, hardware, costs, steer.backend):
                 ram[row["id"]] = row.get("ram_reservation_mib", row["ram_mib"])
                 ram_floors[row["id"]] = row.get("ram_floor_mib")
     flags = placement.requirements(runtime_steps)
@@ -1773,6 +1769,11 @@ def routes_for_host(goals, full=False):
                                  "From words: omit input; start=words skips generating a first frame.")
         if not full or goal in flow.PICTURE_GOALS:
             info = flow.opened(goal, info)
+        elif goal in flow.GOALS:
+            stage = flow.opened(goal, {})
+            info.update({key: stage[key] for key in ("settings", "public_workflows", "engine_limits") if key in stage})
+        elif chain and (overrides := steer.chain_recipes.first_overrides(goal)):
+            info["override_examples"] = overrides
         routes[goal] = info
         info["machine"] = {"card": ways.size(card) if card else "none", "ram": ways.size(hardware.get("ram_mib") or 0),
                            **({"load": load} if load else {})}
@@ -2078,6 +2079,11 @@ def doctor(deep, steps=None, *, kinds=None):
         from user_extensions import job_requirements
         if missing := job_requirements(steps, cfg):
             info["needs_config"] = missing
+            machine_read_ids = {step["id"] for step in steps if step["kind"] == "machine_read"}
+            machine_config = {issue["step"]: issue["why"] for issue in missing if issue["step"] in machine_read_ids}
+            for row in info.get("runnability", ()):
+                if row["verdict"] == "now" and row["id"] in machine_config:
+                    row.update(verdict="here", reason=machine_config[row["id"]])
         if info.get("missing_nodes") and any(step.get("named_graph") for step in steps):
             info["graph_nodes_missing"] = sorted({node for step in steps if step.get("named_graph")
                                                   for node in registry.needs(step)["nodes"]
@@ -3320,7 +3326,9 @@ def statuses(args):
 
 def main():
     ap = Parser(
-        description=("Local game asset production. Input paths are relative to the checkout. "
+        description=("Local AI art generation and tooling workflows for any project. Generate pictures, layers, "
+                     "sprites, sound, video and 3D through a calling AI agent, by hand or in ComfyUI. "
+                     "Input paths are relative to the checkout. "
                      "Saved jobs under data/artpipe/jobs and run outputs under output/artpipe use the runtime home. "
                      "See facts.home in ./art config for the runtime directory.")
     )
@@ -3328,7 +3336,7 @@ def main():
     catalog_cli.register(sub)
     sub.add_parser("list")
     setup = sub.add_parser("setup", help="answer setup questions or install dependencies for a selected job, kind or stage")
-    setup.add_argument("--guided", action="store_true", help="set up the picture screens interactively")
+    setup.add_argument("--guided", action="store_true", help="set up ComfyUI and the workflow templates interactively")
     setup.add_argument("kinds", metavar="KIND", nargs="*", help="install pinned tools plus these capabilities' models")
     setup.add_argument("--tools", action="store_true", help="install tools selected by KIND, --job or --stage")
     setup.add_argument("--job", help="select the exact dependencies of a job")
@@ -3342,11 +3350,15 @@ def main():
     art_config.add_parser(sub)
     p = sub.add_parser("route", help="goals, or the ways to reach one and what this machine can run")
     p.add_argument("goal", nargs="*")
-    p.add_argument("--full", action="store_true", help="add explicit-step examples, licences, review, finishing and doctor's rows")
+    route_detail = p.add_mutually_exclusive_group()
+    route_detail.add_argument("--full", action="store_true", help="show all details, examples, licences and fit evidence")
+    route_detail.add_argument("--way", type=int, metavar="N", help="show one numbered way, with its settings and terms")
     describe = sub.add_parser("describe", help="fields for a step kind or a brief goal")
     describe.add_argument("kind", nargs="?", metavar="KIND_OR_GOAL")
     describe.add_argument("more_kinds", nargs="*", metavar="KIND_OR_GOAL")
-    describe.add_argument("--full", action="store_true")
+    describe_detail = describe.add_mutually_exclusive_group()
+    describe_detail.add_argument("--full", action="store_true", help="show the complete contract")
+    describe_detail.add_argument("--field", metavar="NAME", help="show just one field of a named kind or goal")
     asset = sub.add_parser("asset", help="validate a 25d.json package or print its schema")
     asset.add_argument("file", nargs="?")
     asset.add_argument("--schema", action="store_true")
@@ -3563,6 +3575,9 @@ def main():
     if args.command in ("catalog", "queue"):
         adding = args.command == "queue" and args.action == "add"
         return catalog_cli.dispatch(OUT.parents[1], args, (lambda job: validate(chosen(job))) if adding else validate, run, api, checkout=ROOT, locks=locks)
+    if args.command == "describe" and args.field is not None and (not args.kind or args.more_kinds or args.kind in (
+            "set", "brief", "extensions", "inspect", "catalog", "queue", "civitai", "fetch", "tune")):
+        raise ValueError("Use ./art describe KIND --field NAME with one step kind or goal")
     if args.command == "describe" and not args.more_kinds and args.kind == "set":
         return set_registry.describe()
     if args.command == "describe" and not args.more_kinds and args.kind == "brief":
@@ -3810,30 +3825,54 @@ def main():
             result.setdefault("warnings", []).extend(notes)
         return {**result, "reused": list(rest.get("carried", {}))}
     if args.command == "route":
-        return routes_for_host(args.goal, args.full)
+        if args.way is not None and len(args.goal) != 1:
+            raise ValueError("Use ./art route GOAL --way N with one goal")
+        result = routes_for_host(args.goal, full=True)
+        if args.full or not args.goal:
+            return result
+        import route_fields
+
+        if args.way is not None:
+            return route_fields.one_way(result, args.way)
+
+        def quick(info):
+            return route_fields.quick_route(flow.opened(info.get("goal"), info) if info["ok"] else info)
+
+        if "routes" in result:
+            return {**result, "routes": {goal: quick(info) for goal, info in result["routes"].items()}}
+        return quick(result)
     if args.command == "check":
         return check(args.core, parser=ap)
     if args.command == "describe":
+        import route_fields
+
         requested = {args.kind, *args.more_kinds} if args.kind else None
         held.refuse(requested or ())
         hidden = held.names()
         fields = contract.describe(deprecations=requested)
+        full = args.full or args.field is not None
         if args.kind == "identity" and not args.more_kinds:
-            route = steer.route("identity", KINDS, ROUTE)
+            route = steer.route("identity", KINDS, ROUTE, hidden=hidden)
             fixed = route.get("fixed", {})
-            return {"ok": True, "goal": "identity", "steps": route["steps"],
-                    "step_fields": {"identity": {"required": route["required"],
-                                    "fields": list(dict.fromkeys([k for k in fields["edit"]["fields"]
-                                              if k not in fixed] + ["id", "seed", "variants"])),
-                                    "fixed": fixed, "mask": "white edits, black preserves, gray blends"}},
-                    "related": {k:fields[k] for k in ("image", "pose", "repair")}}
-        goals, templates = {}, {}
+            if not full:
+                return {"ok": True, "step_fields": {"identity": route_fields.quick_description(
+                    "identity", steer.describe("edit", fields["edit"], hidden=hidden), route)},
+                    "more": route_fields.details("./art describe identity", "--field NAME")}
+            result = {"ok": True, "goal": "identity", "steps": route["steps"],
+                      "step_fields": {"identity": {"required": route["required"],
+                                      "fields": list(dict.fromkeys([k for k in fields["edit"]["fields"]
+                                                if k not in fixed] + ["id", "seed", "variants"])),
+                                      "fixed": fixed, "mask": "white edits, black preserves, gray blends"}},
+                      "related": {k:fields[k] for k in ("image", "pose", "repair")}}
+            return route_fields.one_field("identity", args.field, result) if args.field is not None else result
+        goals, templates, goal_routes = {}, {}, {}
         if args.kind is not None:
             names = [args.kind, *args.more_kinds]
             recipe_by_stem = None
             for goal in dict.fromkeys(name for name in names if name not in fields):
                 if goal in steer.FLOWS or goal in steer.chain_recipes.RECIPES:
-                    route = steer.route(goal, KINDS, ROUTE)
+                    route = steer.route(goal, KINDS, ROUTE, hidden=hidden)
+                    goal_routes[goal] = route
                     keys = ("limitations", "steps", "required", "optional", "nested", "defaults", "fixed",
                             "overrides", "description", "start", "brief", "engine_fields", "guides")
                     goals[goal] = flow.opened(goal, {key: route[key] for key in ("read_first", *keys) if key in route})
@@ -3866,12 +3905,31 @@ def main():
                         "steps": [{"id": s["id"], "kind": s["kind"]} for s in doc.get("steps", [])],
                         "plan": plan_cmd,
                     }
-                    if args.full:
+                    if full:
                         tmpl["document"] = doc
                     templates[goal] = tmpl
             fields = {kind: fields[kind] for kind in names if kind in fields}
         else:
             fields = {kind: schema for kind, schema in held.offered(fields, hidden).items() if kind not in profiles.ALIAS_OF}
+        if args.kind and not full:
+            answer = {"ok": True, "more": route_fields.details(
+                f"./art describe {args.kind if not args.more_kinds else 'KIND'}", "--field NAME")}
+            if fields:
+                answer["step_fields"] = {
+                    k: route_fields.quick_description(k, steer.describe(k, schema, hidden=hidden),
+                                                      steer.route(k, KINDS, ROUTE, hidden=hidden))
+                    for k, schema in fields.items()}
+            if goals:
+                answer["goals"] = {}
+                for goal, schema in goals.items():
+                    if goal in steer.FLOWS:
+                        first = steer.FLOWS[goal][0]
+                        schema = steer.describe(first, contract.describe(deprecations={first})[first], hidden=hidden)
+                    answer["goals"][goal] = route_fields.quick_description(goal, schema, goal_routes[goal])
+            if templates:
+                answer["templates"] = templates
+            return answer
+
         def placed(kind, shown):
             """Name the main block in front, so a reader of a helper sees what does the whole job."""
             where = block_jobs.place(kind, hidden=hidden) if args.kind is not None else {}
@@ -3898,8 +3956,8 @@ def main():
                 cpri_fam = profiles.community_priors_for_families(profiles.FAMILIES[args.kind])
                 if cpri_fam:
                     extra["community_priors"] = cpri_fam
-        if args.full:
-            if args.kind in profiles.FAMILIES and args.kind != "multiview" and not args.more_kinds:
+        if full:
+            if args.full and args.kind in profiles.FAMILIES and args.kind != "multiview" and not args.more_kinds:
                 extra.update(profiles.variant_table(locks(), profiles.FAMILIES[args.kind]))
                 extra["server_flags"] = placement.SERVER
             step_fields = {k: placed(k, registry.detail(registry.PLUGINS[k], full=True, hidden=hidden)
@@ -3909,10 +3967,11 @@ def main():
                 step_fields["animate"]["types"]["pixel_exact"] = "bool"
             if "interpolate" in step_fields:
                 step_fields["interpolate"]["rife"] = contract.interpolate.rife_status(runtime_home)
-            return {"ok": True, **extra, "step_fields": step_fields,
-                    "integrity": acceptance.DEFAULTS,
-                    "health": {"metrics": health.FIELDS, "optional": health.OPTIONAL,
-                               "measure": ["metric"], "limits": {"metric": ["min", "max", "eq"]}}}
+            result = {"ok": True, **extra, "step_fields": step_fields,
+                      "integrity": acceptance.DEFAULTS,
+                      "health": {"metrics": health.FIELDS, "optional": health.OPTIONAL,
+                                 "measure": ["metric"], "limits": {"metric": ["min", "max", "eq"]}}}
+            return route_fields.one_field(args.kind, args.field, result) if args.field is not None else result
         return {"ok": True, **extra, "step_fields": {
             k: placed(k, registry.detail(registry.PLUGINS[k], hidden=hidden) if k in registry.PLUGINS
                       else compact_description(k, schema, hidden=hidden))
@@ -4009,7 +4068,12 @@ def cli():
         result = getattr(e, "answer", result)
     if type(result) is int:
         return result
-    print(json.dumps(result, ensure_ascii=False, separators=(",",":")))
+    if "way_columns" in result:
+        from route_fields import route_json
+
+        print(route_json(result))
+    else:
+        print(json.dumps(result, ensure_ascii=False, separators=(",",":")))
     return 0 if result["ok"] else 1
 
 

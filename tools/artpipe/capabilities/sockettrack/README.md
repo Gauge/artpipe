@@ -2,68 +2,21 @@
 
 Track marked attachment points in both directions with optical flow.
 
-Run `./art run workflows/artpipe/sockettrack.json`. Supply one straight-alpha, untrimmed atlas or animmeta sheet with equal cells per clip.
-Use zero-based frames, normalized top-left x/y and clockwise degrees. Mark each socket once or add corrections.
-Existing non-null samples are keys. New marks must use empty slots. Each gap tracks forward, with reverse tracking before the first key.
-Every step checks reverse flow and estimates rotation from neighboring points. Set fb_px to reject inconsistent flow.
-On loss the last pose stays hidden until another key. Repeat patterns and symmetric patches can mislead flow.
-Source companion links are retained as source_companions because derived files would be stale. Use animmeta for repacking.
+Read when: propagating marked attachment sockets across an untrimmed, equal-cell straight-alpha sprite sheet using bidirectional Lucas-Kanade optical flow on CPU.
 
-## Example brief
+## Usage
 
-```json
-{"goal": "sockettrack", "input": "$atlas", "anchors": {"center": [{"frame": 0, "x": 0.5, "y": 0.5}]}, "fb_px": 1}
+Supply `input` (`atlas.json` or `animmeta.json`) and `anchors` mapping each socket name to one or more `{frame, x, y, angle?}` marks (zero-based frames, normalized top-left `x`/`y` in `[0, 1)`, clockwise degrees; new marks must use empty slots). Set `fb_px` to hide points whose forward-backward round-trip exceeds that threshold, and optional `max_lost`.
+
+```sh
+./art plan '{"goal":"sockettrack","input":"input/atlas.json","anchors":{"hand":[{"frame":0,"x":0.5,"y":0.5}]},"fb_px":1}' --save track-sockets
+./art doctor --job track-sockets
 ```
 
-Bind each `$name` slot with `./art plan BRIEF --inputs '{"name":"relative/path"}'`, using the slot name without `$` and a path relative to the checkout.
-
-## Options
-
-See `./art describe sockettrack --full` for the full contract.
-
-| Field | Accepts | Default or requirement | Notes |
-| --- | --- | --- | --- |
-| `input` | `atlas` or `animmeta` | Required |  |
-| `anchors` | `object` | Required | Nonempty map of socket names to nonempty lists of {frame,x,y,angle?} marks (unique nonnegative integer frames; x, y in [0, 1)). |
-| `window` | `int` · at least 3 | `15` | Lucas-Kanade patch width in pixels. |
-| `fb_px` | `num` · at least 0 | `null` | Hide a point if its round trip exceeds this many pixels. |
-| `max_lost` | `int` · at least 0 | `null` | Fail above this many lost socket samples. |
-
-## Outputs
-
-Primary file `animmeta.json` via `python`.
-
-| File | Type | Bundle eligible |
-| --- | --- | --- |
-| `animmeta.json` | `animmeta` | Yes |
-| `sheet.png` | `image` | Yes |
-| `tracking.json` | `tracking` | Yes |
-
-## Checks
-
-| Check | Requirement |
-| --- | --- |
-| `complete` | Structural |
-| `lost` | <= `max_lost` |
-
-## Requirements
-
-| Requirement | Value |
-| --- | --- |
-| Packages | `PIL`, `numpy`, `cv2` |
-
-## Resource estimates
-
-| VRAM (MiB) | RAM (MiB) | Disk (MiB) | Seconds |
-| --- | --- | --- | --- |
-| 0 | Unknown | Unknown | Unknown |
+Or run `./art run workflows/artpipe/sockettrack.json`. Lost points stay hidden until the next key; repeating or symmetric textures can mislead flow. Writes `animmeta.json`, `sheet.png` and `tracking.json` (use `animmeta` to repack afterwards).
 
 ## Review
 
 Check tracking.json failures and inspect motion near occlusions or repeated textures.
 
-Use `./art describe sockettrack --full` for integrity overrides.
-
-## Results
-
-- 3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/sockettrack/showcase.json`).
+Run `./art describe sockettrack --full` for fields, defaults, outputs and requirements.

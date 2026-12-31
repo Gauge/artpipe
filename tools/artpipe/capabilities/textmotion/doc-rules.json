@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "67ee0536c8b14866": "Install with `./art install textmotion` (5.5 GB).",
+    "491aacaa92a51329": "Built with Meta Llama 3: a product that uses this kind has to say so, check `./art licenses` or `...",
+    "dcf020f14783bda8": "Write one sentence about one person: who, what, which way, which hand, in what mood.",
+    "4497394a967cc2d0": "One or two actions fit a clip.",
+    "b67bdb975b466470": "For a longer performance make several clips.",
+    "648fed7c04c650e9": "With `rig` you also get animated.glb with the clip added as Motion.",
+    "8fbcafcd8e23b30d": "Travel is scaled to the height of the figure's hips, and preview.webp films the figure on the spot.",
+    "e0922b7879ef9be0": "Without `rig` preview.webp is a stick figure.",
+    "4177585b4902a1f1": "motion.bvh has 30 frames per second, metres, +Y up, facing +Z, a T-pose as rest and Mixamo joint ...",
+    "8b324b1ba83b7984": "To trim, close a loop, stay on the spot, hold a foot or map joints by hand, give it to `retarget`...",
+    "c24e65fd35b95c16": "poses.png shows eight poses from start to end, left limbs blue and right limbs orange, floor line...",
+    "5f5367b4cf8ea563": "motion.json: travel_m is the way along X and Z, foot_contacts the frames in which each foot stand..."
+  }
+}

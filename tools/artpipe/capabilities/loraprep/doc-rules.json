@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "8e9037215dbb7529": "Supply approved images and aligned rights records.",
+    "41c17c812f5df41d": "The default base is undistilled klein-base-4b, matching loratrain.model.",
+    "b55b6c26c650102d": "To change weights set loratrain.model separately.",
+    "9f88500779ca73b2": "Replace example rights with actual evidence.",
+    "39a28a7595fd8bed": "The step checks declarations only.",
+    "a134df7704bd821b": "EXIF orientation and matte precede a crop to the closest aspect ratio.",
+    "9ffa442c857cdd75": "Exact duplicate crops are dropped before seeded holdout.",
+    "642623c3aee16c3c": "Optional thumbnail MAE may merge unrelated textures.",
+    "fa4161f68a112910": "Each split contains PNG and TXT pairs plus ImageFolder metadata.jsonl.",
+    "e27e9d09761976fa": "Supplied captions replace SmolVLM captions.",
+    "9be6649e5ae8c39f": "Review captions before training.",
+    "d1073257d8ba49bb": "No training runs here."
+  }
+}

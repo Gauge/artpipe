@@ -437,7 +437,7 @@ class Chains(unittest.TestCase):
 
     def test_nested_describe_and_planning(self):
         info = self.cli("describe", "animqa", "atlaspack", "animexport", "cutoutrig", "mixpreview",
-                        *held.offered(["environment"]), "animate")["step_fields"]
+                        *held.offered(["environment"]), "animate", "--full")["step_fields"]
         self.assertEqual(info["animqa"]["types"]["max_slide_px"], "num")
         self.assertEqual(info["atlaspack"]["types"]["trim"], "bool")
         self.assertEqual(info["animexport"]["types"]["texturepacker"], "hash|array|both")

@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "8c3e498c46be394e": "Extend narrowband 8-24 kHz recordings or muffled 48 kHz voice stems (such as 16 kHz-internal `iso...",
+    "01f244d9bb1a13d3": "NovaSR (`models/novasr/NovaSR.safetensors`, 48 KB Apache-2.0, Copyright Yatharth Sharma) runs a c...",
+    "f38796007c2854ae": "With `band_merge` enabled (default), a zero-phase 4th-order crossover keeps the original phase-ex...",
+    "aaf5131f829d5f80": "Set `band_merge: false` to output the raw NovaSR waveform directly.",
+    "1bcf687d51142aa3": "Limits: trained primarily on speech harmonics, so cymbal/orchestral air on full-mix music is appr..."
+  }
+}

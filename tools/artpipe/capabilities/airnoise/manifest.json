@@ -76,6 +76,8 @@
     "sound": "wind",
     "seconds": 24
   },
+  "short_guide": true,
+  "guide_doc": "Read when: generating clean, exact-looping wind or quiet room tone on the processor instead of a sound model (which can add surf, voices, knocks or screeches).\n\n## Usage and mixing\n\nChoose `sound: \"wind\"` (default −26 LUFS) or `\"room\"` (default −48 LUFS), `seconds` (4–180, default 24) and `rate` (default 48,000 Hz); each `seed` varies gusts:\n\n```sh\n./art plan '{\"goal\":\"airnoise\",\"sound\":\"wind\",\"seconds\":24,\"seed\":17}' --save wind-loop\n```\n\nThe last sample wraps directly into the first, so no `audioloop` step is needed. Keep room tone quiet (raising it to wind level sounds like an airplane cabin); `mixpreview` leaves its level untouched on the music bus, whereas `ambience` boosts quiet beds, so do not pass room tone through `ambience`. Plain silence is an alternative to room tone.",
   "doc": "Use it instead of a sound model for wind and room tone: in blind listening the models' wind and room takes held surf, voices, knocks and screeches.\nThe last sample runs into the first, so it needs no audioloop step. Each seed gives other gusts.\nThe room tone is very quiet noise that no listener has reliably judged: the same listener also heard air in a silent file. Plain silence is the alternative.\nKeep a room tone quiet: raised to the level of a wind it is heard as an airplane cabin. mixpreview leaves its level alone on the music bus. The ambience step raises quiet beds, so do not send a room tone through it.",
   "review": "Listen at the level of the finished mix, beside silence for a room tone.",
   "results": [],

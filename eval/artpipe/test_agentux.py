@@ -249,7 +249,7 @@ class AgentUXTests(unittest.TestCase):
             if goal in held.names():
                 continue
             with self.subTest(goal=goal):
-                self.assertCountEqual(self.cli("route", goal)["bundle"].get("asset", []), leaves)
+                self.assertCountEqual(self.cli("route", goal, "--full")["bundle"].get("asset", []), leaves)
         job = {"goal": "fx", "id": "spark", "variants": 2}
         brief = main.plan(job, brief=True)
         self.assertEqual(brief["bundle"], main.plan(job)["bundle"])

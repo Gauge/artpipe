@@ -107,6 +107,8 @@
     ],
     "fps": 12
   },
+  "short_guide": true,
+  "guide_doc": "Supply static baked binary glTF frames in metres with matching nodes, vertices, triangles and winding. Use stable `_ID` attributes to detect vertex permutations. `lookup.glb` flattens geometry and replaces materials.\n\nSample the position and normal textures as linear data with nearest sampling and no mipmaps. Use the lookup attribute `_VAT_UV` plus frame / frames along the vertical coordinate from the top left. Decode with the bounds and layout in `vat.json`. Use `exchange` for geometry-only caches and verify reopened frames in `exchange.json` before delivery.",
   "doc": "Use baked static triangle GLBs in metres with matching node order, indices and winding. Include a stable _ID vertex attribute to detect permutations that leave indices unchanged. Normals are generated if absent. lookup.glb flattens geometry to world space and replaces materials. Sample linear PNGs at _VAT_UV plus frame / frames along V, top left origin, nearest, no mipmaps. Decode XYZ with mix(min,max,position) and normalize(normal*2-1). vat.json records texture layout, timing, bounds and measured errors over all frames. Add \"exchange\":[\"abc\",\"usd\",\"usdz\"] for Blender geometry caches from the original positions. Each cache is reopened and measured at every input frame in exchange.json. Only positions and triangles are transferred.",
   "review": "Inspect against source frames at fps with linear data sampling and no texture compression.",
   "results": []

@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "071401f0ec587287": "Give one picture with the whole object in it.",
+    "9fdcd2353392b5ba": "TripoSplat builds the splat, including the sides the picture does not show; those are guesses, so...",
+    "42d170c1c12386bb": "A plain picture from slightly above works best.",
+    "9d9e890beb745353": "`object.ply` is a standard Gaussian PLY for splat viewers.",
+    "720377fdd69c5073": "It is not a mesh: use `mesh` for anything that is edited, rigged or lit in a 3D scene.",
+    "d2af4ef88f4b35f1": "The file has its Y axis pointing down, so pass `\"up\":\"-y\"` when `splat` packs it with a collision...",
+    "d4a4f30689d40c2d": "The model sees the subject on black: when part of its outline is nearly black, such as a tyre, th...",
+    "5d2a09eaafd6332d": "Three pictures (a potted plant, a creature seen from behind, a lizard on a green card) all held t...",
+    "0a35d888a9c0e082": "The step peaked at about 4 GB of video memory and took about 35 seconds from a cold start on the ...",
+    "fd44d182aacf425f": "Inspect the orbit from every side before reuse.",
+    "9d110bd941bdbbb3": "Use ./art doctor --job JOB for the available timing and graphics memory estimates."
+  },
+  "moves": {
+    "5d2a09eaafd6332d": {
+      "at": "tools/artpipe/capabilities/splatgen/manifest.json#doc",
+      "text": "Inspect the orbit from every side before reuse."
+    },
+    "0a35d888a9c0e082": {
+      "at": "tools/artpipe/capabilities/splatgen/manifest.json#doc",
+      "text": "Use ./art doctor --job JOB for the available timing and graphics memory estimates."
+    }
+  }
+}

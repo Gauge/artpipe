@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "84b0bbbe48c61823": "A picture that fills its canvas is split by Marigold (intrinsic images and normals, on CUDA with ...",
+    "2b184910abbec96c": "Marigold's licence has use conditions.",
+    "04c0ce431f15ac2a": "When it is missing the run stops before any work.",
+    "7becab70440511e3": "Without it, cut the subjects out first, or name engine cpu, which leaves such a picture unsplit, ...",
+    "29d46c2ff5a8737f": "Cut-outs and layersets use the CPU split with bevel normals and the automatic light fit.",
+    "38af70c2517a2a95": "All maps are estimates.",
+    "6c9d978b3cac67df": "A single picture is one layer.",
+    "1ed3be46bd939124": "Use an existing layerset for separate surfaces, shadow plates and figure groups.",
+    "7cebf28d35cbb213": "Pass flatlit.json to relight."
+  }
+}

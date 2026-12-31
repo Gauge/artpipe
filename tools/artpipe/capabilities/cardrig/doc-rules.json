@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "1dccf84896a1a6e5": "Run `./art run workflows/artpipe/cardrig.json`.",
+    "5b4eacb66b78c743": "Choose a rig template or a skinned GLB from `rig` or `retarget`.",
+    "7c08d11f69de0e31": "Use Blender world XYZ metres (+Z up).",
+    "72ae0948119e1873": "Cards face −Y.",
+    "948f829fb09d9dcd": "Set bone, center and size [width,height] for each rigid card.",
+    "f1298178ff1d11a4": "Give image (zero-based index into images), or stroke (normalized top-left points), color (#RRGGBB...",
+    "a942598a45db2c1d": "For templates or static rigs set keys [bone, frame, local X°, Y°, Z°].",
+    "60b68378ab692c5a": "Turn Z to swing a card of an upright bone in the picture, X for a bone that points sideways, Y on...",
+    "9168423e1990dce3": "Frame numbers start at zero.",
+    "131d0035ff01e4b8": "For animated GLBs choose clip or omit for the first.",
+    "a700beba1fd938e0": "The skinned GLB contains only cards and their armature.",
+    "9af533ffc2364572": "Use it with `dirsprite` for more views.",
+    "dede315b16b86e19": "Albedo, camera normals and linear depth share the color atlas layout.",
+    "2bd88c19544306dc": "See dirsprite.json for depth range."
+  }
+}

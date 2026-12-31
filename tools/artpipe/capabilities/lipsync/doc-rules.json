@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "60266d9151dcbdea": "Install with `./art setup --tools lipsync` (Linux x86-64).",
+    "00e5f5e0dbd136ac": "Run `./art run workflows/artpipe/lipsync.json`.",
+    "e1fc3b2fa2a25116": "Supply 16-bit PCM WAV (at least 10 ms) or `@voice`.",
+    "ac218061121ce114": "Optional English guidance takes either transcript text or non-overlapping sentence cues (start an...",
+    "3fe68a2a9b2f8d31": "Each sentence is recognized separately, gaps rest.",
+    "ab24efc852bf156a": "Choose phonetic without text for other languages.",
+    "eef30801f21f603f": "Rhubarb JSON uses seconds and shapes A–H plus X for rest.",
+    "d61f1720b8249155": "Preview adds preview.png and preview.webm with mouth swaps and the source audio (needs ffmpeg and...",
+    "15258dfea9faec9e": "Use speech_end in seconds to close on a known last word boundary (e.g. transcriptalign).",
+    "5d3f49cd66bd96b0": "A quiet tail estimate applies otherwise.",
+    "3c4b5eeec287155c": "Review metadata.speechEnd against the WAV, particularly with background noise.",
+    "2ed9a8b3b83576cc": "For a talking picture supply face and preview=true (needs face-points weights plus cv2, scipy, to...",
+    "602ab8dd38a84e42": "The face and the place, tilt and size of its mouth are found by themselves, on people, animals an...",
+    "c3527a03c3c73415": "The picture's own lips part; an open mouth is closed first. metadata.face in mouth.json gives mou...",
+    "31e70deaa4b36902": "The check mouth_in_face fails when the mouth lies outside the face. mouths.png shows the closed a...",
+    "c9d21176158dbd23": "On a laughing realistic face the area around the mouth may look painted (metadata.face.note says ...",
+    "db4a00a4072904c3": "Animals and creatures need the segment block's SAM 3 and the graphics card, people do not."
+  }
+}

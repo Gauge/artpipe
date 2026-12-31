@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "c4c37a2d553a65a0": "Provide your own photograph and bind its path as `photo` in the example below.",
+    "4d036bba1d818254": "Regular features such as bricks and boards can fail to line up where the tile repeats.",
+    "08bf403736e6e152": "Use opaque sRGB shots.",
+    "d5a676cae1a7fdd7": "Measure a convex rectangle in TL, TR, BR, BL order.",
+    "aa142e21ab714f5f": "The same linear RGB gains apply to both exposures.",
+    "432e7d7741d304c8": "Specify crossed_corners if the camera moved.",
+    "8ad45b197022216f": "A crossed shot replaces glare pixels, otherwise the mask flags them for repair.",
+    "22b9501570826c99": "With glare omitted, only clipped whites are flagged and a crossed shot supplies the whole crop.",
+    "acc470484d4cd5ff": "Light that falls off across the photo would repeat as waves, so `even_light` takes it out.",
+    "3116f12cfe800227": "Set it to false for a surface whose own colour changes slowly from side to side.",
+    "350a38356a58655a": "The tile step corrects boundaries.",
+    "a4551978430c3001": "Shading is the range of quadrant mean luma in byte units, including real surface variation.",
+    "6482de3436286baf": "For registered photometric capture, supply the first diffuse image as `input`, the remaining imag...",
+    "3ff73a393a6faf1f": "Use opaque, equal-power sRGB shots with identical exposure and camera.",
+    "28e0a70ca7520ba6": "Use crossed shots as diffuse and optionally matching `parallel` shots for the peak positive linea...",
+    "8ccccfde998057ed": "This measures sampled highlights, not a BRDF or roughness.",
+    "be736045048f2e63": "A zero-based `holdout` excludes one direction and saves its diffuse prediction and absolute linea...",
+    "731ba9b9562065b1": "Shadows, motion and interreflection bias the solve.",
+    "76440f9dff08cf75": "The same corners rectify every shot. normal.png (+Y up) and all response maps align with crop.png.",
+    "c5b67e9711d0942b": "Only albedo.png receives the repeat correction. glare.png marks unknown samples."
+  }
+}

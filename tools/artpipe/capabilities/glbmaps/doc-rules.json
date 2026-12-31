@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "f60b15910b1af637": "Without a map input the step only reads.",
+    "34a98560492c383e": "It writes base_color.png, normal.png, orm.png and emissive.png for the chosen material.",
+    "8b7e61ee0a7d1193": "A map the material does not have comes out as one flat colour with the same look and is listed un...",
+    "f06cdfaa52cace39": "With one or more map inputs it writes the same model with those maps replaced.",
+    "09b752774de4081c": "Mesh, UVs, rig, clips and all other materials stay as they are.",
+    "bd6812345d62bc03": "A new map must keep the UV layout of the old one.",
+    "f58b65112468414f": "Any size works, so an upscaled map fits.",
+    "5ca7bceb52e2600f": "Upscale the colours of a model: `{\"steps\":[{\"id\":\"maps\",\"kind\":\"glbmaps\",\"input\":\"input/prop.glb\"...",
+    "ed0f775eff6b73c6": "A map for a slot the material did not have is added.",
+    "783c73bf0a316adb": "The mesh needs UVs for that.",
+    "33fe9e6c07a345c8": "KTX2 textures cannot be read here."
+  }
+}

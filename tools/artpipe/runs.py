@@ -797,7 +797,7 @@ class Run:
             yield from self.verified(name, "cels").glob("*")
             return
         if not deliverable(step):
-            raise ValueError(f"{name} is a report or editing source. Select the game asset step")
+            raise ValueError(f"{name} is a report or editing source. Select the step that produced the deliverable")
         if "delivery" in self.done[name]:
             if not self.done[name]["delivery"]:
                 raise ValueError(f"{name} has no deliverable files")

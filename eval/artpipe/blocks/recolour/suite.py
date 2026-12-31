@@ -43,12 +43,12 @@ LIMITS = {
     "alpha_preserved": 0,         # exact: 0 unexpected alpha channel byte changes
     "out_of_palette": 0,          # exact: 0 non-palette active pixels after lock or quantise
     "on_palette_unchanged": 0,    # exact: 0 stippled pixels on already-on-palette flat regions
-    "roundtrip_de_mean": 2.0,     # OPERATIONS.md 4.5: round-trip CIEDE2000 mean <= 2.0
-    "roundtrip_de_p95": 6.0,      # OPERATIONS.md 4.5: round-trip CIEDE2000 p95 <= 6.0
+    "roundtrip_de_mean": 2.0,     # round-trip CIEDE2000 mean <= 2.0
+    "roundtrip_de_p95": 6.0,      # round-trip CIEDE2000 p95 <= 6.0
     "shading_corr": 0.92,         # relative luminance Pearson correlation when keep_shading=True
     "edge_halo_de": 5.0,          # boundary anti-aliased transition CIEDE2000 error / overshoot <= 5.0
     "achromatic_drift": 2.0,      # max CIE Lab C* induced on pure neutral black/white/grey pixels <= 2.0
-    "line_edge_iou": 0.98,        # OPERATIONS.md 4.5: dark ink / line pixels kept (IoU >= 0.98)
+    "line_edge_iou": 0.98,        # dark ink / line pixels kept (IoU >= 0.98)
     "gradient_banding": 2.5,      # p99 adjacent-pixel dE step ratio vs source smooth gradient <= 2.5
     "key_holes_diff": 0,          # exact: unresolved hole region count matches expected_holes
     "key_truth_mae": 1.0,         # mean absolute error against ground-truth key fill <= 1.0 byte level

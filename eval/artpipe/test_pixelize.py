@@ -585,7 +585,7 @@ class PixelizeRegistrationTests(unittest.TestCase):
         return result
 
     def test_describe_route_and_recipe_plan(self):
-        desc = self._cli("describe", "pixelize")
+        desc = self._cli("describe", "pixelize", "--full")
         self.assertTrue(desc["ok"])
         spec = desc["step_fields"]["pixelize"]
         self.assertEqual(spec["required"], ["input"])
@@ -611,7 +611,7 @@ class PixelizeRegistrationTests(unittest.TestCase):
         self.assertEqual([n["goal"] for n in rt["next_steps"]], ["cutout", "pixelize"])
         self.assertEqual(rt["brief"]["engine"], "?")
 
-        rt_single = self._cli("route", "pixelize")
+        rt_single = self._cli("route", "pixelize", "--full")
         self.assertTrue(rt_single["ok"])
         self.assertEqual(rt_single["guides"], ["docs/artpipe/kinds/pixelize.md"])
 

@@ -101,6 +101,8 @@
   "ends": "both",
   "height": 270
  },
+ "short_guide": true,
+ "guide_doc": "Use a cuff, sleeve, boot or other garment shell. Install the geometry tools with `./art setup --tools fracture` on supported Linux. Existing openings stay open. A cut that tears unrelated holes is refused.\n\nFor a sealed neck, use `neckline` with measured rows `[down,left,right]` as fractions of the front box and `depth` as a fraction of the side view. The cut must open one passage. Look through the result and compare the rim and wall with the source before fitting a limb.",
  "doc": "Install with `./art setup --tools fracture` (Linux x86-64). The outside keeps its shape and colours; only what lies in the way of the limb is cut out. The new inner wall gets the darkened mean colour. Ends that are open already stay as they are, also when the wall is thicker. A cut that would tear other holes is refused.\nFor a sealed neck give neckline with rows [[0,0.3,0.7],[0.25,0.5,0.5]] and depth 0.65, measured on the actual drawings. Rows give distance down, left edge and right edge as fractions of the tight front box. Depth is the fraction from the front to the back edge of the neck in profile. The cut must open one new passage.",
  "review": "Look into both ends: the way is free, the rim is even, the wall is thin and has no holes."
 }

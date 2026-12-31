@@ -392,6 +392,11 @@ class RouteBriefTests(unittest.TestCase):
             files = input_fixtures(home)
             three_d = {"ARTPIPE_THREE_D": "1"}       # the held goals must keep planning too
             config = art_config.load(home, env=three_d)
+            art_config.store(["roles.vision=eye", "endpoints.eye.type=openai",
+                              f"endpoints.eye.url={config.endpoint('comfy')['url']}",
+                              "endpoints.eye.model=picture-reader", "endpoints.eye.metered=false"],
+                             home=home, env={})
+            vision = art_config.load(home, env=three_d)
             adapter = home / "data/artpipe/extensions/adapters/example"
             adapter.mkdir(parents=True)
             write_json(adapter / "manifest.json", {"schema": "artpipe.adapter/1", "executable": "example",
@@ -402,15 +407,15 @@ class RouteBriefTests(unittest.TestCase):
             art_config.store(["endpoints.example.type=adapter:example", "endpoints.example.location=local",
                               "roles.generate=example"], home=home, env={})
             provider = art_config.load(home, env=three_d)
+            configs = {"machine_read": vision, "provider": provider}
             hardware = {"devices": [], "ram_mib": 8192, "ram_available_mib": 8192, "device_resolution": {}}
             goals = sorted(main.ROUTE.keys() | steer.FLOWS.keys() | steer.chain_recipes.RECIPES.keys())
             with (mock.patch.multiple(main, runtime_home=home, OUT=home / "output/artpipe"),
                   mock.patch.object(main, "diagnostic_hardware", return_value=hardware),
-                  # A brief must plan whether or not this machine has a local vision model.
                   mock.patch("segment.find_model_dir", return_value=home)):
                 for goal in goals:
                     with self.subTest(goal=goal), mock.patch.object(
-                            art_config, "load", return_value=provider if goal == "provider" else config):
+                            art_config, "load", return_value=configs.get(goal, config)):
                         brief = steer.route(goal, main.KINDS, main.ROUTE)["brief"]
                         self.assertEqual(brief["goal"], goal)
                         bound = bind_example(brief, files)

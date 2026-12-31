@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "transition",
+  "short_guide": true,
   "summary": "Match action boundaries and bake a bridge sheet for ordered clip pairs.",
   "group": "sprites",
   "job": {"helps": "cutoutrig"},
@@ -136,14 +137,13 @@
   },
   "review": "Inspect exit and entry choices, ghosting, inferred foot contacts and repeated cues.",
   "doc": "Run `./art run workflows/artpipe/transition.json`. Each input is one registered straight-alpha action on an equal-cell, untrimmed atlas or animmeta sheet.\nEach ordered pair of distinct clips gets a row with exit, intermediate frames and entry. Indices start at zero.\nMatch cost adds silhouette and ground-contact IoU losses to centroid velocity change in frame diagonals per second.\nSet window above one to permit trimming. Blank candidates and scores above score_limit leave a gap for a missing pose.\nBridges dissolve premultiplied pixels. Dissimilar poses can ghost, and a warning names bridges where that shows. Timing and scores are in transitions.json.\nSlip compares screen-ordered contact centers at the cut. Null means no comparable plants. An active slip gate requires measurements.\nRepeated event tags count across the retained seam, including bridge time when event_ms is set.",
+  "guide_doc": "Read when: finding best cut points and baking transition bridge frames between ordered pairs of straight-alpha, untrimmed equal-cell sprite clips on CPU.\n\n## Usage\n\nSupply at least two registered `clips` (`atlas.json` or `animmeta.json`), search `window` (`>= 1` frames from each end), bridge frame `count` (`>= 0`), and `method` (`crossfade` default, or `flow` to warp poses along dense optical flow).\n\n```sh\n./art plan '{\"goal\":\"transition\",\"clips\":[\"input/idle/atlas.json\",\"input/run/atlas.json\"],\"window\":3,\"count\":2,\"method\":\"flow\"}' --save clip-bridges\n./art doctor --job clip-bridges\n```\n\nOr run `./art run workflows/artpipe/transition.json`. Scores combine silhouette/ground-contact IoU and centroid velocity; optional `score_limit`, `max_missing`, `max_slip_px` and `max_doubles` enforce gates. Writes `transitions.json` and `bridges.png`.",
   "cacheable": false,
   "tests": [
     "eval/artpipe/test_capability_transition.py"
   ],
-  "results": [
-    "2/3 showcase examples marked `works` and 1 marked `limitation` on 2026-12-16 (`output/showcase/transition/showcase.json`)."
-  ],
+  "results": [],
   "issues": [
-    "“The changing petals leave a double edge during the dissolve.” (`output/showcase/transition/showcase.json`, `budclosedcut`)"
+    "Dissimilar poses can leave a double edge during crossfade; try method flow and inspect bridges.png."
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "50b782d533e1db1a": "Use baked static triangle GLBs in metres with matching node order, indices and winding.",
+    "8e83bf5fffae0493": "Include a stable _ID vertex attribute to detect permutations that leave indices unchanged.",
+    "fe1442a60767225c": "Normals are generated if absent. lookup.glb flattens geometry to world space and replaces materials.",
+    "e815a30dec08ae25": "Sample linear PNGs at _VAT_UV plus frame / frames along V, top left origin, nearest, no mipmaps.",
+    "0bd8c2110f3679de": "Decode XYZ with mix(min,max,position) and normalize(normal*2-1). vat.json records texture layout,...",
+    "36868092bd9c2718": "Add \"exchange\":[\"abc\",\"usd\",\"usdz\"] for Blender geometry caches from the original positions.",
+    "00d58d106738c1ed": "Each cache is reopened and measured at every input frame in exchange.json.",
+    "c92b39b3d25c9248": "Only positions and triangles are transferred."
+  }
+}

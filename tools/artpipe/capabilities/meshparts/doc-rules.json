@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "6fd7a65cbe400400": "Use glTF local xyz metres (+Y up), counterclockwise triangle or convex quad faces indexing vertic...",
+    "ef0b66f51dbacdd1": "Alternatively loft open elliptical rings [x,y,z,rx,rz] bottom to top with sides (default 32).",
+    "bbcfe84172e58a2e": "Each new name gets a node, mesh and material. color is sRGB #RRGGBB.",
+    "220e369baf7db3c8": "Supply regions such as {\"MOUTH\":[4,5,6]} for overlapping vertex masks.",
+    "66287d068d4f555e": "Read _REGION_MOUTH on the primitive after binding, since exporters can reorder vertices. parts.js...",
+    "09e7ea5a3e7ee6fb": "With input, only listed meshes change.",
+    "4d76b81b7c18db1f": "Try parts={\"Band\":{\"scale\":[1.1,1,1.1],\"pivot\":[0,0.1,0],\"radius\":0.35}} for smooth falloff to th...",
+    "c65339fa9768b4f7": "Omit radius for uniform influence.",
+    "9c6411b80b9fd8e7": "Recolour with color alone.",
+    "9eafa1df898f8126": "For a GLB swap set donor and parts={\"Hair\":{\"from_node\":\"Braid\"}}.",
+    "d6f6919c13c5ed0e": "This copies rest positions, triangle indices, first UV set and region masks in mesh-local space.",
+    "e4028ee961568636": "It ignores donor node transforms, materials, weights and morphs.",
+    "1d380ab9a72aa98e": "Providing geometry again replaces that surface in place.",
+    "942c0d22a09c11f9": "Skin weights come from the closest old vertex in the same rest frame.",
+    "92ad0eefad229aa2": "Split pieces at moving joints.",
+    "437a074f2a69fe1f": "Use charfit to bind new garments.",
+    "a5ab331c3e395311": "Edit one dense, unique triangle primitive per named node before compression or morphing.",
+    "d626cee783184cb6": "Replacement retains the material, discards previous attributes and needs fresh UVs for textures.",
+    "ac6e6fecad79daab": "Old binary data stays in the file to preserve unchanged streams."
+  }
+}

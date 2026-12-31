@@ -6,4 +6,4 @@ From the checkout root, run `python eval/artpipe/acceptance/chains_trial.py --he
 
 Results and transcripts can contain private data and stay in the runtime home.
 
-Use [measure.py](measure.py) to measure the output, and apply the [acceptance scoring guide](../../../docs/dev/ACCEPTANCE-SCORING.md). The reviewer checks pictures at full size. Run the offline acceptance tests as described in the [developer guide](../../../docs/dev/README.md#environment).
+Use [measure.py](measure.py) to measure the output, and follow the [developer acceptance guide](../../../docs/dev/ACCEPTANCE.md#scoring-and-evidence). The reviewer checks pictures at full size. Run the offline acceptance tests as described in the [developer guide](../../../docs/dev/README.md#environment).

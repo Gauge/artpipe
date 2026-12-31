@@ -1,6 +1,6 @@
 {
   "category": "sprites",
-  "for": "Packs the frames of an animation onto one sheet for a game engine.",
+  "for": "Packs the frames of an animation onto one sheet.",
   "lead": [{"file": "in/frames/*.png", "play": 10, "say": "the frames"}, {"file": "atlas.png", "say": "packed on one sheet"}],
   "look_for": "All frames are there once, in order, evenly spaced, with nothing bleeding into the next cell.",
   "inputs": {"frames": {"make": "frames", "count": {"$range": [5, 20]}, "size": [{"$range": [96, 300]}, {"$range": [96, 300]}], "of": "alive"}},

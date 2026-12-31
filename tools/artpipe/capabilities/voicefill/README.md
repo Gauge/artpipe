@@ -2,81 +2,30 @@
 
 Replace a word or sentence in a voice recording in its own voice while keeping all surrounding audio bit-exact.
 
+Read when: replacing a spoken word, phrase or sentence in a dry mono or stereo PCM WAV recording in the same speaker's voice while keeping surrounding audio bit-exact.
+
+## Consent and usage
+
 Only voices whose owner agreed may be cloned: obtain and record explicit speaker consent before running `voicefill` on any human recording.
-`voicefill` locates `find` (a word, phrase or sentence) in `input` using `transcriptalign` (either from a supplied `@align` `alignment.json` or by running `transcriptalign` with faster-whisper word timestamps automatically), snaps coarse Whisper word boundaries into the local 10 ms acoustic stop-closure or inter-word energy valley so adjacent syllables do not bleed, synthesizes `replace` in the speaker's own voice from the recording itself via installed `Qwen3-TTS 0.6B Base` (`models/voice/base`, Apache-2.0), trims TTS leading/trailing silence, matches active RMS loudness and stereo pan balance to the replaced span, and joins both ends with short raised-cosine fades (`fade_ms`) strictly inside the span.
-Every PCM byte before the replaced span and every PCM byte after the replaced span is copied raw without float round-trip, keeping all audio outside the span bit-exact (`outside_unchanged: true`).
-Limits: background music or heavy room reverb under the recording is not regenerated behind the new words (repair dry dialogue stems before mixing), prosody/intonation jumps can be audible on very short single-syllable punch-ins inside fast emotional speech, and heavily slurred coarticulated words without an acoustic dip can still blend ~20 ms across a boundary.
 
-## Example brief
+Supply `input` (PCM16/24/32 WAV), `find`, `replace`, and optional `alignment` (`@transcriptalign` `alignment.json`; auto-aligned with `faster-whisper` when omitted), `transcript` and 1-based `occurrence`:
 
-```json
-{"goal": "voicefill", "input": "$recording", "find": "channel three", "replace": "channel seven"}
+```sh
+./art plan '{"goal":"voicefill","input":"$recording","find":"channel three","replace":"channel seven","seed":17}' --inputs '{"recording":"input/take.wav"}' --save punch-in
+./art doctor --job punch-in
 ```
 
-Bind each `$name` slot with `./art plan BRIEF --inputs '{"name":"relative/path"}'`, using the slot name without `$` and a path relative to the checkout.
+`voicefill` snaps word edges to local 10 ms acoustic valleys, synthesizes `replace` with `Qwen3-TTS 0.6B Base` (`models/voice/base`, Apache-2.0, `device: "cuda"` default or `"cpu"`), trims silence (`trim_db`), matches loudness and pan, and crossfades inside the replaced span (`fade_ms`).
 
-## Options
+## Integrity and limits
 
-See `./art describe voicefill --full` for the full contract.
-
-| Field | Accepts | Default or requirement | Notes |
-| --- | --- | --- | --- |
-| `input` | `audio` | Required | PCM16, PCM24 or PCM32 mono or stereo WAV voice recording whose speaker consented to voice cloning. |
-| `alignment` | `json` | Optional | Optional alignment.json from @transcriptalign; when omitted, transcriptalign runs automatically on input. |
-| `find` | `str` | Required | Nonempty word, phrase or sentence in the recording to replace (located via transcriptalign). |
-| `replace` | `str` | Required | Nonempty word, phrase or sentence to synthesize in the recording's voice. |
-| `transcript` | `str` | `null` | Optional nonempty full reference transcript of input; auto-transcribed with faster-whisper when omitted. |
-| `occurrence` | `int` · 1 to 1000 | `1` | 1-based match index when find appears multiple times in the recording. |
-| `language` | `str` | `"English"` | Spoken language (English, Japanese, Korean, Chinese, Spanish, French, German, Italian, Portuguese, Russian). |
-| `device` | `str` · `"cuda"`, `"cpu"` | `"cuda"` | Execution device for Qwen3-TTS Base voice synthesis (cuda or cpu). |
-| `fade_ms` | `num` · 1.0 to 100.0 | `15.0` | Raised-cosine crossfade duration in milliseconds inside both boundaries of the replaced span. |
-| `pad_ms` | `num` · 0.0 to 150.0 | `15.0` | Maximum boundary cushion in milliseconds around aligned target words, clamped inside adjacent words. |
-| `trim_db` | `num` · -70.0 to -18.0 | `-42.0` | Silence trim threshold in dB below synthesized peak to strip TTS leading and trailing dead air. |
-
-## Outputs
-
-Primary file `voice.wav` via `python`.
-
-| File | Type | Bundle eligible |
-| --- | --- | --- |
-| `voice.wav` | `audio` | Yes |
-| `voicefill.json` | `audioinfo` | Yes |
-| `replacement.wav` | `audio` | No |
-
-## Checks
-
-| Check | Requirement |
-| --- | --- |
-| `outside_unchanged` | Structural |
-
-## Requirements
-
-| Requirement | Value |
-| --- | --- |
-| Packages | `numpy`, `scipy` |
-| Commands | `espeak-ng`, `ffmpeg` |
-
-## Resource estimates
-
-| VRAM (MiB) | RAM (MiB) | Disk (MiB) | Seconds |
-| --- | --- | --- | --- |
-| 4096 | 8192 | 16 | Unknown |
-
-Measured on the following device classes.
-
-| Vendor | Type | VRAM (GiB) | Architecture | Shared memory |
-| --- | --- | --- | --- | --- |
-| nvidia | cuda | 16 | sm_120 | No |
+All PCM bytes before and after the replaced span copy raw without float round-trip (`outside_unchanged: true` in `voicefill.json`). Use dry dialogue stems only: background music or heavy reverb drops out during the span, and coarticulated words or rapid single-syllable punch-ins can still show inflection shifts.
 
 ## Review
 
 Confirm speaker cloning consent is on file, audition voice.wav across both splice boundaries on headphones for natural prosody, loudness match and click-free joins, and verify outside_unchanged is true in voicefill.json.
 
-Use `./art describe voicefill --full` for integrity overrides.
-
-## Results
-
-- A default CUDA run on a 16 GB card (synthetic af_heart take, seed 42) replaced 'channel three' with 'channel seven' at 0.973 speaker cosine similarity, matched -19.21 dBFS active RMS (-0.55 dB gain), joined at -84.3 and -78.3 dBFS sample steps with 0 bit changes across 427,666 outside PCM bytes, and transcribed cleanly with faster-whisper.
+Run `./art describe voicefill --full` for fields, defaults, outputs and requirements.
 
 ## Known issues
 

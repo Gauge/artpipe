@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "9960d469e3f2a802": "Run `./art run workflows/artpipe/accessibility.json`.",
+    "8d84c77452f8b2c4": "Supply labels or Artpipe captions such as `@edit/cues.json`.",
+    "a453a5c6e6af39c7": "Each label must be a nonempty string, foreground and background must be `#rrggbb`, and `max_cps` ...",
+    "18484d36dcc4e1c1": "Choose one installed Fontconfig face per step.",
+    "17093cbd31bddaa7": "Other fonts, from `packages/fonts` or this machine, fill in for characters it lacks.",
+    "64b687e6a174a3e1": "Emoji are drawn in one colour.",
+    "10ece9af2092b993": "Pillow with RAQM shapes the result.",
+    "a1d62686d553cea7": "Auto direction takes the first strong character.",
+    "efc0ec52242c68ac": "Wrap breaks at spaces and between CJK characters with basic punctuation protection.",
+    "edd0200a1a477852": "Control and variation selectors are skipped for cmap coverage.",
+    "8c400b33b64addcc": "`missing` counts distinct characters the chosen face lacks.",
+    "afafe4176892a7f7": "`not_drawn` counts those no font here has; the preview shows their codes, such as [U+16F00].",
+    "bf349666240d0553": "Both are named per label and in a warning.",
+    "39ff7f8f523cad4e": "Shaping faults can go unseen, and the target renderer may choose other fonts.",
+    "3bd7d82e05161df0": "Chinese, Japanese and Korean share codes.",
+    "aa1aebbc468e4365": "Kana selects Japanese; otherwise Hangul selects Korean, Han text selects Chinese, and other text ...",
+    "8126342bd1c0a613": "Preview rows show original and, when requested, expanded labels clipped to width and height.",
+    "df8b1ef8fb377888": "Overflow counts labels failing either layout.",
+    "588230f687594594": "Columns show normal vision then protan, deutan and tritan simulations at full severity using [Mac...",
+    "e87dc3cab0a40625": "[Contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) uses specified soli...",
+    "31fe5b375c7418d0": "CPS counts grapheme clusters including spaces per cue second.",
+    "6818d58b18d1477c": "A warning names labels that do not fit and contrast below WCAG AA.",
+    "54a49ff35c300a06": "Only explicit limits gate.",
+    "501e25e93b622b49": "Review with readers and compare with the target renderer."
+  }
+}

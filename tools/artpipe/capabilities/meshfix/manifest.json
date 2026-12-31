@@ -107,7 +107,9 @@
   "example": {
     "input": "$glb"
   },
-  "doc": "The default repair keeps materials, UVs and all sound faces. fix.json compares open edges, non-manifold edges, parts and triangles before and after, and lists what was dropped or filled. Problems that remain are listed under remaining and do not stop the step.\nA patch is flat and has one colour. Repaint a large one with a texture step.\nUse solid for crossing or doubled shells that the default leaves non-manifold, for example before fracture or printing. It keeps the base colour only: relief, gloss and glow maps are lost.\nUse max_hole for a model with wanted openings, such as a cup or a room.",
+  "short_guide": true,
+  "guide_doc": "Work on a static binary glTF (`.glb`) copy without skins, clips or morph targets. Default repair keeps materials and sound faces. Read `fix.json` before continuing. Residual faults in `remaining` are reported and do not themselves stop the step. Set `max_hole` when openings are intentional. A filled patch is flat.\n\nUse `solid: true` only when you need one repaired solid. It keeps the base colour only: relief, gloss and glow maps are lost. Check gaps and thin parts before sending the result to another step.",
+  "doc": "Supply a static GLB without skins, clips or morph targets.\nThe default repair keeps materials, UVs and all sound faces. fix.json compares open edges, non-manifold edges, parts and triangles before and after, and lists what was dropped or filled. Problems that remain are listed under remaining and do not stop the step.\nA patch is flat and has one colour. Repaint a large one with a texture step.\nUse solid for crossing or doubled shells that the default leaves non-manifold, for example before fracture or printing. It keeps the base colour only: relief, gloss and glow maps are lost.\nUse max_hole for a model with wanted openings, such as a cup or a room.",
   "review": "Look into former holes from several sides and check that thin parts are still there.",
   "results": []
 }

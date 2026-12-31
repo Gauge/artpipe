@@ -1,148 +1,150 @@
 {
-  "version": 1,
-  "kind": "charrig",
-  "group": "spatial",
-  "job": {
-    "helps": "mesh"
+ "version": 1,
+ "kind": "charrig",
+ "group": "spatial",
+ "job": {
+  "helps": "mesh"
+ },
+ "short_guide": true,
+ "summary": "Give a bare figure in the shared base layout its whole rig: body, fingers, jaw, eyes, lids, brows and mouth, proven in poses and a short film.",
+ "inputs": {
+  "input": {
+   "types": [
+    "glb"
+   ],
+   "required": true,
+   "help": "Figure in the shared hm08 layout with skin, eyes, teeth and tongue as named meshes, bones and weights."
   },
-  "summary": "Give a bare figure in the shared base layout its whole rig: body, fingers, jaw, eyes, lids, brows and mouth, proven in poses and a short film.",
-  "inputs": {
-    "input": {
-      "types": [
-        "glb"
-      ],
-      "required": true,
-      "help": "Figure in the shared hm08 layout with skin, eyes, teeth and tongue as named meshes, bones and weights."
-    },
-    "camera": {
-      "types": [
-        "json"
-      ],
-      "help": "Camera file of the character sheet. The pose pictures are then taken through it."
-    }
+  "camera": {
+   "types": [
+    "json"
+   ],
+   "help": "Camera file of the character sheet. The pose pictures are then taken through it."
+  }
+ },
+ "options": {
+  "film": {
+   "type": "bool",
+   "default": true,
+   "help": "Also make film.mp4 with a walk, poses, a full turn, hands and face."
+  }
+ },
+ "primary": "rig.glb",
+ "outputs": {
+  "rig.glb": {
+   "type": "glb",
+   "deliver": true
   },
-  "options": {
-    "film": {
-      "type": "bool",
-      "default": true,
-      "help": "Also make film.mp4 with a walk, poses, a full turn, hands and face."
-    }
+  "poses.png": {
+   "type": "image",
+   "deliver": true
   },
-  "primary": "rig.glb",
-  "outputs": {
-    "rig.glb": {
-      "type": "glb",
-      "deliver": true
-    },
-    "poses.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "faces.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "film.mp4": {
-      "type": "video",
-      "deliver": true
-    },
-    "rig.json": {
-      "type": "json",
-      "deliver": true
-    },
-    "pose_rest_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_rest_090.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_arms_up_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_arms_up_090.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_squat_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_squat_090.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_walk_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_walk_090.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_fist_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_fist_090.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_mouth_open_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_mouth_open_090.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_blink_000.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "pose_blink_090.png": {
-      "type": "image",
-      "deliver": true
-    }
+  "faces.png": {
+   "type": "image",
+   "deliver": true
   },
-  "backend": "python",
-  "needs": {
-    "packages": [
-      "numpy",
-      "scipy",
-      "PIL",
-      "cv2"
-    ],
-    "commands": [
-      "ffmpeg"
-    ]
+  "film.mp4": {
+   "type": "video",
+   "deliver": true
   },
-  "models": [
-    "mpfb2"
+  "rig.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "pose_rest_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_rest_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_arms_up_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_arms_up_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_squat_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_squat_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_walk_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_walk_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_fist_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_fist_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_mouth_open_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_mouth_open_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_blink_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "pose_blink_090.png": {
+   "type": "image",
+   "deliver": true
+  }
+ },
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "scipy",
+   "PIL",
+   "cv2"
   ],
-  "cacheable": true,
-  "resources": {
-    "vram_mib": 0,
-    "ram_mib": 2600,
-    "disk_mib": 12,
-    "seconds": 150,
-    "measured_on": {
-      "vendor": "amd",
-      "type": "cpu",
-      "vram_gib": null,
-      "arch": "x86_64",
-      "shared_memory": true
-    }
-  },
-  "checks": {},
-  "tests": [
-    "eval/artpipe/test_capability_charrig.py"
-  ],
-  "example": {
-    "input": "$figure"
-  },
-  "doc": "The figure must follow the shared base layout in point order and UVs, with 53 bones that rest without a turn. The meshes are named skin, eye_l, eye_r, teeth_up, teeth_low and tongue. Any height and build works because every size is read from the figure itself. Teeth and tongue keep the shape and rest position of the model. Only when they show between the closed lips are they set closer to the middle, just as far as it takes (teeth_closer_percent in rig.json). In squat and arms forward the arms open until the hands are 20 mm apart (arms_open_degrees). The lower teeth and the tongue turn with the jaw.\nJoint weights are fitted again for deep bends, and correcting shapes fill shoulders, elbows, hips and knees where weights alone lose volume. In each region a shape is only as strong as it helps in squat, bow, step and bent arms, measured by volume, crossing surfaces and sharp edges. A belly that stands out yields to the thighs, and trunk and hips bent together may get a shape of their own. Helper bones spread the turn of the forearm, upper arm and thigh. Fingers close until they meet the figure's own palm.\nrig.glb has VRM bone names, 27 face shapes such as blinkLeft, browUp, jawOpen, aa and oh, and one clip called check with a walk, all poses and the face. The clip carries the weights of the correcting shapes. For your own movement drive them by the rule in extras.correctives of the skin mesh. The jaw bone and the jawOpen shape give the same mouth, so use one of them at a time. The skin keeps the points of the model. For a rounder outline refine head, neck and hands as the last thing: python tools/artpipe/finer_skin.py dressed.glb dressed_fine.glb --model model.npz.\nA painted skin or eye of the model is kept in rig.glb and in the pictures. poses.png shows each pose before and after the repair. faces.png shows every movement of the face from the front and from the side. rig.json counts surfaces that cross each other and the volume in every pose. Its faults name an eye that stays open at a full blink, teeth that show at rest and lips that part in a smile or frown. Squat and long step of the clip stop where the belly lies on the thighs; rig.json gives that hip angle as hip_limit_degrees. With camera the pose pictures use the sheet's own view and shrink only when a limb would leave the picture.",
-  "review": "Look at the shoulder with raised arms, the front of the hip in squat and bow, and the open mouth in the film. Toes bend together. Crossing surfaces that remain in fist and squat are soft parts pressed together."
+  "commands": [
+   "ffmpeg"
+  ]
+ },
+ "models": [
+  "mpfb2"
+ ],
+ "cacheable": true,
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 2600,
+  "disk_mib": 12,
+  "seconds": 150,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
+ "checks": {},
+ "tests": [
+  "eval/artpipe/test_capability_charrig.py"
+ ],
+ "example": {
+  "input": "$figure"
+ },
+ "doc": "The figure must follow the shared base layout in point order and UVs, with 53 bones that rest without a turn. The meshes are named skin, eye_l, eye_r, teeth_up, teeth_low and tongue. Any height and build works because every size is read from the figure itself. Teeth and tongue keep the shape and rest position of the model. Only when they show between the closed lips are they set closer to the middle, just as far as it takes (teeth_closer_percent in rig.json). In squat and arms forward the arms open until the hands are 20 mm apart (arms_open_degrees). The lower teeth and the tongue turn with the jaw.\nJoint weights are fitted again for deep bends, and correcting shapes fill shoulders, elbows, hips and knees where weights alone lose volume. In each region a shape is only as strong as it helps in squat, bow, step and bent arms, measured by volume, crossing surfaces and sharp edges. A belly that stands out yields to the thighs, and trunk and hips bent together may get a shape of their own. Helper bones spread the turn of the forearm, upper arm and thigh. Fingers close until they meet the figure's own palm.\nrig.glb has VRM bone names, 27 face shapes such as blinkLeft, browUp, jawOpen, aa and oh, and one clip called check with a walk, all poses and the face. The clip carries the weights of the correcting shapes. For your own movement drive them by the rule in extras.correctives of the skin mesh. The jaw bone and the jawOpen shape give the same mouth, so use one of them at a time. The skin keeps the points of the model. For a rounder outline refine head, neck and hands as the last thing: python tools/artpipe/finer_skin.py dressed.glb dressed_fine.glb --model model.npz.\nA painted skin or eye of the model is kept in rig.glb and in the pictures. poses.png shows each pose before and after the repair. faces.png shows every movement of the face from the front and from the side. rig.json counts surfaces that cross each other and the volume in every pose. Its faults name an eye that stays open at a full blink, teeth that show at rest and lips that part in a smile or frown. Squat and long step of the clip stop where the belly lies on the thighs; rig.json gives that hip angle as hip_limit_degrees. With camera the pose pictures use the sheet's own view and shrink only when a limb would leave the picture.",
+ "guide_doc": "Read when: rigging a bare figure in the shared base (`hm08`) layout with 53 rest bones, corrective shapes, VRM face shapes, pose renders and a review film.\n\n## Rig a base figure\n\nPass a GLB in the shared `hm08` point order and UVs (53 zero-rotation rest bones; named meshes `skin`, `eye_l`, `eye_r`, `teeth_up`, `teeth_low`, `tongue`) in `input`, plus optional `camera` (`camera.json` from `1-sheet`). Runs on the processor; `film: true` (default) requires `ffmpeg`.\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"rig\",\"kind\":\"charrig\",\"input\":\"@RUN:base/model.glb\",\"camera\":\"1-sheet/camera.json\",\"film\":true}]}' --save rig-char\n```\n\n- **Deformation and face shapes:** refits joint weights for deep bends, adds corrective shapes for shoulders, elbows, hips, knees and belly (driven in the `check` clip and documented under `extras.correctives` on `skin`), adds forearm/upper-arm/thigh twist helpers, and closes fingers to the figure's own palm. Exports VRM bone names and 27 face shapes (`blinkLeft`, `browUp`, `jawOpen`, `aa`, `oh`, etc.). Use either the `jaw` bone or `jawOpen`, never both together.\n- **Teeth, poses and review:** nudges teeth/tongue inward only if visible through closed lips (`teeth_closer_percent` in `rig.json`) and records squat/step hip limit (`hip_limit_degrees`) and faults (open blink, visible rest teeth, parted smile lips) in `rig.json`. Inspect `poses.png`, `faces.png` and `film.mp4`. For a smoother final silhouette after dressing, run `python tools/artpipe/finer_skin.py dressed.glb dressed_fine.glb --model model.npz`.",
+ "review": "Look at the shoulder with raised arms, the front of the hip in squat and bow, and the open mouth in the film. Toes bend together. Crossing surfaces that remain in fist and squat are soft parts pressed together."
 }

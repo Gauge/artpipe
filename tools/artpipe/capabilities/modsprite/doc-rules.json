@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "575ba83a20b25bea": "Index images and optional matching tint masks from zero.",
+    "24b91fa7ebb63960": "Each item assigns a slot and aligns its local anchor (default [0,0]) with a canvas socket.",
+    "adcddab26d2f0d77": "Order slots back to front.",
+    "b78365edea1a3a57": "Each look selects at most one item per slot. character.json records the resolved stack.",
+    "c65f3a50e4d6ec5a": "A grayscale mask controls color one.",
+    "9ce039881a07af51": "RGB channels mix up to three palette colors by coverage.",
+    "7f53af092a7ff106": "Channel sums above one normalize.",
+    "6dfd11350e3781af": "Alpha stays unchanged.",
+    "c74b77f3fa3cf5f7": "Folds and highlights stay: each pixel is the mixed color times its own brightness over the median...",
+    "39be4dfd31765745": "Read original layers and RGB masks in layers/, 1-row sRGB tables in palettes/ and composites plus...",
+    "0c73441f43088b08": "Bind project PNGs for `body`, `arm`, `glove` and `arm_mask` with `--inputs`.",
+    "00f6cb17fa4d57c5": "Use the example’s canvas, or adjust its sockets and anchors to suit your source sizes."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "d21479677aed16bf": "See docs/artpipe/LAYERS.md for the staged workflow.",
+    "74502d4c8b2b312c": "Tool-neutral: names, folders, draw order, blends (Normal, Multiply, Add and Screen) and hidden fa...",
+    "5a7f3b3ebd4e50ae": "Optional Spine 4.2 and DragonBones 5.5 packages carry shared bends as baked vertex deforms, and a...",
+    "27b155ac02553fc8": "PSD keeps separate parts and gets a Live2D bend sidecar when groups are present.",
+    "bc8f5d175827adc3": "PSD and ORA include signed rest corrections in the merged preview.",
+    "99e62e0a3a719fcf": "To reproduce those corrections from separate layers, use the Artpipe layer set or parts sidecar.",
+    "ff2a02d2c198ce7b": "With verify and PSD/ORA exports, import.json reports what GIMP and Krita loaded, or 'no importer ...",
+    "99f21f654c13d6c5": "Open the PSD in GIMP to preserve the resting appearance of sRGB layers, because its OpenRaster im...",
+    "5020515b907106f1": "A shared bend uses one flexible material across adjacent painted parts:",
+    "5c9cc09aa77a5065": "{\"bend_groups\": [{\"driver\": \"forearm\", \"members\": [\"forearm\", \"upper_arm\"],",
+    "4d9033bf6897637f": "\"pivot\": [428, 317], \"zone\": [[399, 284], [457, 350]]}]}",
+    "5b95a244b1d6b0fd": "The members form a continuous parent chain.",
+    "96409ee89434f87b": "The zone runs along the material centreline from fixed to fully moving, with the pivot on it.",
+    "118f0923af013cff": "Start with one limb width.",
+    "0bb06e0246654b42": "The driver supplies motion and range.",
+    "d52d219addf6f4b6": "Keep a rigid guard outside the group and use the same material on each member.",
+    "aee6051a42ba239b": "A carrier more than 1.6 times the driver's width at the joint stays out.",
+    "e98209f312ca8aee": "A part can belong to only one group.",
+    "924aa456ac16fab3": "To keep the original cut and motion, supply `bend_groups: []` or disable bending in the joint pai...",
+    "85191eedf61fe24a": "Spine and DragonBones bake 33 poses per driver.",
+    "df2cf8708f1b2f25": "A part that bends at its own joint, as a lifted arm does, becomes a bone in the middle of its ben...",
+    "56eabbc70311ef48": "Their parameter manifest maps clip time to motion values, and `export.json` lists omitted motions.",
+    "49ba71680d5173a8": "For Live2D, use the PSD with `live2d.bends.json` as a guide to build the deformer."
+  }
+}

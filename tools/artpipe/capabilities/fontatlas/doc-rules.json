@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "49ae43cb899ccc94": "Install with `./art setup --tools fontatlas` (Linux x86-64; it compiles, so it needs cmake, a C++...",
+    "258e3f8fd2bc66ea": "Supply a TTF or OTF you can redistribute as an atlas.",
+    "2099693c9b22c103": "The bitmap is white with coverage in alpha.",
+    "82ab7895d693b778": "Read MSDF and MTSDF as linear data.",
+    "b6eed1b819278fd5": "JSON uses msdf-atlas-gen bounds with bottom origin.",
+    "c34cc86b083b4921": "Pair spacing comes from the font's kern or GPOS table; the GPOS fallback uses at most 256 non-spa...",
+    "cd7533ad296941c4": "BMFont text uses integer pixels and top origin.",
+    "d53eb6e766c000a9": "Complex scripts still require shaping.",
+    "9b486ec0cbe7c6f6": "Atlas modes require `msdf-atlas-gen`; artwork also requires the `regex` package.",
+    "c0d411a0eaabec04": "For one directional run set `\"artwork\":{\"direction\":\"rtl\",\"language\":\"ar\",\"features\":[\"liga=1\"]}`.",
+    "e44c0839f716d719": "Requires hb-shape and hb-view with --ink and --draw.",
+    "7e76dbb0f61df983": "Uses bitmap mode, with no atlas generator or BMFont output.",
+    "f8c345f8c1c52d8f": "Ordinary atlas modes also emit bundle-eligible `atlas.fnt`.",
+    "0ce40a79e092d7a7": "atlas.png contains transparent artwork. atlas.json records exact text, glyph IDs, codepoint clust...",
+    "234de69cf9d58cf3": "Fallback first tries whole words then graphemes.",
+    "cde982bc96bd38ec": "Check joins across font changes.",
+    "b70ac6597abdb81b": "Separate mixed directions before shaping.",
+    "7cd2416b3541fda6": "Check font rights."
+  }
+}

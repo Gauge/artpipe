@@ -1,6 +1,6 @@
 {
   "category": "rig",
-  "for": "Packs the movement of a model into two pictures, so that a game can play it on hundreds of copies.",
+  "for": "Packs the movement of a model into two textures for efficient playback on many copies.",
   "look_for": "The poses are one walk, and the check says that all of them can be read back.",
   "lead": [{"file": "in/p*.glb", "all": 4, "yaw": 70, "say": "poses of a walk"}, {"file": "position.png", "say": "the movement as a picture"}],
   "show": ["*.glb"],

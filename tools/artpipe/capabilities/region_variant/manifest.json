@@ -1,6 +1,7 @@
 {
  "version": 1,
  "kind": "region_variant",
+ "short_guide": true,
  "group": "visual",
  "job": {"helps": "repaint"},
  "summary": "Generate one region anew of a picture or layer from a text, N times, as registered swap parts with everything outside unchanged.",
@@ -234,6 +235,7 @@
  },
  "review": "Compare each NN.composite.png with the picture at full size: the region shows what was asked, the style matches and the edge does not show. With klein or qwenedit, boundary.spill above about 0.1 usually means the new thing was cut off: rerun with a larger grow. A light that shines past the region also raises it, and there a larger grow only makes a larger visible patch. A cut=object part has a hard edge: soften or matte it where that shows. A changed_share near 0 means the request was ignored. No check tells whether the picture shows what was asked.",
  "doc": "Crops around the region, generates it, moves an instruction edit back onto the original by the pixels around the region, and pastes it so that no pixel outside the region changes. Each variant is a full-canvas transparent NN.part.png and a NN.composite.png. variants.json (artpipe.regionvariants/1) lists per variant the files, box, pivot, blend, seed and measured checks: outside_changed, recomposite_max, changed_share, seam_band, registration (shift found and left, in pixels) and boundary. boundary.touch is the share of the region's edge the new content reaches; boundary.spill is the share where the raw drawing also goes on outside, so it was cut off. Nothing here judges whether the picture shows what was asked.",
+ "guide_doc": "Read when: generating `count` (1–16) registered swap variants of one region while keeping every pixel outside the region byte-identical.\n\n## Usage\n\nSupply `input`, `prompt` (an instruction for `klein`/`qwenedit`, or a description for `klein_inpaint`/`sdxl`/`anime`/`zimage`), and one region selector: `mask`, `box` (`[x0, y0, x1, y1]`) or `part` (named via SAM 3, automatically grown by ~0.66% of the longer side unless `grow` is set). Optional `protect` keeps pixels unchanged, and `plate` provides a clean background for transparent layers or `cut: \"object\"`.\n\n```sh\n./art plan '{\"goal\":\"region_variant\",\"input\":\"input/room.png\",\"mask\":\"input/door-mask.png\",\"prompt\":\"Open the door\",\"count\":2,\"seed\":17}' --save door-variants\n./art doctor --job door-variants\n```\n\nEach variant `k` uses `seed + k - 1` and writes full-canvas transparent `NN.part.png` and `NN.composite.png`. `variants.json` records `outside_changed`, `recomposite_max`, `changed_share`, `seam_band`, `registration` and `boundary` (`touch` and `spill`). Note: `anime` is non-commercial, non-production only.",
  "tests": [
   "eval/artpipe/test_region_variant.py"
  ],

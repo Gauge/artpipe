@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "70f42e957a572ca2": "`./art run workflows/artpipe/damage.json` stamps a chip on a small wall tile.",
+    "f50fb99295edfb1e": "Supply 8-bit images per facing, e.g.",
+    "19b44a981a03a43d": "`@lit/albedo.png` and `@lit/roughness.png` for roles `[\"albedo\",\"roughness\"]`.",
+    "480e497980c22930": "Output maps use straight RGBA and write `{intact,worn,broken}/<facing>/<role>.png` plus `mask.png`.",
+    "3add5dfcad3197b8": "Normal maps use tangent space.",
+    "2df5f52766de0cf9": "Each stamp uses `[u,v,width,height]` from the top left of the full image or tracked part.",
+    "94223d8f05b3d861": "`paint` blends RGB by decal alpha inside visible pixels.",
+    "029d5ec1d146f646": "`erase` reduces alpha across maps.",
+    "781350e3460e7105": "Indices start at zero.",
+    "37cca1dfc32e8ac8": "Worn stamps run first and persist into broken.",
+    "fe8312cbe778c8c7": "Supply corresponding parts and pivots for each view.",
+    "be40a1952bd8fa8b": "Check per-map differences and cumulative masks in `damage.json`, especially views with no changed...",
+    "e5cd48f5fa3beefb": "Supply parts and pivots when a facing needs tracked registration."
+  },
+  "moves": {
+    "fe8312cbe778c8c7": {
+      "at": "tools/artpipe/capabilities/damage/manifest.json#doc",
+      "text": "Supply parts and pivots when a facing needs tracked registration."
+    }
+  }
+}

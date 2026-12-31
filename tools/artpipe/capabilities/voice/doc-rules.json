@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "87d615cfc0e28165": "Kokoro uses English sentence cues.",
+    "c007d201b46d0389": "Qwen supports direction and multilingual speech with a single cue.",
+    "b54ab539eb131410": "Use the speakers returned by `./art route voice --full`.",
+    "90e353b4f97d80f8": "Timing, pronunciation and engine choice: docs/artpipe/kinds/speech.md."
+  }
+}

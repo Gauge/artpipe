@@ -7,6 +7,7 @@ import json
 import math
 from pathlib import Path
 import re
+import doc_rules
 import held
 import shapes
 
@@ -66,7 +67,7 @@ def safe_leaf(name):
 
 
 def _validate(spec, directory):
-    if set(spec) - {"engine_for", "engines", "job", "untested", "limitations", *GUIDE_ONLY} != {"version", "kind", "summary", "group", "inputs", "options", "primary", "outputs",
+    if set(spec) - {"engine_for", "engines", "job", "untested", "limitations", "short_guide", "guide_doc", *GUIDE_ONLY} != {"version", "kind", "summary", "group", "inputs", "options", "primary", "outputs",
                      "models", "backend", "needs", "resources", "checks", "example", "review", "tests",
                      "doc", "cacheable"}:
         raise ValueError("Missing or unknown manifest fields")
@@ -90,6 +91,14 @@ def _validate(spec, directory):
     for field in ("summary", "doc", "review"):
         if not isinstance(spec[field], str) or not spec[field].strip():
             raise ValueError(f"Missing {field}")
+    if type(spec.get("short_guide", False)) is not bool:
+        raise ValueError("short_guide must be boolean")
+    if spec.get("short_guide"):
+        guide_doc = spec.get("guide_doc")
+        if not isinstance(guide_doc, str) or not guide_doc.strip():
+            raise ValueError("short_guide requires a separate nonempty guide_doc")
+    elif "guide_doc" in spec:
+        raise ValueError("guide_doc requires short_guide")
     # The plan warns about untested operations. Limitations describe observed behavior and review coverage.
     for field in ("untested", "limitations"):
         note = spec.get(field, "-")
@@ -408,7 +417,7 @@ def detail(spec, full=False, *, hidden=None):
     """Import only the requested planner, never the renderer."""
     kind = spec["kind"]
     hidden = held.names() if hidden is None else hidden
-    info = ({k: v for k, v in spec.items() if k not in GUIDE_ONLY}
+    info = ({k: v for k, v in spec.items() if k not in GUIDE_ONLY | {"short_guide", "guide_doc"}}
             if full else compact(spec, hidden=hidden))
     if full and "inputs" in info:
         info["inputs"] = {
@@ -490,16 +499,23 @@ def _option_row(name, rule, *, kind=None):
 
 def markdown(spec):
     kind = spec["kind"]
+    short = spec.get("short_guide", False)
+    lines = [f"# {kind}", "", spec["summary"], "",
+             *([spec["limitations"], ""] if "limitations" in spec else []),
+             *([f"**Untested:** {spec['untested']}", ""] if "untested" in spec else []),
+             spec["guide_doc"] if short else spec["doc"], ""]
+    if short:
+        lines.extend(["## Review", "", spec["review"], "",
+                      f"Run `./art describe {kind} --full` for fields, defaults, outputs and requirements.", ""])
+        if issues := spec.get("issues"):
+            lines.extend(["## Known issues", "", *(f"- {line}" for line in issues), ""])
+        return "\n".join(lines)
     example = json.dumps({"goal": kind, **spec["example"]}, ensure_ascii=False)
     binding = ()
     if re.search(r'"\$[A-Za-z][A-Za-z0-9_]*"(?=\s*[,}\]])', example):
         binding = ("Bind each `$name` slot with `./art plan BRIEF --inputs '{\"name\":\"relative/path\"}'`, using the slot name without `$` and a path relative to the checkout.", "")
-    lines = [f"# {kind}", "", spec["summary"], "",
-             *([spec["limitations"], ""] if "limitations" in spec else []),
-             *([f"**Untested:** {spec['untested']}", ""] if "untested" in spec else []),
-             spec["doc"], "", "## Example brief", "",
-             "```json", example, "```", "", *binding,
-             "## Options", "", f"See `./art describe {kind} --full` for the full contract.", ""]
+    lines.extend(["## Example brief", "", "```json", example, "```", "", *binding,
+                  "## Options", "", f"See `./art describe {kind} --full` for the full contract.", ""])
     if fields := {**spec["inputs"], **spec["options"]}:
         lines.extend(_guide_table(("Field", "Accepts", "Default or requirement", "Notes"),
                                   (_option_row(name, rule, kind=kind) for name, rule in fields.items())))
@@ -570,3 +586,5 @@ def audit(spec, models):
         required.add("asset")
     if required - functions:
         raise ValueError(f"Missing hooks {sorted(required - functions)}")
+    if problems := doc_rules.check(Path(code_root), BASE / kind, spec["doc"]):
+        raise ValueError("\n".join(problems))

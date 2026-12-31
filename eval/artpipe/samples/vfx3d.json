@@ -1,6 +1,6 @@
 {
   "category": "3d",
-  "for": "Renders fire, smoke, sparks and magic as frames for a game.",
+  "for": "Renders fire, smoke, sparks and magic as effect frames for compositing or playback.",
   "lead": [{"file": "frames/*.png", "play": 12, "on": "dark"}],
   "look_for": "The effect is easy to name, fills its frames and is not cut at the edge.",
   "steps": [{"id": "sample", "kind": "vfx3d", "samples": 16, "blur": {"$range": [0.0, 1.0]}, "$with": {"$pick": [{"effect": "smoke", "palette": ["#3C3F44", "#7E8387", "#C9CDD0"]}, {"effect": "fire", "palette": ["#7A1E0A", {"$colour": "fire"}, "#FFE9B0"]}, {"effect": "explosion", "palette": ["#7A1E0A", {"$colour": "fire"}, "#FFE9B0"]}, {"effect": "sparks", "palette": ["#7A1E0A", {"$colour": "fire"}, "#FFE9B0"]}, {"effect": "magic_ring", "palette": [{"$colour": "magic"}, {"$colour": "magic"}, {"$colour": "magic"}]}]}, "resolution": 256, "frames": 16, "sim_resolution": 48}],

@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "9365d90e181e4f2f": "Bind scan to a binary little-endian Gaussian PLY (float32 or Adobe half) or 32-byte SPLAT.",
+    "8e5b64e1ef806907": "NumPy renders depth-sorted ellipses on CPU.",
+    "02f58cbd203c1c04": "Use ./art plan workflows/artpipe/splat.json --inputs '{\"scan\":\"packages/splat-fixtures/measuring-...",
+    "def80f4e71033004": "Scan bytes are unchanged.",
+    "f575da4d1901f628": "Set up for the source axis.",
+    "b9096dfe50b59654": "The collision GLB uses +Y up and encloses retained centers in an axis-aligned or principal-axis box.",
+    "ab3d3204d87c006b": "Angles are degrees.",
+    "f342da4c0988d95f": "Set target and distance for interior cameras.",
+    "7aabffe802ead5c9": "The WebP uses base colors and a ping-pong orbit.",
+    "1c87f804ef0ff8a8": "The preview uses one background for the whole orbit.",
+    "f7874f3f108c7d8b": "Auto uses grey (#a0a0a0) if the retained points have an average brightness below 80 on a 0–255 sc...",
+    "2b212567fca383dc": "Each point contributes in proportion to its opacity.",
+    "31eaf70f4e04618e": "Set background to #000000 to force black or supply another #rrggbb colour.",
+    "5a5b0970b1626de4": "The background field in backdrop.json records the colour used.",
+    "256647173f06df16": "Only the space behind the scan changes.",
+    "050cbfe58407fd0e": "Bind your scan in the project with ./art plan workflows/artpipe/splat.json --inputs '{\"scan\":\"inp..."
+  },
+  "moves": {
+    "02f58cbd203c1c04": {
+      "at": "tools/artpipe/capabilities/splat/manifest.json#doc",
+      "text": "Bind your scan in the project with ./art plan workflows/artpipe/splat.json --inputs '{\"scan\":\"input/scan.ply\"}' --save backdrop, then run ./art run backdrop after checking the job."
+    }
+  }
+}

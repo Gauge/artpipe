@@ -1,6 +1,6 @@
 {
   "category": "sprites",
-  "for": "Written as a goal, the way a caller does. Photographs a moving model from the front, as pictures for a 2D game.",
+  "for": "Renders a moving model from the front as a sequence of sprites.",
   "look_for": "The same model in every picture, whole, in even steps.",
   "lead": [
     {

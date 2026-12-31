@@ -609,15 +609,15 @@ def _estimates(name, profile, sizes, total):
     elif family in ("music", "sfx"):
         workload.update(seconds=24 if family == "music" else 3)
     # Allow for a complete CPU mirror. A 2 GiB working set on each side
-    # includes staging and active layers. See OFFLOAD.md for assumptions.
+    # includes staging and active layers. See docs/artpipe/MODELS.md#placement for assumptions.
     def scenario(method, resident, ratio=None):
-        # Midpoints of the matching reference ranges in offload-models.md.
+        # Midpoints of the reference ranges in docs/dev/map/models.md.
         # Never transfer timing between file variants or assume CPU speed.
         seconds = {"klein":6.5,"mesh":40,"sfx":3.5,"upscale":2}.get(name)
         row = {"method":method, "vram_mib":0 if method=="cpu" else 2048+resident,
                 "ram_mib":2048+total, "slowdown":ratio, "estimated":True,
                 "measured_on":dict(REFERENCE_MEASURED_ON),
-                "source":"docs/artpipe/OFFLOAD.md", "hardware":"24 GiB/s serial PCIe",
+                "source":"docs/artpipe/MODELS.md#placement", "hardware":"24 GiB/s serial PCIe",
                 "workload":workload}
         if seconds is not None and ratio is not None:
             row["seconds"] = round(seconds*ratio,2)

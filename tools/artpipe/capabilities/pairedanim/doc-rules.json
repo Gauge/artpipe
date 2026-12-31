@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "936f9051a74ce901": "Run `./art run workflows/artpipe/pairedanim.json`.",
+    "6e49494c6f2b1565": "Use straight-alpha single-sheet atlas or animmeta clips with untrimmed equal cells per actor.",
+    "f06698ba8729f337": "Specify ordered zero-based source frame pairs.",
+    "9d49e6c9568427c5": "A point is a visible socket name or a normalized top-left [x,y].",
+    "cca621ea11d66bdb": "Repeat one frame index to hold that actor.",
+    "de887484c76010c6": "Each interval stretches to the longer duration, preserving all frame starts.",
+    "c42e2f375368434d": "The solver averages simultaneous point offsets and linearly interpolates B's root relative to A b...",
+    "c0a117c759058855": "Roots are pivot positions in output pixels (+Y down), with top-left as fallback.",
+    "212c3e48c7d5f771": "The bake rounds translations to integer pixels.",
+    "085df945a021f267": "Read matching rectangles and durations from pair.json for a.png and b.png. preview.png draws B ov...",
+    "60674b51a5a14bc5": "Contact gaps measure each point pair after rounding.",
+    "c5cc87bb0dc965fa": "Penetration is 2D alpha overlap area and includes intentional occlusion."
+  }
+}

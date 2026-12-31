@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "5818028e1a34670d": "Set `engine` to `moss` on `sfx`, `foley` or `ambienceloop`.",
+    "2f3662eebc184985": "Omission keeps Stable Audio 3.",
+    "393049e1170b4793": "The separate worker generates 48 kHz mono PCM up to 30 s including any crossfade margin (safetens...",
+    "5201bbb4e33cb7d5": "Longest loop: 14.96 s for `ambienceloop` (which renders 2x plus the default 80 ms crossfade withi...",
+    "54fb8d3cd7656231": "Use `variants` for multiple seeds.",
+    "7bc77284aa1dcde8": "The example uses 8 CPU steps for a smoke test.",
+    "bee79af4b10af8f9": "CUDA needs about 12 GiB free.",
+    "b463ab5eec9f46c1": "Both paths use BF16.",
+    "1f7b857685799151": "Install with `./art install sfx_moss`.",
+    "ea56a08731c2462e": "Inspect `moss.log` for timing and CUDA allocation.",
+    "72e9f3096c182eb3": "See `workflows/artpipe/sfx_moss.json`."
+  }
+}

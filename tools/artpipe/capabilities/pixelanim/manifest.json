@@ -140,6 +140,8 @@
     "size": 32
   },
   "review": "Check creases, feet, silhouette clipping and flashes at native resolution.",
+  "short_guide": true,
+  "guide_doc": "Supply the colour sheet, atlas metadata and view data from a single orthographic `dirsprite` run. The optional normal sheet must share that layout. Set `size` for the longest side in texels and choose a palette or fit `colors` across all poses. Use `max_shimmer` only after inspecting real one-pixel detail: alternating genuine detail can count as flicker.\n\nRead pivot, timing, mirrored views and events from `25d.json`. Compare snapped and bilinear results in `motion.json` and look at the sprite at its intended scale.",
   "doc": "Run `./art run workflows/artpipe/pixelanim.json`. Supply dirsprite color, atlas.json and dirsprite.json from one orthographic bake.\nSet the longest side in texels with `size`. Use a hex RGB palette or fit `colors` (default 16) across every pose.\nOptional hex `outline` adds one outer texel. Add a normal pass and `facet_angle` in degrees to ink normal breaks with the same color.\n`pan` lists horizontal camera offsets in texels. Compare snapped and bilinear sampling after compensating whole pixels in motion.json.\n`max_shimmer` gates the peak fraction of visible texels that flash A-B-A on adjacent orbit views. Genuine detail can also flash.\nRead pivot, mirrored directions, timing and events from 25d.json. The preview cycles stored poses at source timing.\nUse `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for editable cels and tagged frame ranges. See [indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels).",
   "cacheable": true,
   "tests": [

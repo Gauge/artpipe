@@ -1,7 +1,7 @@
 """No-reference evaluation ground truth for the r12 broad set (36 references + 216 renders), labelled in two blind passes and adjudicated.
 
 Each image is judged alone at full resolution with its generation prompt; a render also gets the text of its design (the reference job's prompt),
-never the reference image. Rows follow docs/dev/design/REVIEW.md process 1: description, findings (kind, box, severity by propagation, why,
+never the reference image. See docs/dev/map/vision-review.md. Each row records a description and findings (kind, box, severity by propagation, why,
 evidence, confidence), prompt adherence per fixed element, fitness for downstream reference use, clean, and a score from a fixed rule.
 
   items    --home H --out DIR [--per 21]       DIR/items.json (one per image, with its element list) and DIR/batches_{a,b}.json (blind deals:

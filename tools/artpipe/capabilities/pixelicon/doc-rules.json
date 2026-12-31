@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "7c2515d79e9a92c5": "Supply input for pixelize or a prompt with engine=nyx.",
+    "38f75160c7c5ac80": "Pixelize uses source transparency or removes a flat border backdrop before reducing the icon.",
+    "81f5081ba916c22e": "For a textured or uneven background, run `cutout` first and pass the transparent image to pixelicon.",
+    "7bb2ea27711837cd": "Name one object and its colours; the block opens the prompt with \"pixel art icon of\", without whi...",
+    "6357ef8848814dd7": "Nyx uses the publisher ONNX graph, local SigLIP, Heun integration and binary alpha.",
+    "3ca9a1fb8353e3e0": "See nyx.lock.json for files.",
+    "1fb486b005376504": "No locked palette for Nyx.",
+    "0c41ee3a93bb50c0": "Training data provenance and output rights need separate review.",
+    "17c1f349de3587db": "Name one object and its colours.",
+    "dde8f487c7ea8d07": "Set `prompt_prefix` to change the Nyx prefix (default `pixel art icon of `).",
+    "ca4b7c502b21f475": "An empty prefix sends the prompt verbatim."
+  },
+  "moves": {
+    "7bb2ea27711837cd": {
+      "at": "tools/artpipe/capabilities/pixelicon/manifest.json#doc",
+      "text": "Name one object and its colours. Set `prompt_prefix` to change the Nyx prefix (default `pixel art icon of `). An empty prefix sends the prompt verbatim."
+    }
+  }
+}

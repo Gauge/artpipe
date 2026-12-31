@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "697375fe7f35bdd6": "Only voices whose owner agreed may be cloned: obtain and record explicit speaker consent before r...",
+    "ee8e3f7887b8b56a": "`voicefill` locates `find` (a word, phrase or sentence) in `input` using `transcriptalign` (eithe...",
+    "c60fe332d1baeb66": "Every PCM byte before the replaced span and every PCM byte after the replaced span is copied raw ...",
+    "fc058ad2c0afdc7b": "Limits: background music or heavy room reverb under the recording is not regenerated behind the n..."
+  }
+}

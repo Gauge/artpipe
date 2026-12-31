@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "f3abe28e38250ff9": "Run `./art make compose '{\"layers\":[{\"image\":\"bg.png\"},{\"image\":\"fg.png\",\"x\":16,\"y\":24,\"z\":1,\"ble...",
+    "3b0950b3aebba29f": "Layers sort stably back-to-front by `(z, index)` and composite in float64 W3C Compositing and Ble...",
+    "6329efc187a3e5c1": "Consecutive layers sharing `group` / `groups` form isolated OpenRaster `<stack isolation=\"isolate...",
+    "066d89daf279b9c0": "Writes `composite.png`, `layers.ora` (OpenRaster 0.0.3 with reversible `urn:artpipe:layers:1` lay...",
+    "ee8ed1792c636768": "The default `shadowproxy/contact_shadow.png` is a 256 × 256 sprite.",
+    "38e6780fb3687f84": "Scale it to the footprint with the layer’s `ops` (for example, `[{\"op\":\"scale\",\"size\":[220,44]}]`...",
+    "28a2a3d412d93930": "See `workflows/artpipe/flat-shadow.json`.",
+    "367431fd664bb686": "Options:",
+    "85eaf56c0ef01eed": "- `blend`: `normal` (`svg:src-over`), `multiply`, `screen`, `overlay`, `add` (`svg:plus`), `darke...",
+    "d7819d0bca89e164": "- `space`: `srgb` (gamma-encoded, matching 2D editors) or `linear` (IEC 61966-2-1 linear light vi...",
+    "30212875722f5908": "- `alpha` / `output_alpha`: `straight` or `premultiplied` (`alpha` is settable stack-wide or per ...",
+    "25f632058fe53f5e": "- `protect`: canvas-level or per-layer protection mask; full-strength protected pixels stay byte-...",
+    "bacca4d7ada5e3e7": "- `ops`: optional per-layer `transform` op list (scale, pad, crop, fit) applied to the layer and ...",
+    "3efa86b53fc5d0f2": "- `resplit`: writes each layer's visible contribution and occlusion-adjusted visible mask under `..."
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "2D secondary motion bake",
-  "description": "Bake two-bone leg IK, stance foot locks, a four-link cape spring chain and head settling overshoot into a reusable 2D loop.",
+  "description": "Lock stance feet using two-link leg solves and animate cape springs and head settling in a reusable loop.",
   "seed": 37,
   "steps": [
     {

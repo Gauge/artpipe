@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "0b73771b5381d908": "Preflight checks installed node types and inputs, hash pins for every weight file and known node ...",
+    "72756a0270a0ee07": "A missing node reports the ./art comfy node add request.",
+    "3cd6e1457141a316": "An unpinned weight reports the register or install request.",
+    "8800d5140146fb25": "Files bind to LoadImage, LoadImageMask, LoadAudio and Load3DAdvanced inputs.",
+    "59f6f604d37026af": "Values replace scalar inputs only.",
+    "ec732b03f412aa01": "Each saved node writes its own files.",
+    "43fa8764e1df2285": "Extra batch members follow as NAME-0002.png and so on.",
+    "a489fec84e64afe3": "It runs through the broker on the shared server. graph.json records the bound graph hash, ComfyUI...",
+    "7f0626b94dda41dc": "Try new nodes or graphs in the sandbox first.",
+    "db552bbd15a48641": "See docs/artpipe/COMFY.md."
+  }
+}

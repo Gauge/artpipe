@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "e3c2b0dc46c953f7": "Run `./art run workflows/artpipe/transition.json`.",
+    "0b25b54d65c529c8": "Each input is one registered straight-alpha action on an equal-cell, untrimmed atlas or animmeta ...",
+    "c2f17166f5997fa6": "Each ordered pair of distinct clips gets a row with exit, intermediate frames and entry.",
+    "781350e3460e7105": "Indices start at zero.",
+    "26ff27bfac0bb15f": "Match cost adds silhouette and ground-contact IoU losses to centroid velocity change in frame dia...",
+    "0f09c5cba9f7ebc2": "Set window above one to permit trimming.",
+    "c0597c0d79d7262e": "Blank candidates and scores above score_limit leave a gap for a missing pose.",
+    "4cb7cb10bebcb19d": "Bridges dissolve premultiplied pixels.",
+    "375cd76aa13bc42f": "Dissimilar poses can ghost, and a warning names bridges where that shows.",
+    "5f144eaa0a86d386": "Timing and scores are in transitions.json.",
+    "0521c520a29f2415": "Slip compares screen-ordered contact centers at the cut.",
+    "448aa9930125874a": "Null means no comparable plants.",
+    "3c2bf6c12a9334a2": "An active slip gate requires measurements.",
+    "e1b5d884a7f9ceda": "Repeated event tags count across the retained seam, including bridge time when event_ms is set."
+  }
+}

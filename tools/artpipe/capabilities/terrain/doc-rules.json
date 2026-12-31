@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "6ea4e00e5b7358f2": "Use an input heightmap or seeded noise.",
+    "38dc1e90007ac633": "Set world_size and height_scale in metres.",
+    "f47e3e4e77c83822": "Choose mesh_step to control mesh density.",
+    "0ba6b5eebde46dfa": "Inspect heightmap.png, flow.png, slope.png, biome.png and normal.png alongside terrain.glb.",
+    "c6bf8495885cd6e4": "For independent blend masks use `\"layers\":[{\"id\":\"base\"},{\"id\":\"ledge\",\"slope\":[35,90,10]},{\"id\":...",
+    "100f26c8359230b4": "The first layer receives the remainder.",
+    "7d38287bedcdc98a": "Each later layer covers the previous ones where all its ranges match the eroded field.",
+    "a5e5d8001a901025": "The third number gives the smooth fade distance outside each inclusive range (zero for a hard edge).",
+    "44eb88cedda14e6a": "Use normalized height and log flow in 0..1 and slope in degrees.",
+    "2684e1d42157f40d": "Use lowercase IDs starting with a letter.",
+    "86c1e3948d8a29f1": "Linear `masks/ID.png` weights sum to 255 per pixel.",
+    "0c7da87bdc2da79b": "The existing biome preview and GLB stay independent.",
+    "2dedeb3c28ae97b7": "For a surface the size of this patch, feed `@land/masks/base` and the other masks to [materialset...",
+    "b8e6508872b51616": "Reuse those masks when changing one material.",
+    "d31bdcf52e493114": "Pin the same seed, options and input maps across chunks.",
+    "aff4e5444af8da2e": "For size 129, chunk:[0,1,4,2] and [1,1,4,2] share their edge samples.",
+    "19088b4479c3527d": "Counts must divide size−1, or size for tileable fields.",
+    "04eedf8a79b5d83f": "Mesh stride restarts within each chunk and always includes its last row and column.",
+    "5b3689de4470703f": "The origin is the chunk centre at elevation zero. terrain.json records the pivot in the complete ...",
+    "4c67a98da0be58ed": "UVs and maps span the whole field.",
+    "2b92209befb3ece3": "Tileable GLBs include a duplicate end sample with one UV repeat.",
+    "76df122778860bae": "Supply a periodic albedo for periodic fields.",
+    "8bd003134e8ee31f": "Skirts extend down from all four edges.",
+    "469239c5c7f06830": "For a layered surface also pass the blend's normal and orm with albedo.",
+    "e0c1a008af6c0326": "They must match the albedo size and replace the heightfield normal texture and fixed roughness in...",
+    "7ac555fdb558691c": "Shade multiplies the albedo."
+  }
+}

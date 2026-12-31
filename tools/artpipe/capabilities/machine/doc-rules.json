@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "e0fda6268a87b529": "machine.glb holds every part as its own named node with its pivot on its axis, and one baked clip...",
+    "d64aba4bc7ae086f": "reading.json is the short way: outlines, circles and lines in pixels and a list of which part wor...",
+    "b4db11909235775c": "Rules add depth, hidden parts, room and joints, and write machine.json; each added part says why ...",
+    "5f13c499a6003411": "To write machine.json yourself, start from the example.",
+    "d610f490a974164b": "Places are mm in the pictured state, x right, y away from the viewer, z up.",
+    "65a49abfc941171f": "A joint hangs a part on its parent (turn, slide, screw). links drive one joint from another (gear...",
+    "d3acf2ad718eab8b": "When parts overlap, move them apart or give the hole more room, then run again.",
+    "dc3aba689747419c": "Two wheels are turned by themselves until tooth meets gap; their centres must lie module times th...",
+    "11c188af5f39138d": "A picture with mm_per_px and origin_px, or with points and rounds for an angled view, is shown be...",
+    "aff0c1b235e3efcc": "look writes grey-NAME.png for each direction, to draw the missing side of a machine over it; repo...",
+    "1aa5ac1f3b722003": "views.jpg, cycle.mp4, beside-NAME.jpg and outline-NAME.png lie in the same folder.",
+    "8b0fa6fd59137cf9": "look writes grey-NAME.png for each direction to guide a missing view.",
+    "90f5d987e215cb40": "The grey section in report.json gives millimetres per pixel and the pixel location of the origin."
+  },
+  "moves": {
+    "aff0c1b235e3efcc": {
+      "at": "tools/artpipe/capabilities/machine/manifest.json#doc",
+      "text": "look writes grey-NAME.png for each direction to guide a missing view. The grey section in report.json gives millimetres per pixel and the pixel location of the origin."
+    }
+  }
+}

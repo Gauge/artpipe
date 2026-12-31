@@ -1,6 +1,6 @@
 {
   "category": "sprites",
-  "for": "Photographs a model from all sides, moving if it can, as pictures for a 2D game.",
+  "for": "Renders a model from several sides as sprites, with frames for each direction if it moves.",
   "look_for": "The same model from each side, whole, in one size, with a clean edge. The steps follow each other.",
   "lead": [
     {"file": "in/model.glb", "say": "input"},

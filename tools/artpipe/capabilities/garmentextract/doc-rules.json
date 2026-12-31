@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "dbd90796aa5ab767": "Marks JSON contains camera with image_size [width, height], distance_m, height_m, middle_row and ...",
+    "057147b2289202e8": "Each view gives turn, tilt_down_degrees, focal_pixels and axis_column.",
+    "e0e23905fd53344e": "Set pieces to a map keyed by final node name.",
+    "062232d5328e950e": "Each piece has source=dressed or under, masks by angle and optional unknown masks for occluders.",
+    "6d1050b36dc20c43": "A missing angle gives no vote.",
+    "67fc11f45a4a856e": "Supply one-channel PNGs next to the marks JSON.",
+    "04250c2747b87819": "Optional layer integers set take-off order.",
+    "f99d24a503232983": "An optional seams list takes center and outward in XYZ and overlap_mm, inset, curve_mm, flatten o...",
+    "9af28b5c477f5d92": "For a measured waist strap, use band with height_m, width_mm and optional buckle.",
+    "8d389c61cc79acd6": "Supply a 4×4 under-to-dressed align matrix if already aligned.",
+    "fb325b5c0bb1ebc6": "Use under_is_dummy=true for the final pair so the accepted body supplies the dummy."
+  }
+}

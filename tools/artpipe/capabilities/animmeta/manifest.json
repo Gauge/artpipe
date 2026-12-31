@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "animmeta",
+  "short_guide": true,
   "summary": "Round-trip animation metadata across sheet edits and formats.",
   "group": "sprites",
   "job": {"tool": "delivery"},
@@ -178,12 +179,12 @@
   },
   "review": "Verify tag spans, event timestamps, socket/hitbox alignment and root deltas after sheet edits.",
   "doc": "Attach, transfer and round-trip frame tags, durations, events, sockets, hitboxes and root motion across atlas, flipbook, dirsprite and animexport sheets.\nSupply target to project metadata onto an edited, repacked, trimmed, rescaled or mirrored sheet using optional frame_map entries.\nSockets and hitboxes normalize to untrimmed frame [0..1] coordinates and transform accurately under rescale, offset and horizontal flip.\nOutputs emit animmeta.json, sheet.png, atlas.json, flipbook.json, animexport.json and 25d.json with structural round-trip verification.\nUse `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for editable cels and tagged frame ranges. See [indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels).",
+  "guide_doc": "Read when: attaching or transferring frame tags, durations, events, sockets, hitboxes and root motion across sheet edits and formats on CPU.\n\n## Usage\n\nSupply `input` (`atlas.json`, `flipbook.json`, `dirsprite.json`, `animexport.json` or `animmeta.json`), optional `target` sheet to project metadata onto (with optional `frame_map` entries `{source?, flip_x?, offset?, scale?}`), and optional external `metadata`.\n\n```sh\n./art plan '{\"goal\":\"animmeta\",\"input\":\"input/atlas.json\",\"frame_tags\":[{\"name\":\"cycle\",\"from\":0,\"to\":3,\"direction\":\"forward\",\"loop\":true}],\"events\":[{\"frame\":1,\"tag\":\"contact\"}]}' --save clip-meta\n./art doctor --job clip-meta\n```\n\n- Sockets and hitboxes normalize to untrimmed frame `[0..1]` coordinates (`coord_space`: `normalized` or `pixels`) and transform across rescale, offset and horizontal flip.\n- Writes `animmeta.json`, `sheet.png`, `atlas.json`, `flipbook.json`, `animexport.json` and `25d.json` with structural round-trip checks.\n- Pass `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for shared-palette cels (`cels/*.png`, `cels/timeline.json`); keep the original sheet when translucent edges matter ([indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels)).",
   "cacheable": false,
   "tests": [
     "eval/artpipe/test_capability_animmeta.py"
   ],
   "results": [
-    "5/6 showcase examples marked `works` and 1 marked `limitation` on 2026-12-16 (`output/showcase/animmeta/showcase.json`).",
     "“The timing survives the indexed conversion. Binary alpha hardens the edges of the tentacles.” (`output/showcase/animmeta/showcase.json`, `holdjelly`)",
     "“Keep the original sheet for translucent edges.” (`output/showcase/animmeta/showcase.json`, `holdjelly`)"
   ]

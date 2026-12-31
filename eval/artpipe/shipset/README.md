@@ -6,7 +6,7 @@ These frozen cases give `./art tune` and the block benches shared inputs, answer
 |---|---|---|---|
 | Stored | Our generated source images (FLUX.2 klein 4B, Z-Image-Turbo, Apache-2.0; two Animagine XL 4.0, Open RAIL++-M) with pinned recipes, and their BiRefNet alpha | `store/` in Git | Renders are not bit-reproducible across GPUs, so the known answers must travel as files; WebP q85 (alpha lossless, few-colour images PNG) keeps them small |
 | Fetched | Third-party CC0 / CC BY originals | `collected.json`: URL + SHA-256, fetched into `data/artpipe/shipset_fetch/` | Not ours: never committed; attribution travels in the manifest and `docs/artpipe/LICENSES.md` |
-| Rebuilt | Procedural and CPU-derived sets (`synth`, `pixel`, `tiles`, `derived`, `lineart_keys`, `recolour_stress`, `corpus`, `cutout_edge`) | their builders, run against the shipset by `materialise` | Deterministic CPU code: shipping the code is smaller than shipping the files |
+| Rebuilt | Procedural and CPU-derived sets (`synth`, `pixel`, `tiles`, `derived`, `lineart_keys`, `recolour_stress`, `corpus`, `cutout_edge`) | their builders, run against the shipset (frozen known-answer set) by `materialise` | Deterministic CPU code: shipping the code is smaller than shipping the files |
 
 ```sh
 python eval/artpipe/shipset/shipset.py fetch [--dev]     # third-party originals by hash

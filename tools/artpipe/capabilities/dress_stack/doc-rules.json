@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "4b96b0a7e1bb6ee1": "Step 6 of the character command.",
+    "e74600fdd770c942": "The input is read only.",
+    "65f4324339d9be2d": "A failed piece is listed in step.json and the remaining pieces continue.",
+    "e06bb7e2c27df86d": "Finished support fits are cached under work."
+  }
+}

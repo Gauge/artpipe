@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "35449b479946631c": "Deterministic CPU colour changes inside an optional mask or protection mask.",
+    "f6982c2cfac37f45": "Every pixel where mask is 0 (or protect is 255) remains byte-identical, and source alpha is prese...",
+    "76d01bd48626da7c": "Modes:",
+    "16374f8b9f648838": "- `shift`: perceptual shift in CIE Lab (`space=lab`, default) or Oklab (`space=oklab`), via Carte...",
+    "8da661706f104bf8": "- `map`: map to `color` or `palette` (with optional 1-to-1 `source_palette` cluster shift, monoch...",
+    "cae2aac6ea312d2e": "- `lock` and `quantise`: exact snap of every selected active pixel to `palette` or `colors` Oklab...",
+    "dd8aac0fffd3af9a": "- `key`: fill closed 4-connected line-art regions from a painted `key` stroke image or registered...",
+    "f7004143b2c41f46": "Every pixel where mask is 0 (or protect is 255) remains byte-identical, and source alpha is prese..."
+  },
+  "moves": {
+    "f6982c2cfac37f45": {
+      "at": "tools/artpipe/capabilities/recolour/manifest.json#doc",
+      "text": "Every pixel where mask is 0 (or protect is 255) remains byte-identical, and source alpha is preserved unless alpha_threshold binarises sprite alpha in lock or quantise mode or mode is key."
+    }
+  }
+}

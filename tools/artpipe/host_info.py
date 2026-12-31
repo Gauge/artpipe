@@ -259,7 +259,7 @@ def support_facts(host: dict) -> dict:
         os_level, os_note, guide = "tested", "Automatic root-local setup supported on Linux x86_64 (glibc).", None
     elif os_name in ("windows", "win32", "nt"):
         os_level = "tested"
-        os_note = "Guided setup installs the picture screens on x86-64 Windows; some other tools need manual setup."
+        os_note = "Guided setup installs the ComfyUI templates on x86-64 Windows. Some other tools need manual setup."
         guide = "docs/artpipe/SETUP-WINDOWS.md"
     elif os_name == "darwin":
         os_level = "unsupported"

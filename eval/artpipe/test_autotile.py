@@ -455,12 +455,12 @@ class AutotileCLIIntegrationTests(unittest.TestCase):
         return result
 
     def test_describe_route_plan_dimension_rejection_make_and_bundle(self):
-        desc = self._cli("describe", "autotile")
+        desc = self._cli("describe", "autotile", "--full")
         self.assertIn("autotile", desc["step_fields"])
         self.assertEqual(desc["step_fields"]["autotile"]["required"], ["input", "transition"])
         self.assertEqual(desc["step_fields"]["autotile"]["defaults"], autotile.DEFAULTS)
 
-        route = self._cli("route", "autotile")
+        route = self._cli("route", "autotile", "--full")
         self.assertEqual(route["steps"], ["autotile"])
         self.assertEqual(route["guides"], ["docs/artpipe/kinds/autotile.md"])
 

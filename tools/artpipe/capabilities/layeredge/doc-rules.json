@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "d21479677aed16bf": "See docs/artpipe/LAYERS.md for the staged workflow.",
+    "8642b9621d558d76": "As a standalone rough-mask step it keeps background showing through openings.",
+    "f48ee75611c3f7fd": "Use `cutout` to ask about openings.",
+    "c8954045ccd3554e": "To lift a garment or object from an accepted edit removal (picture before, accepted picture after...",
+    "038b8c350e352982": "Run `layeredge` with a rough mask or elements for standalone matting.",
+    "8764a55a2cd5c97e": "Supply exact alpha with given when available, or supply an aligned clean plate.",
+    "3c12e8b3fe284ea8": "Art made on a flat backdrop is a better input for isolation.",
+    "746e8865aa4148fd": "`auto` measures each element's edge: a crisp edge, as in drawings, gets outline_cpu, a soft one (...",
+    "ac27c9e797ab56a1": "Where a soft edge over the plate does not give the picture again, foreground/NNN_rest.png does: l...",
+    "101513cda95015da": "**Draft (`engine: \"pixelmatte\"`):** Aimed at hair, fur, leaves, threads and thin lines.",
+    "6648db65f2998ee5": "It often fails on lace, sheer cloth, nets and gaps that still show the old background, and perfor...",
+    "e988634e9f95904e": "Do not use it for layers that fill the canvas.",
+    "8ed1c6ceb7700472": "Inspect each result before use.",
+    "89edfe54f3305442": "It looks 4.5% of the picture's longer side past the mask unless band_px says otherwise, and needs...",
+    "4777cbe8d3754431": "A rough outline that closes over a gap, such as a handle or a bent arm, keeps the ground in that ...",
+    "9c4501276cba7b90": "Use hard for already aligned binary and pixel-art masks.",
+    "453f78276775a7e2": "An optional trimap uses 0 for background, 128 for unknown and 255 for opaque foreground. edges.js...",
+    "1e68a9673b11c3c7": "Glass, smoke and glow remain ambiguous from a single composite; additive glow and backdrop-depend...",
+    "87413ade3d0e15cd": "For light on pure black shown on a bright ground, trimap_cpu is cleaner than vitmatte_base.",
+    "ac55411b4e1e0fa0": "Set `inside_outline` for opaque paint such as an arm.",
+    "b8f8371d96bb8989": "Take the outline from `layerfind` with `sam3`, naming sleeve, arm and hand, and join the pieces w...",
+    "af22e4765c9cba8f": "A crack between two joined pieces is closed.",
+    "b80c440e09b513e3": "Areas drawn by hand run through the ground.",
+    "0de3c93f9d78fd15": "Give the accepted picture without the thing as `plate` and `engine: feynobg`, and `limb` for an a...",
+    "58e4882c1ed24f44": "Then the thing is lifted off the plate as the rounds of `layerise` do it, in a border of a few pi...",
+    "d31c059cccee6f47": "Farther out the picture itself shows what stays.",
+    "48f094aad569d67a": "In a flat drawing the line round the thing goes with it, also where the thing lies on cloth of it...",
+    "c6e24ba3874618ce": "Without a plate, or with another engine except hard, alpha is fitted only on the inside of the ou..."
+  }
+}

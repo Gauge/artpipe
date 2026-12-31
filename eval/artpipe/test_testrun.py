@@ -142,7 +142,7 @@ class TestRunner(unittest.TestCase):
 
             self.assertEqual(select("tools/artpipe/lib.py"), [Path("eval/one/test_render.py")])
             self.assertEqual(select("eval/two/test_render.py"), [Path("eval/two/test_render.py")])
-            self.assertEqual(select("docs/dev/TESTING.md"), [])
+            self.assertEqual(select("docs/dev/process/TESTING.md"), [])
             self.assertEqual(select("workflows/artpipe/render.json"), sorted(tests.keys() - {Path("eval/test_cli.py")}))
             self.assertIn(Path("eval/test_cli.py"), select("workflows/artpipe/models/custom.json"))
             self.assertEqual(select("new.config"), sorted(tests))

@@ -1,9 +1,12 @@
 {
  "version": 1,
  "kind": "layerclean",
+ "short_guide": true,
  "summary": "Clean layer edges: solve edge colours against the layers below, move specks, bleed colour, restore exact pixels.",
  "group": "visual",
- "job": {"helps": "layerise"},
+ "job": {
+  "helps": "layerise"
+ },
  "inputs": {
   "layerset": {
    "types": [
@@ -111,5 +114,6 @@
   "eval/artpipe/test_layer_steps.py"
  ],
  "doc": "See docs/artpipe/LAYERS.md for the staged workflow. Runs the cleanup passes of layer_cleanup, then corrects every pixel that does not recomposite to the picture (beyond 1 level), first on the visible normal layer that shows most there. Where no 8-bit colour works, every normal layer that still shows enough takes the picture's colour, divided by the Multiply layers above. Hard-cut pixels on a layer's outer edge that mix with an opaque layer below then get partial opacity (plate_edges in cleanup.json counts them; a layer it would barely help keeps its edges and is listed under plate_edges.skipped); run layerfill first, because the colour below must be filled in. Some pale or dark edge lines can remain, mostly where two cutouts meet or the fill is wrong: check each layer on a contrasting plate.",
+ "guide_doc": "Read when: cleaning layer edges, removing background fringe and specks, and restoring exact resting compositing after [layerfill](../layerfill/README.md). Follow the [scene guide](../../../../docs/artpipe/LAYERS.md) for the full workflow.\n\n## Clean a layer set\n\nPass `layerset` and the original `input` image. Run `layerfill` before `layerclean` so lower layers hold filled colours beneath upper edges.\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"clean\",\"kind\":\"layerclean\",\"layerset\":\"@RUN:fill/layerset.json\",\"input\":\"input/still.png\"}]}' --save clean-layers\n```\n\n`layerclean` runs on the processor and applies four passes controlled by options:\n\n- `unmix` (default `true`): solves soft edge colours and converts hard-cut outer edges over opaque lower layers to partial opacity (`plate_edges` and `plate_edges.skipped` in `cleanup.json`).\n- `specks` (default `true`): moves islands smaller than `min_island` pixels (default `16`) to a surrounding layer while keeping the largest island and isolated islands.\n- `fringe` (default `false`): drops faint unexplained edge pixels.\n- `bleed` (default `2`): bleeds edge colour outward under transparent pixels to prevent dark fringes when scaled.\n\nAfter cleanup, any pixel whose resting composite differs from `input` by more than 1 of 255 is corrected on the dominant visible normal layer (or split across visible normal layers divided by Multiply layers above when no 8-bit value fits). Leave `pixel_art` unset to auto-detect pixel art, or pass `true`/`false` to override.\n\nInspect every layer on black, white and a contrasting plate; pale or dark seams can still remain where cutouts meet or where the underlying fill is inaccurate.",
  "cacheable": true
 }

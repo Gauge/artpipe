@@ -1,221 +1,222 @@
 {
-  "version": 1,
-  "kind": "haircards",
-  "summary": "Cluster guide curves and build textured tapered ribbons with root weights.",
-  "group": "spatial",
-  "job": {
-    "3d models": {
-      "haircards": "hair for a 3D head"
-    }
+ "version": 1,
+ "kind": "haircards",
+ "short_guide": true,
+ "summary": "Cluster guide curves and build textured tapered ribbons with root weights.",
+ "group": "spatial",
+ "job": {
+  "3d models": {
+   "haircards": "hair for a 3D head"
+  }
+ },
+ "inputs": {
+  "input": {
+   "types": [
+    "json"
+   ],
+   "help": "JSON array of root-to-tip guide polylines."
+  }
+ },
+ "options": {
+  "guides": {
+   "type": "list",
+   "default": null,
+   "help": "Inline alternative to input, each curve an array of xyz points."
   },
-  "inputs": {
-    "input": {
-      "types": [
-        "json"
-      ],
-      "help": "JSON array of root-to-tip guide polylines."
-    }
+  "cards": {
+   "type": "int",
+   "default": 1,
+   "min": 1
   },
-  "options": {
-    "guides": {
-      "type": "list",
-      "default": null,
-      "help": "Inline alternative to input, each curve an array of xyz points."
-    },
-    "cards": {
-      "type": "int",
-      "default": 1,
-      "min": 1
-    },
-    "segments": {
-      "type": "int",
-      "default": 8,
-      "min": 1
-    },
-    "width": {
-      "type": "num",
-      "default": 0.1,
-      "min": 0,
-      "help": "Full root width in metres.",
-      "exclusive_min": true
-    },
-    "taper": {
-      "type": "num",
-      "default": 0.1,
-      "min": 0,
-      "max": 1,
-      "help": "Tip width as a fraction of root width.",
-      "exclusive_min": true
-    },
-    "normal": {
-      "type": "list",
-      "default": [
-        0,
-        0,
-        1
-      ],
-      "help": "Reference surface normal."
-    },
-    "around": {
-      "type": "list",
-      "default": null,
-      "help": "Middle of the head [x,y,z]. Each strip then faces away from it, in place of normal."
-    },
-    "strip": {
-      "type": "list",
-      "default": [
-        32,
-        128
-      ],
-      "help": "Width and height of each texture in pixels."
-    },
-    "color": {
-      "type": "str",
-      "default": null,
-      "help": "Hair colour #rrggbb with slightly lighter and darker strands. White without it, ready for tinting."
-    },
-    "tip_color": {
-      "type": "str",
-      "default": null,
-      "help": "Colour #rrggbb the strands fade to at the tips. Needs color."
-    },
-    "angles": {
-      "type": "list",
-      "default": [
-        -45,
-        0,
-        45
-      ],
-      "help": "Review yaw from +Z toward +X."
-    },
-    "max_gap": {
-      "type": "num",
-      "default": null,
-      "min": 0
-    },
-    "max_overdraw": {
-      "type": "num",
-      "default": null,
-      "min": 0
-    },
-    "join": {
-      "type": "bool",
-      "default": false,
-      "help": "Give adjacent cards shared edge positions. Supply one guide per card in order across a continuous strip."
-    }
+  "segments": {
+   "type": "int",
+   "default": 8,
+   "min": 1
   },
-  "primary": "cards.glb",
-  "outputs": {
-    "cards.glb": {
-      "type": "glb",
-      "deliver": true
-    },
-    "cards.json": {
-      "type": "json",
-      "deliver": true
-    },
-    "strips.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "direction.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "coverage.png": {
-      "type": "image",
-      "deliver": true
-    }
+  "width": {
+   "type": "num",
+   "default": 0.1,
+   "min": 0,
+   "help": "Full root width in metres.",
+   "exclusive_min": true
   },
-  "models": [],
-  "backend": "python",
-  "needs": {
-    "packages": [
-      "numpy",
-      "PIL",
-      "trimesh",
-      "scipy"
+  "taper": {
+   "type": "num",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "help": "Tip width as a fraction of root width.",
+   "exclusive_min": true
+  },
+  "normal": {
+   "type": "list",
+   "default": [
+    0,
+    0,
+    1
+   ],
+   "help": "Reference surface normal."
+  },
+  "around": {
+   "type": "list",
+   "default": null,
+   "help": "Middle of the head [x,y,z]. Each strip then faces away from it, in place of normal."
+  },
+  "strip": {
+   "type": "list",
+   "default": [
+    32,
+    128
+   ],
+   "help": "Width and height of each texture in pixels."
+  },
+  "color": {
+   "type": "str",
+   "default": null,
+   "help": "Hair colour #rrggbb with slightly lighter and darker strands. White without it, ready for tinting."
+  },
+  "tip_color": {
+   "type": "str",
+   "default": null,
+   "help": "Colour #rrggbb the strands fade to at the tips. Needs color."
+  },
+  "angles": {
+   "type": "list",
+   "default": [
+    -45,
+    0,
+    45
+   ],
+   "help": "Review yaw from +Z toward +X."
+  },
+  "max_gap": {
+   "type": "num",
+   "default": null,
+   "min": 0
+  },
+  "max_overdraw": {
+   "type": "num",
+   "default": null,
+   "min": 0
+  },
+  "join": {
+   "type": "bool",
+   "default": false,
+   "help": "Give adjacent cards shared edge positions. Supply one guide per card in order across a continuous strip."
+  }
+ },
+ "primary": "cards.glb",
+ "outputs": {
+  "cards.glb": {
+   "type": "glb",
+   "deliver": true
+  },
+  "cards.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "strips.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "direction.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "coverage.png": {
+   "type": "image",
+   "deliver": true
+  }
+ },
+ "models": [],
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "PIL",
+   "trimesh",
+   "scipy"
+  ]
+ },
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": null,
+  "disk_mib": null,
+  "seconds": null
+ },
+ "checks": {
+  "ribbons": {
+   "structural": true
+  },
+  "gap": {
+   "op": "<=",
+   "option": "max_gap"
+  },
+  "overdraw": {
+   "op": "<=",
+   "option": "max_overdraw"
+  }
+ },
+ "example": {
+  "cards": 2,
+  "width": 0.18,
+  "guides": [
+   [
+    [
+     0,
+     0.6,
+     0
+    ],
+    [
+     0.02,
+     0.3,
+     0.1
+    ],
+    [
+     0.1,
+     0,
+     0.07
     ]
-  },
-  "resources": {
-    "vram_mib": 0,
-    "ram_mib": null,
-    "disk_mib": null,
-    "seconds": null
-  },
-  "checks": {
-    "ribbons": {
-      "structural": true
-    },
-    "gap": {
-      "op": "<=",
-      "option": "max_gap"
-    },
-    "overdraw": {
-      "op": "<=",
-      "option": "max_overdraw"
-    }
-  },
-  "example": {
-    "cards": 2,
-    "width": 0.18,
-    "guides": [
-      [
-        [
-          0,
-          0.6,
-          0
-        ],
-        [
-          0.02,
-          0.3,
-          0.1
-        ],
-        [
-          0.1,
-          0,
-          0.07
-        ]
-      ],
-      [
-        [
-          0.03,
-          0.6,
-          0
-        ],
-        [
-          0.06,
-          0.1,
-          0.1
-        ]
-      ],
-      [
-        [
-          0.15,
-          0.6,
-          0
-        ],
-        [
-          0.17,
-          0.3,
-          0.08
-        ],
-        [
-          0.12,
-          0.1,
-          0.14
-        ]
-      ]
+   ],
+   [
+    [
+     0.03,
+     0.6,
+     0
+    ],
+    [
+     0.06,
+     0.1,
+     0.1
     ]
-  },
-  "review": "Inspect tips and root alignment, then compare the geometric gap proxy with visible alpha holes.",
-  "doc": "Supply guides inline or as one JSON file in metres (+Y up). Average-linkage clustering uses equal arc-length samples. The reference normal orients each ribbon.\nGLB uses straight alpha and _ROOT_WEIGHT from 1 to 0. Set color, and tip_color for a fade, to paint the strands. Without them the strips are white for tinting in your engine. JSON gives per-card weights, guide indices and top-left strip rectangles. Direction RGB encodes world root-to-tip unit vectors as (v+1)/2 in linear space.\nCoverage shows projected geometry at each yaw. Red marks horizontal gaps within occupied scanline spans, amber marks multiple cards. Limits use the worst gap fraction of spans and excess layers per covered pixel.\nWith join=true, lay out one guide per card from one edge to the other. Neighboring edges meet halfway between guide samples. Only outer edges keep the requested width and taper. Separate unrelated clumps and inspect for twists and translucent seams.",
-  "cacheable": true,
-  "tests": [
-    "eval/artpipe/test_capability_haircards.py"
-  ],
-  "issues": [
-    "Gaps between ribbons can remain visible without an underlying scalp mesh, especially across fringes."
-  ],
-  "results": []
+   ],
+   [
+    [
+     0.15,
+     0.6,
+     0
+    ],
+    [
+     0.17,
+     0.3,
+     0.08
+    ],
+    [
+     0.12,
+     0.1,
+     0.14
+    ]
+   ]
+  ]
+ },
+ "review": "Inspect tips and root alignment, then compare the geometric gap proxy with visible alpha holes.",
+ "doc": "Supply guides inline or as one JSON file in metres (+Y up). Average-linkage clustering uses equal arc-length samples. The reference normal orients each ribbon.\nGLB uses straight alpha and _ROOT_WEIGHT from 1 to 0. Set color, and tip_color for a fade, to paint the strands. Without them the strips are white for tinting in your engine. JSON gives per-card weights, guide indices and top-left strip rectangles. Direction RGB encodes world root-to-tip unit vectors as (v+1)/2 in linear space.\nCoverage shows projected geometry at each yaw. Red marks horizontal gaps within occupied scanline spans, amber marks multiple cards. Limits use the worst gap fraction of spans and excess layers per covered pixel.\nWith join=true, lay out one guide per card from one edge to the other. Neighboring edges meet halfway between guide samples. Only outer edges keep the requested width and taper. Separate unrelated clumps and inspect for twists and translucent seams.",
+ "guide_doc": "Read when: clustering 3D root-to-tip guide curves into tapered textured hair ribbons (`cards.glb`) with root weights and coverage/overdraw checks.\n\n## Build hair cards\n\nSupply root-to-tip guide polylines in metres (+Y up) via a JSON `input` file or inline `guides` array. Runs on the processor.\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"hair\",\"kind\":\"haircards\",\"input\":\"input/guides.json\",\"cards\":16,\"segments\":8,\"width\":0.06,\"taper\":0.15,\"around\":[0,1.6,0],\"color\":\"#4a3525\",\"tip_color\":\"#6e5038\",\"max_gap\":0.15}]}' --save hair-cards\n```\n\n- **Geometry and orientation:** clusters guides into `cards` ribbons (`segments` lengthwise, `width` metres at root, `taper` tip fraction). Orient ribbons with `normal` (default `[0,0,1]`) or radial `around` (`[x,y,z]` head centre). Set `join: true` with one ordered guide per card to weld shared edge positions across a continuous sheet (keep unrelated clumps separate).\n- **Textures and checks:** `cards.glb` carries straight alpha and `_ROOT_WEIGHT` (`1` root → `0` tip); set `color` (and optional `tip_color`) or omit for tintable white strips (`strip` `[w, h]` pixels). `direction.png` encodes world root-to-tip vectors as `(v+1)/2` linear RGB. `coverage.png` checks `angles` yaw views (red = gaps, amber = overdraw), gated by optional `max_gap` and `max_overdraw`.",
+ "cacheable": true,
+ "tests": [
+  "eval/artpipe/test_capability_haircards.py"
+ ],
+ "issues": [
+  "Gaps between ribbons can remain visible without an underlying scalp mesh, especially across fringes."
+ ]
 }

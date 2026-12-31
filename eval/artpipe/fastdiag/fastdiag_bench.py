@@ -1,4 +1,4 @@
-"""Corruption bench for fast diagnostics (docs/dev/design/FASTDIAG.md).
+"""Corruption bench for fast diagnostics (docs/dev/map/vision-review.md).
 
     python eval/artpipe/fastdiag/fastdiag_bench.py jobs [--out DIR]          # ./art jobs: clean and misconfigured renders
     python eval/artpipe/fastdiag/fastdiag_bench.py collect MANIFEST ...      # copy finished renders into the labelled set

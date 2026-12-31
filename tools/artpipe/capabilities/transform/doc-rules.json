@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "e84c6cb88f67e8e7": "Run `./art make transform '{\"input\":\"in.png\",\"ops\":[...]}'`.",
+    "ded03b6a9f893872": "Ops run in order on one image; an optional `mask` follows them and is written as `mask.png`.",
+    "df48ee9169ecf012": "`transform.json` records the input and output facts (size, mode, bit depth, palette, alpha, ICC, ...",
+    "d3a6776b1401c23e": "Ops:",
+    "e23770a86c3b6722": "- `crop`: `box` [x0, y0, x1, y1] (may pass the edges; outside takes `fill`), or `to: content` (al...",
+    "2060aa92e4446f0a": "- `pad`: `left`, `top`, `right`, `bottom`, or `to` [w, h] with `align` [x, y] (0.5 centres; lefto...",
+    "0b7b4cd0795d2895": "`fill`: transparent, #rrggbb(aa), channel values, edge, reflect, wrap, border_median or border_mode.",
+    "01269e67fc3750cb": "- `scale`: `factor`, `size`, `width` and/or `height`; `filter` (or `resample`) nearest, box, bili...",
+    "fb1a1c8ea6cfe531": "Integer nearest factors copy pixels exactly (pixel art).",
+    "65a415399a4a87c1": "- `rotate`: `degrees` counterclockwise, `expand`, `center`; quarter turns with expand (or square ...",
+    "8789fece2f89544c": "`affine`: `matrix` [[a, b, c], [d, e, f]] and `size`.",
+    "9fe9b01d4398fcec": "Filters nearest, bilinear, bicubic or lanczos4.",
+    "d04ecc5b889ea0f2": "- `flip`: `axis` x (mirror) or y.",
+    "d98d67cc565d7b19": "- `fit`: place the content on a `canvas` [w, h]: `content` alpha, mask, image or a box; `mode` co...",
+    "9cb0f335f695e125": "- `grid`: snap to a pixel grid: `cell` detect, px or [w, h], or `size` (cells of the longer side,...",
+    "839c88416a08be20": "Detection finds integer steps and non-integer steps of resampled grids (0.8x-1.5x measured) and G...",
+    "64c8f3d72a7b1570": "- `wrap`: `mode` periodic (make the tile seamless; colour changes, alpha kept) or shift with `shi...",
+    "55e1aae666ab331d": "Periodic runs only when the seam rule finds a seam (`when: seam`, as the tile kind; `when: always...",
+    "4af55bd64bb4cf2f": "The fix makes opposing edges equal, so a content mismatch across the seam moves one pixel in: `se...",
+    "2cfddeea30a7e827": "- `trim_alpha`: clear faint alpha more than `reach` px outside the `core` (>= level) figure.",
+    "9e4c6a51c98ef95c": "Resampling ops blend in premultiplied alpha (`alpha: straight` opts out) and sRGB-encoded values ...",
+    "5e5604c337fddb6b": "Output keeps the input mode and bit depth; palette images stay indexed unless an op blends colour..."
+  }
+}

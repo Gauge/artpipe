@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "0df160cd59b812e5": "Relighting can be weak or inconsistent when the step estimates the maps.",
+    "6748fa059890811d": "An almost black picture is brightened first, and the result says so; a black one is left as it is...",
+    "38d91c14e5b91739": "Shapes and alpha never change, so results of the same input under different lights can be crossfa...",
+    "30ff41b5f5aeda2d": "Lights that make a surface brighter than its albedo put the excess in highlight.",
+    "5bf5d9b141d93d63": "Depth is estimated on the GPU (Depth Anything V2 Small, Apache-2.0) when shape is auto and the pi...",
+    "d5f3b8e5b143f943": "With engine redraw, relit.png is the model's picture and computed.png the computed result; shadin...",
+    "8cc325338fe28aea": "The model is told only the side, the colour and the strength of the lights, so position, softness...",
+    "19ce075bd6fb6c6d": "With an estimated depth, light and shadow follow the edges of the picture, the turn from light to...",
+    "73124abb748cf164": "A light from behind (negative z) draws a lit rim on a cut-out figure, on the side turned to it, a...",
+    "3c0343d2f2b59ae0": "A whole picture has no such edge and only gets dim, and the result says so: cut the figure out fi...",
+    "335bca9a9a5d932f": "The old picture's cast shadows are dropped when they are separate layers and stay when they are p...",
+    "f68b00ddeb4e634f": "Sky, sun, text, paper backdrops and own-light layers neither cast nor catch shadows unless no_cas..."
+  }
+}

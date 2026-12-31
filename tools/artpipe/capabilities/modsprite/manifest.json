@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "modsprite",
+  "short_guide": true,
   "group": "sprites",
   "job": {"helps": "cutoutrig"},
   "summary": "Export swappable sprite layers, socket previews and palette tables.",
@@ -177,12 +178,11 @@
     }
   },
   "doc": "Index images and optional matching tint masks from zero. Each item assigns a slot and aligns its local anchor (default [0,0]) with a canvas socket.\nOrder slots back to front. Each look selects at most one item per slot. character.json records the resolved stack.\nA grayscale mask controls color one. RGB channels mix up to three palette colors by coverage. Channel sums above one normalize. Alpha stays unchanged. Folds and highlights stay: each pixel is the mixed color times its own brightness over the median brightness of the part, which character.json records as tint_light.\nRead original layers and RGB masks in layers/, 1-row sRGB tables in palettes/ and composites plus marked sockets in previews/.\nBind project PNGs for `body`, `arm`, `glove` and `arm_mask` with `--inputs`. Use the example’s canvas, or adjust its sockets and anchors to suit your source sizes.",
+  "guide_doc": "Read when: assembling swappable sprite parts on named sockets with palette tinting and look previews on CPU.\n\n## Usage\n\nSupply `images`, optional matching tint `masks` (both zero-indexed), `size: [w, h]`, `sockets` (`{id: [x, y]}`), back-to-front slot `order`, `items` (`{slot, socket, image, mask?, anchor?}`), optional `palettes` (1–3 `#rrggbb` hex colours per palette), and `looks` (`{items, palette?}`, at most one item per slot).\n\n```sh\n./art plan '{\"goal\":\"modsprite\",\"images\":[\"input/body.png\",\"input/arm.png\"],\"masks\":[\"input/arm-mask.png\"],\"size\":[256,256],\"sockets\":{\"root\":[100,150],\"shoulder\":[147,110]},\"order\":[\"body\",\"sleeve\"],\"items\":{\"base\":{\"image\":0,\"slot\":\"body\",\"socket\":\"root\",\"anchor\":[100,150]},\"plain\":{\"image\":1,\"slot\":\"sleeve\",\"socket\":\"shoulder\",\"anchor\":[147,110],\"mask\":0}},\"palettes\":{\"blue\":[\"#246fad\"]},\"looks\":{\"day\":{\"items\":[\"base\",\"plain\"],\"palette\":\"blue\"}}}' --save modular-char\n./art doctor --job modular-char\n```\n\nGrayscale masks tint colour 1; RGB masks blend up to 3 palette colours while keeping alpha and shading (`tint_light` in `character.json`). Writes `character.json`, `layers/`, `palettes/`, `previews/` and `25d.json`.",
   "review": "Check socket placement, layer order and palette bleed on each look.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_modsprite.py"
   ],
-  "results": [
-    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/modsprite/showcase.json`)."
-  ]
+  "results": []
 }

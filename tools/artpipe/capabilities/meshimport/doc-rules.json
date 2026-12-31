@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "879012f9be725a55": "Materials, UVs, rig and clips come along when the format has them.",
+    "8ec68c9504b9f6fa": "OBJ reads its MTL file and textures from the same folder.",
+    "530fb784ec8420cd": "STL and PLY carry no materials.",
+    "27302355c1cc0c87": "STL has no unit and is often in millimetres, so check the size in import.json and use scale or he...",
+    "46f6aebad074efea": "OBJ is read with Y up, STL and PLY with Z up.",
+    "3dd7fd8c36a382c9": "Set up if the model lies down.",
+    "6cd040b8ebc6498e": "Next steps: meshfix for holes and loose bits, meshprep for UVs and a triangle budget, rig for a f..."
+  }
+}

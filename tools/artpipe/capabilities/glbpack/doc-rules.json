@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "593cddf31597965f": "Runs gltfpack and verifies the packed GLB.",
+    "0919d18909d57033": "Add exchange like [\"usd\",\"usdz\",\"fbx\",\"abc\",\"stl\"] to export from the original GLB and inspect th...",
+    "44e6250dc041c8d4": "Blender samples the first clip.",
+    "f7c8c2a8df6571a7": "Keep usd/model.usd together with its textures.",
+    "fa7a265d6d6f9079": "STL saves the first pose in mm with scale.json and sampled wall and shell checks.",
+    "382d365f6cb3ee95": "For VRM 1.0 supply an already skinned humanoid, authors and explicit license metadata.",
+    "c9ee737af39a2048": "See docs/artpipe/GLBCHECK.md for field examples, supported rigs and losses.",
+    "c34766c906c06e46": "See docs/artpipe/kinds/glbcheck.md for field examples, supported rigs and losses."
+  },
+  "moves": {
+    "c9ee737af39a2048": {
+      "at": "tools/artpipe/capabilities/glbpack/manifest.json#doc",
+      "text": "See docs/artpipe/kinds/glbcheck.md for field examples, supported rigs and losses."
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Offline game dialogue, Stable Audio 3 and ACE-Step 1.5. 48 kHz PCM delivery."""
+"""Offline dialogue, Stable Audio 3 and ACE-Step 1.5. 48 kHz PCM delivery."""
 import json
 import math
 import os

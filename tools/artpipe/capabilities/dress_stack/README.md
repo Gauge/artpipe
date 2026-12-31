@@ -4,56 +4,22 @@ Fit a layered outfit to a rig and inspect the dressed poses.
 
 Results vary from one input to the next. Look at each one before you use it.
 
-Step 6 of the character command. The input is read only. A failed piece is listed in step.json and the remaining pieces continue. Finished support fits are cached under work.
+Read when: running step 6 of [six steps](../../../../docs/artpipe/SIX-STEPS.md) to fit a full layered outfit to a rigged character and generate pose checks (`report.json`, `objects/`).
 
-## Example brief
+## Fit a staged outfit
 
-```json
-{"goal": "dress_stack", "character": "$character", "work": "output/six/example/_dress"}
+Supply `character` (a staged `character.json` whose folder holds `1-sheet`, `2-layers`, `4-model`, `5-rig` and raw shapes) and `work` (a persistent cache folder under `output/`). Optionally pass `labels` (registered `ANGLE/ID.png` masks) or `drawings` (replacement `2-layers` directory).
+
+```sh
+./art plan '{"steps":[{"id":"dress","kind":"dress_stack","character":"char/character.json","work":"output/six/example/_dress"}]}' --save dress-stack
 ```
 
-Bind each `$name` slot with `./art plan BRIEF --inputs '{"name":"relative/path"}'`, using the slot name without `$` and a path relative to the checkout.
-
-## Options
-
-See `./art describe dress_stack --full` for the full contract.
-
-| Field | Accepts | Default or requirement | Notes |
-| --- | --- | --- | --- |
-| `labels` | `directory` | Optional | Registered dressed label folder with ANGLE/ID.png masks in sheet coordinates. |
-| `drawings` | `directory` | Optional | Replacement 2-layers folder with complete registered views and optional dressed labels. |
-| `character` | `json` | Required | Staged character with the sheet, layers, model, rig and available raw shapes. |
-| `work` | `str` | Required | Persistent cache under output/. |
-
-## Outputs
-
-Primary file `report.json` via `python`.
-
-| File | Type | Bundle eligible |
-| --- | --- | --- |
-| `report.json` | `json` | Yes |
-| `objects` | `directory` | Yes |
-
-## Requirements
-
-| Requirement | Value |
-| --- | --- |
-| Packages | `numpy`, `scipy`, `PIL`, `cv2`, `trimesh`, `skimage` |
-
-## Resource estimates
-
-| VRAM (MiB) | RAM (MiB) | Disk (MiB) | Seconds |
-| --- | --- | --- | --- |
-| 0 | 14000 | 5000 | 5400 |
-
-Measured on the following device classes.
-
-| Vendor | Type | VRAM (GiB) | Architecture | Shared memory |
-| --- | --- | --- | --- | --- |
-| amd | cpu | Unknown | x86_64 | Yes |
+- Runs on the processor (up to ~14 GiB RAM and 5 GiB disk for large stacks).
+- The staged character folder is read-only; finished support fits cache under `work` so reruns reuse completed layers.
+- Any layer that fails to fit is recorded in `step.json` while remaining layers continue.
 
 ## Review
 
 Compare the turn and the checked poses against the sheet. Inspect open layers before accepting.
 
-Use `./art describe dress_stack --full` for integrity overrides.
+Run `./art describe dress_stack --full` for fields, defaults, outputs and requirements.

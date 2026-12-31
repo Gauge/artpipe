@@ -2,57 +2,25 @@
 
 Split a picture or existing layer stack into albedo, shading, highlights and surface maps.
 
-A picture that fills its canvas is split by Marigold (intrinsic images and normals, on CUDA with torch, transformers, Diffusers Marigold pipelines and marigold weights, 45 to 140 s and 7000 MiB VRAM): paint in the albedo, light and cast shadows in the shading, reflections and lamps in the highlight. Marigold's licence has use conditions. When it is missing the run stops before any work. Without it, cut the subjects out first, or name engine cpu, which leaves such a picture unsplit, with a warning. Cut-outs and layersets use the CPU split with bevel normals and the automatic light fit. All maps are estimates. A single picture is one layer. Use an existing layerset for separate surfaces, shadow plates and figure groups. Pass flatlit.json to relight.
+Read when: splitting a picture or layer set into albedo, shading, highlights and surface maps (`flatlit.json`) for `relight` or [turn3d](../turn3d/README.md).
 
-## Example brief
+## Split a picture or layer set
 
-```json
-{"goal": "light_split", "input": "$picture"}
+Pass **exactly one** of `input` (single picture) or `layerset` (existing stack keeping layer names, groups and draw order):
+
+```sh
+./art plan '{"steps":[{"id":"lit","kind":"light_split","input":"input/scene.png"}]}' --save split-light
+./art plan '{"steps":[{"id":"lit","kind":"light_split","layerset":"@RUN:scene/layerset.json"}]}' --save split-layers-light
 ```
 
-Bind each `$name` slot with `./art plan BRIEF --inputs '{"name":"relative/path"}'`, using the slot name without `$` and a path relative to the checkout.
+- **`engine: "auto"` (default):** selects `marigold` for a canvas-filling picture and `cpu` for a transparent cut-out or a `layerset`. Installed availability never silently changes this choice.
+- **`engine: "marigold"`:** runs Marigold IID Lighting v1.1 and Normals v1.1 on CUDA (about 7,000 MiB GPU memory, 45–140 s; requires `torch`, `transformers`, Diffusers Marigold pipelines and weights). Separates paint (`albedo`), light and cast shadows (`shading`), and reflections/lamps (`highlight`). **Licence condition:** CreativeML Open RAIL++-M restricts listed uses and carries over to downstream outputs. If Marigold is missing, the run stops before work; either install it, cut out the subject first, or set `engine: "cpu"`.
+- **`engine: "cpu"`:** runs on the processor with bevel normals and automatic light fit (no model or licence conditions). Leaves a canvas-filling single picture unsplit with a warning.
 
-## Options
-
-See `./art describe light_split --full` for the full contract.
-
-| Field | Accepts | Default or requirement | Notes |
-| --- | --- | --- | --- |
-| `input` | `image` | Optional | A picture to split as one layer. Supply exactly one of input or layerset. |
-| `layerset` | `layerset` | Optional | A layer stack to split. Keeps layer names, groups and draw order. Supply exactly one of input or layerset. |
-| `engine` | `str` · `"auto"`, `"cpu"`, `"marigold"` | `"auto"` | auto goes by the picture alone: marigold when it fills its canvas, cpu for a cut-out or a layerset. When Marigold is missing the run stops before any work. marigold reads albedo, shading and normals from the picture with a model whose licence allows commercial use only under conditions. cpu needs no model and leaves a picture that fills its canvas unsplit. |
-
-## Outputs
-
-Primary file `flatlit.json` via `python`.
-
-| File | Type | Bundle eligible |
-| --- | --- | --- |
-| `flatlit.json` | `json` | Yes |
-| `composite.png` | `image` | Yes |
-| `source.png` | `image` | Yes |
-| `layers.psd` | `psd` | Yes |
-
-## Requirements
-
-| Requirement | Value |
-| --- | --- |
-| Packages | `PIL`, `numpy`, `scipy`, `cv2` |
-
-## Resource estimates
-
-| VRAM (MiB) | RAM (MiB) | Disk (MiB) | Seconds |
-| --- | --- | --- | --- |
-| 0 | 4096 | 256 | 45 |
-
-Measured on the following device classes.
-
-| Vendor | Type | VRAM (GiB) | Architecture | Shared memory |
-| --- | --- | --- | --- | --- |
-| amd | cpu | Unknown | x86_64 | Yes |
+All maps are estimates; pass `flatlit.json` to `relight` or `turn3d` (`bundle`).
 
 ## Review
 
 Check albedo for baked shadows and highlights. Compare the composite against the source and inspect the fitted light facts in flatlit.json.
 
-Use `./art describe light_split --full` for integrity overrides.
+Run `./art describe light_split --full` for fields, defaults, outputs and requirements.

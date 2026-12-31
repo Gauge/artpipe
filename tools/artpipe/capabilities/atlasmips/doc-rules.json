@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "1a217953d7252659": "Pass @atlas or @pack for a single image or packed atlas metadata, including multiple pages.",
+    "4898c334a60155d8": "Supply normal as an ordered list to filter registered normals.",
+    "a06b2e16cf39d08b": "Keep enough padding for the lowest intended level.",
+    "d7bb44fb832d0f1a": "Color filters in premultiplied space.",
+    "a206f25266d08044": "Coverage correction is per page, with ties and tiny levels limiting precision.",
+    "9ff55bbddc72a992": "A warning and mixed_frames in mips.json name the first level at which neighbouring frames run int...",
+    "2bae6e2e00cd741d": "The base images stay unchanged.",
+    "ad31bdaff0b8cb05": "Read dimensions and measured coverage from mips.json."
+  }
+}

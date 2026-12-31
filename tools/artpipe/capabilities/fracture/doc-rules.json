@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "29595ae240479f57": "Install with `./art setup --tools fracture` (Linux x86-64).",
+    "759e0487d9e02c8f": "Use closed static GLBs.",
+    "d7657be179ef3aeb": "Run an open model through meshfix first, with solid:true if holes remain.",
+    "b5faae7f1be99c2e": "Each solid fractures separately.",
+    "0ade5f5c3a7fe8ea": "Amber triangles are cuts, also listed by zero-based triangle index in fracture.json.",
+    "f920331850920e6e": "Outer triangles keep the colour picture of the model, all pictures on one sheet.",
+    "f0fa1660eda70b4a": "A model without one gives its material colours as vertex colours.",
+    "845d37eba8a4545c": "Tracks are ballistic with independent rotations, without collisions.",
+    "f865344e3c5f5723": "Rest error samples both directions at exterior vertices and triangle centres in metres.",
+    "d57a400c3c6c584e": "Volume error is relative to initial volume."
+  }
+}

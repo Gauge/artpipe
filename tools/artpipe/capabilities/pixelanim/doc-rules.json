@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "ce31f789fcf64b75": "Run `./art run workflows/artpipe/pixelanim.json`.",
+    "89cd992ca9f47be7": "Supply dirsprite color, atlas.json and dirsprite.json from one orthographic bake.",
+    "0984d012b23e51a1": "Set the longest side in texels with `size`.",
+    "59ed45eb736b9530": "Use a hex RGB palette or fit `colors` (default 16) across every pose.",
+    "2b3a0727bc21a031": "Optional hex `outline` adds one outer texel.",
+    "96f5d2f7d65ca956": "Add a normal pass and `facet_angle` in degrees to ink normal breaks with the same color.",
+    "486e31c8b788b38e": "`pan` lists horizontal camera offsets in texels.",
+    "31d0e361bb0e5545": "Compare snapped and bilinear sampling after compensating whole pixels in motion.json.",
+    "6cb84e4956e85a00": "`max_shimmer` gates the peak fraction of visible texels that flash A-B-A on adjacent orbit views.",
+    "ac2c0de867c3a6e0": "Genuine detail can also flash.",
+    "e8e4bf0c71be6c8d": "Read pivot, mirrored directions, timing and events from 25d.json.",
+    "e42bd5ecc39d9eca": "The preview cycles stored poses at source timing.",
+    "bda2f80cc47a3c94": "Use `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for editable cels and tagged frame r...",
+    "a3591a8c112884ee": "See [indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels)."
+  }
+}

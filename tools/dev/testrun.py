@@ -815,7 +815,7 @@ def command(args, check):
         try:
             tracer()
         except ImportError as exc:
-            raise ValueError("Install coverage in packages/devtools (docs/dev/TESTING.md)") from exc
+            raise ValueError("Install coverage in packages/devtools (docs/dev/process/TESTING.md)") from exc
 
     context = multiprocessing.get_context("fork" if sys.platform == "linux" else "spawn")
     # Join the loader before forking. A selected run loads only its dependencies.

@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "0140b22560629291": "Run `./art run workflows/artpipe/voicefx.json` for speech through a radio band.",
+    "473b76af938e4be4": "Supply `mouth` from lipsync and/or `cues` from voice for unchanged JSON timing tracks.",
+    "c557c9ca164fb648": "Use a PCM16 mono or stereo take.",
+    "bf0ace75c8cb8dc2": "Zero-phase filters act before saturation and ring modulation.",
+    "9b997f59ac29d5be": "Blend wet with dry, then add layers.",
+    "b58b808a55d886b9": "For creature speech try ring_hz 65 with wet 0.6.",
+    "eba286a5418ba379": "Each extra layer adds a delayed dry copy with linear gain and independent ring modulation.",
+    "50b4ee6d0ade2afa": "The processed file retains the sample clock and length.",
+    "dd8f9f95f2b9c0d9": "Delays stop at the end.",
+    "e087522412685767": "Output attenuates only to avoid clipping. dry.wav is byte-identical."
+  }
+}

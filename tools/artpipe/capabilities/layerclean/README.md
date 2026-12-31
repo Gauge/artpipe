@@ -2,63 +2,29 @@
 
 Clean layer edges: solve edge colours against the layers below, move specks, bleed colour, restore exact pixels.
 
-See docs/artpipe/LAYERS.md for the staged workflow. Runs the cleanup passes of layer_cleanup, then corrects every pixel that does not recomposite to the picture (beyond 1 level), first on the visible normal layer that shows most there. Where no 8-bit colour works, every normal layer that still shows enough takes the picture's colour, divided by the Multiply layers above. Hard-cut pixels on a layer's outer edge that mix with an opaque layer below then get partial opacity (plate_edges in cleanup.json counts them; a layer it would barely help keeps its edges and is listed under plate_edges.skipped); run layerfill first, because the colour below must be filled in. Some pale or dark edge lines can remain, mostly where two cutouts meet or the fill is wrong: check each layer on a contrasting plate.
+Read when: cleaning layer edges, removing background fringe and specks, and restoring exact resting compositing after [layerfill](../layerfill/README.md). Follow the [scene guide](../../../../docs/artpipe/LAYERS.md) for the full workflow.
 
-## Example brief
+## Clean a layer set
 
-```json
-{"goal": "layerclean", "layerset": "$layerset", "input": "$picture"}
+Pass `layerset` and the original `input` image. Run `layerfill` before `layerclean` so lower layers hold filled colours beneath upper edges.
+
+```sh
+./art plan '{"steps":[{"id":"clean","kind":"layerclean","layerset":"@RUN:fill/layerset.json","input":"input/still.png"}]}' --save clean-layers
 ```
 
-Bind each `$name` slot with `./art plan BRIEF --inputs '{"name":"relative/path"}'`, using the slot name without `$` and a path relative to the checkout.
+`layerclean` runs on the processor and applies four passes controlled by options:
 
-## Options
+- `unmix` (default `true`): solves soft edge colours and converts hard-cut outer edges over opaque lower layers to partial opacity (`plate_edges` and `plate_edges.skipped` in `cleanup.json`).
+- `specks` (default `true`): moves islands smaller than `min_island` pixels (default `16`) to a surrounding layer while keeping the largest island and isolated islands.
+- `fringe` (default `false`): drops faint unexplained edge pixels.
+- `bleed` (default `2`): bleeds edge colour outward under transparent pixels to prevent dark fringes when scaled.
 
-See `./art describe layerclean --full` for the full contract.
+After cleanup, any pixel whose resting composite differs from `input` by more than 1 of 255 is corrected on the dominant visible normal layer (or split across visible normal layers divided by Multiply layers above when no 8-bit value fits). Leave `pixel_art` unset to auto-detect pixel art, or pass `true`/`false` to override.
 
-| Field | Accepts | Default or requirement | Notes |
-| --- | --- | --- | --- |
-| `layerset` | `layerset` | Required | layerset.json to clean. |
-| `input` | `image` | Required | The picture the layers must recomposite to. |
-| `pixel_art` | `bool` | `null` | Leave out: the picture itself says whether it is pixel art and how large a cell is. true or false wins over that. In pixel art every cell of a layer is one colour, and is there or is not. |
-| `unmix` | `bool` | `true` | Solve soft edge colours, and the opacity of hard-cut edges over filled layers, so less background stays on a layer. |
-| `specks` | `bool` | `true` | Move small islands under min_island pixels to a surrounding layer when one exists; the largest island and islands with no surrounding layer stay. |
-| `fringe` | `bool` | `false` | Drop faint unexplained edge pixels. |
-| `min_island` | `int` · 1 to 4096 | `16` | Speck size limit in pixels. |
-| `bleed` | `int` · 0 to 16 | `2` | Pixels of colour bled under transparent edges. |
-
-## Outputs
-
-Primary file `layerset.json` via `python`.
-
-| File | Type | Bundle eligible |
-| --- | --- | --- |
-| `layerset.json` | `layerset` | Yes |
-| `layers` | `directory` | Yes |
-| `masks` | `directory` | Yes |
-| `composite.png` | `image` | Yes |
-| `cleanup.json` | `json` | Yes |
-
-## Requirements
-
-| Requirement | Value |
-| --- | --- |
-| Packages | `PIL`, `numpy`, `scipy` |
-
-## Resource estimates
-
-| VRAM (MiB) | RAM (MiB) | Disk (MiB) | Seconds |
-| --- | --- | --- | --- |
-| 0 | 4096 | 32 | 10 |
-
-Measured on the following device classes.
-
-| Vendor | Type | VRAM (GiB) | Architecture | Shared memory |
-| --- | --- | --- | --- | --- |
-| amd | cpu | Unknown | x86_64 | Yes |
+Inspect every layer on black, white and a contrasting plate; pale or dark seams can still remain where cutouts meet or where the underlying fill is inaccurate.
 
 ## Review
 
 Place each layer on black and on white: no halo, no specks.
 
-Use `./art describe layerclean --full` for integrity overrides.
+Run `./art describe layerclean --full` for fields, defaults, outputs and requirements.

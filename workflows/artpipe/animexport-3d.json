@@ -1,6 +1,6 @@
 {
   "name": "Directional prop animation",
-  "description": "Render a rotating prop and export a short loop for each of four movement directions.",
+  "description": "Export four directional clips from an orbit of a static prop.",
   "seed": 317,
   "steps": [
     {

@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "1e349ca03ffc0839": "Run `./art run workflows/artpipe/camfit.json`.",
+    "5599b77aac0e078b": "Replace the tile source with your painting via `input`.",
+    "7a3b39117d67f14b": "Group at least two segments [u1,v1,u2,v2] per vanishing axis (x, y or z).",
+    "f6a1fac4ebef832d": "Supply two or three orthogonal groups.",
+    "a585ea099adf6bf7": "Give at least three noncollinear measured anchors [x,y,z,u,v].",
+    "696ee598d6f54a44": "Pixels start at the upper left edge.",
+    "5d1299bc63e11134": "World units are metres, Y up.",
+    "1dd7e47e92c8d9f1": "Use a centered square-pixel pinhole.",
+    "0a9b461821f87852": "If two finite vanishing points are unavailable, supply `focal_px`.",
+    "4793f4dfe03e0bbd": "Each plane is [origin, edge A, edge B], three XYZ vectors spanning a measured parallelogram.",
+    "e2ebb13ac39d03dd": "Optional `density` sets texels per metre.",
+    "7536f6b245193e01": "scene.json records world-to-OpenCV pose and the camera-relative glTF transform.",
+    "915436e59ed31996": "`max_error_px` gates peak anchor or line residual.",
+    "3dd1db6545bf60b0": "This uses diorama's Blender playback and scene writer.",
+    "36ad9ecd8806a953": "Hidden surfaces, lens distortion and occlusion removal need separate work."
+  }
+}

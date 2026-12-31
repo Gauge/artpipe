@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "68a6c51937550b0b": "Use constant-rate MP4/WebM and trimmed PCM16 samples.",
+    "aa40ff9a333ee3bf": "Regions follow first-frame coordinates under translation.",
+    "13eae473e9bbccb0": "Disable motion for blank backgrounds.",
+    "9245059e579a6544": "A rising change across the threshold cues one sample.",
+    "f05dfa97f989479d": "Cuts, occlusion and changing lighting can trigger false contacts.",
+    "5a89f002ea3a5680": "When no contacts meet threshold (or placed samples are silent), the step succeeds with a silent `...",
+    "6148192a2d3b9e95": "Declare zero-based sample indices in clips.",
+    "5d61d9216b947a59": "Edit the placements in cues.json for mixpreview with the same ordered effects inputs.",
+    "e9e200411fb9dfa1": "Preview ends with video, attenuating only to avoid clipping.",
+    "af0349a899a5531e": "Plan with `./art plan workflows/artpipe/videofoley.json --inputs '{\"video\":\"input/clip.mp4\",\"tap\"..."
+  }
+}

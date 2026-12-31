@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "tpjson",
+  "short_guide": true,
   "summary": "Export TexturePacker JSON hash and array metadata from an atlas or animation record.",
   "group": "delivery",
   "job": {"tool": "delivery"},
@@ -69,11 +70,10 @@
   },
   "review": "Verify frame rectangles, trim offsets, rotation flags, pivots and animation sequences in a 2D loader.",
   "doc": "Converts Artpipe atlas, flipbook, animexport or 25d.json metadata to TexturePacker JSON Hash and/or JSON Array with frames, rotated, trimmed, spriteSourceSize, sourceSize, pivot, meta and animations. When layout is both, writes texturepacker.json (hash) and texturepacker-array.json (array).",
+  "guide_doc": "Read when: exporting TexturePacker JSON Hash and/or Array metadata from an atlas or animation record on CPU.\n\n## Usage\n\nSupply `input` (`atlas.json`, `flipbook.json`, `dirsprite.json`, `animexport.json` or `25d.json`), `layout` (`hash` default, `array`, or `both`), optional sibling `image` filename for `meta.image` (no directory separators, e.g. `atlas.webp`), and optional default animation `name`.\n\n```sh\n./art plan '{\"goal\":\"tpjson\",\"input\":\"input/atlas.json\",\"layout\":\"both\"}' --save export-tp\n./art doctor --job export-tp\n```\n\nWrites `texturepacker.json` (plus `texturepacker-array.json` when `layout` is `both`) with `frames`, `rotated`, `trimmed`, `spriteSourceSize`, `sourceSize`, `pivot`, `meta` and `animations`. See [Web and engine formats](../../../../docs/artpipe/WEBFORMATS.md) for inline `texturepacker` flags on sheet steps.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_webformats.py"
   ],
-  "results": [
-    "4/4 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/tpjson/showcase.json`)."
-  ]
+  "results": []
 }

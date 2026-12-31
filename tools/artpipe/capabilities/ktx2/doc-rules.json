@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "ec435e0709fcec74": "Uses pinned KTX-Software (Apache-2.0) to encode PNG or raster textures into KTX2 with Basis Unive...",
+    "7c0f95ac0a491935": "Set `verify_mips` to inspect decoded/0.png and every smaller level in order. ktx2.json includes s...",
+    "7e7123c7c1a1ca0c": "Uses the same uncompressed KTX filter chain and RGBA8 CPU transcode.",
+    "263449ed6908ea41": "Device block formats can differ.",
+    "468dbf931d45b993": "To pack independent 8-bit images before encoding, name input src0 and the entries of sources src1...",
+    "ee2e2dcc569d5679": "For example, `\"pack\":[\"src0.r\",\"!src1.g\",\"src2.b\",1]` copies two channels, inverts green and sets...",
+    "25855ab20cf55781": "Set color_space to linear for data. packed.png records the exact encoder input."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "4de797a9a6a512fa": "The prompt passes through unchanged.",
+    "906a6e094dd3d352": "Describe the 360° projection, horizon and subject.",
+    "6e188da4257e84df": "The general Klein model approximates scene geometry.",
+    "d649704db5b25e9c": "Flat strips with an abrupt transition into the picture are removed before projection.",
+    "29d63ed274f9898e": "The remaining latitudes are stretched to the poles with the equator fixed.",
+    "7129fdc9d1ecd3ab": "Cap sets the share of the height softened around each pole.",
+    "933cab21712605ef": "The model generates the two ends of the panorama without knowing that they meet behind the viewer.",
+    "74db5ac1df142b31": "Wrap sets the share of the width on each side over which an even difference in colour, such as in...",
+    "1c703b1b6dbc3be9": "Then redraw covers a band of 22% of the width over the join and has the same model paint what lie...",
+    "5ad998a388c465c4": "It generates up to three bands, stops at the first that does not show and otherwise keeps the best.",
+    "9a6b2dc5b9194b00": "The new part may reach a little past the band, by up to an eighth of the height, to run where bot...",
+    "0cba02c010867458": "The rest stays as it is.",
+    "d33b649ccc23cc3e": "A cable or branch that was cut near a pole may end in the open.",
+    "56e11c4c73ce7b6d": "redraw=false leaves the picture alone: the colour is spread and the last few columns are blended,...",
+    "0cecfb37650bc556": "quality.json rates the join before and after: join_colour compares broad bands on both sides at e...",
+    "a0b105a471bc0a24": "Both are relative to all other longitudes of the same picture.",
+    "7649c1b5fe13c043": "The join shows above 1.4 for colour or 1.25 for lines.",
+    "6fb5a7d226b08dff": "If the result is above, a warning says so.",
+    "3021a2d32a9a722b": "Lines are the weaker measure: a single cut log in a busy forest can pass. redrawn_band is the wor...",
+    "b7f3ee58f8fd083e": "Its cut is the share of the height that a straight upright edge runs through.",
+    "6b0039c570efb867": "Above 0.8 a warning says so.",
+    "6c90351ada0bf9c0": "A cut through the sky alone stays below that. seam is only the jump between the outermost columns.",
+    "3c584d6693ed54b8": "It also reports removed rows and polar row deviation (0–1).",
+    "72d581a194cc0f55": "A structural check rejects leftover strips.",
+    "b50293deda76eaee": "Optional limits gate seam, join and pole deviation.",
+    "59284a34b0043690": "Cube faces use +Y up and −Z at center.",
+    "13e80239314106a2": "At 1024×512 on a 16 GB card a warm server took 5 s for the panorama and 7 s for each band.",
+    "a1897648de0a0ab8": "Peak device VRAM was 11608 MiB for the panorama and 13755 for a band, from 940 and 1635.",
+    "e3afee8a1e5d8f66": "The budget adds 680 MiB for sampling gaps and workload variation. redraw=false needs 12288 MiB an...",
+    "738e1c3cf4e806f7": "Check the planned time for generation and any join restore with ./art doctor --job JOB.",
+    "c71cfeab4c17b30b": "Check graphics memory requirements in the doctor report for the selected job.",
+    "a7bceb5d09a48169": "Set redraw before checking the job because join repainting changes the resource estimate."
+  },
+  "moves": {
+    "13e80239314106a2": {
+      "at": "tools/artpipe/capabilities/skybox/manifest.json#doc",
+      "text": "Check the planned time for generation and any join restore with ./art doctor --job JOB."
+    },
+    "a1897648de0a0ab8": {
+      "at": "tools/artpipe/capabilities/skybox/manifest.json#doc",
+      "text": "Check graphics memory requirements in the doctor report for the selected job."
+    },
+    "e3afee8a1e5d8f66": {
+      "at": "tools/artpipe/capabilities/skybox/manifest.json#doc",
+      "text": "Set redraw before checking the job because join repainting changes the resource estimate."
+    }
+  }
+}

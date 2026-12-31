@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "d2844c090ce35231": "One plane for a flat clump or multiple planes crossed at the stem.",
+    "9dfef06ff9ae068b": "Trim follows alpha by horizontal bands.",
+    "c6cc16c694dc02a1": "Bend tilts normals outward and up.",
+    "899560924f1c5121": "COLOR_1.r is wind amplitude from root to tip, COLOR_0 stays white.",
+    "cb6657e1399f8e36": "Use lod.json to crossfade in metres and turn the distant quad toward the camera.",
+    "e9cd3acba18d5b32": "The sample function in lod.py returns yaw, UV offsets and complementary weights.",
+    "d9a4fa5eb17d8dce": "GLB viewers show one level at a time."
+  }
+}

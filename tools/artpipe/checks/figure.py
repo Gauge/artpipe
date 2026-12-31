@@ -1,8 +1,7 @@
 """Shared foreground, alpha, border-backdrop, and flat flood-fill primitives.
 
-Unifies the 12 flat-backdrop foreground finders across intake, checks, segmentation,
-placement, and evaluation behind one deterministic CPU implementation (`OPERATIONS.md`
-sections 4.3 and 5). Top-level imports stay stdlib-only so CLI discovery stays fast.
+Intake, checks, segmentation, placement and evaluation share these deterministic
+processor functions. Top-level imports use the standard library so CLI discovery stays fast.
 """
 
 from __future__ import annotations

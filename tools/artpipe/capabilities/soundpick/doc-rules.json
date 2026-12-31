@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "1fb1e75cb8419e27": "Give it finished loops, not raw takes: cutting and filtering change what is heard.",
+    "bd5ab11631c16f1d": "Takes are compared with the prompt and with seven faults through LAION CLAP, on the CPU by default.",
+    "41f0dc0e54d99812": "The best take without a fault is copied to take.wav. soundpick.json holds every score.",
+    "fef3af5cfe79b83b": "For rain or streams, name `water` and `static` in `allow`.",
+    "c197a57cf0ff2c92": "If a take fails for crackle, listen first.",
+    "bd654aa35a2bba48": "Add `crackle` only for wanted drops of rain or a popping fire.",
+    "b891cc03da06c669": "This disables both the burst and crackle checks and can hide damage.",
+    "6fc7652104fa74b0": "If no take is good enough, the step fails and says what each take sounds like.",
+    "aecef8ead48d76dd": "The finished steps stay usable.",
+    "5b183349eafd9051": "`./art recover MANIFEST --again STEP --seed N --save retry1` renders new takes.",
+    "a7bf1b66f9ac38b4": "Made for night, forest and rain.",
+    "770a3674ef62bd37": "For wind and room tone use airnoise.",
+    "f4b09d4a3e4606cd": "Install the model with `./art install --component clap-general`."
+  }
+}

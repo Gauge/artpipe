@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "8ed5f2808a7f5883": "Turning a character across views is still unreliable; inspect every view before accepting.",
+    "6b20567b75b25b15": "Generates the images listed in a refset spec (default workflows/artpipe/refset/modelsheet.json) f...",
+    "97eae742f7c2cf22": "Each image is an edit of the canonical front (body_front, made first from input) with the spec's ...",
+    "d5b92ff96e3a717c": "Body, base, layer and ROM views share one canvas, ground line and centre axis; standing views sha...",
+    "6462014cfbab0fc2": "Head views and expressions derive from head_front.",
+    "91096a44810be8a4": "Without description the configured describe role reads one sentence about the character from input.",
+    "729b313a66a958e3": "Plan shows it under prompt_additions if the endpoint is recorded as free (metered=false).",
+    "95dba424adc264d4": "For any other endpoint plan names it, and only the run sends the picture. refset.json keeps it as...",
+    "aa7798d05170be2f": "Without that role plan warns, because the edit model can then change skin colour, age or the kind...",
+    "fc09f808471594d1": "The result warns when a face came back much lighter or darker than in input.",
+    "b7809dbfd95e2c9a": "It cannot judge faces that the pose finder does not see, such as a robot's, or a wrong age.",
+    "8b9b29819bdb4c98": "Pass images to pick a subset by name, group:NAME or tag:NAME; dependencies are added.",
+    "70425bc61d3c0c28": "refset.json lists every image with its camera, requested keypoints in output pixels, prompt, seed...",
+    "c0bd8eb917829fea": "Base views use a plain form-fitting full bodysuit, a neutral body that garments layer over.",
+    "c8d2685bba1e9e01": "Measure a finished set with eval/artpipe/refset/measure.py.",
+    "d3cf881a82204795": "For gated builds pass candidates=N and feed the gate's accepted body_front and head_front back as..."
+  }
+}

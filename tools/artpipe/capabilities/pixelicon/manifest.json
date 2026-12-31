@@ -27,6 +27,7 @@
   "checks": {},
   "cacheable": false,
   "kind": "pixelicon",
+  "short_guide": true,
   "summary": "Produce 32×32 RGBA icons from an image or text.",
   "options": {
     "engine": {
@@ -69,5 +70,6 @@
     "eval/artpipe/test_pixelicon.py"
   ],
   "review": "Inspect at 1x for recognizable shape, missing details, duplicates and opaque background.",
-  "doc": "Supply input for pixelize or a prompt with engine=nyx. Pixelize uses source transparency or removes a flat border backdrop before reducing the icon. For a textured or uneven background, run `cutout` first and pass the transparent image to pixelicon. Name one object and its colours; the block opens the prompt with \"pixel art icon of\", without which Nyx generates noise.\nNyx uses the publisher ONNX graph, local SigLIP, Heun integration and binary alpha. See nyx.lock.json for files.\nNo locked palette for Nyx. Training data provenance and output rights need separate review."
+  "doc": "Supply input for pixelize or a prompt with engine=nyx. Pixelize uses source transparency or removes a flat border backdrop before reducing the icon. For a textured or uneven background, run `cutout` first and pass the transparent image to pixelicon. Name one object and its colours. Set `prompt_prefix` to change the Nyx prefix (default `pixel art icon of `). An empty prefix sends the prompt verbatim.\nNyx uses the publisher ONNX graph, local SigLIP, Heun integration and binary alpha. See nyx.lock.json for files.\nNo locked palette for Nyx. Training data provenance and output rights need separate review.",
+  "guide_doc": "Read when: creating a 32×32 RGBA pixel icon on CPU either from an image (`engine: \"pixelize\"`) or directly from text (`engine: \"nyx\"`).\n\n## Usage\n\n```sh\n./art plan '{\"goal\":\"pixelicon\",\"engine\":\"nyx\",\"prompt\":\"a ceramic teapot\",\"seed\":17}' --save teapot-icon\n./art doctor --job teapot-icon\n```\n\n- **`engine: \"pixelize\"` (default):** shrinks `input` using existing alpha or removing a flat border backdrop; run `cutout` first on textured or uneven backgrounds.\n- **`engine: \"nyx\"` (Apache-2.0 ONNX + SigLIP, CPU, 0 VRAM):** generates a binary-alpha `pixel.png` from `prompt` (prefixed automatically with `prompt_prefix` `\"pixel art icon of \"`, without which Nyx outputs noise; name one object and its colours). Nyx has no palette lock, and training-data provenance and output rights require your own review."
 }

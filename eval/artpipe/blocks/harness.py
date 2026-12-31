@@ -382,7 +382,7 @@ def _within(seeded):
     within = {"n": len(seeds), "pass": sum(any(x["pass"] for x in v) for v in seeds.values())}
     within["rate"] = round(within["pass"] / within["n"], 4) if within["n"] else None
     within_groups = {}
-    # The model-block group floor is written for inputs within N seeds (docs/dev/design/OPERATIONS.md).
+    # Apply the group floor to inputs that pass within the allowed seeds (docs/dev/process/NEW-BLOCK.md).
     for key in ("style", "subject", "engine"):
         bucket = defaultdict(list)
         for v in seeds.values():

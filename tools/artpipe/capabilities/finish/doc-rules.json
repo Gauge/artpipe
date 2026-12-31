@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "2a3da514a46a923e": "The last step of [a picture](../../../../docs/artpipe/workflows/how-a-picture-is-made.md), after ...",
+    "95e7bfdf99dce9af": "Name only what the picture lacks.",
+    "1de5fd8ead91d903": "With nothing named the pixels stay exactly as they are.",
+    "b2294aeee85c083d": "The order is fixed: exposure, warmth, contrast, saturation, sharpening, grain.",
+    "dad3d048c8ad0573": "Sharpening and grey grain change brightness only, so no coloured rims appear.",
+    "423c732898628294": "Transparency is kept.",
+    "62c09d2e2eca9e50": "The seed fixes the grain.",
+    "52d72077f4033bd6": "`finish.json` lists what was applied, the mean change and the share of pixels at pure black and p...",
+    "3f320429c4196444": "When that share grows, lower exposure.",
+    "a29e75126f3b0ff5": "Works at the size of the picture: grain and radius are pixels of the delivered file, so resize fi..."
+  }
+}

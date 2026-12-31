@@ -1,110 +1,114 @@
 {
-  "version": 1,
-  "kind": "garmentextract",
-  "group": "spatial",
-  "summary": "Cut named clothing from dressed and take-off shapes, line the pieces and review them on the mannequin.",
-  "limitations": "Results vary from one input to the next. Look at each one before you use it.",
-  "job": {"helps": "basemesh"},
-  "inputs": {
-    "dressed": {
-      "types": [
-        "glb"
-      ],
-      "help": "Dressed exterior in metres, +Y up and +Z front.",
-      "required": true
-    },
-    "under": {
-      "types": [
-        "glb"
-      ],
-      "help": "Next take-off shape in the same pose.",
-      "required": true
-    },
-    "body": {
-      "types": [
-        "glb"
-      ],
-      "help": "Accepted body GLB with one mesh or a node named Dummy.",
-      "required": true
-    },
-    "marks": {
-      "types": [
-        "json"
-      ],
-      "help": "Calibrated views and named PNG masks relative to this JSON.",
-      "required": true
-    },
-    "dressed_paint": {
-      "types": [
-        "glb"
-      ],
-      "help": "Optional painted version of the dressed shape."
-    },
-    "under_paint": {
-      "types": [
-        "glb"
-      ],
-      "help": "Optional painted version of the take-off shape."
-    }
+ "version": 1,
+ "kind": "garmentextract",
+ "group": "spatial",
+ "short_guide": true,
+ "summary": "Cut named clothing from dressed and take-off shapes, line the pieces and review them on the mannequin.",
+ "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+ "job": {
+  "helps": "basemesh"
+ },
+ "inputs": {
+  "dressed": {
+   "types": [
+    "glb"
+   ],
+   "help": "Dressed exterior in metres, +Y up and +Z front.",
+   "required": true
   },
-  "options": {
-    "thickness": {
-      "type": "num",
-      "min": 1,
-      "max": 12,
-      "default": 5,
-      "help": "Lining thickness in mm."
-    },
-    "terrace": {
-      "type": "num",
-      "min": 0,
-      "max": 1.5,
-      "default": 1.5,
-      "help": "Maximum terrace smoothing displacement in mm."
-    }
+  "under": {
+   "types": [
+    "glb"
+   ],
+   "help": "Next take-off shape in the same pose.",
+   "required": true
   },
-  "primary": "pieces.glb",
-  "outputs": {
-    "pieces.glb": {
-      "type": "glb",
-      "deliver": true
-    },
-    "review.png": {
-      "type": "image",
-      "deliver": true
-    },
-    "fit.json": {
-      "type": "json",
-      "deliver": true
-    }
+  "body": {
+   "types": [
+    "glb"
+   ],
+   "help": "Accepted body GLB with one mesh or a node named Dummy.",
+   "required": true
   },
-  "backend": "python",
-  "needs": {
-    "packages": [
-      "numpy",
-      "scipy",
-      "PIL",
-      "trimesh"
-    ]
+  "marks": {
+   "types": [
+    "json"
+   ],
+   "help": "Calibrated views and named PNG masks relative to this JSON.",
+   "required": true
   },
-  "models": [],
-  "cacheable": false,
-  "resources": {
-    "vram_mib": 0,
-    "ram_mib": null,
-    "disk_mib": null,
-    "seconds": null
+  "dressed_paint": {
+   "types": [
+    "glb"
+   ],
+   "help": "Optional painted version of the dressed shape."
   },
-  "checks": {},
-  "tests": [
-    "eval/artpipe/test_capability_garmentextract.py"
-  ],
-  "example": {
-    "dressed": "$dressed",
-    "under": "$under",
-    "body": "$body",
-    "marks": "$marks"
+  "under_paint": {
+   "types": [
+    "glb"
+   ],
+   "help": "Optional painted version of the take-off shape."
+  }
+ },
+ "options": {
+  "thickness": {
+   "type": "num",
+   "min": 1,
+   "max": 12,
+   "default": 5,
+   "help": "Lining thickness in mm."
   },
-  "doc": "Marks JSON contains camera with image_size [width, height], distance_m, height_m, middle_row and views by angle (000 front, 090 own left). Each view gives turn, tilt_down_degrees, focal_pixels and axis_column. Set pieces to a map keyed by final node name. Each piece has source=dressed or under, masks by angle and optional unknown masks for occluders. A missing angle gives no vote. Supply one-channel PNGs next to the marks JSON. Optional layer integers set take-off order. An optional seams list takes center and outward in XYZ and overlap_mm, inset, curve_mm, flatten or search_mm. For a measured waist strap, use band with height_m, width_mm and optional buckle. Supply a 4×4 under-to-dressed align matrix if already aligned. Use under_is_dummy=true for the final pair so the accepted body supplies the dummy.",
-  "review": "Check seams and overlap in review.png. fit.json reports alignment residuals, inferred surface fraction, unlabelled shell candidates and any refused pieces. Watertightness is a topology check; inspect the fit before use."
+  "terrace": {
+   "type": "num",
+   "min": 0,
+   "max": 1.5,
+   "default": 1.5,
+   "help": "Maximum terrace smoothing displacement in mm."
+  }
+ },
+ "primary": "pieces.glb",
+ "outputs": {
+  "pieces.glb": {
+   "type": "glb",
+   "deliver": true
+  },
+  "review.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "fit.json": {
+   "type": "json",
+   "deliver": true
+  }
+ },
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "scipy",
+   "PIL",
+   "trimesh"
+  ]
+ },
+ "models": [],
+ "cacheable": false,
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": null,
+  "disk_mib": null,
+  "seconds": null
+ },
+ "checks": {},
+ "tests": [
+  "eval/artpipe/test_capability_garmentextract.py"
+ ],
+ "example": {
+  "dressed": "$dressed",
+  "under": "$under",
+  "body": "$body",
+  "marks": "$marks"
+ },
+ "doc": "Marks JSON contains camera with image_size [width, height], distance_m, height_m, middle_row and views by angle (000 front, 090 own left). Each view gives turn, tilt_down_degrees, focal_pixels and axis_column. Set pieces to a map keyed by final node name. Each piece has source=dressed or under, masks by angle and optional unknown masks for occluders. A missing angle gives no vote. Supply one-channel PNGs next to the marks JSON. Optional layer integers set take-off order. An optional seams list takes center and outward in XYZ and overlap_mm, inset, curve_mm, flatten or search_mm. For a measured waist strap, use band with height_m, width_mm and optional buckle. Supply a 4×4 under-to-dressed align matrix if already aligned. Use under_is_dummy=true for the final pair so the accepted body supplies the dummy.",
+ "guide_doc": "Read when: cutting named garments from dressed and take-off 3D meshes, adding inner lining, and reviewing them on the body (`pieces.glb`, `review.png`, `fit.json`).\n\n## Extract and line garments\n\nPass `dressed` (exterior GLB in metres, `+Y` up, `+Z` front), `under` (next take-off mesh in the same pose), `body` (accepted body GLB with one mesh or a `Dummy` node), and `marks` (calibrated JSON with sibling single-channel PNG masks). Optionally pass `dressed_paint`, `under_paint`, `thickness` (`1..12` mm, default `5`), and `terrace` (`0..1.5` mm, default `1.5`).\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"ext\",\"kind\":\"garmentextract\",\"dressed\":\"input/dressed.glb\",\"under\":\"input/under.glb\",\"body\":\"input/body.glb\",\"marks\":\"input/marks.json\",\"thickness\":5,\"terrace\":1.5}]}' --save extract-garment\n```\n\n- `marks` JSON defines `camera` (`image_size`, `distance_m`, `height_m`, `middle_row`, `views` by angle `000`/`090`...) and `pieces` keyed by final node name (`source`: `dressed` or `under`, per-angle `masks`, optional `unknown` occluder masks, `layer` order).\n- Optional fields: `seams` (`center`, `outward`, `overlap_mm`, `inset`, `curve_mm`, `flatten`, `search_mm`), `band` (`height_m`, `width_mm`, `buckle`), 4×4 `align` matrix, and `under_is_dummy: true` on the innermost pair.",
+ "review": "Check seams and overlap in review.png. fit.json reports alignment residuals, inferred surface fraction, unlabelled shell candidates and any refused pieces. Watertightness is a topology check; inspect the fit before use."
 }

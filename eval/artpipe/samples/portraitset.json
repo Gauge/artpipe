@@ -1,7 +1,7 @@
 {
   "category": "image",
   "where": ["laptop", "desktop"],
-  "for": "Gives one character several facial expressions, for dialogue in a game.",
+  "for": "Generates facial expressions for the same character, such as for a comic or a dialogue scene.",
   "lead": [{"file": "in/portrait.png", "say": "the character"}, {"file": "expression-00.png", "say": "first expression"}, {"file": "expression-01.png", "say": "second expression"}, {"file": "closed.png", "say": "eyes closed"}],
   "look_for": "The same person in every picture. Only the face changes, and each expression matches its request.",
   "inputs": {"portrait": {"make": "picture", "prompt": "{style}. Close-up portrait of {_age} {_job} with {_hair}, the head fills most of the picture, facing the viewer, plain {colour} background.", "size": [896, 1152]}},

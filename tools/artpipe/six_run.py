@@ -97,7 +97,30 @@ def recipe(root, step, seed, staged):
     given = code_root / staged / "_body"
     one = (given / "body.npz").exists() and not any(given.glob("*.png"))
     words["body"] = f"{staged}/_body" + ("/body.npz" if one else "") if given.exists() else "@body/body.npz"
-    return {"steps": list(rows(data["steps"], words, layers)), "deliver": list(rows(data["deliver"], words, layers)), "own": fill(data.get("own", {}), words, layers)}
+    steps = list(rows(data["steps"], words, layers))
+    if step == six.STEPS[0]:
+        sampling = c.get("sheet_sampling", {})
+        if not isinstance(sampling, dict):
+            raise ValueError("Set sheet_sampling to an object in character.json.")
+        for sheet in steps:
+            if sheet["kind"] == "refsheet":
+                sheet.update({key: sampling[key] for key in ("steps", "sampler", "scheduler", "cfg")
+                              if sampling.get(key) is not None})
+    return {"steps": steps, "deliver": list(rows(data["deliver"], words, layers)), "own": fill(data.get("own", {}), words, layers)}
+
+
+def sheet_choice(steps):
+    import choice
+    for sheet in steps:
+        if sheet["kind"] != "refsheet":
+            continue
+        engine = sheet.get("edit_engine") or "klein"
+        sampling = {key: sheet[key] for key in ("steps", "sampler", "scheduler", "cfg") if sheet.get(key) is not None}
+        view = dict(kind="character", engine=engine, width=832, height=1216, **sampling)
+        if missing := choice.missing(view):
+            return {"ok": False, "code": "choose_settings",
+                    "say": f"Set {', '.join(missing)} in sheet_sampling in character.json, then run ./art character again.",
+                    "set": {"sheet_sampling": dict.fromkeys(missing, "?")}, "liked": choice.liked(view, engine)}
 
 
 def place_of(root):
@@ -281,6 +304,8 @@ def start(root, step):
     except six.Fault as e:
         return {"ok": False, "say": f"{step} cannot start: {e}."}
     job = recipe(root, step, six.read(root / "character.json")["seed"] + 1000 * (tries - 1), place)
+    if step == six.STEPS[0] and (question := sheet_choice(job["steps"])):
+        return question
     run = {"tries": tries, "from": source, "deliver": job["deliver"], "own": job["own"], "collected": False, "started": time.time(), **own_input}
     answer = launch(root, step, job["steps"], run)
     if not answer.get("manifest"):

@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "15eb6dc2d0d6e9a1": "Supply loop-ready beds and trimmed one-shots as PCM16 WAVs.",
+    "1d9f0d01915f6b5e": "Each layer selects zero-based clips.",
+    "543fe5f554e0e105": "Set pan from -1 to 1 (default center).",
+    "c8f2acd885a64590": "A bed repeats one clip.",
+    "3e8da8584426319a": "Set interval_s [min,max] for shots starting at zero, with random start-to-start spacing and no im...",
+    "6bed486b38ef8e4f": "Set envelope to increasing [seconds,linear gain] pairs for fades between weather or time states.",
+    "3afe7e42ab222936": "End values hold.",
+    "15b4ed9b48442178": "Omit for unity.",
+    "ac05415f610bdda5": "A clip with a peak below -20 dBFS and above 0.0001 full scale is raised, and `events.json` lists ...",
+    "7969c97e91e04420": "Raised clips below -40 dBFS also get a warning because their noise is raised too.",
+    "fc5a372ddf1e5f7b": "The mix and stereo stems share one attenuation if needed.",
+    "95106359fd4251fd": "The log lists sample positions, per-layer density, repeat distances and peaks before attenuation.",
+    "f98c9aa8a2ef3e67": "Plan with `./art plan workflows/artpipe/ambience.json --inputs '{\"bed\":\"input/bed.wav\",\"chime\":\"i..."
+  }
+}

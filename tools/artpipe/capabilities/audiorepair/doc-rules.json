@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "c88feb7a643447c0": "Repair common recording and synthesis defects on speech, SFX, ambience and music at the source sa...",
+    "b0b693159e167f4d": "DC offset is removed first, followed by float32 autoregressive declipping (`adeclip`) when `decli...",
+    "006cdd16521af1d7": "The notch at the specified fundamental is applied when `hum_hz` is set.",
+    "4926a1d02ecf1037": "At higher multiples it keeps a tone that exceeds the fundamental by about 6 dB in any analysed wi...",
+    "c0a8cee6a6e79c62": "Very short takes skip higher multiples.",
+    "55d6c723193e513e": "`hum_notches_skipped` lists the frequencies and reasons in `audiorepair.json`.",
+    "1077787e20c064a8": "Check the take if wanted sound shares the specified fundamental or is quieter than the threshold.",
+    "0ff82d486c68a38f": "Reconstructed peaks above `peak_dbfs` are attenuated cleanly before 16-bit PCM export so declippe...",
+    "876bab814b493f90": "Heavy non-stationary background music or crowd noise requires neural separation (`isolate`).",
+    "cdf81033761beb0a": "Severe flat-top clipping can lose harmonics, and aggressive `denoise_db` (>24 dB) can add musical..."
+  }
+}

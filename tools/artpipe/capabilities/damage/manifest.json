@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "damage",
+  "short_guide": true,
   "group": "sprites",
   "job": {"helps": "image"},
   "summary": "Stamp approved decals into cumulative intact, worn and broken maps across facings.",
@@ -111,7 +112,8 @@
       }
     ]
   },
-  "doc": "`./art run workflows/artpipe/damage.json` stamps a chip on a small wall tile. Supply 8-bit images per facing, e.g. `@lit/albedo.png` and `@lit/roughness.png` for roles `[\"albedo\",\"roughness\"]`. Output maps use straight RGBA and write `{intact,worn,broken}/<facing>/<role>.png` plus `mask.png`. Normal maps use tangent space.\n\nEach stamp uses `[u,v,width,height]` from the top left of the full image or tracked part. `paint` blends RGB by decal alpha inside visible pixels. `erase` reduces alpha across maps. Indices start at zero. Worn stamps run first and persist into broken. Supply corresponding parts and pivots for each view. Check per-map differences and cumulative masks in `damage.json`, especially views with no changed pixels.",
+  "doc": "`./art run workflows/artpipe/damage.json` stamps a chip on a small wall tile. Supply 8-bit images per facing, e.g. `@lit/albedo.png` and `@lit/roughness.png` for roles `[\"albedo\",\"roughness\"]`. Output maps use straight RGBA and write `{intact,worn,broken}/<facing>/<role>.png` plus `mask.png`. Normal maps use tangent space.\n\nEach stamp uses `[u,v,width,height]` from the top left of the full image or tracked part. `paint` blends RGB by decal alpha inside visible pixels. `erase` reduces alpha across maps. Indices start at zero. Worn stamps run first and persist into broken. Supply parts and pivots when a facing needs tracked registration. Check per-map differences and cumulative masks in `damage.json`, especially views with no changed pixels.",
+  "guide_doc": "Read when: stamping cumulative `intact`, `worn` and `broken` decal states across registered facing maps on CPU.\n\n## Usage\n\nSupply 8-bit `images` flattened in `roles` order (starting with `albedo`, plus optional `normal`/`height`/`ao`/`roughness`/`orm`/`emissive`/`rim`; set `normal_y: \"up\"|\"down\"` whenever `normal` is listed), `decals`, and `stamps` (`state`: `worn`|`broken`, top-left normalized `uv: [u, v, w, h]`, and either `paint: {role: decal_idx}` or `erase: decal_idx`). Optional `parts` and `pivots` track per-facing bounds.\n\n```sh\n./art plan '{\"goal\":\"damage\",\"images\":[\"input/wall.png\"],\"decals\":[\"input/chip.png\"],\"stamps\":[{\"state\":\"worn\",\"uv\":[0.2,0.2,0.5,0.4],\"paint\":{\"albedo\":0}},{\"state\":\"broken\",\"uv\":[0.4,0.4,0.6,0.6],\"erase\":0}]}' --save wall-damage\n./art doctor --job wall-damage\n```\n\nOr run `./art run workflows/artpipe/damage.json`. `worn` stamps apply first and persist into `broken`; `paint` blends inside visible pixels and `erase` lowers alpha across all maps. Writes straight-RGBA `{intact,worn,broken}/<facing>/<role>.png`, `mask.png`, `damage.json` and `25d.json`.",
   "review": "Check decal registration, erased edges and untouched pixel counts for each facing.",
   "backend": "python",
   "models": [],
@@ -125,7 +127,5 @@
     "eval/artpipe/test_capability_damage.py"
   ],
   "cacheable": true,
-  "results": [
-    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/damage/showcase.json`)."
-  ]
+  "results": []
 }

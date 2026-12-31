@@ -1,6 +1,6 @@
 {
   "category": "sprites",
-  "for": "Moves cut-out parts along a path and saves the frames for a game.",
+  "for": "Moves cut-out parts along a path and saves the animation frames.",
   "lead": [{"file": "in/*.png", "all": 2, "say": "the parts"}, {"file": "preview.webp", "say": "moving", "trim": true}],
   "look_for": "The parts move smoothly along their keys, the loop closes, nothing is cut at the frame edge.",
   "show": ["preview.webp", "atlas.png"],

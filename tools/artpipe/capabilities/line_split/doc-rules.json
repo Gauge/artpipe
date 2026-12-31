@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "a6ee031216335474": "lines.png holds each stroke in its own colour with soft edges. color.png is the picture without s...",
+    "b8e43af067aed872": "Normal stacking of lines.png over color.png gives the input back exactly at 8 bits. lines.json re...",
+    "1dab423944dec0e9": "When has_line_art is false, lines.png is empty and color.png equals the input; force=true splits ...",
+    "77988607bae7cfc4": "Thin dark shading in photographs and paintings can look like strokes.",
+    "4040a31533026f6b": "Feed lines.png to vectorise (mode lineart), color.png to recolour or a light split, and stack the..."
+  }
+}

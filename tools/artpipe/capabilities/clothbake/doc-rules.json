@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "5f20a58c8fc332d4": "Use metres, +Y up.",
+    "2091ad207ca1f969": "The default unit grid runs left to right then top to bottom from (-0.5,1,0).",
+    "7e229b255024d169": "Mesh indices are zero-based.",
+    "3124e2a924472441": "The position-based solver constrains triangle edges and projects free vertices off spheres.",
+    "c8fd59b03f4e32dc": "Pins stay fixed even during contact.",
+    "885566c3028a5aa8": "Stretch is peak positive fractional edge growth.",
+    "a1bfb1ae42e2cfa9": "Intersections count penetrating sphere-triangle pairs across exported frames.",
+    "4d3f47ab68dd2410": "`shown_through` is the largest share of the visible cloth, in any picture of the sheet, where a s...",
+    "f3d43322f29de7b1": "`solver: \"newton\"` is optional and `./art setup` does not install it.",
+    "e4e02c70d38cb391": "On Linux run `python3 -m venv packages/newton-cpu/.venv`, then `packages/newton-cpu/.venv/bin/pip...",
+    "7e1db2d05a2d2f02": "Loop jump is peak last-to-first vertex distance in metres.",
+    "f5e1b6fbdfc347dc": "`movement` is the furthest any point gets from its start, as a share of the cloth's size; a cloth...",
+    "c77e76682aa1cdad": "Each sheet row holds one camera angle.",
+    "6d9c927116292196": "Clips play once.",
+    "dae6c8129f56ca75": "Frames share one orthographic scale and centre."
+  }
+}

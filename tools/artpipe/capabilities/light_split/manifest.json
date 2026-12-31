@@ -1,17 +1,24 @@
 {
  "version": 1,
  "kind": "light_split",
+ "short_guide": true,
  "summary": "Split a picture or existing layer stack into albedo, shading, highlights and surface maps.",
  "group": "visual",
- "job": {"helps": "layerise"},
+ "job": {
+  "helps": "layerise"
+ },
  "inputs": {
   "input": {
-   "types": ["image"],
+   "types": [
+    "image"
+   ],
    "required": false,
    "help": "A picture to split as one layer. Supply exactly one of input or layerset."
   },
   "layerset": {
-   "types": ["layerset"],
+   "types": [
+    "layerset"
+   ],
    "required": false,
    "help": "A layer stack to split. Keeps layer names, groups and draw order. Supply exactly one of input or layerset."
   }
@@ -20,31 +27,79 @@
   "engine": {
    "type": "str",
    "default": "auto",
-   "enum": ["auto", "cpu", "marigold"],
+   "enum": [
+    "auto",
+    "cpu",
+    "marigold"
+   ],
    "help": "auto goes by the picture alone: marigold when it fills its canvas, cpu for a cut-out or a layerset. When Marigold is missing the run stops before any work. marigold reads albedo, shading and normals from the picture with a model whose licence allows commercial use only under conditions. cpu needs no model and leaves a picture that fills its canvas unsplit."
   }
  },
  "primary": "flatlit.json",
  "outputs": {
-  "flatlit.json": {"type": "json", "deliver": true},
-  "composite.png": {"type": "image", "deliver": true},
-  "source.png": {"type": "image", "deliver": true},
-  "layers.psd": {"type": "psd", "deliver": true}
+  "flatlit.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "composite.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "source.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "layers.psd": {
+   "type": "psd",
+   "deliver": true
+  }
  },
  "models": [],
  "backend": "python",
- "needs": {"packages": ["PIL", "numpy", "scipy", "cv2"]},
- "resources": {"vram_mib": 0, "ram_mib": 4096, "disk_mib": 256, "seconds": 45,
-  "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}},
+ "needs": {
+  "packages": [
+   "PIL",
+   "numpy",
+   "scipy",
+   "cv2"
+  ]
+ },
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 4096,
+  "disk_mib": 256,
+  "seconds": 45,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
  "checks": {},
- "example": {"input": "$picture"},
+ "example": {
+  "input": "$picture"
+ },
  "review": "Check albedo for baked shadows and highlights. Compare the composite against the source and inspect the fitted light facts in flatlit.json.",
- "tests": ["eval/artpipe/test_light_split.py"],
+ "tests": [
+  "eval/artpipe/test_light_split.py"
+ ],
  "doc": "A picture that fills its canvas is split by Marigold (intrinsic images and normals, on CUDA with torch, transformers, Diffusers Marigold pipelines and marigold weights, 45 to 140 s and 7000 MiB VRAM): paint in the albedo, light and cast shadows in the shading, reflections and lamps in the highlight. Marigold's licence has use conditions. When it is missing the run stops before any work. Without it, cut the subjects out first, or name engine cpu, which leaves such a picture unsplit, with a warning. Cut-outs and layersets use the CPU split with bevel normals and the automatic light fit. All maps are estimates. A single picture is one layer. Use an existing layerset for separate surfaces, shadow plates and figure groups. Pass flatlit.json to relight.",
+ "guide_doc": "Read when: splitting a picture or layer set into albedo, shading, highlights and surface maps (`flatlit.json`) for `relight` or [turn3d](../turn3d/README.md).\n\n## Split a picture or layer set\n\nPass **exactly one** of `input` (single picture) or `layerset` (existing stack keeping layer names, groups and draw order):\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"lit\",\"kind\":\"light_split\",\"input\":\"input/scene.png\"}]}' --save split-light\n./art plan '{\"steps\":[{\"id\":\"lit\",\"kind\":\"light_split\",\"layerset\":\"@RUN:scene/layerset.json\"}]}' --save split-layers-light\n```\n\n- **`engine: \"auto\"` (default):** selects `marigold` for a canvas-filling picture and `cpu` for a transparent cut-out or a `layerset`. Installed availability never silently changes this choice.\n- **`engine: \"marigold\"`:** runs Marigold IID Lighting v1.1 and Normals v1.1 on CUDA (about 7,000 MiB GPU memory, 45–140 s; requires `torch`, `transformers`, Diffusers Marigold pipelines and weights). Separates paint (`albedo`), light and cast shadows (`shading`), and reflections/lamps (`highlight`). **Licence condition:** CreativeML Open RAIL++-M restricts listed uses and carries over to downstream outputs. If Marigold is missing, the run stops before work; either install it, cut out the subject first, or set `engine: \"cpu\"`.\n- **`engine: \"cpu\"`:** runs on the processor with bevel normals and automatic light fit (no model or licence conditions). Leaves a canvas-filling single picture unsplit with a warning.\n\nAll maps are estimates; pass `flatlit.json` to `relight` or `turn3d` (`bundle`).",
  "engines": {
-  "auto": {"notes": "marigold for a picture that fills its canvas, with its licence conditions, else cpu. What is installed never changes it."},
-  "cpu": {"license": "builtin", "vram_mib": 0},
-  "marigold": {"license": "CreativeML Open RAIL++-M", "vram_mib": 7000, "notes": "Marigold IID Lighting v1.1 and Normals v1.1. Commercial use is conditional: the licence forbids the uses it lists, and that passes on to anyone who gets the outputs."}
+  "auto": {
+   "notes": "marigold for a picture that fills its canvas, with its licence conditions, else cpu. What is installed never changes it."
+  },
+  "cpu": {
+   "license": "builtin",
+   "vram_mib": 0
+  },
+  "marigold": {
+   "license": "CreativeML Open RAIL++-M",
+   "vram_mib": 7000,
+   "notes": "Marigold IID Lighting v1.1 and Normals v1.1. Commercial use is conditional: the licence forbids the uses it lists, and that passes on to anyone who gets the outputs."
+  }
  },
  "cacheable": false
 }

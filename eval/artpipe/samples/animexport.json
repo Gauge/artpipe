@@ -1,6 +1,6 @@
 {
   "category": "delivery",
-  "for": "Hands a sheet of moving pictures to a game program, one clip for each direction.",
+  "for": "Exports a sheet of animation frames with a named clip for each direction.",
   "look_for": "Each direction is its own clip with the right frames and speed.",
   "lead": [{"file": "views/atlas.png", "play": 10, "by": "views/atlas.json", "trim": true, "at": 0.25, "say": "the pictures"}],
   "inputs": {"model": {"make": "model", "of": ["animal", "person"], "is": ["animated"], "clip": "walk"}},

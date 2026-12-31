@@ -1,6 +1,6 @@
 {
   "category": "music",
-  "for": "Builds game music from layers that come and go with the action.",
+  "for": "Builds a score from layers that enter and leave with the action.",
   "lead": [{"file": "stems/0.wav", "say": "calm layer"}, {"file": "stems/1.wav", "say": "added layer"}, {"file": "preview.wav", "say": "played together"}],
   "look_for": "Aligned bar-grid stems and stingers sum cleanly on the beat with exact bar lengths and click-free loop boundaries.",
   "steps": [

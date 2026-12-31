@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "f87e38b3346b5e27": "Provide a sprite or a 25d.json package and frame index.",
+    "9a4d9622c144f142": "Optional tangent normals use +Y up.",
+    "3fc76bada9944e3b": "Check the grounded pivot by comparing lit.png with unshadowed.png under the same light.",
+    "147750651f800606": "Set height in metres for the visible crop and yaw in degrees."
+  }
+}

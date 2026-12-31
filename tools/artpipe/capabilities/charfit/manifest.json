@@ -1,130 +1,132 @@
 {
-  "version": 1,
-  "kind": "charfit",
-  "group": "spatial",
-  "job": {
-    "3d models": {
-      "charfit": "fit a garment to a 3D figure"
-    }
+ "version": 1,
+ "kind": "charfit",
+ "group": "spatial",
+ "job": {
+  "3d models": {
+   "charfit": "fit a garment to a 3D figure"
+  }
+ },
+ "inputs": {
+  "input": {
+   "types": [
+    "glb"
+   ],
+   "required": true
   },
-  "inputs": {
-    "input": {
-      "types": [
-        "glb"
-      ],
-      "required": true
-    },
-    "garment": {
-      "types": [
-        "glb"
-      ],
-      "required": true
-    }
-  },
-  "models": [],
-  "backend": "blender",
-  "needs": {
-    "packages": [
-      "PIL",
-      "numpy"
-    ]
-  },
-  "resources": {
-    "vram_mib": 0,
-    "ram_mib": 1024,
-    "disk_mib": 10,
-    "seconds": 3,
-    "measured_on": {
-      "vendor": "amd",
-      "type": "cpu",
-      "vram_gib": null,
-      "arch": "x86_64",
-      "shared_memory": true
-    }
-  },
-  "checks": {},
-  "cacheable": false,
-  "tests": [
-    "eval/artpipe/test_capability_charfit.py"
-  ],
-  "summary": "Fit a pre-aligned garment to a rigged GLB and export skinned variations.",
-  "limitations": "Results vary from one input to the next. Look at each one before you use it.",
-  "options": {
-    "body": {
-      "type": "str",
-      "default": null,
-      "help": "Skinned node supplying weights and mask. Required for multiple skinned meshes."
-    },
-    "max_influences": {
-      "type": "int",
-      "min": 1,
-      "max": 8,
-      "default": 4
-    },
-    "mask_distance": {
-      "type": "num",
-      "min": 0,
-      "default": null,
-      "help": "Omit to keep all body faces. Zero masks intersections. Positive adds nearby face centres in metres."
-    },
-    "styles": {
-      "type": "list",
-      "default": [],
-      "help": "Each object has a name plus optional sockets, morphs and garment color."
-    },
-    "transfer_morphs": {
-      "type": "list",
-      "default": [],
-      "help": "Body morph names to transfer to all garment meshes by nearest triangle interpolation before masking."
-    },
-    "allow_open": {
-      "type": "bool",
-      "default": false,
-      "help": "Allow intentional boundaries such as seams or hems during topology checks."
-    },
-    "clearance": {
-      "type": "num",
-      "min": 0,
-      "default": null,
-      "help": "Move garment vertices out to this distance in metres along the nearest body triangle normal before binding."
-    }
-  },
-  "primary": "fitted.glb",
-  "outputs": {
-    "fitted.glb": {
-      "type": "glb",
-      "deliver": true
-    },
-    "fit.json": {
-      "type": "fit",
-      "deliver": true
-    }
-  },
-  "example": {
-    "input": "$rig",
-    "garment": "$clothes",
-    "mask_distance": 0,
-    "styles": [
-      {
-        "name": "alternate",
-        "sockets": {
-          "Pin": "Spine"
-        },
-        "morphs": {
-          "Expand": 0.5
-        },
-        "color": [
-          0.3,
-          0.5,
-          0.8
-        ]
-      }
-    ]
-  },
-  "doc": "Run `./art run workflows/artpipe/charfit.json` for a procedural mannequin. Pass a rig (e.g. `@bound` from `rig`) and one unskinned garment GLB in the same rest frame.\n`rig` nearest-face transfer and normalization bind every garment mesh. The optional mask removes intersecting or nearby body faces on the exported copy.\n`fitted.glb` is the base. Each style writes `styleN.glb` starting at 1, indexed by `fit.json`.\n`sockets` maps empty node names to joint names at joint origins. `morphs` maps existing target names to weights in [0,1] across matching parts. `color` replaces garment materials with linear RGB.\nMasking uses the base rest shape only. Check for gaps at hems and under motion or morphs.\nUse \"transfer_morphs\":[\"Expand\"] with a named body target, for example from rig morph_targets. A style weight then drives both body and garment. fit.json reports surface distance and intersecting triangle pairs at rest and full weight before masking. Nearby layers can pick up motion from the wrong side. Review all extremes.\nFor a close, pre-aligned shell try clearance=0.004 and allow_open=true. Use outward-facing donor triangles. fit.json records intersecting triangle pairs before and after adjustment. Inspect folds, thin layers and coarse faces, which can still cross between vertices.",
-  "review": "Inspect seams, socket placement and deformation on the intended skeleton.",
-  "issues": [
-    "Wide, rigid or thick garments can still intersect the body or nearby layers at rest and at full morph weight; inspect intersection counts in fit.json.",
-    "Transferred expansion morphs can balloon loose garments or separate seams at extreme weights."
+  "garment": {
+   "types": [
+    "glb"
+   ],
+   "required": true
+  }
+ },
+ "models": [],
+ "backend": "blender",
+ "needs": {
+  "packages": [
+   "PIL",
+   "numpy"
   ]
+ },
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 1024,
+  "disk_mib": 10,
+  "seconds": 3,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
+ "checks": {},
+ "cacheable": false,
+ "tests": [
+  "eval/artpipe/test_capability_charfit.py"
+ ],
+ "short_guide": true,
+ "summary": "Fit a pre-aligned garment to a rigged GLB and export skinned variations.",
+ "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+ "options": {
+  "body": {
+   "type": "str",
+   "default": null,
+   "help": "Skinned node supplying weights and mask. Required for multiple skinned meshes."
+  },
+  "max_influences": {
+   "type": "int",
+   "min": 1,
+   "max": 8,
+   "default": 4
+  },
+  "mask_distance": {
+   "type": "num",
+   "min": 0,
+   "default": null,
+   "help": "Omit to keep all body faces. Zero masks intersections. Positive adds nearby face centres in metres."
+  },
+  "styles": {
+   "type": "list",
+   "default": [],
+   "help": "Each object has a name plus optional sockets, morphs and garment color."
+  },
+  "transfer_morphs": {
+   "type": "list",
+   "default": [],
+   "help": "Body morph names to transfer to all garment meshes by nearest triangle interpolation before masking."
+  },
+  "allow_open": {
+   "type": "bool",
+   "default": false,
+   "help": "Allow intentional boundaries such as seams or hems during topology checks."
+  },
+  "clearance": {
+   "type": "num",
+   "min": 0,
+   "default": null,
+   "help": "Move garment vertices out to this distance in metres along the nearest body triangle normal before binding."
+  }
+ },
+ "primary": "fitted.glb",
+ "outputs": {
+  "fitted.glb": {
+   "type": "glb",
+   "deliver": true
+  },
+  "fit.json": {
+   "type": "fit",
+   "deliver": true
+  }
+ },
+ "example": {
+  "input": "$rig",
+  "garment": "$clothes",
+  "mask_distance": 0,
+  "styles": [
+   {
+    "name": "alternate",
+    "sockets": {
+     "Pin": "Spine"
+    },
+    "morphs": {
+     "Expand": 0.5
+    },
+    "color": [
+     0.3,
+     0.5,
+     0.8
+    ]
+   }
+  ]
+ },
+ "doc": "Run `./art run workflows/artpipe/charfit.json` for a procedural mannequin. Pass a rig (e.g. `@bound` from `rig`) and one unskinned garment GLB in the same rest frame.\n`rig` nearest-face transfer and normalization bind every garment mesh. The optional mask removes intersecting or nearby body faces on the exported copy.\n`fitted.glb` is the base. Each style writes `styleN.glb` starting at 1, indexed by `fit.json`.\n`sockets` maps empty node names to joint names at joint origins. `morphs` maps existing target names to weights in [0,1] across matching parts. `color` replaces garment materials with linear RGB.\nMasking uses the base rest shape only. Check for gaps at hems and under motion or morphs.\nUse \"transfer_morphs\":[\"Expand\"] with a named body target, for example from rig morph_targets. A style weight then drives both body and garment. fit.json reports surface distance and intersecting triangle pairs at rest and full weight before masking. Nearby layers can pick up motion from the wrong side. Review all extremes.\nFor a close, pre-aligned shell try clearance=0.004 and allow_open=true. Use outward-facing donor triangles. fit.json records intersecting triangle pairs before and after adjustment. Inspect folds, thin layers and coarse faces, which can still cross between vertices.",
+ "guide_doc": "Read when: skinning a pre-aligned unskinned garment GLB onto a rigged character GLB and exporting fitted variations (`fitted.glb`, `styleN.glb`, `fit.json`).\n\n## Fit a garment to a rig\n\nPass a rigged character GLB in `input` and an unskinned garment GLB in the same rest frame in `garment` (set `body` when the rig has multiple skinned meshes). Run `./art run workflows/artpipe/charfit.json` for a procedural example.\n\n```sh\n./art plan '{\"steps\":[{\"id\":\"fit\",\"kind\":\"charfit\",\"input\":\"input/rigged.glb\",\"garment\":\"input/vest.glb\",\"body\":\"Body\",\"clearance\":0.004,\"allow_open\":true,\"mask_distance\":0}]}' --save fit-vest\n```\n\n- **Binding and clearance:** transfers normalized weights from nearest body faces (`max_influences` 1–8, default 4). For a close shell, use `clearance: 0.004` (metres along body normal) and `allow_open: true` (permits open hems/seams).\n- **Body masking:** omit `mask_distance` to keep all body faces; `0` hides intersecting body faces; positive values hide faces within that distance in metres (rest shape only — check hems during motion and morphs).\n- **Morphs and styles:** pass `transfer_morphs: [\"Expand\"]` to transfer body morph targets before masking. `styles` exports `style1.glb` onward with optional `sockets` (`{Node: Joint}`), `morphs` (`{Target: 0..1}`) and linear RGB `color`. Inspect surface distances and intersection counts in `fit.json`.",
+ "review": "Inspect seams, socket placement and deformation on the intended skeleton.",
+ "issues": [
+  "Wide, rigid or thick garments can still intersect the body or nearby layers at rest and at full morph weight; inspect intersection counts in fit.json.",
+  "Transferred expansion morphs can balloon loose garments or separate seams at extreme weights."
+ ]
 }

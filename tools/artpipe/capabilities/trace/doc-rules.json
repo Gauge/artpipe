@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "64d85edb7828e353": "Traces raster icons, silhouettes and lettering into editable SVG paths using VTracer (MIT OR Apac...",
+    "feea2eef3c918abc": "Use `clustering: \"bw\"` with `input_mode: \"alpha_mask\"` for monochrome icon silhouettes, `input_mo...",
+    "08dafd8236c73b71": "Rasterizes `vector.svg` to transparent PNGs under `previews/` at every size in `preview_sizes` an...",
+    "0152f05a88004f11": "Supply `max_paths` to enforce a pass/fail path complexity gate, and `simplify` or `max_colors` to...",
+    "37461dfddf36b045": "Use `\"optical_sizes\":[16,{\"size\":32,\"inset\":2}]` for registered PNG layers and metrics in optical/.",
+    "0e10c21af8a9ad7a": "See [optical sizes](../../../../docs/artpipe/kinds/icon.md).",
+    "0453ae3b4ca0bee8": "Set `\"contours\":{\"offset_mm\":0.4,\"dpi\":300}` for Manifold polygon processing (requires the option...",
+    "2772c7d0a0dadc13": "Supply raster alpha, dark marks on white, or JSON `{\"size\":[16,16],\"paths\":[[[1,1],[14,1],[1,14]]...",
+    "095f0687777c058e": "Paths close implicitly.",
+    "07e8541a6efb7e60": "Use opposite winding for holes with nonzero fill.",
+    "723abfd8821ebf0e": "Coordinates start at top left.",
+    "e6f890332fdeb663": "Contour mode uses threshold, input_mode, simplify (px before offset), fill_color, preview_sizes a...",
+    "a620a00446329c35": "VTracer settings do not apply.",
+    "0db32267d27db1e2": "Positive offsets add canvas padding. stroke_px converts closed boundaries to filled bands.",
+    "9b7c508e69eb6ed5": "Reuse contours.json, check input contacts, changed area in px², ring counts and proof IoU in trac..."
+  }
+}

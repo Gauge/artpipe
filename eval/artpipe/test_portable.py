@@ -197,10 +197,11 @@ class PortableTests(PortableFixture):
         # Two pages only the owner changes name developer pages, which stay in the repository.
         self.assertEqual(dead, ["AGENTS.md -> docs/dev/", "docs/artpipe/DECISIONS.md -> ../dev/ROADMAP.md"])
 
-    def test_extracted_export_loads_the_simple_screens(self):
+    def test_extracted_export_loads_the_workflow_templates(self):
         from shutil import copytree, ignore_patterns
         from zipfile import ZipFile
         import comfy_launch
+        import comfy_workflows
 
         unpacked = self.outside
         self.assertEqual(list(unpacked.iterdir()), [])
@@ -210,15 +211,14 @@ class PortableTests(PortableFixture):
         with mock.patch.dict(os.environ, {comfy_launch.PACK_ENV: "1"}):
             flags = comfy_launch.pack_flags(unpacked, unpacked, 8188)
         self.assertEqual(flags[:1], ["--extra-model-paths-config"])
-        pack = Path(json.loads(Path(flags[1]).read_text())["artpipe_apps"]["custom_nodes"])
+        pack = Path(json.loads(Path(flags[1]).read_text())["artpipe_templates"]["custom_nodes"])
         self.assertEqual(pack, unpacked / "comfyui_nodes")
         self.assertTrue((pack / "Artpipe/__init__.py").is_file())
-        self.assertTrue((pack / "Artpipe/choices.json").is_file())
+        self.assertTrue((pack / "Artpipe" / comfy_workflows.SAMPLE).is_file())
+        self.assertTrue((pack / "Artpipe" / comfy_workflows.MASKED_SAMPLE).is_file())
         examples = pack / "Artpipe/example_workflows"
-        self.assertEqual({path.stem for path in examples.glob("*.json")},
-                         {"Change-a-picture", "Cut-out", "Generate-pictures"})
-        self.assertEqual({path.stem for path in examples.glob("*.jpg")},
-                         {"Change-a-picture", "Cut-out", "Generate-pictures"})
+        self.assertEqual({path.stem for path in examples.glob("*.json")}, set(comfy_workflows.TITLES))
+        self.assertEqual({path.stem for path in examples.glob("*.jpg")}, set(comfy_workflows.TITLES))
 
     def test_nothing_in_the_export_imports_the_picture_research(self):
         import ast

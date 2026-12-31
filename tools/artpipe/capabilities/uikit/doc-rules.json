@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "14984e4eb02798c9": "Set layout_only for panel.png and uikit.json with nine pixel rectangles and normalized UVs.",
+    "0745f61c78a1e9d5": "By default, synthesizes normal, hover, pressed, focus and disabled widget states from a base rast...",
+    "e8c3a6109d770b03": "Packs all state images into `atlas.png` and `atlas.json` via `atlaspack` with edge extrusion when...",
+    "0ca15deae689f2e7": "The page grows past 2048 px where the states need it, and a note says so.",
+    "16cae17574f3937d": "Wraps labels inside the padded nine-slice center at each scale.",
+    "064b358dd779e9b9": "If wrapping needs more room, the preview tries a smaller font down to 10 logical pixels or the re...",
+    "aa72ea3d9e0613dd": "An unfit label is omitted from the preview, kept in the metadata, and reported with the panel name.",
+    "b1ac9b01779778e1": "Other fonts fill in for characters the preview font lacks.",
+    "5143ce49b5a23449": "Arabic shaping requires Pillow's RAQM layout; without it, a warning says Arabic is neither joined...",
+    "11f66c04c65b02a4": "A warning names characters no font here has; the preview shows their codes.",
+    "5091be0bec273a8f": "Supply `max_overflow_ratio` (e.g.",
+    "223c89927036041c": "`1.0`) to enforce a pass/fail gate when fitted text still exceeds any label box; it cannot be com...",
+    "37461dfddf36b045": "Use `\"optical_sizes\":[16,{\"size\":32,\"inset\":2}]` for registered PNG layers and metrics in optical/.",
+    "e83c593df9bc6e74": "See [optical sizes](../../../../docs/artpipe/VISUAL.md)."
+  }
+}

@@ -148,7 +148,7 @@ def missing(package):
 def _generate(options, source, dest):
     package = package_path(runtime_home, "mvadapter")
     if missing(package):
-        raise RuntimeError("Install MV-Adapter first, see docs/artpipe/kinds/multiview.md")
+        raise RuntimeError("Install MV-Adapter first, see docs/artpipe/workflows/images.md#multiview")
     for row in weights():
         file = runtime_path(row["path"])
         if not file.is_file() or file.stat().st_size != row["bytes"]:

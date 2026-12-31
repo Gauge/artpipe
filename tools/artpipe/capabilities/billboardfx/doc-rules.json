@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "0b36cef1b37dc715": "Run `./art run workflows/artpipe/billboardfx.json` or supply an untrimmed, single-page straight-a...",
+    "5c45c3622710a98f": "Blender treats alpha as optical density through a uniform slab of thickness_px, an approximation ...",
+    "d1c6fe6e24b82f0f": "RGB stores linear response to ±X (right), ±Y (up), ±Z (viewer).",
+    "cd10c9be94c50655": "Select by sign and blend by squared unit light components.",
+    "0c0de9d5c8703043": "Flow RG encodes next-frame displacement in pixels (right/down).",
+    "af637afdaf48d56d": "The last one-shot frame holds still.",
+    "5ea229396755d704": "Use linear camera depths in metres with the fade formula in billboard.json.",
+    "e65e0e3ea549a4a4": "Depth is the median scattering position, with 1 nearest the viewer."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "29595ae240479f57": "Install with `./art setup --tools fracture` (Linux x86-64).",
+    "741d20139f637f14": "The outside keeps its shape and colours; only what lies in the way of the limb is cut out.",
+    "06150942f0d44e10": "The new inner wall gets the darkened mean colour.",
+    "336350e0bb3c603f": "Ends that are open already stay as they are, also when the wall is thicker.",
+    "7aa970a9e4feaaf3": "A cut that would tear other holes is refused.",
+    "1a5d653fc2d090f0": "For a sealed neck give neckline with rows [[0,0.3,0.7],[0.25,0.5,0.5]] and depth 0.65, measured o...",
+    "7ad216c0e2650c3e": "Rows give distance down, left edge and right edge as fractions of the tight front box.",
+    "21b746fe50beacc0": "Depth is the fraction from the front to the back edge of the neck in profile.",
+    "aac249976d4c0eb9": "The cut must open one new passage."
+  }
+}

@@ -244,6 +244,8 @@
     "size": 96,
     "samples": 6
   },
+  "short_guide": true,
+  "guide_doc": "Choose a template or supply a skinned binary glTF from `rig` or `retarget`. Cards use Blender world metres, +Z up and facing −Y. Name a `bone`, then set card `center` and `size`. Use a zero-based `image` index, or a `stroke` with top-left normalized points, colour and width. On a static rig, `keys` contain bone, zero-based frame and three local rotation angles. An animated source can select `clip`.\n\nThe skinned output contains cards and their armature. Use `dirsprite` for more views and `dirsprite.json` to decode depth.",
   "doc": "Run `./art run workflows/artpipe/cardrig.json`. Choose a rig template or a skinned GLB from `rig` or `retarget`.\nUse Blender world XYZ metres (+Z up). Cards face −Y. Set bone, center and size [width,height] for each rigid card.\nGive image (zero-based index into images), or stroke (normalized top-left points), color (#RRGGBB) and width (fraction of shorter side).\nFor templates or static rigs set keys [bone, frame, local X°, Y°, Z°]. Turn Z to swing a card of an upright bone in the picture, X for a bone that points sideways, Y only twists it. Frame numbers start at zero. For animated GLBs choose clip or omit for the first.\nThe skinned GLB contains only cards and their armature. Use it with `dirsprite` for more views.\nAlbedo, camera normals and linear depth share the color atlas layout. See dirsprite.json for depth range.",
   "review": "Check joints, alpha edges, card overlap, clip timing and tilted views."
 }

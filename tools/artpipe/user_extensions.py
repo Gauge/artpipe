@@ -395,11 +395,19 @@ def job_requirements(steps, cfg):
             if step["kind"] == "provider":
                 _, _, pin = provider_for(step, cfg)
                 step["adapter_pin"] = pin
+            elif step["kind"] == "machine_read" and (step.get("layout", "discover") == "discover" or step.get("names")):
+                role_config("vision", cfg)
             elif any(name.startswith("comfy/") for name in steer.resources([step])):
                 # Retain the local default without probing any service.
                 role_config("generate", cfg, comfy=True)
         except art_config.ConfigProblem as exc:
-            missing.append(needs_config(exc, step=step["id"]))
+            row = needs_config(exc, step=step["id"])
+            if step["kind"] == "machine_read" and exc.code == "role_unset":
+                row["set"] = ("For an existing picture endpoint, run ./art config --set roles.vision=NAME. "
+                              "For a new OpenAI-compatible picture endpoint, run ./art config --offline --set "
+                              "endpoints.NAME.type=openai endpoints.NAME.url=URL endpoints.NAME.model=MODEL roles.vision=NAME. "
+                              "Use the endpoint name, service address and model name from your installation.")
+            missing.append(row)
     return missing
 
 

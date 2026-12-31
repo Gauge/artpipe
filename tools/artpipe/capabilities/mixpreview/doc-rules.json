@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "48b56824bc27bdb1": "Places dialogue, effects and music WAV clips on a shared timeline with per-bus gains, sidechain d...",
+    "43055152a27e0f4c": "Omit placements to auto-stage clips or supply explicit placements; emits mix.wav and mix.json."
+  }
+}

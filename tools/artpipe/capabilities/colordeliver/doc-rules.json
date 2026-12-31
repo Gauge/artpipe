@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "beb5ac99740549f7": "Install with `./art setup --tools colordeliver` on Linux x86-64 CPython 3.12.",
+    "e21f7b75f6ff933c": "Run `python tools/artpipe/capabilities/colordeliver/example.py | ./art run -`.",
+    "a37e88fb546ef74f": "Supply an RGB(A) image or naturally sorted PNG frames and a linear working space.",
+    "6282e7cfab48cdc8": "Explicit source overrides profile metadata.",
+    "642fe3274b9b72e3": "The strip shows the first input and display output.",
+    "96d8c2fbc1929651": "The red-fast .cube samples the full source-to-display transform on [0,1].",
+    "cd844b2d8484279c": "Counts cover rounded 8-bit RGB codes that require clamping to 0–255, including hidden colour.",
+    "dcaa7d849a9aefd4": "List data maps separately under maps for byte-identical copies.",
+    "1974416deb8dbaf6": "Use master \"half\" or \"float\" for linear EXR files with premultiplied alpha in masters/ (FFmpeg), ...",
+    "4a6152f9fcaf08f8": "Supply single RGB(A) EXR, 8/16-bit PNG or TIFF, or PNG frames.",
+    "bc6251df3650e5ed": "Use explicit source and linear working spaces.",
+    "97a00beb14eeb7ae": "ICC tags on input do not override source.",
+    "20ff6b80987087be": "Use alpha \"premultiplied\" to unassociate in source space (zero alpha becomes black).",
+    "45ca463c35b5e83e": "Read a master back via @id/masters/000000.exr with source set to its working space and alpha \"pre...",
+    "4d959cd9ff79fbd0": "Keep extra data passes separate in maps.",
+    "8995ef0d49cc46fd": "Use print {\"trim_mm\":[120,180],\"dpi\":300,\"bleed_mm\":3,\"safe_mm\":5,\"intent\":\"relative\",\"matte\":\"#f...",
+    "6de52b0b7de308fb": "The illustration should include bleed.",
+    "8ab7a8a6107b5456": "Centre crop to the outer dimensions rounded to pixels.",
+    "cc95854eb69be9d8": "For transparency supply a matte.",
+    "ec099cee54f9b5ad": "Use icc for a supplied RGB or CMYK destination, otherwise sRGB.",
+    "80a34dd41f047050": "Intents are perceptual, relative, saturation and absolute. print.tif embeds the profile and DPI. ...",
+    "72cf1ebb833305f8": "This RGB proof estimates colour shift without simulating paper or press conditions."
+  }
+}

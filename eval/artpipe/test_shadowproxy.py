@@ -137,7 +137,7 @@ class ShadowProxyContractTests(_IsolatedHomeMixin, unittest.TestCase):
 
     def test_cli_describe_compact_json(self):
         buf = io.StringIO()
-        with mock.patch.object(sys, "argv", ["art", "describe", "shadowproxy"]), contextlib.redirect_stdout(buf):
+        with mock.patch.object(sys, "argv", ["art", "describe", "shadowproxy", "--full"]), contextlib.redirect_stdout(buf):
             code = main.cli()
         self.assertEqual(code, 0)
         out = buf.getvalue()

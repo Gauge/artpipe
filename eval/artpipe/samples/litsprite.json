@@ -1,6 +1,6 @@
 {
   "category": "sprites",
-  "for": "Gives a flat sprite depth, so that lamps in a game can light it from any side.",
+  "for": "Adds depth and light maps to a flat sprite for lighting from different sides.",
   "lead": [{"file": "in/sprite.png", "say": "flat sprite"}, {"file": "light-left.png", "say": "lamp on the left"}, {"file": "light-right.png", "say": "lamp on the right"}],
   "look_for": "The light falls from one side, the shape reads as raised, and the outline stays clean.",
   "show": ["light-left.png", "light-right.png", "albedo.png", "rim.png"],

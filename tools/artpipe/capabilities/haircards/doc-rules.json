@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "629c8e3464b9676c": "Supply guides inline or as one JSON file in metres (+Y up).",
+    "f711151dccb043a6": "Average-linkage clustering uses equal arc-length samples.",
+    "d3b028328a64b9e7": "The reference normal orients each ribbon.",
+    "357b69485f7a8fc2": "GLB uses straight alpha and _ROOT_WEIGHT from 1 to 0.",
+    "556a0b6f75335753": "Set color, and tip_color for a fade, to paint the strands.",
+    "aa1fc526b082d7d5": "Without them the strips are white for tinting in your engine.",
+    "89156f1188765233": "JSON gives per-card weights, guide indices and top-left strip rectangles.",
+    "e64e568dbff21e8f": "Direction RGB encodes world root-to-tip unit vectors as (v+1)/2 in linear space.",
+    "aa7a72acd840fa9e": "Coverage shows projected geometry at each yaw.",
+    "f1b9ffb308ad43da": "Red marks horizontal gaps within occupied scanline spans, amber marks multiple cards.",
+    "29e646348065711c": "Limits use the worst gap fraction of spans and excess layers per covered pixel.",
+    "b64069816766b943": "With join=true, lay out one guide per card from one edge to the other.",
+    "47f391b84fa1b1a5": "Neighboring edges meet halfway between guide samples.",
+    "f734756f22c6ce8e": "Only outer edges keep the requested width and taper.",
+    "a0c14fd33040451f": "Separate unrelated clumps and inspect for twists and translucent seams."
+  }
+}

@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "recolour",
+  "short_guide": true,
   "summary": "Change colours inside an optional mask by perceptual shift, palette mapping, palette lock or painted colour key.",
   "group": "visual",
   "job": {"2d pictures": {"recolour": "change colours; keep shapes"}},
@@ -16,7 +17,7 @@
         "image"
       ],
       "required": false,
-      "help": "Optional source-sized grayscale or binary mask (white edits, black preserves, grey blends)."
+      "help": "Optional source-sized grayscale or binary mask (white edits, black preserves; grey blends in shift and map, while lock and quantise treat any nonzero pixel as selected)."
     },
     "protect": {
       "types": [
@@ -288,7 +289,8 @@
     "hue": 30
   },
   "review": "Inspect mask boundaries, anti-aliased edges, shading gradients and palette adherence at target resolution.",
-  "doc": "Deterministic CPU colour changes inside an optional mask or protection mask. Every pixel where mask is 0 (or protect is 255) remains byte-identical, and source alpha is preserved unless alpha_threshold binarises sprite alpha in lock or quantise mode.\n\nModes:\n- `shift`: perceptual shift in CIE Lab (`space=lab`, default) or Oklab (`space=oklab`), via Cartesian `shift=[dL,da,db]` or cylindrical `hue`, `chroma`, `chroma_scale` and `lightness`.\n- `map`: map to `color` or `palette` (with optional 1-to-1 `source_palette` cluster shift, monochrome `tint` ramp, `match_image`+`match_mask` statistical transfer, or RGB `weights_mask`), keeping shading when `keep_shading=true`.\n- `lock` and `quantise`: exact snap of every selected active pixel to `palette` or `colors` Oklab/Lab k-means++ centroids, with `dither` (`none`, `ordered` 8x8 Bayer, or serpentine `floyd_steinberg`), optional `defringe=true` and optional mode-P `indexed=true` output.\n- `key`: fill closed 4-connected line-art regions from a painted `key` stroke image or registered `key_ink`+`key_paint` cels while preserving ink lines; also writes `ids.png`, `holes.png` and `paint.json`.",
+  "doc": "Deterministic CPU colour changes inside an optional mask or protection mask. Every pixel where mask is 0 (or protect is 255) remains byte-identical, and source alpha is preserved unless alpha_threshold binarises sprite alpha in lock or quantise mode or mode is key.\n\nModes:\n- `shift`: perceptual shift in CIE Lab (`space=lab`, default) or Oklab (`space=oklab`), via Cartesian `shift=[dL,da,db]` or cylindrical `hue`, `chroma`, `chroma_scale` and `lightness`.\n- `map`: map to `color` or `palette` (with optional 1-to-1 `source_palette` cluster shift, monochrome `tint` ramp, `match_image`+`match_mask` statistical transfer, or RGB `weights_mask`), keeping shading when `keep_shading=true`.\n- `lock` and `quantise`: exact snap of every selected active pixel to `palette` or `colors` Oklab/Lab k-means++ centroids, with `dither` (`none`, `ordered` 8x8 Bayer, or serpentine `floyd_steinberg`), optional `defringe=true` and optional mode-P `indexed=true` output.\n- `key`: fill closed 4-connected line-art regions from a painted `key` stroke image or registered `key_ink`+`key_paint` cels while preserving ink lines; also writes `ids.png`, `holes.png` and `paint.json`.",
+  "guide_doc": "Read when: changing colours deterministically on the CPU inside an optional `mask` or `protect` mask without regenerating pixels.\n\n## Guarantees and masks\n\nPixels where `mask` is `0` or `protect` is `255` stay byte-identical. In `shift` and `map`, grey mask values blend smoothly; `lock` and `quantise` treat any nonzero mask pixel as selected. Source alpha stays unchanged unless `alpha_threshold` binarises alpha (in `lock` or `quantise`) or `mode` is `key`.\n\n```sh\n./art plan '{\"goal\":\"recolour\",\"input\":\"input/cloak.png\",\"mask\":\"input/cloak-mask.png\",\"mode\":\"shift\",\"hue\":30}' --save cloak-hue\n./art doctor --job cloak-hue\n```\n\n## Modes\n\n- **`shift` (default):** perceptual shift in CIE Lab (`space: \"lab\"`, default) or Oklab (`space: \"oklab\"`, rejects `srgb`) via `shift: [dL, da, db]` or `hue`, `chroma`, `chroma_scale` and `lightness`.\n- **`map`:** remap to `color` or `palette` (up to 256 colours; 1–3 with `weights_mask`), optional 1-to-1 `source_palette`, monochrome `tint`, or `match_image` + `match_mask` colour transfer; `keep_shading: true` keeps relative luminance.\n- **`lock` / `quantise`:** snap active pixels to `palette` or `colors` centroids (`dither`: `none`, `ordered`, `floyd_steinberg`), with optional `defringe: true`, `alpha_threshold`, `indexed: true` (`indexed.png`, max 255 colours) and `max_out_of_palette`.\n- **`key`:** fill closed 4-connected line-art regions from `key` or `key_ink` + `key_paint` (never both), preserving ink lines and also writing `ids.png`, `holes.png` and `paint.json`.\n\nInspect `recoloured.png` and `palette.json`: `outside_changed` is `0`; `alpha_changed` is `0` except with `alpha_threshold` or `mode: \"key\"`; `leftover_share` measures source-visible filled-hole target pixels whose max RGB delta is at most `2` (`null` if no target pixels), with `largest_leftover_patch` box `[left, top, right, bottom]`.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_recolour.py"

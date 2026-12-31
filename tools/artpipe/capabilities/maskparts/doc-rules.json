@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "403677c8b82c83f9": "Bind a still or naturally ordered equal-size PNG directory.",
+    "9155ffc0dc7b64a1": "Give each lowercase part a first-frame box [left,top,right,bottom] in pixels.",
+    "52c30b94cf052ec7": "For hidden pixels supply joint (same coordinates), margin radius in pixels and prompt together.",
+    "e4528424ff3809b8": "The joint window follows the tracked bounds by translation.",
+    "21b734614e887f2c": "Keep the joint box inside the figure.",
+    "2d6c78ab41af22d9": "The margin grows to all sides of the part inside that box: with a box over the outer outline, 6 o...",
+    "1fdece02a3a2b494": "With the box moved inside, 3 of 4 came out clean and the fourth kept a small spot.",
+    "96e82e7e1fe9d6a4": "A box over two materials can track only one: with a rolled sleeve and a bare or gloved arm, SAM k...",
+    "0fdf0f0d9933e76c": "Box them as two parts, or add a correction.",
+    "6fbb037d56e29eae": "engine=anime is for non-commercial, non-production use only and is not measured.",
+    "fa5187f2cd551301": "SAM runs on CPU with the files in sam.lock.json (default small) or tiny.lock.json (segmenter=tiny...",
+    "f64674e67c4d83b6": "Only fills require ComfyUI and the selected inpaint engine.",
+    "bfc34d6d5a491a74": "Read filled alpha and straight RGBA from masks/NAME-NNNN.png and layers/NAME-NNNN.png.",
+    "9026e6582b9cb1da": "Reference the first pose with @asset/layers/arm-0000.png.",
+    "90fa1b5791e9ff62": "Run eval/artpipe/puppet_inputs.py then ./art plan workflows/artpipe/maskparts.json --inputs '{\"fr...",
+    "61d778617cfaa65d": "Pair corrections with correction_frames and, for multiple parts, correction_parts.",
+    "a6deecb70c24e995": "White marks foreground, black background and gray fractional alpha.",
+    "c03ca42537acb177": "Leave unchanged pixels transparent.",
+    "bba81d73e8c2e408": "Optical flow carries edits in both directions before joint fills.",
+    "c9754ec4b6cab625": "Inspect matte-preview/NAME-0000.png and motion-compensated alpha differences in matte.json.",
+    "8acf76665c14989f": "Add keys around occlusions."
+  }
+}

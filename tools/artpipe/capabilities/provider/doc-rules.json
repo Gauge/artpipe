@@ -1,0 +1,7 @@
+{
+  "rules": {
+    "8ea2d31963ae29f5": "Configure roles.generate to an adapter endpoint.",
+    "b0ae202562d2b0ea": "The adapter receives the block, request, seed, resolved files and output directory.",
+    "e01d65caf5019f54": "It writes the declared outputs inside that directory."
+  }
+}

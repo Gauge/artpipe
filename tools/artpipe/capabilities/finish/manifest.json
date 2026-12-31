@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "finish",
+  "short_guide": true,
   "summary": "Sharpening, grain and colour of a picture on the processor. A strength you do not name does nothing.",
   "group": "image",
   "job": {"2d pictures": {"finish": "sharpness, grain, colour"}},
@@ -39,6 +40,7 @@
   "example": {"input": "$image", "sharpen": 0.4, "saturation": 0.05},
   "review": "Compare with the picture before at 100 %: bright rims along edges, lost shadows and lights, skin colour and grain that looks like dirt.",
   "doc": "The last step of [a picture](../../../../docs/artpipe/workflows/how-a-picture-is-made.md), after every repair and enlargement: a later generation pass can replace those changes. Name only what the picture lacks. With nothing named the pixels stay exactly as they are.\n\nThe order is fixed: exposure, warmth, contrast, saturation, sharpening, grain. Sharpening and grey grain change brightness only, so no coloured rims appear. Transparency is kept. The seed fixes the grain. `finish.json` lists what was applied, the mean change and the share of pixels at pure black and pure white before and after. When that share grows, lower exposure.\n\nWorks at the size of the picture: grain and radius are pixels of the delivered file, so resize first. 8-bit RGB.",
+  "guide_doc": "Read when: applying final CPU tone, sharpening or film grain adjustments after all repairs and resizing. See [how a picture is made](../../../../docs/artpipe/workflows/how-a-picture-is-made.md).\n\n## Usage and order\n\nResize to final delivery size first (`sharpen_radius` and `grain_size` are measured in output pixels) and run `finish` last, since any later generation pass can overwrite it. Unset strengths leave pixels untouched.\n\n```sh\n./art plan '{\"goal\":\"finish\",\"input\":\"input/final.png\",\"sharpen\":0.4,\"saturation\":0.05,\"seed\":17}' --save final-polish\n./art doctor --job final-polish\n```\n\nOperations run in a fixed order on 8-bit RGB while preserving alpha (`alpha_kept`): `exposure` (stops), `warmth`, `contrast`, `saturation`, `sharpen` (`sharpen_radius`), and seeded `grain` (`grain_size`, optional `grain_colour: true`). Sharpening and grey grain adjust brightness only to avoid coloured fringes.\n\nInspect `finished.png` and `finish.json` (applied adjustments, mean change and pure-black/pure-white clipping shares before and after — lower `exposure` if clipping rises).",
   "cacheable": true,
   "tests": ["eval/artpipe/test_capability_finish.py"]
 }

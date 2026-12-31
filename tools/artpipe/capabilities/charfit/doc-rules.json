@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "d3e00a5d461e3cbb": "Run `./art run workflows/artpipe/charfit.json` for a procedural mannequin.",
+    "d31edba625adb5fb": "Pass a rig (e.g.",
+    "4844e7484253ac2d": "`@bound` from `rig`) and one unskinned garment GLB in the same rest frame.",
+    "3c727520aaeec0e0": "`rig` nearest-face transfer and normalization bind every garment mesh.",
+    "7c276c60fa77401e": "The optional mask removes intersecting or nearby body faces on the exported copy.",
+    "7bcfc0a4cb436ec0": "`fitted.glb` is the base.",
+    "0080dbaba6153a76": "Each style writes `styleN.glb` starting at 1, indexed by `fit.json`.",
+    "361082cb58699ac4": "`sockets` maps empty node names to joint names at joint origins.",
+    "1a29ecab4a4500b5": "`morphs` maps existing target names to weights in [0,1] across matching parts.",
+    "5e5ca94744ad7341": "`color` replaces garment materials with linear RGB.",
+    "b76c74de5ef830f8": "Masking uses the base rest shape only.",
+    "2e9a7c6113258807": "Check for gaps at hems and under motion or morphs.",
+    "3d8dbd577edfa92c": "Use \"transfer_morphs\":[\"Expand\"] with a named body target, for example from rig morph_targets.",
+    "3fe151f16affcb65": "A style weight then drives both body and garment. fit.json reports surface distance and intersect...",
+    "0bb1d7b2b274781d": "Nearby layers can pick up motion from the wrong side.",
+    "55c07b91438aa353": "Review all extremes.",
+    "471935c5313dcacf": "For a close, pre-aligned shell try clearance=0.004 and allow_open=true.",
+    "5465bcab47d72b40": "Use outward-facing donor triangles. fit.json records intersecting triangle pairs before and after...",
+    "6f784923d5b4e4fe": "Inspect folds, thin layers and coarse faces, which can still cross between vertices."
+  }
+}

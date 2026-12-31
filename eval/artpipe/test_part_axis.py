@@ -210,7 +210,7 @@ class PartAxisTests(unittest.TestCase):
         res = part_axis.measure(rgb, masks, tree, "hub")
         row = next(r for r in res["parts"] if r["name"] == "hub")
         M_good = part_axis.motion_matrix(res, "hub", {"hub": 90.0})
-        # Planted fault (LAYERS-PAINT.md): shift center by 5% of wheel size
+        # Shift the pivot by 8% of the wheel size to test the alignment check.
         bad_tree = part_axis.copy.deepcopy(res)
         brow = next(r for r in bad_tree["parts"] if r["name"] == "hub")
         ys, xs = np.nonzero(np.any([masks[t] for t in twins], axis=0))

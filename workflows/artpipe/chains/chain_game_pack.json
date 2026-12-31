@@ -1,6 +1,6 @@
 {
   "name": "chain_game_pack",
-  "description": "Make one small scene's prop sprite, sound effect, ambience and music in a single run.",
+  "description": "Generate a scene's prop sprite, sound effect, ambience and music, with a mix for listening.",
   "seed": 417,
   "steps": [
     {

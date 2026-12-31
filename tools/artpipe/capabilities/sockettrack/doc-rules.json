@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "47ac1d828bc3d7a0": "Run `./art run workflows/artpipe/sockettrack.json`.",
+    "328d6e98be0b59d9": "Supply one straight-alpha, untrimmed atlas or animmeta sheet with equal cells per clip.",
+    "0f077dfae61122f0": "Use zero-based frames, normalized top-left x/y and clockwise degrees.",
+    "2bbc8959dee1d74e": "Mark each socket once or add corrections.",
+    "4f17714dd10558fc": "Existing non-null samples are keys.",
+    "f65c68e6b09e89dd": "New marks must use empty slots.",
+    "a6ec4a5d754a501c": "Each gap tracks forward, with reverse tracking before the first key.",
+    "ff7ed2e388885202": "Every step checks reverse flow and estimates rotation from neighboring points.",
+    "b173fe3792e946e2": "Set fb_px to reject inconsistent flow.",
+    "6595bbfe4a740669": "On loss the last pose stays hidden until another key.",
+    "1530ad457c753ec4": "Repeat patterns and symmetric patches can mislead flow.",
+    "98017a3361fcf20d": "Source companion links are retained as source_companions because derived files would be stale.",
+    "df65f0f80755bdda": "Use animmeta for repacking."
+  }
+}

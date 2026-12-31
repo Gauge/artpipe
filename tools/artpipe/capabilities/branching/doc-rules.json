@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "8b538e8bc7cdcf41": "Use metres and +Y up.",
+    "44dcad704b46ac48": "Pick a shape.",
+    "717560c305352e77": "Trees and bushes get a closed crown of clusters that differ in size, turn and tone, conifers get ...",
+    "311cc6e4e9b6235c": "Ask for a bare or thin plant with leaves, and for a lighter one with max_triangles (a full plant ...",
+    "4faf9d8c17e6fbd2": "Own targets each grow a bent shoot from the nearest existing joint.",
+    "942f6b555a222356": "Wind pivots and parent IDs in plant.json reference GLB nodes by name.",
+    "4d0d855df8d37840": "Leaf clusters inherit their shoot and are vertex coloured.",
+    "f2928f4277967158": "Branches intersect at pivots and remain separate solids. distance.png shows +Z and +X orthographi...",
+    "c3e0d76aca87008b": "IoU compares direct rasterization with a 4× coverage reference at half coverage.",
+    "d190ddef634be9aa": "Set min_iou to gate the weaker view.",
+    "077ca33c1681a378": "Pass the GLB to impostor for view baking.",
+    "073a56115997f805": "Use foliage to replace solid clusters with two crossed cards per tip.",
+    "901e59eb91121e5a": "Each card is twice leaf_radius high with the source aspect ratio.",
+    "40a00c04e04ac48f": "Alpha cuts at 0.5.",
+    "c8cbe266a4626c90": "Keep the same seed and shape settings and swap just that input on one plant.",
+    "439c72bd80a66170": "Branch geometry and pivots stay fixed.",
+    "617e3b28c5a876c0": "The plant origin is [0,0,0] even for an offset guide.",
+    "fa2e0e8cf6827c6e": "Bark UVs repeat along each shoot and around its base circumference.",
+    "d958b84570b2cc96": "Taper increases density near the tip. plant.json lists material IDs and card density.",
+    "28c5dff0b439f1b7": "Use lod with preserve_materials:[\"foliage\"] for card plants, then impostor for distant views.",
+    "7ac90287f692df82": "Use foliage as a standalone kind for a grass clump with its own distant quad.",
+    "f44795871ad67dc4": "Use kit and piece for a mixed index of plants and modular pieces.",
+    "ea2d0d4cf03eaf05": "The snap grid applies to the origin, leaving the canopy unconstrained.",
+    "01bc6369be7e94fe": "Replace a piece by retaining its name and passing the latest kit index."
+  }
+}

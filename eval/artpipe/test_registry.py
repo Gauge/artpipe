@@ -43,6 +43,7 @@ class CapabilityRegistryTests(unittest.TestCase):
             (("backend",), "unsupported", "Invalid capability identity, backend or version"),
             (("group",), "InvalidGroup", "Invalid capability identity, backend or version"),
             (("cacheable",), 1, "Invalid capability identity, backend or version"),
+            (("short_guide",), "yes", "short_guide must be boolean"),
             (("engines",), {"engine": "invalid"}, "Expected engine facts"),
             (("engines",), {"NotNormal": {}}, "Expected engine facts"),
             (("engines",), [], "Expected engine facts"),
@@ -89,6 +90,45 @@ class CapabilityRegistryTests(unittest.TestCase):
         del engine["engines"]["moss"]
         with self.assertRaisesRegex(ValueError, "Engine plugin name must be KIND_ENGINE with matching facts"):
             registry._validate(engine, "audio_moss")
+
+    def test_short_guide_keeps_instructions_and_leaves_the_contract_in_describe(self):
+        intro = "Choose a source and preview its outline."
+        compact = self.spec | {"short_guide": True, "guide_doc": intro}
+        registry._validate(compact, "study")
+        guide = registry.markdown(compact)
+        self.assertIn(intro, guide)
+        self.assertNotIn(self.spec["doc"], guide)
+        self.assertIn(self.spec["review"], guide)
+        self.assertIn("No region labels.", guide)
+        self.assertIn("./art describe study --full", guide)
+        self.assertNotIn("## Options", guide)
+        described = registry.detail(compact, full=True, hidden=set())
+        self.assertEqual(described["doc"], self.spec["doc"])
+        self.assertEqual(described, registry.detail(self.spec, full=True, hidden=set()))
+        for presentation in ({"short_guide": True}, {"short_guide": True, "guide_doc": " "}, {"guide_doc": intro}):
+            with self.subTest(presentation=presentation), self.assertRaisesRegex(ValueError, "guide_doc"):
+                registry._validate(self.spec | presentation, "study")
+
+    def test_layerfind_full_description_keeps_ming_revision_rules(self):
+        described = registry.detail(registry.PLUGINS["layerfind"], full=True, hidden=set())
+        for rule in ("take-A.png", "take-B.png", "group: true", "post-rename names",
+                     "moves_with is unavailable on a Ming give_to entry"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, described["doc"])
+
+    def test_recording_new_documentation_rules_never_forgets_a_removed_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rules = registry.doc_rules
+            old = "Keep the annotated masking layer."
+            new = "Review the mask overlay before continuing."
+            path = root / rules.record(root, root, old)
+            initial = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, "Keep the annotated masking layer"):
+                rules.record(root, root, new)
+            self.assertEqual(path.read_bytes(), initial)
+            rules.record(root, root, f"{old}\n{new}")
+            self.assertEqual(len(json.loads(path.read_text())["rules"]), 2)
 
     def test_resource_and_option_units_reject_wrong_types_and_keep_inclusive_bounds(self):
         device = self.spec["resources"]["measured_on"][0]
@@ -258,6 +298,7 @@ class CapabilityRegistryTests(unittest.TestCase):
             with patch.object(registry, "BASE", base), patch.object(registry, "code_root", root):
                 self.assertEqual(registry.guide("study"), "capabilities/study/README.md")
                 (plugin / "README.md").write_text(rendered, encoding="utf-8")
+                registry.doc_rules.record(root, plugin, self.spec["doc"])
                 source = plugin / "run.py"
                 source.write_text("def run(): pass\n")
                 with self.assertRaisesRegex(ValueError, "^Unknown model ID$"):

@@ -51,12 +51,12 @@ RULE = {
 }
 PARALLEL = False
 
-# Reliability limits per OPERATIONS.md section 4.4 (*initial* limits frozen from clean vs planted distributions).
+# Reliability limits for clean controls and planted defects.
 LIMITS = {
-    "part_iou_ge_1pct": 0.80,       # OPERATIONS.md 4.4: mean IoU >= 0.80 for named parts covering >= 1% of image
+    "part_iou_ge_1pct": 0.80,       # mean IoU >= 0.80 for named parts covering >= 1% of image
     "small_part_iou": 0.55,         # *initial*: mean IoU >= 0.55 on small (< 1% / < 0.5%) and thin parts
     "boundary_f_score": 0.72,       # *initial*: contour boundary F1 (@ scaled 2..3 px tolerance) >= 0.72
-    "missing_major_parts": 0,       # OPERATIONS.md 4.4: 0 parts missing that cover >= 3% of the image
+    "missing_major_parts": 0,       # 0 parts missing that cover >= 3% of the image
     "false_parts": 0,               # 0 hallucinated absent distractors or swapped wrong-label masks
     "background_leak_share": 0.06,  # <= 6% of predicted part pixels leaking outside known foreground union
     "layer_order_acc": 0.75,        # *initial* per-image limit (allows <=1 ambiguous pair on 4..9-pair scenes; corpus pairwise >94% >= 90%)

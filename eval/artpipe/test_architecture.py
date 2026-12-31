@@ -103,7 +103,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_manifest_and_drift(self):
         spec = copy.deepcopy(registry.PLUGINS["lathe"])
-        spec["options"]["height"]["default"] = 1.1
+        spec["summary"] = "A different summary for the same capability."
         with self.assertRaisesRegex(ValueError, "Stale guide"):
             registry.audit(spec, [])
         spec["options"]["sides"]["default"] = 0
@@ -111,7 +111,8 @@ class RegistryTests(unittest.TestCase):
             registry._validate(spec, "lathe")
 
     def test_guide_only_fields_stay_out_of_describe(self):
-        plain = {k: v for k, v in registry.PLUGINS["lathe"].items() if k not in ("issues", "results")}
+        plain = {k: v for k, v in registry.PLUGINS["lathe"].items()
+                 if k not in ("issues", "results", "short_guide", "guide_doc")}
         spec = dict(plain, issues=["Guide-only issue."], results=["Guide-only measurement."])
         registry._validate(spec, "lathe")
         guide = registry.markdown(spec)
@@ -119,8 +120,14 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("## Results", guide)
         self.assertIn(spec["issues"][0], guide)
         self.assertIn(spec["results"][0], guide)
+        short = dict(spec, short_guide=True, guide_doc="Choose a profile for the prop.")
+        short_guide = registry.markdown(short)
+        self.assertIn(spec["issues"][0], short_guide)
+        self.assertNotIn(spec["results"][0], short_guide)
         for full in (True, False):
-            self.assertEqual(registry.detail(plain, full=full), registry.detail(spec, full=full))
+            described = registry.detail(plain, full=full)
+            self.assertEqual(described, registry.detail(spec, full=full))
+            self.assertEqual(described, registry.detail(short, full=full))
         self.assertNotIn("## Known issues", registry.markdown(plain))
         self.assertNotIn("## Results", registry.markdown(plain))
         for bad in ("text", [""], ["  "], [1], ["first\nsecond"], ["trailing\r"]):

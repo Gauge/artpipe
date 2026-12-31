@@ -1,7 +1,7 @@
 {
   "name": "terrain",
   "seed": 42,
-  "description": "Generic procedural eroded heightfield, terrain masks, and glTF mesh.",
+  "description": "Erode terrain and export its maps and mesh.",
   "steps": [
     {
       "id": "patch",

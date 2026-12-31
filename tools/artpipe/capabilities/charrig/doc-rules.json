@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "1dce346548378659": "The figure must follow the shared base layout in point order and UVs, with 53 bones that rest wit...",
+    "2613c7cd40a73d41": "The meshes are named skin, eye_l, eye_r, teeth_up, teeth_low and tongue.",
+    "1719a9176bfe49c1": "Any height and build works because every size is read from the figure itself.",
+    "01704014d4d89da0": "Teeth and tongue keep the shape and rest position of the model.",
+    "1eb92c5190a49d11": "Only when they show between the closed lips are they set closer to the middle, just as far as it ...",
+    "d44110b67f066b3a": "In squat and arms forward the arms open until the hands are 20 mm apart (arms_open_degrees).",
+    "41f1004390f31021": "The lower teeth and the tongue turn with the jaw.",
+    "5de3afbaa80ed3f7": "Joint weights are fitted again for deep bends, and correcting shapes fill shoulders, elbows, hips...",
+    "5f5dc55908542a14": "In each region a shape is only as strong as it helps in squat, bow, step and bent arms, measured ...",
+    "21da57e29cea0027": "A belly that stands out yields to the thighs, and trunk and hips bent together may get a shape of...",
+    "df1bbdd384fe86f3": "Helper bones spread the turn of the forearm, upper arm and thigh.",
+    "a9ed4fbe2614c56e": "Fingers close until they meet the figure's own palm.",
+    "b59342d367a0fc79": "rig.glb has VRM bone names, 27 face shapes such as blinkLeft, browUp, jawOpen, aa and oh, and one...",
+    "ccb3ecfddba0094f": "The clip carries the weights of the correcting shapes.",
+    "224dbc7ba3a71775": "For your own movement drive them by the rule in extras.correctives of the skin mesh.",
+    "d0fa40872cb03ed3": "The jaw bone and the jawOpen shape give the same mouth, so use one of them at a time.",
+    "928e75b298c57f4a": "The skin keeps the points of the model.",
+    "c1fa577c1266126d": "For a rounder outline refine head, neck and hands as the last thing: python tools/artpipe/finer_s...",
+    "a8f07d69c13c1bc9": "A painted skin or eye of the model is kept in rig.glb and in the pictures. poses.png shows each p...",
+    "d1933077e4603712": "Its faults name an eye that stays open at a full blink, teeth that show at rest and lips that par...",
+    "8f9655c673c5d88d": "Squat and long step of the clip stop where the belly lies on the thighs; rig.json gives that hip ...",
+    "4f37e9935f642cd8": "With camera the pose pictures use the sheet's own view and shrink only when a limb would leave th..."
+  }
+}

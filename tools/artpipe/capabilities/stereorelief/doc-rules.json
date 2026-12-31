@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "302adaf48a8db5b5": "Bind the two files as `left` and `right` in the example below.",
+    "33a44f22d0552c8d": "Use same-size views ordered left to right.",
+    "fcbe1b3439387cad": "For rectified images assume square pixels and centred principal point unless specified.",
+    "a8fd665ab647c1b4": "Otherwise supply nested 3×3 camera and rotation matrices, flat OpenCV distortion vectors and left...",
+    "94b4cd6f27760657": "Search positive disparities.",
+    "4de0bf7985771a22": "The float TIFF stores axial metres, zero for missing, and confidence encodes 255/(1 + round-trip ...",
+    "676fa1661bb52bf3": "GLB uses left camera coordinates with +Y up and −Z forward.",
+    "d0e34e9295365454": "No back or hole filling."
+  }
+}

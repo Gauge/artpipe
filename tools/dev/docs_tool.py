@@ -3,6 +3,7 @@
 import argparse
 import fnmatch
 import glob
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
 import os
@@ -41,9 +42,30 @@ HISTORY = re.compile(
     r"(?:was|were|been|is now|are now) (?:replaced|renamed|removed|moved|dropped|deprecated|added)|"
     r"renamed (?:from|to)|replaced by|instead of the old|the old (?:behaviou?r|way|name|flag|command)|"
     r"as of|used to|new:|newly|now|recently|since (?:v\d|version|the (?:last|previous) )|"
-    r"changed from|(?:earlier|older|previous) (?:versions?|releases?)|back then|in this (?:change|task|branch|pass))(?!\w)",
+    r"changed from|(?:earlier|older|previous) (?:versions?|releases?)|back then|we (?:tried|measured)|"
+    r"in this (?:change|task|branch|pass))(?!\w)",
     re.I)
 HISTORY_OK = "<!-- history-ok -->"
+# These patterns look for work identifiers while leaving ordinary layer-round numbers alone.
+MONTH = (r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+         r"Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?")
+HISTORY_NAME = re.compile(
+    rf"\b(?:20\d{{2}}-\d{{2}}-\d{{2}}|(?:{MONTH})\.?\s+\d{{1,2}},?\s+20\d{{2}}|"
+    rf"\d{{1,2}}\s+(?:{MONTH})\.?\s+20\d{{2}}|"
+    r"(?:[\w.-]+/)?x\d{1,3}-[a-z][\w-]*|branch (?:named |called )?`[\w./-]+`|"
+    r"Artpipe (?:release )?v?\d+\.\d+(?:\.\d+)?|"
+    r"(?:round|batch|trial)\s+(?:[A-Z]\d+[a-z]?|\d+[a-z]|\d+\s+of (?:the |this )?(?:audit|rewrite|release)))(?!\w)",
+    re.I)
+BLIND_REFERENCE = re.compile(
+    r"\b(?:see (?:above|below)|(?:as|shown|described|discussed|mentioned) above|the usual way|"
+    r"the usual fallback|the owner|the trial|in this one)\b", re.I)
+LOCAL_WORDS = ("canary", "shipset", "under-painting", "peel pass")
+LOCAL_TERM = re.compile(r"\b(?:" + "|".join(map(re.escape, LOCAL_WORDS)) + r")\b", re.I)
+LEGAL_PAGES = EXCLUDED | {"LICENSE", "THIRD_PARTY_NOTICES.md"}
+COMMENT = re.compile(r"<!--.*?-->", re.S)
+INLINE = re.compile(r"`+[^`]+`+")
+LINK_DESTINATION = re.compile(r"(?<=\])\([^)]+\)")
+OUTPUT_QUOTE = re.compile(r"^\s*>\s*<!-- output -->\s*$")
 # "is used to build" is a plain use, not history.
 USED_TO_PLAIN = re.compile(r"\b(?:is|are|was|were|be|been|being|get|gets|also|often|only|mainly|then|can be|may be)\s+$", re.I)
 
@@ -70,7 +92,8 @@ main.Parser.parse_args = grab
 try:
     main.main()
 except Got as got:
-    print(json.dumps(parser_tree(got.args[0])))
+    parser = got.args[0]
+    print(json.dumps({**parser_tree(parser), "description": parser.description}))
 """
 
 # AGENTS.md hard rules that docs keep restating. A page whose wording matches a rule's trigger must
@@ -372,25 +395,65 @@ def policy_problems(root):
                       "approved_commits": commits}
 
 
-def history_warnings(rel, text):
-    """Lines of prose that read like change history; one `rel:line: phrase` per hit."""
-    out, fenced = [], False
+def blank(match):
+    return re.sub(r"[^\n]", " ", match.group())
+
+
+def prose_lines(rel, text):
+    """Yield source line numbers, prose with inline literals, and the history opt-out."""
+    if rel in LEGAL_PAGES or re.fullmatch(r"licen[cs]e(?:[.-].+)?", Path(rel).name, re.I):
+        return
     lines = text.split("\n")
     start = 0
     if lines and lines[0].strip() == "---":
         start = next((i + 1 for i, line in enumerate(lines[1:], 1) if line.strip() == "---"), 0)
-    for number, line in enumerate(lines[start:], start + 1):
-        if FENCE.match(line):
-            fenced = not fenced
+    stripped = COMMENT.sub(blank, text).split("\n")
+    fence = ""
+    output = False
+    for index in range(start, len(lines)):
+        line = stripped[index]
+        if OUTPUT_QUOTE.fullmatch(lines[index]):
+            output = True
             continue
-        if fenced or HISTORY_OK in line:
+        if not line.lstrip().startswith(">"):
+            output = False
+        if output:
             continue
-        prose = re.sub(r"<!--.*?-->|`[^`]*`", lambda m: " " * len(m.group()), line)
-        for hit in HISTORY.finditer(prose):
-            if hit.group().lower() == "used to" and USED_TO_PLAIN.search(prose[:hit.start()]):
-                continue
-            out.append(f"{rel}:{number}: {hit.group().lower()}")
-    return out
+        marker = re.match(r"^\s*>?\s*(`{3,}|~{3,})(.*)$", line)
+        if marker and not fence:
+            fence = marker[1]
+            continue
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        yield index + 1, LINK_DESTINATION.sub(blank, line), HISTORY_OK in lines[index]
+
+
+def style_warnings(rel, text):
+    """Return history and blind-reference warnings with the source line of each hit."""
+    history, references, defined = [], [], set()
+    for number, line, skip in prose_lines(rel, text):
+        prose = INLINE.sub(blank, line)
+        if not skip:
+            for hit in HISTORY.finditer(prose):
+                if hit.group().lower() == "used to" and USED_TO_PLAIN.search(prose[:hit.start()]):
+                    continue
+                history.append(f"{rel}:{number}: {hit.group().lower()}")
+            history.extend(f"{rel}:{number}: {hit.group()}" for hit in HISTORY_NAME.finditer(line))
+        references.extend(f"{rel}:{number}: {hit.group().lower()}" for hit in BLIND_REFERENCE.finditer(prose))
+        for hit in LOCAL_TERM.finditer(prose):
+            name = hit.group().lower()
+            gloss = re.match(r"\s*(?:(?:means|is|are)\s+\w|[(]\w|[:—]\s+\w)", prose[hit.end():], re.I)
+            if gloss:
+                defined.add(name)
+            elif name not in defined:
+                references.append(f"{rel}:{number}: unexplained {name}")
+    return history, references
+
+
+def history_warnings(rel, text):
+    return style_warnings(rel, text)[0]
 
 
 # `--history-report` with no PATH (or `-`): the report goes into the JSON result instead of a file.
@@ -412,7 +475,10 @@ def history_report(warnings):
 
 def history_files(root):
     root = Path(root)
-    return (["AGENTS.md"] if (root / "AGENTS.md").is_file() else []) + doc_files(root)
+    extra = ("AGENTS.md", "README.md", "comfyui.changes.md", "eval/**/*.md", "workflows/**/*.md",
+             "tools/artpipe/capabilities/*/README.md", "tools/dev/showcase/README.md")
+    return doc_files(root) + sorted({path.relative_to(root).as_posix() for pattern in extra
+                                    for path in root.glob(pattern) if path.is_file()})
 
 
 # A history report is a scratch product, never a page. A reader who takes the report path for the page
@@ -438,13 +504,46 @@ def report_target(root, report, cwd=None):
     return target, None
 
 
+GAME_PURPOSE = re.compile(
+    r"\b(?:games?[- ](?:assets?|art|development|production|graphics|tools?)|"
+    r"(?:for|made for|aimed at)\s+(?:video\s+)?games?\b)", re.I,
+)
+
+
+def purpose_problems(root, help_description):
+    openings = {"./art --help": help_description or ""}
+    for rel in ("README.md", "AGENTS.md", "docs/artpipe/README.md"):
+        path = root / rel
+        if path.is_file():
+            _, body = parse(path.read_text(encoding="utf-8"))
+            openings[rel] = re.split(r"^##\s", body, maxsplit=1, flags=re.M)[0]
+    return [f"{rel}: opening must describe Artpipe's project-wide purpose"
+            for rel, intro in openings.items() if GAME_PURPOSE.search(intro)]
+
+
+def capability_rule_problems(root):
+    if not (root / "tools/artpipe/capabilities").is_dir():
+        return []
+    path = Path(__file__).resolve().parents[1] / "artpipe/doc_rules.py"
+    spec = spec_from_file_location("doc_rules", path)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.lint(root)
+
+
 def lint(root, *, parser=None):
     root = Path(root)
-    problems, unmigrated, warnings = [], [], []
+    problems, unmigrated, warnings, references = [], [], [], []
     for rel in history_files(root):
-        warnings += history_warnings(rel, (root / rel).read_text(encoding="utf-8"))
+        text = (root / rel).read_text(encoding="utf-8")
+        history, blind = style_warnings(rel, text)
+        warnings += history
+        references += blind
     tree = parser_tree(parser) if parser is not None else art_parser(root)
+    description = parser.description if parser is not None else (tree or {}).get("description")
+    problems += purpose_problems(root, description)
     problems += agents_problems(root)
+    problems += capability_rule_problems(root)
     changed, status = policy_problems(root)
     problems += changed
     for rel in doc_files(root):
@@ -484,7 +583,7 @@ def lint(root, *, parser=None):
                     problems.append(f"{rel}: evidence-style table row with a date or hash (line {number})")
     return {"ok": not problems, "checked": len(doc_files(root)) - len(unmigrated),
             "unmigrated": len(unmigrated), "unmigrated_files": unmigrated, "problems": problems,
-            "warnings": warnings, "policy": status}
+            "warnings": warnings, "blind_references": references, "policy": status}
 
 
 def covers_of(root, rels):

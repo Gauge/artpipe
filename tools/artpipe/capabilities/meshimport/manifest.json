@@ -83,6 +83,8 @@
   "example": {
     "input": "$part"
   },
+  "short_guide": true,
+  "guide_doc": "Use a source model and keep its referenced materials and images beside it. The output `model.glb` embeds its resources. See `import.json` for missing textures and what the conversion retained. OBJ defaults to Y up, STL and PLY to Z up. STL carries no scale unit. Use `up`, `scale` or `height` as needed and check actual size.\n\nFor static repair or preparation, use a copy without animation, skins or morphs. A validated import still needs a visual check before reuse.",
   "doc": "Materials, UVs, rig and clips come along when the format has them. OBJ reads its MTL file and textures from the same folder. STL and PLY carry no materials. STL has no unit and is often in millimetres, so check the size in import.json and use scale or height.\nOBJ is read with Y up, STL and PLY with Z up. Set up if the model lies down.\nNext steps: meshfix for holes and loose bits, meshprep for UVs and a triangle budget, rig for a figure.",
   "review": "Check size, up direction and materials in a four-view dirsprite.",
   "results": []

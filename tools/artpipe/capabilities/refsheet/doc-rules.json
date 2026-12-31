@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "b99b12738aa77b31": "Use character.json with words, style, age (18 or older), height in metres and seed.",
+    "a17dc145e0e0c6a8": "Put a finished front.png or reference images in given.",
+    "a782cf6ec9150d93": "The front determines the outfit.",
+    "8f10745a212cc41a": "Each new angle runs as its own Klein job and is cut out by the cutout step.",
+    "e59aa2819d6d5d0a": "Keep work under output/ to resume.",
+    "faf1b0eb328f5509": "A local vision profile adds clothing observations.",
+    "f94e0348b0fe0a9b": "It also names the small things of the front with place, colour and stratum (front, back or none) ...",
+    "6ea0b7933d3278af": "Hard light on the face of the front is named before the second view.",
+    "952ed622e907284b": "A front that Artpipe made (none given, or front_by set to artpipe in character.json) is then gene...",
+    "5f4fff3430d9e98c": "A front given by the user stays, or only its light is evened, and front_proposal.png offers the d...",
+    "b810b82faf80d083": "Missing observations remain open.",
+    "82276fca492003f7": "See step.json for measurements and every seed."
+  }
+}

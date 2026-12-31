@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "d032c2f7a7d8fd31": "Splits 16-bit PCM WAV takes at detected onsets with hysteresis noise trimming and configurable at...",
+    "eabeef3a430c07b3": "Use mode oneshot, ambience, or both; outputs land under exports/ (oneshots/, beds/, or layers/ wi..."
+  }
+}

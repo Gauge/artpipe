@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "b4cf3e2495b1cc25": "Give a clean mesh, such as the finished GLB of `mesh`, and the picture it was made from.",
+    "33d4b1d86d652911": "Both must show the front the same way.",
+    "9cf8f29efdda3015": "Direct3D-V3 rebuilds the surface on a fine grid and follows the picture where it can.",
+    "ebc845908f6a3991": "A grey clay version of the picture works best (`edit` with \"unpainted light grey clay sculpture, ...",
+    "75f59c68033f9e56": "`resolution` 1024 is the one to use for a better shape.",
+    "a66600603c86feed": "Its cost follows the surface of the object: 4 to 13 GB of graphics memory and 1 to 8 minutes on t...",
+    "59f36ac908bca6a4": "The step counts this before it asks for the card and says so when the card is too small.",
+    "a4c0fe306d3338a6": "`resolution` 512 needs about 5 GB and under a minute, but its result was softer than the plain me...",
+    "eb630d71edb18353": "Use it to close a ragged mesh quickly, not for detail.",
+    "0151fde2e03aeca9": "At `strength` 1 the picture decides everything: petals, eyes and folds come out crisp and the sur...",
+    "7df9b734bf618a0b": "Below 1 the step starts from the given mesh. 0.75 kept the board gaps and rivets of a wooden ches...",
+    "5814f9366010efc7": "On two animals it was worse: the flat triangles of the light mesh stayed visible and small shapes...",
+    "198e9217e988c8a3": "The result has no texture.",
+    "5cb0114735cf1d3e": "Give it one with `retexture`, or bake it onto a light mesh with `meshprep`."
+  }
+}

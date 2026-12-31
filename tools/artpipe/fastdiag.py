@@ -1,6 +1,6 @@
 """Fast diagnostics: CPU-only facts about blatant image defects and the settings they are associated with.
 
-`./art inspect IMAGE... --diag [GROUP,...]` (docs/dev/design/FASTDIAG.md). Tier 0 is numpy, SciPy and PIL
+`./art inspect IMAGE... --diag [GROUP,...]` (docs/dev/map/vision-review.md). Tier 0 is numpy, SciPy and PIL
 arithmetic; nothing loads a model or touches the network. Every metric is returned with the normal range of
 clean images of the same style (workflows/artpipe/tuning/fastdiag_ranges.json) and the settings it is
 associated with. `outside` says only that a value lies outside that range; nothing here passes or fails.

@@ -269,7 +269,7 @@ def read(folder, layers, angle):
 
 
 def rows(layers, owned, figure, facts=None):
-    """One view in the form in which every part builder hands over its paint (docs/dev/design/LAYERS-FIELDS.md).
+    """One view in the form in which every part builder hands over its paint (docs/dev/design/LAYERS-FORMAT.md).
 
     layers: (name, drawing) from the back to the front. owned: the seen pixels of each. The view itself colours
     what is seen; the drawing offers the hidden paint. What of the figure belongs to none lies on top."""

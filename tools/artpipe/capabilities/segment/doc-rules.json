@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "105a283c679de934": "Run `./art doctor --job JOB` before starting.",
+    "a8a9a480791f3232": "If the text engine has no installable weights, supply a source-sized mask to the next step, or us...",
+    "01468c95f2fb2e43": "Install the geometric model with `./art install --component sam2.1-hiera-small`.",
+    "881241a951eeac6a": "Segment named parts, caller vocabularies or geometrically prompted regions into per-part masks (`...",
+    "5857359f1686481b": "Supply `parts` (a map of caller part IDs to `prompt`/`phrases`, `box` `[x0,y0,x1,y1]`, `points` `...",
+    "237baf94bca04808": "No fixed subject or character vocabulary is built in.",
+    "618fe1f918f60d26": "All weight loading runs inside isolated `python -I` workers using verified `.safetensors` files o...",
+    "f6c8e9da79c07e7d": "Unsupported engine/input combinations (such as text-only prompts on `engine='sam2'` or point prom..."
+  }
+}

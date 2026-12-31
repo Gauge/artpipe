@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "88bc7492226cc503": "Set room_size and optionally listener_pos and source_pos in metres inside the room.",
+    "615fdee8c37b926c": "The axes are right, forward and up.",
+    "cabc4a599b1480d8": "Supply ir to use a recorded response.",
+    "13c971252a615292": "With no input take, spatial.wav auditions the response with a short impulse.",
+    "90e9a431f8e9847e": "Adjust wet mix and predelay_ms on a supplied take.",
+    "32bec51e1a2501d6": "For spatial delivery, replace room inputs with aligned mono `stems` (PCM16 or PCM24).",
+    "213c515a8e20e472": "Their rate and frame count are retained.",
+    "c10f8a9d4e7185a8": "Set exactly one of the following options.",
+    "a75d47497e2c0de2": "- `\"channel_map\":[\"FR\",\"FL\",\"FC\"]` maps three stems to labelled speakers.",
+    "31d876ea2a190316": "The WAV interleaves them in speaker-mask order.",
+    "4f6ac8504c6bd6ce": "- `\"directions\":[[0,0],[90,20],[-90,0]]` assigns three directions.",
+    "5d8a00ee4e7ab5c1": "Supply world azimuth (clockwise from forward) and elevation (up), both degrees.",
+    "8e4d3df49311da5d": "Subtract `listener_yaw` to face a new direction.",
+    "cf64f5d84c1ab7bb": "The four-channel WAV uses ACN order W Y Z X and SN3D normalization.",
+    "1a69f47ede4c8fc6": "Local X is forward, Y left, Z up.",
+    "92afdf9aa84bbd50": "A single attenuation enforces `peak_dbfs`.",
+    "18af90b8a17dd13d": "Check `spatial.json` for coefficients, channel labels, peaks and gain.",
+    "54964e6d833404a3": "Use `spatial.wav` for delivery and `downmix.wav` for audition in place of `ir.wav`.",
+    "b18df374ccdb00f9": "Stereo uses a horizontal cardioid pair for ambisonics.",
+    "e166c897cdbd30fb": "It cannot distinguish elevation.",
+    "27891d9410022f54": "The speaker preview omits LFE.",
+    "477ef2bca9d29a00": "The mono ratio checks the stereo preview.",
+    "df59085b30e6903a": "Keep the JSON with the WAV and set the receiving decoder explicitly."
+  }
+}

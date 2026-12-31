@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "a5bc7bfbcf9ed156": "Align speech to words or characters and flag substitutions, missing tokens and extra words.",
+    "3c30046cf6076093": "The default Whisper engine requires AudioQA's faster-whisper and CTranslate2 under `packages/audi...",
+    "ec945641bd9aec5a": "Run `./art doctor --plan transcriptalign` to check these local dependencies.",
+    "4f3c8b754ff46377": "Choose `energy` for timing estimates without AudioQA.",
+    "a3690fb909ff3c54": "It cannot verify words.",
+    "1bc9ec7df0851fc8": "The error, mismatch and matched ratio limits require `whisper`.",
+    "b3b0eadcc7134a91": "Both engines emit `alignment.json` and `subtitles`-compatible `cues.json`; supplying `fit` or `re..."
+  }
+}

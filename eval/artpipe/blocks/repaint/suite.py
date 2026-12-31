@@ -77,8 +77,7 @@ RULE = {
 # old seam against the known answer, kept for comparison.
 ADVISORY = ("restoration_cosine", "seam_known")
 
-# Initial limits from OPERATIONS.md §4.6 (calibrated after baseline measurements).
-# Initial limits (OPERATIONS.md 4.6 and repaint.PASTE_LIMITS); calibrated on the bench, see REPORT.md.
+# Calibrated bench limits for the restored area and surrounding transition.
 CALIBRATED_LIMITS = {
     "seam": 3.5,  # 4.0 caught 21/24 plants incl. +/-16-level tone steps; 3.5 catches 22/24 with 1/80 controls
     "backdrop_patch_share": 0.025,

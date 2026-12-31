@@ -23,6 +23,8 @@
   "checks": {},
   "example": {"block": "image", "request": {"prompt": "A ceramic cup"}, "save": {"image.png": "image"}},
   "review": "Inspect delivered files and check provider.json for the adapter and its digest.",
+  "short_guide": true,
+  "guide_doc": "Read when: generating outputs through a configured `roles.generate` provider adapter subprocess.\n\n## Usage\n\nConfigure `roles.generate` to an adapter endpoint (`./art config`). Set `block` (a block declared by the adapter), `request` (block parameters), `save` (nonempty map of plain output filenames with 2–5 character lowercase extensions, never `provider.json`, to matching media types), and optional ordered `files`:\n\n```sh\n./art plan '{\"goal\":\"provider\",\"block\":\"image\",\"request\":{\"prompt\":\"A ceramic cup\"},\"save\":{\"image.png\":\"image\"},\"seed\":17}' --save ext-gen\n./art doctor --job ext-gen\n```\n\nAt runtime, the adapter receives `block`, `request`, `seed`, resolved `files` and the step output directory, and must write every declared file in `save` inside that directory. `provider.json` records the adapter metadata, digest, endpoint name, block and returned file list.",
   "doc": "Configure roles.generate to an adapter endpoint. The adapter receives the block, request, seed, resolved files and output directory. It writes the declared outputs inside that directory.",
   "cacheable": false,
   "tests": ["eval/artpipe/test_user_extensions.py"]

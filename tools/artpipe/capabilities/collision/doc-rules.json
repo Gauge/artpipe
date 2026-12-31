@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "ef76adbc6329495d": "Install with `./art setup --tools collision` (Linux x86-64).",
+    "dca1b91ae61c8a8c": "Use self-contained triangle meshes.",
+    "fc51843a0d48d030": "Each connected part is fitted in world space.",
+    "16a1253696539081": "An open part gets one hull if that fits (a sheet, a leg without caps), else up to 16, so a room s...",
+    "63ac8bc5fc7f1ff3": "Its coverage counts surface, not volume.",
+    "322d93ef2986337d": "Volume coverage estimates the fraction of source volume inside its fitted hulls, weighted by part...",
+    "95b7c87a1d65654b": "The hull volume ratio divides summed hull volume by summed source volume, counting overlaps.",
+    "743e7351f9986873": "Maximum deviation estimates bidirectional surface distance in metres, including hull seams.",
+    "33578babd1b2dfae": "Both measurements use seeded sampling.",
+    "c9023d4b40f170de": "Primitive GLB meshes approximate the analytic fits in JSON."
+  }
+}

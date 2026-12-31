@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "d0163b9ff23fd82c": "Use a directory of equal-sized PNGs or @clip/frames from vid2sheet.",
+    "771ab0ac2fc446f0": "Resolution must be a multiple of 14.",
+    "e0d2b58e05b4c058": "The default vda_small looks at 32 frames together and needs no ComfyUI.",
+    "93fd854217eebbaf": "It takes the card when enough of it is free, else the processor. clip.json names the device and, ...",
+    "b83dc54aaf9374db": "`./art doctor` on your job names the install command.",
+    "c0b670252902a138": "Keep vda_small when the depth moves something, as in parallax or relighting.",
+    "8c8a932360add968": "On 8 clips of 12 frames it flickered 0.3 % of the depth range, DA3 2.4 %.",
+    "13d094bdb48887be": "DA3 changed sky, white paper and blurred backdrops between frames and lost a drawn penguin.",
+    "da8e2eda05635c31": "Take DA3 for close subjects before a plain wall when ComfyUI is running anyway.",
+    "66a0cc534e4dd3e8": "Depth uses white for near, scaled once per clip from the visible pixels, so a cutout uses the who...",
+    "a78546487cfba903": "DA3 frames are matched to the frame before, which stops brightness pumping.",
+    "c04ee74df2ba46b3": "An approach of the whole subject to the camera is lost by this.",
+    "6b357e649a67f531": "Use @asset/depth/0000.png for a parallax view.",
+    "4d989ec82cf6a42e": "Normal frames use the litsprite OpenGL convention.",
+    "a08a01f52178aa0e": "Original alpha is retained.",
+    "62ece114bce20b48": "No metric scale or cyclic constraint."
+  }
+}

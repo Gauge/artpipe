@@ -96,13 +96,15 @@
   "example": {
     "input": "$clip"
   },
+  "short_guide": true,
+  "guide_doc": "Read when: enlarging a video clip or PNG frame sequence by 2x to 4x with pinned Real-ESRGAN x4plus (BSD-3-Clause) and motion-aligned detail via ComfyUI.\n\n## Usage and outputs\n\nSupply `input` as MP4, WebM, `frames.json` or up to 240 naturally sorted PNGs (`fps` overrides source rate; PNG folders default to `playback.json` or 24 fps). Set `scale` (2–4, default 2), `stability` (0–1, default 0.45, blending fine detail only where colour and round-trip motion agree) and `frame_batch` (1–4, frames per graphics-card ticket):\n\n```sh\n./art plan '{\"goal\":\"videoupscale\",\"input\":\"$clip\",\"scale\":2,\"seed\":17}' --inputs '{\"clip\":\"output/clip/frames.json\"}' --save enlarge-clip\n./art doctor --job enlarge-clip\n```\n\nReference `@id` for `video.mp4` (composites transparency onto black, pads odd dimensions and copies source audio packets) or `@id/frames` and `@id/frames.json` for straight-alpha PNGs (no audio on PNG-only inputs).",
   "doc": "Use MP4, WebM, artpipe frames.json or up to 240 naturally sorted PNGs. Video is sampled at its average FPS or at fps. A PNG folder uses playback.json or 24 fps.\nThe pinned Real-ESRGAN x4plus (BSD-3-Clause) is anchored to each source frame. Flow blends only the fine detail where colour and round-trip motion agree.\nUse @id for MP4 and @id/frames or @id/frames.json for straight-alpha PNGs. MP4 composites transparency on black and pads odd dimensions.\nMP4 preserves source audio streams by copying their encoded packets. PNG-only inputs have no audio.",
   "review": "Compare at source playback speed and output size. Watch for fine lines shimmering, double edges and scene-cut bleed.",
   "issues": [
     "Fast motion, repeated patterns, fine compression noise and hard cuts can defeat matching. Stability has no loop closure pass.",
     "Source sides must be 8\u20132048 px and output is limited to 4096 px per side and 8.85 MP. Process longer clips in sections.",
     "Output uses constant frame rate and omits HDR metadata.",
-    "The live bounce and performer clips retained some stair steps and edge halos already present in the sources."
+    "Stair-stepping and edge halos already present in the source clip can carry through into the enlarged output."
   ],
   "results": [
     "Three default runs on an 8 GB card (seed 17) enlarged 13\u201316 frames in 12\u201333 s. Highest sampled device memory was 2706 MiB."

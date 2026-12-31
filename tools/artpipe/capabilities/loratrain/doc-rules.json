@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "8f934b7c35ab00e0": "Train a text-to-image LoRA from a loraprep dataset.",
+    "380ba179833b8942": "Both loraprep.base and loratrain.model default to undistilled Klein 4B FP8 (klein-base-4b).",
+    "3f2760b630506169": "To change the training weights, set loratrain.model.",
+    "a897355262cb0c86": "The dataset label alone does not select weights.",
+    "9eecded073843833": "The trainer puts the optional trigger before each caption.",
+    "d8185051d82ed350": "The seed fixes adapter initialisation and noise.",
+    "ae52f5fd4ba492b5": "Generate on undistilled Klein with engine=klein, model=klein-base-4b and loras=[{\"file\":\"@train/l...",
+    "003dd4168fd3040f": "Compare with the same prompt and seed without the adapter.",
+    "4430163840497863": "Name loose parts and their positions in the prompt.",
+    "70f85ea8b8cfbf83": "Compare images with and without the adapter at the same seed.",
+    "e9ece5abd5c0b8f6": "Check the trait you trained and test it in different views and scenes.",
+    "273b94be8b288ca1": "ComfyUI’s built-in trainer uses bf16 compute, gradient checkpointing per denoiser block and forwa...",
+    "ff2c4590e34445a8": "Reference latents are unsupported.",
+    "be810eed7a42c69c": "The adapter metadata and train.json record the training base, dataset digest and settings. train....",
+    "70d572160156952b": "ComfyUI needs a writable LoRA folder.",
+    "63834368a0c3b402": "A server with a fixed view of its model folders may require a restart before it sees new files."
+  }
+}

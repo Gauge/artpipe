@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "8c5a59be5081d0cc": "Trim a single clip or join several MP4/WebM clips, `frames.json` sequences (`@guidedvideo`, `@int...",
+    "6d073704ec52a8cc": "Omit `cuts` to apply `start`, `end`, `speed` and `reverse` across every entry in `clips` in order.",
+    "4c2be877b72c1e91": "Supply `cuts` as `[{clip, start, end, speed, reverse}]` (zero-based `clip` index into `clips`) fo...",
+    "5b0b8b244a370421": "Input of another size is fitted onto the output canvas: shapes within 5% fill it and lose a littl...",
+    "9d2b86a6e955b563": "`crossfade_s` blends overlapping tail/head frames and cosine-crossfades embedded audio.",
+    "8fb60856b53d83ea": "Writes `video.mp4`, lossless `frames/` PNGs, `frames.json` (`artpipe.frames.v1`) and `videocut.js...",
+    "817eb35808a50438": "Limits: speed changes resample discrete frames without optical-flow synthesis (chain `interpolate..."
+  }
+}

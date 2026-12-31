@@ -350,8 +350,8 @@ class TheWayIn(unittest.TestCase):
         for kind in ("image", "detail", "finish"):
             with self.subTest(kind=kind), mock.patch.object(sys, "argv", ["art", "describe", kind]):
                 result = main.main()
-                self.assertEqual(list(result)[:2], ["ok", "read_first"])
-                self.assertEqual(result["read_first"], flow.PATH)
+                view = result.get("step_fields", result.get("goals"))[kind]
+                self.assertEqual(view["read_first"], flow.PATH)
 
     def test_a_drawn_picture_ends_with_itself(self):
         for goal in ("image", "illustration"):
@@ -381,7 +381,7 @@ class TheWayIn(unittest.TestCase):
         main.validate(expanded)
 
     def test_describe_second_pass_notes_zimage_cfg_and_negative_limits(self):
-        with mock.patch.object(sys, "argv", ["art", "describe", "second_pass"]):
+        with mock.patch.object(sys, "argv", ["art", "describe", "second_pass", "--full"]):
             result = main.main()
         text = json.dumps(result)
         self.assertIn("zimage", text)

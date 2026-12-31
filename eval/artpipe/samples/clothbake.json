@@ -1,6 +1,6 @@
 {
   "category": "rig",
-  "for": "Lets a cloth hang from pins and blow against objects, and saves the movement for a game.",
+  "for": "Lets a cloth hang from pins and blow against objects, then saves the movement.",
   "look_for": "The cloth hangs from its pins and gives way to the ball. No torn or stretched faces.",
   "lead": [{"file": "sheet.png", "play": 10, "by": "25d.json", "at": 0.88, "trim": true, "say": "the cloth hangs from three pins, and the ball pushes into it"}],
   "steps": [

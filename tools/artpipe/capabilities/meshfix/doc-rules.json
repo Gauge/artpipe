@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "2badb39987aff22a": "The default repair keeps materials, UVs and all sound faces. fix.json compares open edges, non-ma...",
+    "ccbc7f973076e1b1": "Problems that remain are listed under remaining and do not stop the step.",
+    "7400efdda80ba965": "A patch is flat and has one colour.",
+    "90d4fe955866018e": "Repaint a large one with a texture step.",
+    "7744fc8ff8103857": "Use solid for crossing or doubled shells that the default leaves non-manifold, for example before...",
+    "2ecac3c2ba215e64": "It keeps the base colour only: relief, gloss and glow maps are lost.",
+    "a202ae6ff44ec15b": "Use max_hole for a model with wanted openings, such as a cup or a room.",
+    "6bc49947edea5dab": "Supply a static GLB without skins, clips or morph targets."
+  }
+}

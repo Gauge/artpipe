@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "0896333b4e3136ad": "See docs/artpipe/LAYERS.md for the staged workflow (openings via layerwork do=gaps come before la...",
+    "53304b46b6244ffe": "Every pixel any layer above covers is first filled on the CPU from the layer's own visible pixels.",
+    "4e118b88da5d6cb2": "The shared fill engine (`auto` / `shared`, FLUX.2 Klein) then generates only the pixels hidden co...",
+    "bfba4027dea7d495": "Completed pixels are marked per layer (masks/*.completed.png). fill.json records the engine, the ...",
+    "607fc5c82e18eb7b": "Checks are advisory notes only (they never refuse a fill or fall back to grey CPU fill).",
+    "520cec9621493421": "Object layers are filled only near their visible edge (reach), where movement shows them. engine=...",
+    "6dd93a5016aa61d9": "Treat every fill as a draft."
+  }
+}

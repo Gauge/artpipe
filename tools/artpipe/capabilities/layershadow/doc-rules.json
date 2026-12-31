@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "0bf913a8c1c88187": "A movable cast shadow is made in one way only: `engine=joined_edit` with `plain_plate`, when the ...",
+    "f884ca00d61d45d0": "Pass a finished `layershadow` result in `layerise`'s `shadow_layers` to attach it beside a thing'...",
+    "19606956da0dc043": "Use `engine=joined_edit` with a whole removal edit in `clean_plate`, the caster finder row in `el...",
+    "a1eaa3550d7b0f57": "Everything that changed and hangs together with the caster passes into shared `draft_join` via `g...",
+    "269effcb7f7059ef": "Regions named in `exclude_boxes`, `exclude_words` or `exclude_mask` are protected in `clean.png` ...",
+    "a6227f730b0f009e": "For shadows, pass `plain_plate` (an edit keeping the caster and its cast shadow on one even pale ...",
+    "99d8ecabe7571743": "If a shadow touches a neighbour shadow and nothing is kept, `status` is `not done` (an empty laye...",
+    "de023dc350eca0ff": "The result gives the retry instructions and the box coordinate origin.",
+    "ec6d73670f6e1318": "The plain-plate fit describes one cast with one global tint and peak opacity.",
+    "96892c1a3c83a1e0": "It cannot separate overlapping lights or spatially varying shadow colours.",
+    "9ae5ce92017e1a92": "Use `effect=glow` for emitted light or `effect=reflection` for a mirror image.",
+    "1adbda02cf21bafb": "These roles use their own measurements and ignore the plain shadow plate.",
+    "fe120242391a84a7": "Shadows touching the picture edge report `cut_sides`; pass `extend_shadow_px` to continue the fla...",
+    "ed609db227986781": "Set `measure_only=true` with a saved `clean.png` (and optional `join_weight.png`) to re-run only ...",
+    "e406b248260ec5fd": "Checks return advisory notes so the calling agent looks and chooses.",
+    "ee3f9a6f5160da6e": "For in-place shadow removal or Multiply separation without removing the caster, `auto` (SAM 3), `...",
+    "2e80769f49aaef70": "What SAM 3 does not find is reported as not found.",
+    "eae79c8f3e847579": "The grayscale `shadow_support.png` gives the accepted support independently of surface recovery.",
+    "a5423073d42c3327": "With `ground=auto` SDXL redraws the ground where the outline still shows clearly (`edge_left` fro...",
+    "a8597c3fcde9bd16": "In-place shadow detection from the picture alone is unreliable on busy ground and with `cpu`; ins...",
+    "bd33e1764ae7e27d": "Use `effect=reflection` with an aligned `clean_plate` or `effect=falling` (with `quarter_sam3` or...",
+    "992e864a2eb49478": "Use `engine=repose_still` as the single-still option ('put it there, the picture is made new') wh...",
+    "091e9250fe8f7da6": "It publishes the still and records a placement note in `shadows.json` when the thing did not arri...",
+    "c1e3976864f4e7f1": "Each stage is inspected before planning the next.",
+    "fbafa2903c8c28b7": "Replace `<RUN_*>` with each finished run ID.",
+    "c977dbe785221d34": "1.",
+    "25a6d60d7d4c5937": "Find the caster, any held piece that moves with it, and touching neighbours (`segment` writes `pa...",
+    "1c28fc120f9ef00a": "`./art plan '{\"steps\":[{\"id\":\"seg\",\"kind\":\"segment\",\"input\":\"scene.png\",\"parts\":{\"caster\":{\"promp...",
+    "6bc54f13bea593dc": "2.",
+    "6a96fbd117942b5c": "Make two whole-canvas edits (no `keep_unchanged`): `clean_plate` removing the thing and its cast ...",
+    "b12bf75f9e84f396": "`./art plan '{\"steps\":[{\"id\":\"clean\",\"kind\":\"edit\",\"engine\":\"klein\",\"steps\":4,\"input\":\"scene.png\"...",
+    "267c23695b6e8fc2": "3.",
+    "ca669e6002590afd": "Cut out the caster directly from `segment`'s `parts.json` (pass one name in `element` or a list t...",
+    "147c2ad3a232a9b5": "`./art plan '{\"steps\":[{\"id\":\"edge\",\"kind\":\"layeredge\",\"engine\":\"feynobg\",\"input\":\"scene.png\",\"el...",
+    "23f663630e2f2825": "4.",
+    "24986fd1d0fd4993": "Separate the normal-blend RGBA shadow layer (`engine=joined_edit` accepts `parts.json`, a list in...",
+    "ef1a2184b935866a": "`./art plan '{\"steps\":[{\"id\":\"sh\",\"kind\":\"layershadow\",\"engine\":\"joined_edit\",\"input\":\"scene.png\"...",
+    "540dd397b2d380dc": "5.",
+    "28162ab5252dc380": "Render a moved check picture (`composite.png`) by shifting the shadow and caster layers together ...",
+    "bd7774fbb3fceca4": "`./art plan '{\"steps\":[{\"id\":\"moved\",\"kind\":\"compose\",\"layers\":[{\"image\":\"output/artpipe/<RUN_SEP...",
+    "c3332a24c45e44f9": "Use `engine=repose_still` as the single-still option ('put it there, the picture is made new') wh..."
+  },
+  "moves": {
+    "992e864a2eb49478": {
+      "at": "tools/artpipe/capabilities/layershadow/manifest.json#doc",
+      "text": "Use `engine=repose_still` as the single-still option ('put it there, the picture is made new') when a thing moves across scene geometry (such as off a wall into open space): pass the generated still as `clean_plate`, `caster_matte`, and `moved_shift: [dx, dy]`."
+    }
+  }
+}

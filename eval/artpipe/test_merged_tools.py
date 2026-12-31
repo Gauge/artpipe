@@ -247,7 +247,7 @@ class MergedToolsTests(unittest.TestCase):
         # Only the aliases the goal catalogue names on purpose are listed beside their tools.
         self.assertEqual(listed & set(profiles.ALIAS_OF), {"inpaint", "music", "outpaint", "portrait"})
 
-        _, char_route = _cli("route", "character")
+        _, char_route = _cli("route", "character", "--full")
         self.assertEqual(char_route["alias_for"], {"kind": "image", "size": [832, 1216]})
 
         code, desc_all = _cli("describe")
@@ -279,7 +279,7 @@ class MergedToolsTests(unittest.TestCase):
         self.assertEqual(ace_defaults["instruction"]["stems"], acestep.STEM_INSTRUCTION)
 
         # Explicit describe on alias works and marks alias_for
-        _, out_desc = _cli("describe", "outpaint")
+        _, out_desc = _cli("describe", "outpaint", "--full")
         self.assertEqual(out_desc["step_fields"]["outpaint"]["alias_for"],
                          {"kind": "repair", "mode": "outpaint", "denoise": 0.88})
         self.assertEqual(out_desc["step_fields"]["outpaint"]["defaults"]["pad"], [128, 0, 128, 0])
@@ -320,8 +320,8 @@ class MergedToolsTests(unittest.TestCase):
         self.assertEqual(ace_edit_step["instruction"], "Smoothly bridge the masked bars:")
 
         # 3. lookreview prompt & embed_prompt
-        _, desc_lr = _cli("describe", "lookreview")
-        self.assertIn(look_run.DEFAULT_PROMPT, desc_lr["step_fields"]["lookreview"]["types"]["prompt"])
+        _, desc_lr = _cli("describe", "lookreview", "--field", "prompt")
+        self.assertEqual(look_run.DEFAULT_PROMPT, desc_lr["option"]["default"])
         self.assertEqual(
             look_run.build_prompt({}, {"brief": "Warm torch"}),
             look_run.DEFAULT_PROMPT + ' Brief: {"brief": "Warm torch"}',
@@ -332,8 +332,8 @@ class MergedToolsTests(unittest.TestCase):
         )
 
         # 4. copyreview & lookreview embed_prompt
-        _, desc_cr = _cli("describe", "copyreview")
-        self.assertIn("Represent the user's input.", desc_cr["step_fields"]["copyreview"]["types"]["embed_prompt"])
+        _, desc_cr = _cli("describe", "copyreview", "--field", "embed_prompt")
+        self.assertEqual("Represent the user's input.", desc_cr["option"]["default"])
         self.assertEqual(copy_search.embed_messages({})[0]["content"][0]["text"], "Represent the user's input.")
         self.assertEqual(
             copy_search.embed_messages({"embed_prompt": "Embed game sprite silhouette."})[0]["content"][0]["text"],

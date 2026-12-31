@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "b10af5bd360bcc5a": "Converts Artpipe atlas, flipbook, animexport or 25d.json metadata to TexturePacker JSON Hash and/...",
+    "a90714fccbf9b7d3": "When layout is both, writes texturepacker.json (hash) and texturepacker-array.json (array)."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "ba582f28c3e582d2": "Package `frames.json` sequences (`@guidedvideo`, `@interpolate`, `@videocut/frames.json`), PNG di...",
+    "970c04673f6392f5": "`align` reconciles mismatched picture and audio lengths (`pad_audio` pads/trims audio to picture ...",
+    "e5e508ce40639055": "`audio_offset_ms` shifts audio start relative to frame 0, and `target_lufs` applies EBU R128 loud...",
+    "2a10bfe114e96b62": "Every delivered container is probed with `ffprobe`, and audio is analyzed for EBU R128 loudness; ...",
+    "20be6deb19e0329d": "Limits: YUV420p MP4/WebM composites RGBA frames over solid black (no transparent WebM alpha), TTM..."
+  }
+}

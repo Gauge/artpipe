@@ -193,6 +193,8 @@
     "max_peak_dbfs": -0.5
   },
   "review": "Audition dialogue intelligibility, ducking attack/release, SFX placement and headroom at playback speed.",
+  "short_guide": true,
+  "guide_doc": "Read when: staging dialogue, sound effects and music 16-bit PCM WAV clips on a shared timeline with per-bus gains, sidechain ducking and peak checks (`mix.wav`, `mix.json`).\n\n## Buses, placements and ducking\n\nSupply at least one clip across `dialogue`, `effects` and `music`. Omit `placements` to auto-stage clips at `0 s` (or end-to-end with `sequential: true`), or give explicit `placements` (`{bus, clip, start_s, gain_db, pan, fade_in_ms, fade_out_ms, loop, duration_s, label}`):\n\n```sh\n./art plan '{\"goal\":\"mixpreview\",\"dialogue\":[\"$dialogue\"],\"effects\":[\"$effects\"],\"music\":[\"$music\"],\"bus_gains_db\":{\"dialogue\":0,\"effects\":-3,\"music\":-6},\"ducking\":{\"enabled\":true,\"reduction_db\":6},\"max_peak_dbfs\":-0.5,\"seed\":17}' --inputs '{\"dialogue\":\"input/voice.wav\",\"effects\":\"input/sfx.wav\",\"music\":\"input/bed.wav\"}' --save rough-mix\n```\n\nWhen `ducking.enabled` is true, `targets` cannot include `source`. `limiter` defaults to false to preserve raw peaks for inspection (`ceiling_dbfs` −1.0 when enabled); optional `max_peak_dbfs` and `min_duck_db` gate the rendered mix.",
   "doc": "Places dialogue, effects and music WAV clips on a shared timeline with per-bus gains, sidechain ducking and peak/headroom inspection. Omit placements to auto-stage clips or supply explicit placements; emits mix.wav and mix.json.",
   "cacheable": true,
   "tests": [

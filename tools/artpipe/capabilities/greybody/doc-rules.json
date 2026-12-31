@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "ac2ead4a39c795fb": "Give the folder 1-sheet of a character and its character.json.",
+    "ce8a8ac81d83c8c5": "A grown figure is generated again from four sides in a tight plain grey suit by `tools/artpipe/bo...",
+    "3cf27c4fb2d78911": "Only the outline of each drawing is kept: the suit becomes one even grey, and the raw drawing is ...",
+    "18980a770322d668": "The shared body of `basemesh` is then fitted to the four outlines, about four minutes on the proc...",
+    "9377593315eaa45f": "The clothes are its upper limit.",
+    "bbb9e00b9b3832ff": "How deep the body is comes from both dressed sides, height by height: about 30 mm inside a tunic ...",
+    "1f5ce537a42d17ca": "Hair, hands, belts and other loose layers of character.json (form band, or hard without a form) d...",
+    "761249bf54ed2a9a": "With `\"trunk\": \"block\"` in character.json nothing is generated.",
+    "76b88efb7f523f57": "A short or big-headed figure gets a closed block from neck to knees, with a plain egg as its head...",
+    "e6c73e5ecd6ac638": "body.npz holds points, faces, weights, joints and joint_places. body_, trunk_ and arm_VIEW.png ar...",
+    "11b8da3bbbb8f427": "That is the camera of the sheet, moved for a side whose drawing stands elsewhere.",
+    "c7afac40e11656eb": "In front a tail or wings are left out unless the drawing shows them there.",
+    "385e6001927466bf": "greybody.json gives the distance to the drawings in percent of the height and what stands out of ...",
+    "74103bb549dc270a": "Small faults are listed under `open` and do not stop the step.",
+    "5f91e1e03578d316": "It stops when the front or both sides cannot be generated, and when no body fits.",
+    "083d0f778c621a51": "Finished drawings stay in `work`, so a stopped run goes on.",
+    "dc8c150ec2a8c282": "For adults only."
+  }
+}

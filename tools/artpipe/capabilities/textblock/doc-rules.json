@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "7acbaef97fffab61": "Finds lettering in an image and can try to remove it.",
+    "cb3a775bcbb691e0": "In `find` mode, returns `text.json` (`artpipe.textblock/1`), full-canvas `mask.png`, per-region t...",
+    "321497899c67a0dd": "Each region reports `text` when readable above `min_text_confidence` (`null` otherwise), `confide...",
+    "c0e3a9540e0e5b90": "Zero text regions is a normal result (`count: 0`, empty `regions`, black `mask.png`).",
+    "90434faf4af7b5f2": "In `remove` mode, also writes `clean.png` and `text_layer.png` (straight-alpha RGBA).",
+    "da4fca4c2ad06921": "Locally flat backgrounds are filled deterministically on CPU via `layer_fill.fill_pixels(..., met...",
+    "8cc154aaae192635": "Textured backgrounds use `layer_fill.fill_pixels` when `fill='cpu'`, or `repaint.run_repaint` ove...",
+    "68010fe97d8d9aa2": "Every pixel where `mask.png` is 0, and source alpha, stays byte-identical.",
+    "00667a364ff4a2dc": "For a mark that `find` does not report, such as an invented signature, give its place in `mark_bo...",
+    "d322652afb912b5e": "The strokes inside each box are masked by their contrast with the ground, dark or light.",
+    "098c48cf5d238c0a": "A box in which no stroke stands out removes nothing, and a warning names it.",
+    "904db6c5ec23222e": "Draw the box close to the mark: other strokes inside it that stand out as clearly go too.",
+    "5df1105033b599b7": "Inspect the letters and surrounding texture after filling.",
+    "3a2a2309d61199a5": "Wide marks over a textured scene can leave fragments or a visible patch.",
+    "56596591928df204": "Textured backgrounds use LaMa ONNX on CPU when `fill='lama'` (the default; install with `./art in..."
+  },
+  "moves": {
+    "8cc154aaae192635": {
+      "at": "tools/artpipe/capabilities/textblock/manifest.json#doc",
+      "text": "Textured backgrounds use LaMa ONNX on CPU when `fill='lama'` (the default; install with `./art install --component lama-onnx`), `layer_fill.fill_pixels` when `fill='cpu'`, or `repaint.run_repaint` over the CPU prefill when `fill` names a generative engine (`sdxl`, `klein`, `anime`, `zimage`, `qwenedit`)."
+    }
+  }
+}

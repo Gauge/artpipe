@@ -92,7 +92,7 @@ class StdlibTests(unittest.TestCase):
         return result
 
     def test_route_and_brief_without_site_packages(self):
-        route = self.cli("route", "fx")
+        route = self.cli("route", "fx", "--full")
         self.assertEqual(route["steps"], ["particles", "flipbook"])
         result = self.cli("plan", '{"goal":"fx","preset":"burst","seed":17}', "--brief")
         self.assertEqual({k: result[k] for k in ("ok", "steps", "needs", "bundle")},

@@ -39,7 +39,7 @@ class Vfx3dTests(unittest.TestCase):
         self.assertIn("vfx3d", route["engines"])
         self.assertEqual(route["effects"], list(sprites.PARTICLE_EFFECTS))
         self.assertEqual(route["vfx3d"]["effects"], list(vfx3d.EFFECTS))
-        with mock.patch.object(sys, "argv", ["art", "describe", "fx"]):
+        with mock.patch.object(sys, "argv", ["art", "describe", "fx", "--full"]):
             told = main.main()["goals"]["fx"]["engine_fields"]
         self.assertTrue({"frames", "resolution"} <= set(told["vfx3d"]) and not {"count", "size"} & set(told["vfx3d"]))
         self.assertTrue({"count", "size"} <= set(told["particles"]))

@@ -1,6 +1,7 @@
 {
   "version": 1,
   "kind": "trace",
+  "short_guide": true,
   "summary": "Trace raster icon silhouettes and lettering into editable SVG paths with VTracer and render target-scale previews.",
   "group": "visual",
   "job": {"helps": "vectorise"},
@@ -210,6 +211,7 @@
   },
   "review": "Inspect editable paths in vector.svg and check silhouette fidelity, curve corners and small-size legibility in preview.png.",
   "doc": "Traces raster icons, silhouettes and lettering into editable SVG paths using VTracer (MIT OR Apache-2.0) and ensures an explicit `viewBox`.\nUse `clustering: \"bw\"` with `input_mode: \"alpha_mask\"` for monochrome icon silhouettes, `input_mode: \"luma_white\"` for dark lettering, or `clustering: \"color-cluster\"` for flat multi-color badges.\nRasterizes `vector.svg` to transparent PNGs under `previews/` at every size in `preview_sizes` and composes a light/dark comparison sheet in `preview.png`.\nSupply `max_paths` to enforce a pass/fail path complexity gate, and `simplify` or `max_colors` to keep traced vectors compact.\nUse `\"optical_sizes\":[16,{\"size\":32,\"inset\":2}]` for registered PNG layers and metrics in optical/. See [optical sizes](../../../../docs/artpipe/kinds/icon.md).\nSet `\"contours\":{\"offset_mm\":0.4,\"dpi\":300}` for Manifold polygon processing (requires the optional Manifold library). Supply raster alpha, dark marks on white, or JSON `{\"size\":[16,16],\"paths\":[[[1,1],[14,1],[1,14]]]}`. Paths close implicitly. Use opposite winding for holes with nonzero fill. Coordinates start at top left.\nContour mode uses threshold, input_mode, simplify (px before offset), fill_color, preview_sizes and max_paths. VTracer settings do not apply. Positive offsets add canvas padding. stroke_px converts closed boundaries to filled bands. Reuse contours.json, check input contacts, changed area in px², ring counts and proof IoU in trace.json.",
+  "guide_doc": "Read when: tracing raster icons, silhouettes or lettering into editable SVG paths on CPU with VTracer (MIT OR Apache-2.0), or applying Manifold boolean contour offsets.\n\n## Tracing modes\n\n```sh\n./art plan '{\"goal\":\"trace\",\"input\":\"input/icon.png\",\"clustering\":\"color-cluster\",\"mode\":\"spline\",\"preview_sizes\":[32,64,128,256]}' --save icon-svg\n./art doctor --job icon-svg\n```\n\n- **Monochrome silhouettes:** `clustering: \"bw\"` with `input_mode: \"alpha_mask\"` (alpha) or `\"luma_white\"` (dark lettering), with optional `fill_color` (`#RRGGBB`, requires `clustering: \"bw\"` unless `contours` is set).\n- **Multi-colour flat graphics:** `clustering: \"color-cluster\"` (default) or `\"watershed\"`, `hierarchical: \"stacked\"` or `\"cutout\"`, `mode: \"spline\"` / `\"polygon\"` / `\"pixel\"`, with `simplify`, `max_colors` and `max_paths` gate.\n- **Outputs:** `vector.svg` (explicit `viewBox`), `trace.json`, `previews/` PNGs at `preview_sizes` and light/dark sheet `preview.png`. Use `optical_sizes` (with optional `optical_inputs`) for registered PNGs under `optical/` (see [optical sizes](../../../../docs/artpipe/kinds/icon.md)).\n\n## Manifold contours\n\nSet `contours` (`offset_px` or `offset_mm` + `dpi > 0`, optional `stroke_px` and `fill_rule`: `nonzero`/`evenodd`; requires optional Manifold library) with raster input or polygon JSON (`{\"size\":[w,h],\"paths\":[...]}`; top-left origin, opposite winding for holes under `nonzero`). VTracer options are ignored; positive offsets pad the canvas. Writes `contours.json` and reports contacts, changed area, ring counts and proof IoU in `trace.json`.",
   "cacheable": true,
   "tests": [
     "eval/artpipe/test_capability_trace.py"
@@ -221,6 +223,6 @@
     "“Use the full vector for the square frame.” (`output/showcase/trace/showcase.json`, `edgering`)"
   ],
   "issues": [
-    "“The lettering needs more room at the smallest size.” (`output/showcase/trace/showcase.json`, `edgenorth`)"
+    "Small lettering and tight counters can close at small preview sizes (such as 16 px); inspect previews/ at the smallest target size."
   ]
 }

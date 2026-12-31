@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "5f10afbf6e913bef": "Expression edits can distort the face shape, gaze, hairline, makeup or accessories; compare every...",
+    "a5c4fc8cdadba609": "Supply the approved input and a list of expression prompts (plain text or {name, prompt, seed?}).",
+    "15cda1f95c2f671f": "Each edit starts from the original with the same seed unless a per-expression seed is given, writ...",
+    "1ee21233667aefdf": "Start from a close-up.",
+    "156ba7fb3277b808": "Where the face fills less than about a fifth of the picture height, the differences are hard to s...",
+    "696bb9b4996dbcbd": "Things held in the hand or clothes named down to the boots make the generated portrait wider.",
+    "6beca550b300b377": "The face and the eyes are found by themselves (using face-points weights); set.json names the box...",
+    "63385100161e7e62": "To set them yourself, use a source-sized grayscale face mask (white edits, gray blends) or face_b...",
+    "be95da41a3fa8b76": "For a blink supply its prompt (writing closed.png and blink.png), and eyes or eyes_box within the...",
+    "b9d62439b2f6abe1": "An eyes mask is widened to the whole lids with a soft edge, inside the face; eyes_box is used as ...",
+    "cf4d81be47c270c8": "The overlay affects opaque eye pixels only.",
+    "8850314f0ae273d0": "Set sheet=true to assemble base.png and all expressions into a labeled contact sheet sheet.png.",
+    "1f7e185b833c29e5": "Pass base pointing to an earlier set.json to copy matching existing expression PNGs byte-identica...",
+    "70fde1f2c9ef59ad": "Set consistency=true to score per-expression DINOv3 face similarity and Oklab palette match again...",
+    "3914f84b8dfaf671": "An optional looklock v1 record pins the same single reference, model, style, palette and any fixe...",
+    "320f616da6e78849": "Omit adapters.",
+    "53e8f7a8e5f0742e": "set.json flags any raw RGB change outside the face. max_outside_mae gates the worst raw mean abso...",
+    "be87215552a16002": "Delivered edits must preserve every protected pixel and source alpha.",
+    "570b586e869bd947": "Recheck boxes you gave for each new portrait."
+  }
+}

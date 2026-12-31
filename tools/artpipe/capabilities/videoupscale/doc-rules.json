@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "2f288e86b6711eee": "Use MP4, WebM, artpipe frames.json or up to 240 naturally sorted PNGs.",
+    "c3fc0c278c707ab0": "Video is sampled at its average FPS or at fps.",
+    "4e92c8ec6baf2fdb": "A PNG folder uses playback.json or 24 fps.",
+    "f5955f8604ae0b6c": "The pinned Real-ESRGAN x4plus (BSD-3-Clause) is anchored to each source frame.",
+    "634abd20e4cdd668": "Flow blends only the fine detail where colour and round-trip motion agree.",
+    "b74858f57cbe380b": "Use @id for MP4 and @id/frames or @id/frames.json for straight-alpha PNGs.",
+    "1f9286e315383dd9": "MP4 composites transparency on black and pads odd dimensions.",
+    "a845e385fa761d09": "MP4 preserves source audio streams by copying their encoded packets.",
+    "6168d79ce4b31128": "PNG-only inputs have no audio."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "52e62b64cc33694c": "Flat artwork and hard-edged pixel art are the best candidates.",
+    "ab61736b14dd6418": "Fine engraved lines and photographic textures can become broken or misleading shapes.",
+    "ec9bfec28e6053cc": "Unified CPU vectorisation block supporting three modes:",
+    "0b547d96f4d2d49b": "- `layered`: quantises or locks foreground pixels to `colors` (or an explicit `palette`) in Oklab...",
+    "f176457c34577fdf": "- `silhouette`: extracts monochrome closed foreground paths from alpha or luminance (`input_sourc...",
+    "f3f2dc3691a62464": "Without transparency it takes only what is dark (`luma`) or bright (`luma_inv`): cut a thing out ...",
+    "24d220bce8aa74c3": "- `lineart`: extracts dark ink strokes from transparent or paper-backed line art (`paper`, `thres...",
+    "c59e24af2c5ad9fc": "Outputs `out.svg` with native `viewBox=\"0 0 W H\"`, rasterises target-scale PNGs under `previews/`..."
+  }
+}

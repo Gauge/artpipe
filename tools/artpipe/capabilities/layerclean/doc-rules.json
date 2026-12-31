@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "d21479677aed16bf": "See docs/artpipe/LAYERS.md for the staged workflow.",
+    "10b527edff69e3b6": "Runs the cleanup passes of layer_cleanup, then corrects every pixel that does not recomposite to ...",
+    "6a9fa6c445e56f33": "Where no 8-bit colour works, every normal layer that still shows enough takes the picture's colou...",
+    "51c8f5461cd10026": "Hard-cut pixels on a layer's outer edge that mix with an opaque layer below then get partial opac...",
+    "3df5ba5dc138ee79": "Some pale or dark edge lines can remain, mostly where two cutouts meet or the fill is wrong: chec..."
+  }
+}

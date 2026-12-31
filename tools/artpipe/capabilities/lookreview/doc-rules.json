@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "a434d0bf7cd116ac": "Run `./art run workflows/artpipe/lookreview.json` with the files in install.lock.json installed u...",
+    "2c675ae2d8b86652": "Use device cuda for GPU inference (verdict VRAM scales with sent pixels from 10400 MiB at two 102...",
+    "faa1fc80fa05841e": "CPU is the default (22000 MiB RAM).",
+    "bffdf2d0b44ea401": "The optional max_edge limits the longest edge.",
+    "5d4152649ebc5c83": "Pass a looklock record to add style and palette and check the reference digest, or a qacheck repo...",
+    "ba35e8816d1f7485": "The assessment gives the local benchmark disagreement (22% over 91 cases).",
+    "8220a8cef17fff63": "Drift (0 identical) and adherence (1 best) are model judgments, and confidence is self-reported.",
+    "222010917488931f": "The model can report zero drift on distinct images and full drift on a small edit; both are flagg...",
+    "31f4ba977eb55e35": "To ask whether two pictures show the same character, say so in the brief and read adherence: on 8...",
+    "cba25796ffc21c28": "OCR is case-sensitive similarity after whitespace normalization.",
+    "143655fb9fe631ac": "Omit expected_text to transcribe only.",
+    "7a9d0891ee251dc8": "Set min_confidence to flag estimates for review.",
+    "73578a867a4b0e4d": "Other numeric thresholds gate every take.",
+    "c34f7690a42941c0": "To search a pool, replace reference with references and set shortlist to the number of matches pe...",
+    "f648bc9fd7d01f67": "Every selected pair is judged and gated.",
+    "8fdb62b31c5a3863": "Cosine estimates similarity and can miss matches.",
+    "b8e2bb51afca940a": "See workflows/artpipe/shortlist.json."
+  }
+}

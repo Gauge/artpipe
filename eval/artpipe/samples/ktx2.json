@@ -1,6 +1,6 @@
 {
   "category": "delivery",
-  "for": "Packs a picture for the graphics card, so that a game loads faster.",
+  "for": "Packs a texture in a format that graphics hardware can use directly.",
   "lead": [{"file": "in/picture.png", "say": "{source_bytes} bytes became {output_bytes}"}],
   "look_for": "The file opens and shows the picture. Fine colour loss is normal for etc1s.",
   "say": "{codec}: {source_bytes} bytes became {output_bytes}, {header.width} by {header.height} pixels, {header.levels} levels.",

@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "86afe4877964224c": "Run `./art run workflows/artpipe/surfaceflow.json`.",
+    "ec4bd94c5d96bf6c": "Supply a repeating texture (or use `tile`) and arrows or an aligned RGBA brush layer.",
+    "90d8003903189787": "Decode linear velocity bytes as (RG − 128) × range_px / 127 using `flow.json`.",
+    "e286fac4b5b4f481": "Foam is normalized velocity change.",
+    "e79f0deda888d793": "Halfway through a cycle two copies of the texture overlap: contrast drops by about a tenth and si...",
+    "bb7e591a8e156053": "Obstacles taper nearby displacement to keep both sampling phases outside the mask.",
+    "f4f906b454ded217": "The report compares the last and first texels on both axes, checks the exact cycle boundary and c...",
+    "2e3d72d14e13c2e3": "Use `@asset/atlas.json` with `flipbook`."
+  }
+}
