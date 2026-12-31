@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/artpipe"))
 import layerset
 import main
 import registry
+from capabilities.livesplash import plan
 import steer
 
 
@@ -156,6 +159,80 @@ class LiveSplash(unittest.TestCase):
             self.assertNotIn('"name":"cast"', (out / "index.html").read_text())
             parts = json.loads((out / "parts.json").read_text())["parts"]
             self.assertTrue(next(p for p in parts if p["name"] == "cast")["rest_only"])
+
+    def test_a_lamp_flickers_unevenly_and_closes_its_loop(self):
+        splash = registry.run_module("livesplash")
+        lamp = {"name": "lamp", "at": [6, 6], "reach": 30, "range": [-.1, .2], "seconds": 8, "colour": "#ffd9a0"}
+        (row,), values = splash.lit([lamp]), None
+        values = np.array(row["values"])
+        self.assertTrue(-.1 <= values.min() < 0 < values.max() <= .2)
+        steps = np.abs(np.diff(np.append(values, values[0])))
+        self.assertLess(steps[-1], 2 * steps[:-1].max())
+        third = len(values) // 3
+        self.assertGreater(np.abs(values[:third] - values[third:2 * third]).max(), .03)      # no even pulse
+        for wrong in ({"range": [.1, .2]}, {"reach": 0}, {"colour": "red"}, {"start": 1}, {"glow": 1}, {"at": [1]}):
+            with self.assertRaisesRegex(ValueError, "each entry of lights"):
+                plan.validate({"lights": [{**lamp, **wrong}]})
+
+    def test_parts_set_out_at_their_own_place_in_the_loop_after_the_still(self):
+        ground = np.full((32, 48, 4), 255, dtype=np.uint8)
+        piece = np.zeros_like(ground)
+        piece[6:26, 8:14] = (100, 40, 20, 255)
+        ls = layerset.LayerSet(48, 32)
+        ls.add("ground", ground, role="background")
+        ls.add("strand", piece)
+        ls.tree = {"schema": "artpipe.parttree/1", "width": 48, "height": 32, "parts": [
+            {"name": "ground", "role": "scene"},
+            {"name": "strand", "role": "object", "motion": {"kind": "bend", "line": [[11, 6], [11, 26]], "range": [-8, 8], "seconds": 5, "start": .25}}]}
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder)
+            path = ls.save(dest / "input")
+            result = registry.run_module("livesplash").run({"layerset": "input"}, dest / "out", lambda _: path, None)
+            scene = json.loads((result / "index.html").read_text().split("const scene = ", 1)[1].split(";\n", 1)[0])
+        strand = next(p for p in scene["parts"] if p["name"] == "strand")
+        first = np.array(strand["frames_xy"][0]) - (np.array(strand["uv"]).reshape(-1, 2) + [strand["x"], strand["y"]]).ravel()
+        self.assertGreater(np.abs(first).max(), 1)          # a quarter on, the strand is at the end of its way
+        self.assertGreater(scene["settle"], 0)              # and the page comes there from the picture as drawn
+
+    def turning_scene(self, motions, **extra):
+        """The scene that the page gets for a ground and parts that turn about (24, 16)."""
+        ground = np.full((32, 48, 4), 255, dtype=np.uint8)
+        piece = np.zeros_like(ground)
+        piece[8:24, 16:32] = (100, 40, 20, 255)
+        ls = layerset.LayerSet(48, 32)
+        ls.add("ground", ground, role="background")
+        rows = [{"name": "ground", "role": "scene"}]
+        for name, motion in motions.items():
+            ls.add(name, piece)
+            rows.append({"name": name, "role": "object", "joint": {"x": 24, "y": 16}, "motion": {"kind": "turn", **motion}})
+        ls.tree = {"schema": "artpipe.parttree/1", "width": 48, "height": 32, "parts": rows}
+        with tempfile.TemporaryDirectory() as folder:
+            path = ls.save(Path(folder) / "input")
+            result = registry.run_module("livesplash").run({"layerset": "input", **extra}, Path(folder) / "out", lambda _: path, None)
+            return json.loads((result / "index.html").read_text().split("const scene = ", 1)[1].split(";\n", 1)[0])
+
+    def test_a_turning_wheel_keeps_its_size_while_the_page_comes_alive(self):
+        scene = self.turning_scene({"wheel": {"range": [0, 360], "seconds": 4}, "late_wheel": {"range": [0, 360], "seconds": 4, "start": .4},
+                                    "sign": {"range": [-6, 6], "seconds": 5, "start": .25}},
+                                   lights=[{"name": "lamp", "at": [6, 6], "reach": 30, "range": [-.1, .2], "seconds": 8}])
+        moves = scene["moves"]
+        self.assertGreater(scene["settle"], 0)
+        self.assertFalse({"ahead", "eased"} & set(moves["wheel"]))      # it begins at rest by itself
+        self.assertEqual(moves["late_wheel"]["ahead"], .4)
+        self.assertTrue(moves["sign"]["eased"])
+        if not (node := shutil.which("node")):
+            self.skipTest("the page's own functions need Node.js")
+        page = (Path(registry.__file__).parent / "capabilities/livesplash/page.html").read_text(encoding="utf-8")
+        code = page[page.index("function between("):page.index("function drawMatrixImage(")]
+        times = [0, .01, .5, 1, 1.5, 2, 2.5, 3, 4, 7]
+        script = f"const scene = {json.dumps(scene)};\n{code}\nconsole.log(JSON.stringify(Object.keys(scene.moves).map(n => {json.dumps(times)}.map(t => carried([n], t)[0]))));"
+        shown = dict(zip(moves, np.array(json.loads(subprocess.run([node, "-"], input=script, capture_output=True, text=True, check=True).stdout)).reshape(-1, len(times), 3, 3)))
+        for name, matrices in shown.items():
+            with self.subTest(part=name):
+                size = np.sqrt(np.abs(np.linalg.det(matrices[:, :2, :2])))
+                self.assertLess(np.abs(size - 1).max(), .01)
+                np.testing.assert_allclose(matrices[0], np.eye(3), atol=1e-9)      # as drawn at first
+                self.assertLess(np.abs(matrices[1] - matrices[0]).max(), .6)                                          # and no jump out of it
 
     def test_reports_a_baked_copy_and_disconnected_islands(self):
         with tempfile.TemporaryDirectory() as folder:

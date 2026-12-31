@@ -9,7 +9,7 @@ from __future__ import annotations
 import copy
 import math
 
-KINDS = ("turn", "swing", "hinge", "slide", "scale_from")
+KINDS = ("turn", "swing", "hinge", "slide", "scale_from", "bend")
 ROPE = "rope"                           # held at two points, of which a part that moves carries one: `move` works out its turn and its length
 OWN = ("at", "front")                   # of `joint`; all else is the motion as tree.json has it
 INNER = 3                               # px from its end at which a part's own colours are clean of the rim
@@ -144,6 +144,8 @@ def check(elements, *, known=None, check_drivers=True):
         if at is None and _points(joint.get("plane"), 4):       # a hinge lies on the first side, a wheel turns about the middle
             corners = joint["plane"][:2] if joint["kind"] == "hinge" else joint["plane"]
             at = [round(sum(p[i] for p in corners) / len(corners), 1) for i in (0, 1)]
+        if at is None and joint["kind"] == "bend" and isinstance(line := joint.get("line"), (list, tuple)) and len(line) and _points(line[:1], 1):
+            at = list(line[0])      # a strand hangs where its line begins
         if at is not None and not _points([at], 1):
             raise ValueError(f"elements: at in the joint of {name} is one point [x, y]")
         row = {"name": name, "role": "object", "parent": None, "motion": {**motion, "tied": None}, **({"joint": {"x": at[0], "y": at[1]}} if at else {})}
@@ -174,9 +176,21 @@ def hang(elements, rows, tree):
             for key in ("parent", "moves_with", "of"):
                 thing.pop(key, None) if key != "parent" else thing.update(parent=None)
         parts[name]["hangs"] = of
+        for thing in (x for n in {name, on} & set(by) for x in (by[n], parts.get(n, {}))):      # neither a named part nor what carries one is clothing, though a robot's head looks like a person
+            if thing.get("worn") == "open":
+                thing["worn"] = "free"
         if on in by:
             tree["orders"] = [o for o in tree.get("orders") or () if {o.get("front"), o.get("behind")} != {name, on}]
             tree["orders"].append({"front": name, "behind": on, "at": parts[name].get("box"), "by": "caller", "sure": 1.0})
+    for name in said:                                           # what the finder hung on its own part, as a cloak on the head above it, hangs there no more
+        at, seen = name, {name}
+        while (at := said[at]["on"] if at in said else None) in by and at not in seen:
+            seen.add(at)
+        for n in seen & set(by) - set(said):
+            for thing in (by[n], parts.get(n, {})):
+                if any(thing.get(k) in seen for k in ("parent", "moves_with")):
+                    thing.pop("moves_with", None)
+                    thing["parent"] = None
     return notes
 
 

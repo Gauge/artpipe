@@ -145,10 +145,18 @@ function fitted(img, width, height, kx, ky) {
 }
 
 // Two neighbouring key poses of a loop and the way between them. A period below 0 runs backwards.
-function between(count, period, seconds) {
-  const pos = (((seconds / period) % 1) + 1) % 1 * count;
+// `ahead` is the share of the loop by which a wide turn runs on from rest to its own place while the page comes alive.
+function between(count, period, seconds, ahead = 0) {
+  const pos = (((seconds / period - ahead * (1 - awake(seconds))) % 1) + 1) % 1 * count;
   const k = Math.floor(pos) % count;
   return [k, (k + 1) % count, pos - Math.floor(pos)];
+}
+
+// Parts with a start of their own, and lights, come out of the picture at rest: at 0 seconds all stands as drawn.
+function awake(seconds) {
+  if (!scene.settle) return 1;
+  const u = Math.min(1, Math.max(0, seconds / scene.settle));
+  return u * u * (3 - 2 * u);
 }
 
 function times(a, b) {
@@ -161,16 +169,18 @@ function times(a, b) {
 // The motion of all carriers of a part, outermost first, the side that shows, and any opacity scale.
 function carried(chain, seconds) {
   let m = [1, 0, 0, 0, 1, 0, 0, 0, 1], side = "f", alpha = 1;
+  if (!awake(seconds)) return [m, side, alpha];
   for (const name of chain) {
-    const move = scene.moves[name];
-    const [k0, k1, t] = between(move.matrices.length, move.period, seconds);
+    const move = scene.moves[name], full = move.eased ? awake(seconds) : 1;
+    const [k0, k1, t] = between(move.matrices.length, move.period, seconds, move.ahead);
     const f0 = move.facing ? move.facing[k0] : "f", f1 = move.facing ? move.facing[k1] : "f";
     const a = move.matrices[k0], b = move.matrices[k1];
-    m = times(m, f0 === f1 ? a.map((v, i) => v + (b[i] - v) * t) : a);
+    const now = f0 === f1 ? a.map((v, i) => v + (b[i] - v) * t) : a;
+    m = times(m, full === 1 ? now : now.map((v, i) => (i % 4 ? 0 : 1) * (1 - full) + v * full));
     if (move.opacities) {
       const o0 = move.opacities[k0], o1 = move.opacities[k1];
       if (move.restOnly) {
-        alpha *= t > 0 ? Math.min(o0, o1) : o0;
+        alpha *= 1 - full * (1 - (t > 0 ? Math.min(o0, o1) : o0));
       } else {
         alpha *= f0 === f1 ? o0 + (o1 - o0) * t : o0;
       }
@@ -238,13 +248,14 @@ function drawMatrix(part, seconds) {
 }
 
 function bendPose(part, seconds) {
-  const [k0, k1, t] = between(part.frames_xy.length, part.period, seconds);
+  const [k0, k1, t] = between(part.frames_xy.length, part.period, seconds, part.ahead);
   const [m, side, alpha] = carried(part.chain, seconds);
   if (side !== "f" || alpha <= 1e-4) return;
   const a = part.frames_xy[k0], b = part.frames_xy[k1];
-  const xy = part.xy ||= new Float32Array(a.length);
+  const xy = part.xy ||= new Float32Array(a.length), full = part.eased ? awake(seconds) : 1;
   for (let i = 0; i < a.length; i += 2) {
-    const x = a[i] + (b[i] - a[i]) * t, y = a[i + 1] + (b[i + 1] - a[i + 1]) * t;
+    const x = (a[i] + (b[i] - a[i]) * t) * full + (part.uv[i] + part.x) * (1 - full);
+    const y = (a[i + 1] + (b[i + 1] - a[i + 1]) * t) * full + (part.uv[i + 1] + part.y) * (1 - full);
     const w = m[6] * x + m[7] * y + m[8];
     if (w <= 1e-6) return;
     xy[i] = (m[0] * x + m[1] * y + m[2]) / w;
@@ -254,6 +265,10 @@ function bendPose(part, seconds) {
 }
 
 function drawBendMesh(part, seconds) {
+  if (!awake(seconds)) {                    // as drawn, to the last pixel: a mesh would sample it anew
+    ctx.drawImage(part.image, part.x, part.y);
+    return;
+  }
   const pose = bendPose(part, seconds);
   if (!pose) return;
   ctx.globalAlpha *= pose.alpha;
@@ -410,9 +425,10 @@ function drawRestDelta(part, seconds) {
     return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w];
   }
   let first = [cx, cy], second = [cx + 1, cy];
-  if (part.restMotion) {
-    const [k0, k1, t] = between(part.restMotion.length, part.period, seconds);
-    const b = part.restMotion[k0].map((v, i) => v + t * (part.restMotion[k1][i] - v));
+  if (part.restMotion && awake(seconds)) {
+    const [k0, k1, t] = between(part.restMotion.length, part.period, seconds, part.ahead);
+    const rest = [cx, cy, cx + 1, cy], full = part.eased ? awake(seconds) : 1;
+    const b = part.restMotion[k0].map((v, i) => (v + t * (part.restMotion[k1][i] - v)) * full + rest[i] * (1 - full));
     first = b.slice(0, 2);
     second = b.slice(2);
   }
@@ -500,6 +516,45 @@ function drawClipped(part, seconds) {
   ctx.restore();
 }
 
+// A lamp gives a share more or less of the light that is there, so dark places stay dark. The share falls off with the distance.
+const FALL = [[0, 1], [.12, .82], [.25, .56], [.4, .32], [.6, .13], [.8, .035], [1, 0]];
+let lightBuf = null;
+function drawLight(light, seconds) {
+  const [k0, k1, t] = between(light.values.length, light.period, seconds);
+  const share = (light.values[k0] + (light.values[k1] - light.values[k0]) * t) * awake(seconds);
+  if (Math.abs(share) < 1e-4) return;
+  const [cx, cy] = light.at, r = light.reach;
+  const x = Math.max(0, Math.floor(cx - r)), y = Math.max(0, Math.floor(cy - r));
+  const w = Math.min(canvas.width, Math.ceil(cx + r)) - x, h = Math.min(canvas.height, Math.ceil(cy + r)) - y;
+  if (w <= 0 || h <= 0) return;
+  const fall = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  for (const [at, part] of FALL) fall.addColorStop(at, `rgba(0, 0, 0, ${part * Math.abs(share)})`);
+  if (share < 0) {
+    ctx.save();
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = fall;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    return;
+  }
+  lightBuf ||= newBuffer(canvas.width, canvas.height);
+  lightBuf.save();
+  lightBuf.globalCompositeOperation = "copy";
+  lightBuf.beginPath(); lightBuf.rect(x, y, w, h); lightBuf.clip();
+  lightBuf.drawImage(canvas, 0, 0);
+  lightBuf.globalCompositeOperation = "multiply";
+  lightBuf.fillStyle = light.colour;
+  lightBuf.fillRect(x, y, w, h);
+  lightBuf.globalCompositeOperation = "destination-in";
+  lightBuf.fillStyle = fall;
+  lightBuf.fillRect(x, y, w, h);
+  lightBuf.restore();
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.drawImage(lightBuf.canvas, x, y, w, h, x, y, w, h);
+  ctx.restore();
+}
+
 let bendRenderer;
 function draw(seconds) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -507,7 +562,7 @@ function draw(seconds) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
-    if (!part.clipTo && !part.restDelta && part.triangles && part.blend === "normal") {
+    if (awake(seconds) && !part.clipTo && !part.restDelta && part.triangles && part.blend === "normal") {
       if (bendRenderer === undefined) bendRenderer = makeBendRenderer();
       if (bendRenderer?.takes(part)) {
         bendRenderer.begin();
@@ -523,6 +578,7 @@ function draw(seconds) {
     else drawPart(part, seconds);
     drawRestDelta(part, seconds);
   }
+  for (const light of scene.lights || []) drawLight(light, seconds);
 }
 
 function sync() {

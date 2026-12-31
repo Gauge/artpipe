@@ -79,6 +79,24 @@ class Said(unittest.TestCase):
         self.assertEqual({(o["front"], o["behind"]) for o in tree["orders"]}, {("boom", "cab"), ("hook", "boom")})
         self.assertIn("not found", layer_things.hang([{**BOOM_JOINT, "name": "jib"}], rows, tree)[0])
 
+    def test_a_strand_hangs_where_its_line_begins(self):
+        got = layer_things.check([{"name": "strand", "part_of": "head", "joint": {"kind": "bend", "line": [[5, 6], [5, 60]], "range": [-3, 3], "seconds": 6, "start": .3}}])["strand"]
+        self.assertEqual((got["at"], got["motion"]["start"]), ([5, 6], .3))
+        with self.assertRaisesRegex(ValueError, "start must be"):
+            layer_things.check([{"name": "strand", "joint": {"kind": "bend", "line": [[5, 6], [5, 60]], "range": [-3, 3], "start": 2}}])
+
+    def test_a_part_leaves_though_its_carrier_looks_like_a_person(self):
+        import layer_rounds
+        _, tree, rows = crane()
+        cab, boom = tree["parts"][1], tree["parts"][2]
+        cab.update(person=True, worn="open", parent="boom")     # a robot with its jaw, and the cloak that the finder hung on the head it carries
+        boom.update(worn="open", parent="cab")
+        rows[1]["parent"], rows[2]["parent"], rows[2]["worn"] = "boom", "cab", "open"
+        self.assertEqual(layer_things.hang([BOOM_JOINT], rows, tree), [])
+        self.assertIsNone(rows[1]["parent"])
+        rounds = layer_rounds.plan(rows, tree)["rounds"]
+        self.assertEqual([sum("boom" in r for r in rounds), sum("cab" in r for r in rounds)], [1, 1])
+        self.assertLess(*(next(i for i, r in enumerate(rounds) if n in r) for n in ("boom", "cab")))
 
     def test_the_drawing_hears_what_lies_behind_a_part_and_not_what_lies_before_it(self):
         import layer_rounds

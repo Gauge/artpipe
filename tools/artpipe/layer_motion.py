@@ -686,6 +686,8 @@ def running(tree: dict, layers, play: dict | None = None, *, faces=()) -> tuple[
             if to in runs:
                 runs[name] = {"kind": kind, "range": (lo, hi), "seconds": runs[to]["seconds"],
                               "tied": {"run": runs[to], "values": motion["tied"]["values"]}}
+                if motion.get("start"):
+                    runs[name]["start"] = float(motion["start"])
             else:
                 still.append({"name": name, "why": f"goes with {to}, which stands still"})
             continue
@@ -718,6 +720,8 @@ def running(tree: dict, layers, play: dict | None = None, *, faces=()) -> tuple[
                 lo, hi = short
             if hi - lo > 1e-6:
                 runs[name] = {"kind": kind, "range": (lo, hi), "seconds": float(seconds)}
+                if motion.get("start"):
+                    runs[name]["start"] = float(motion["start"])
     return runs, still
 
 
@@ -747,7 +751,10 @@ def tied_values(tree: dict, values: dict | None) -> dict:
 
 
 def loop_value(run: dict, phase: float) -> float:
-    """The value of a `running` row at `phase` of its loop. It starts at rest; a full turn goes round steadily."""
+    """The value of a `running` row at `phase` of its loop. It starts at rest, or at the share `start` of its loop, which for a tied row counts back from
+    its driver so that it trails. A full turn goes round steadily."""
+    if run.get("start"):
+        phase += -run["start"] if run.get("tied") else run["start"]
     if run.get("tied"):
         return _between(run["tied"]["values"], loop_value(run["tied"]["run"], phase))
     if run["kind"] == "flow":

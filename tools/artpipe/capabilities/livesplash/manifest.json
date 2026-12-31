@@ -1,36 +1,105 @@
 {
-  "version": 1,
-  "kind": "livesplash",
-  "summary": "Animate named parts of one layered picture in a browser splash that opens from disk.",
-  "limitations": "Results vary from one input to the next. Look at each one before you use it.",
-  "group": "visual",
-  "job": {"2d pictures": {"livesplash": "living picture with layers animated in HTML"}},
-  "inputs": {
-    "layerset": {"types": ["layerset"], "required": true, "help": "An aligned sRGB stack from layerise or layerfill."},
-    "still": {"types": ["image"], "required": false, "help": "Original registered picture for comparison; defaults to the rest composite."}
+ "version": 1,
+ "kind": "livesplash",
+ "short_guide": true,
+ "summary": "Animate named parts of one layered picture in a browser splash that opens from disk.",
+ "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+ "group": "visual",
+ "job": {
+  "2d pictures": {
+   "livesplash": "living picture with layers animated in HTML"
+  }
+ },
+ "inputs": {
+  "layerset": {
+   "types": [
+    "layerset"
+   ],
+   "required": true,
+   "help": "An aligned sRGB stack from layerise or layerfill."
   },
-  "options": {
-    "motions": {"type": "object", "default": null, "help": "Optional map of exact layer name to wave, drift, glow or breathe. When omitted, motions come from tree.json beside layerset.json."},
-    "play": {"type": "object", "default": null, "help": "Pace of the tree's motions: part name to seconds a loop (below 0 the other way round), true for a usual pace, false for still. * speaks for all others."}
+  "still": {
+   "types": [
+    "image"
+   ],
+   "required": false,
+   "help": "Original registered picture for comparison; defaults to the rest composite."
+  }
+ },
+ "options": {
+  "motions": {
+   "type": "object",
+   "default": null,
+   "help": "Optional map of exact layer name to wave, drift, glow or breathe. When omitted, motions come from tree.json beside layerset.json."
   },
-  "primary": "splash",
-  "outputs": {
-    "splash": {"type": "directory", "deliver": true},
-    "splash/index.html": {"type": "html", "deliver": false},
-    "splash/still.png": {"type": "image", "deliver": false},
-    "splash/review.json": {"type": "json", "deliver": false}
+  "play": {
+   "type": "object",
+   "default": null,
+   "help": "Pace of the tree's motions: part name to seconds a loop (below 0 the other way round), true for a usual pace, false for still. * speaks for all others."
   },
-  "models": [],
-  "backend": "python",
-  "needs": {"packages": ["PIL", "numpy", "scipy", "cv2"]},
-  "resources": {
-    "vram_mib": 0, "ram_mib": 228, "disk_mib": 6, "seconds": 4,
-    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  "lights": {
+   "type": "list",
+   "default": null,
+   "help": "Lamps, lit windows or glints of the picture whose light goes up and down unevenly, beside any motion: [{name, at: [x, y], reach: pixels, range: [-0.08, 0.1] as the share of light lost and gained, seconds: one loop, colour, start}]. The change is strongest at the lamp and weaker further away, and dark places stay dark."
+  }
+ },
+ "primary": "splash",
+ "outputs": {
+  "splash": {
+   "type": "directory",
+   "deliver": true
   },
-  "checks": {},
-  "example": {"layerset": "$layerset", "motions": {"cloth": "wave", "clouds": "drift", "light": "glow", "figure": "breathe"}},
-  "review": "Open index.html directly from disk. Compare the still and check each moving part at its extremes for a second copy, a hole or scraps of other objects.",
-  "tests": ["eval/artpipe/test_livesplash.py"],
-  "doc": "For a Live2D-style browser splash, living picture or layered animated splash, start with a layered picture. When layerset.json carries tree.json with part motions (turn, hinge, swing, slide, bend, flow, scale_from), omit motions to animate directly from the tree, with perspective, carriers and back faces. Every part keeps its own pace: seconds in its tree motion, or your play. Parts that sit on a bending part move at its pace. What neither names stays still, so a parked cart does not roll. For a first look at everything use {\"*\": true}. review.json says under still why a part rests or moves less than its range, and under shadows which cast shadow stays while its thing moves. Without a tree set motions by exact layer name (wave, drift, glow or breathe). Unnamed layers stay still.\nBefore export, hide each moving cutout and check that the item is gone from the background and any other cutout. Remove baked copies from those layers and complete the revealed surface before export. If drift would uncover a gap or a visible outline in the backing, the exporter holds the edge and shortens the interior drift. Inspect both motion extremes even when the report is clear.\nKeep the splash folder together and double-click index.html. The page reads the sibling PNGs without a server and offers pause and still comparison. parts.json records positions, draw order and tree metadata. review.json names limited drift, possible baked copies, and significant detached pieces.\n\n## Part trees\n\nKeep `tree.json` beside `layerset.json` and set the stack's `tree` to that filename. Each part uses its layer's name. Set `parent` to the part that carries it. Set `moves_with` for separate paint that should follow a part without merging with it.\n\nGive the part a `motion` with its `kind` and `range`. At zero it stands as drawn. `turn` and `swing` use the part's `joint`, `hinge` turns along an edge, `slide` goes towards a point and `bend` follows a line. `flow` runs texture along a line in pixels per second. Degrees run clockwise as seen. A positive hinge angle brings the part nearer. `seconds` is the length of one loop. A negative value reverses it.\n\nFor a part drawn in perspective, `plane` gives the four ordered corners of a rectangle and `size` gives its true proportions. Use the square round a wheel rim. A hinge lies on corners 1 and 2. If a flat part turns past edge-on, give it the hidden side in `faces`.\n\nA shadow row names its caster with `of`. A `rest_only` shadow switches off on motion. A moving shadow can slide with its caster. For a changing projection on turns, give the light direction and planes for the caster and receiver. A `match` below 0.4 points to a mismatch in the light or plane. Reflections and painted light through an opening generally belong to the resting picture. Leave a door open if its painted strip of light would otherwise remain when it shuts.\n\n### Setting small motions by hand\n\n- After editing `tree.json`, remove `tree_sha256` from `layerset.json`. Otherwise the set is refused.\n- For a part that bends, add an entry to `bend_groups` in `tree.json`, even if it bends alone: `{\"driver\": \"cloth\", \"members\": [\"cloth\"], \"pivot\": [x, y], \"zone\": [[x1, y1], [x2, y2]]}`. Without it, single light dots can show on the cloth. `pivot` is the start of the bend line, `zone` its start and end.\n- A part that touches the picture's edge opens a gap there when it bends or turns. Use `scale_from` with `line` along that edge.\n- Every loop starts at rest. To keep parts out of step, give them different `seconds` and uneven ranges. The whole picture repeats only when all loops fit into one common length.\n- Expect thin jagged lines at 200% where two parts meet and move apart. Overlapping the lower part's mask by about 24 pixels beneath the upper one makes them smaller but does not remove them all.\n- A part has one bend. A wave that runs along a cloth, light that travels over it and dust are not possible with a part tree. `glow` works only through `motions`, without a tree.",
-  "cacheable": false
+  "splash/index.html": {
+   "type": "html",
+   "deliver": false
+  },
+  "splash/still.png": {
+   "type": "image",
+   "deliver": false
+  },
+  "splash/review.json": {
+   "type": "json",
+   "deliver": false
+  }
+ },
+ "models": [],
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "PIL",
+   "numpy",
+   "scipy",
+   "cv2"
+  ]
+ },
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 228,
+  "disk_mib": 6,
+  "seconds": 4,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
+ "checks": {},
+ "example": {
+  "layerset": "$layerset",
+  "motions": {
+   "cloth": "wave",
+   "clouds": "drift",
+   "light": "glow",
+   "figure": "breathe"
+  }
+ },
+ "review": "Open index.html directly from disk. Compare the still and check each moving part at its extremes for a second copy, a hole or scraps of other objects.",
+ "tests": [
+  "eval/artpipe/test_livesplash.py"
+ ],
+ "doc": "For a Live2D-style browser splash, living picture or layered animated splash, start with a layered picture. When layerset.json carries tree.json with part motions (turn, hinge, swing, slide, bend, flow, scale_from), omit motions to animate directly from the tree, with perspective, carriers and back faces. Every part keeps its own pace: seconds in its tree motion, or your play. Parts that sit on a bending part move at its pace. What neither names stays still, so a parked cart does not roll. For a first look at everything use {\"*\": true}. review.json says under still why a part rests or moves less than its range, and under shadows which cast shadow stays while its thing moves. Without a tree set motions by exact layer name (wave, drift, glow or breathe). Unnamed layers stay still.\nBefore export, hide each moving cutout and check that the item is gone from the background and any other cutout. Remove baked copies from those layers and complete the revealed surface before export. If drift would uncover a gap or a visible outline in the backing, the exporter holds the edge and shortens the interior drift. Inspect both motion extremes even when the report is clear.\nKeep the splash folder together and double-click index.html. The page reads the sibling PNGs without a server and offers pause and still comparison. parts.json records positions, draw order and tree metadata. review.json names limited drift, possible baked copies, and significant detached pieces.\n\n## Part trees\n\nKeep `tree.json` beside `layerset.json` and set the stack's `tree` to that filename. Each part uses its layer's name. Set `parent` to the part that carries it. Set `moves_with` for separate paint that should follow a part without merging with it.\n\nGive the part a `motion` with its `kind` and `range`. At zero it stands as drawn. `turn` and `swing` use the part's `joint`, `hinge` turns along an edge, `slide` goes towards a point and `bend` follows a line. `flow` runs texture along a line in pixels per second. Degrees run clockwise as seen. A positive hinge angle brings the part nearer. `seconds` is the length of one loop. A negative value reverses it. `start`, from 0 to below 1, is the share of its loop at which a part sets out, so that nothing goes in step. A tied part with `start` trails its driver by that share. With `start` or `lights`, the page begins with the picture as drawn and takes three seconds to come alive.\n\nFor a part drawn in perspective, `plane` gives the four ordered corners of a rectangle and `size` gives its true proportions. Use the square round a wheel rim. A hinge lies on corners 1 and 2. If a flat part turns past edge-on, give it the hidden side in `faces`.\n\nA shadow row names its caster with `of`. A `rest_only` shadow switches off on motion. A moving shadow can slide with its caster. For a changing projection on turns, give the light direction and planes for the caster and receiver. A `match` below 0.4 points to a mismatch in the light or plane. Reflections and painted light through an opening generally belong to the resting picture. Leave a door open if its painted strip of light would otherwise remain when it shuts.\n\n### Setting small motions by hand\n\n- After editing `tree.json`, remove `tree_sha256` from `layerset.json`. Otherwise the set is refused.\n- For a part that bends, add an entry to `bend_groups` in `tree.json`, even if it bends alone: `{\"driver\": \"cloth\", \"members\": [\"cloth\"], \"pivot\": [x, y], \"zone\": [[x1, y1], [x2, y2]]}`. Without it, single light dots can show on the cloth. `pivot` is the start of the bend line, `zone` its start and end.\n- A part that touches the picture's edge opens a gap there when it bends or turns. Use `scale_from` with `line` along that edge.\n- Every loop starts at rest. To keep parts out of step, give them different `seconds` and uneven ranges. The whole picture repeats only when all loops fit into one common length.\n- Expect thin jagged lines at 200% where two parts meet and move apart. Overlapping the lower part's mask by about 24 pixels beneath the upper one makes them smaller but does not remove them all.\n- A part has one bend. A wave that runs along a cloth, light that travels over it and dust are not possible with a part tree. `glow` works only through `motions`, without a tree.",
+ "guide_doc": "Read when: turning an aligned sRGB layer stack (from [layerise](../layerise/README.md) or [layerfill](../layerfill/README.md)) into an offline HTML splash page that opens directly from disk.\n\n## Animate from a part tree or layer map\n\nPass `layerset` (and optional `still` for comparison). Choose either tree-driven motions (omit `motions`) or explicit layer effects (`motions`; cannot be combined with `play`):\n\n```sh\n# Tree-driven motions from tree.json beside layerset.json\n./art plan '{\"steps\":[{\"id\":\"splash\",\"kind\":\"livesplash\",\"layerset\":\"@RUN:scene/layerset.json\",\"play\":{\"*\":true}}]}' --save splash-tree\n# Without a part tree: exact layer name -> wave, drift, glow or breathe\n./art plan '{\"steps\":[{\"id\":\"splash\",\"kind\":\"livesplash\",\"layerset\":\"@RUN:scene/layerset.json\",\"motions\":{\"cloth\":\"wave\",\"clouds\":\"drift\",\"light\":\"glow\",\"figure\":\"breathe\"}}]}' --save splash-map\n```\n\n- **Tree pace (`play`):** maps part names (or `\"*\"` for all others) to loop length in seconds (negative reverses), `true` (default pace), or `false` (still). Parts unnamed by `tree.json` `seconds` or `play` stay still; parts sitting on a bending part move at its pace.\n- **Uneven light (`lights`):** lamps, lit windows or glints that brighten and dim beside any motion, for example `[{\"name\":\"lamp\",\"at\":[640,210],\"reach\":180,\"range\":[-0.08,0.1],\"seconds\":7}]` (`range` is the share of light lost and gained).\n- **Setting out (`start` in a tree `motion` or a light):** a share of the loop from 0 to below 1, so that parts do not move in step; a tied part trails its driver by it. With `start` or `lights` the page begins as drawn and takes three seconds to come alive.\n- **Pre-export checks:** hide each moving cutout first and confirm it is absent from the background and every other cutout; remove baked copies and complete revealed surfaces before exporting. If `drift` would expose a gap or backing outline, the exporter holds the edge and shortens interior drift.\n- **Review:** keep the `splash/` folder intact and open `splash/index.html` directly from disk (no server). Inspect both motion extremes and `splash/review.json` (`still`, `shadows`, limited drift, baked `copies`, detached pieces).\n\n## Editing `tree.json` by hand\n\nKeep `tree.json` beside `layerset.json` with the stack's `tree` set to that filename. **After editing `tree.json`, remove `tree_sha256` from `layerset.json` or the set is refused.**\n\n- Supported tree `motion` kinds: `turn`, `swing`, `hinge` (corners 1–2 of `plane`), `slide`, `bend`, `flow`, `scale_from` (use `scale_from` along a canvas edge to avoid opening a border gap). Provide `faces` for flat parts turning past edge-on.\n- Add a `bend_groups` entry (`driver`, `members`, `pivot`, `zone`) even for a single bending part to prevent bright dots; each part supports one bend. `glow` works only via `motions` without a tree.\n- A `rest_only` shadow hides on motion; for projecting shadows on turns, check `match` (`< 0.4` indicates a light or plane mismatch). Leave doors with painted light strips open if shutting would strand the light.",
+ "cacheable": false
 }

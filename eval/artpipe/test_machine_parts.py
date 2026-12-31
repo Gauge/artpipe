@@ -14,9 +14,29 @@ sys.path.insert(0, str(ROOT / "tools/artpipe"))
 from capabilities.machine import measure, parts, reading, sheet, train, wheels
 from capabilities.machine.solids import ring
 from capabilities.machine_read import plan
+import art_config
+import user_extensions
 
 
 class MechanicalReading(unittest.TestCase):
+    def test_vision_is_required_for_discovery_and_optional_for_circular_inventory(self):
+        with TemporaryDirectory() as home:
+            cfg = art_config.load(home=Path(home), env={})
+            step = {"id": "read", "kind": "machine_read"}
+            issue, = user_extensions.job_requirements([step], cfg)
+            self.assertEqual((issue["step"], issue["key"]), ("read", "roles.vision"))
+            self.assertIn("./art config --set roles.vision=NAME", issue["set"])
+            self.assertIn("endpoints.NAME.model=MODEL", issue["set"])
+            self.assertEqual(user_extensions.job_requirements([{**step, "layout": "inventory"}], cfg), [])
+            named = {**step, "layout": "inventory", "names": True}
+            self.assertEqual(user_extensions.job_requirements([named], cfg), [issue])
+            art_config.store(["roles.vision=eye", "endpoints.eye.type=openai",
+                              f"endpoints.eye.url={cfg.endpoint('comfy')['url']}",
+                              "endpoints.eye.model=picture-reader", "endpoints.eye.metered=false"],
+                             home=Path(home), env={})
+            cfg = art_config.load(home=Path(home), env={})
+            self.assertEqual(user_extensions.job_requirements([step, named], cfg), [])
+
     def test_tooth_count_from_pixels_not_spec(self):
         for n in (8, 18, 32, 64):
             with self.subTest(teeth=n):

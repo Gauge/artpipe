@@ -9,6 +9,42 @@ import layerset
 from . import drift
 
 TREE_FRAMES = 72
+LIGHT_STEPS = 240
+EASED = 15          # degrees up to which a turn may be blended with rest: it then shrinks by less than 1 %
+SETTLE = 3.         # seconds in which parts with a start of their own come out of the picture at rest
+
+
+BEATS = ((1, 1.), (2, .8), (3, .75), (5, .6), (8, .35), (13, .2))      # waves in one loop of a light and their strength: whole numbers close the loop, and their sum looks uneven
+
+
+def lit(lights):
+    """The lights for the page, each with the share it loses or gains at every step of its loop."""
+    import zlib
+    import numpy as np
+
+    out = []
+    for k, lamp in enumerate(lights or ()):
+        draw = np.random.default_rng(zlib.crc32(f"{k} {lamp.get('name', '')} {lamp['at']}".encode()))
+        u = np.arange(LIGHT_STEPS) / LIGHT_STEPS + float(lamp.get("start", 0))
+        wave = sum(size * np.sin(2 * np.pi * (n * u + draw.random())) for n, size in BEATS)
+        wave = wave / np.abs(wave).max()
+        low, high = lamp["range"]
+        out.append({"name": lamp.get("name", f"light_{k + 1}"), "at": lamp["at"], "reach": lamp["reach"], "colour": lamp.get("colour", "#ffffff"), "period": lamp["seconds"],
+                    "values": [round(float(v * high if v > 0 else -v * low), 5) for v in wave]})
+    return out
+
+
+def out_of_rest(rows, one_loop=True):
+    """How a pose of these `running` rows comes out of the picture at rest. Without a `start` it begins there anyway. A small motion is `eased`,
+    blended with rest. A wide turn would shrink on that straight way, so its loop begins where it is at rest and runs `ahead` to its place."""
+    def ahead(run):
+        own = float(run.get("start", 0))
+        return ahead(run["tied"]["run"]) - own if run.get("tied") else own
+    shares = {round((ahead(run) + .5) % 1 - .5, 9) for run in rows}
+    if shares <= {0}:
+        return {}
+    wide = any(run["kind"] in ("turn", "swing", "hinge") and max(map(abs, run["range"])) > EASED for run in rows)
+    return {"ahead": shares.pop()} if wide and one_loop and len(shares) == 1 else {"eased": True}
 
 
 def review(layers, motions):
@@ -114,7 +150,7 @@ def _tree_scene(tree, layers, exported, play, dest: Path):
             continue
         own = layer_motion.alone(tree, [name])
         values = [{name: layer_motion.loop_value(item, u)} for u in phases]
-        moves[name] = {"period": item["seconds"],
+        moves[name] = {"period": item["seconds"], **out_of_rest([item]),
                        "matrices": [[round(float(v), 9) for v in layer_motion.matrix(own, name, v).ravel()] for v in values]}
         sides = [layer_motion.facing(own, name, v)[0] for v in values]
         if set(sides) != {"f"}:
@@ -172,7 +208,7 @@ def _tree_scene(tree, layers, exported, play, dest: Path):
             for i, o in enumerate(opacs):  # gone here, so it keeps the nearest seen place and the page glides on
                 if o <= 0.0 and seen:
                     mats[i] = mats[min(seen, key=lambda k: min(abs(k - i), len(opacs) - abs(k - i)))]
-            move_rec = {"period": sh_period, "matrices": mats}
+            move_rec = {"period": sh_period, "matrices": mats, **out_of_rest([non_flow_runs[d] for d in drivers], len(drivers) == 1)}
             if min_op < 0.999:
                 move_rec["opacities"] = opacs
             moves[key] = move_rec
@@ -230,7 +266,7 @@ def _tree_scene(tree, layers, exported, play, dest: Path):
                 key = f"__rest_patch__{name}"
                 if key not in moves:
                     item = non_flow_runs[name]
-                    moves[key] = {"period": item["seconds"], "restOnly": True,
+                    moves[key] = {"period": item["seconds"], "restOnly": True, **out_of_rest([item]),
                                   "matrices": [np.eye(3).ravel().tolist()] * len(phases),
                                   "opacities": [float(not layer_motion.loop_value(item, u)) for u in phases]}
                 p["chain"].append(key)
@@ -311,7 +347,7 @@ def _tree_scene(tree, layers, exported, play, dest: Path):
                 uv = np.column_stack([ux.ravel(), uy.ravel()])
             driven = [n for n in inner if n in runs and runs[n]["kind"] != "flow"]
             p.update(motion="mesh", grid=[cols, lines], uv=[round(float(v), 2) for v in uv.ravel()],
-                     period=runs[driven[-1]]["seconds"], frames_xy=[])
+                     period=runs[driven[-1]]["seconds"], frames_xy=[], **out_of_rest([runs[n] for n in driven]))
             carry = la.extra.get("carry", {})
             rest_probe = None
             if carry.get("residual") is not None:
@@ -460,6 +496,7 @@ def run(step, dest, resolve, render):
     parts = {part["name"]: part for part in exported}
 
     moves = None
+    own_start = False
     if tree_mode:
         moving = [la for la in export_layers if la in layers or la.name in clip_names or stack.moved_shadow(la)]
         tree = {**stack.tree, "parts": [
@@ -469,6 +506,7 @@ def run(step, dest, resolve, render):
             for row in stack.tree.get("parts", ())
         ]}
         descriptors, moves, told = _tree_scene(tree, moving, parts, step.get("play"), dest)
+        own_start = any((row.get("motion") or {}).get("start") for row in tree["parts"])
         by_name = {p["name"]: p for p in descriptors}
         visible = {la.name for la in layers} | {la.name for la in export_layers if stack.moved_shadow(la)}
         browser = []
@@ -511,6 +549,10 @@ def run(step, dest, resolve, render):
                "parts": browser}
     if moves:
         payload["moves"] = moves
+    if step.get("lights"):
+        payload["lights"] = findings["lights"] = lit(step["lights"])
+    if step.get("lights") or own_start:
+        payload["settle"] = SETTLE
     data = json.dumps(payload, separators=(",", ":")).replace("<", "\\u003c")
     page = Path(__file__).with_name("page.html").read_text(encoding="utf-8")
     (dest / "index.html").write_text(page.replace("/* ARTPIPE_SCENE */", data), encoding="utf-8")

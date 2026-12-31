@@ -233,6 +233,9 @@ def _check_motion(row: dict, tree: dict, tag: str, *, faces: bool = True) -> lis
     seconds = motion.get("seconds")
     if seconds is not None and (not _is_num(seconds) or float(seconds) == 0):
         out.append(f"{tag}: motion seconds must be a number other than 0, the time of one loop")
+    start = motion.get("start")
+    if start is not None and (not _is_num(start) or not 0.0 <= float(start) < 1.0):
+        out.append(f"{tag}: motion start must be a number from 0 to below 1, the share of its loop at which the part sets out")
     if motion.get("tied") is not None:
         out += _check_tied(row, tree, tag)
     plane = motion.get("plane")

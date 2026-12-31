@@ -1875,7 +1875,7 @@ def detect(source, elements=(), *, direction=None, proposals=(), proposal_source
     return rows
 
 
-# -- by difference: what changes beside a thing once it is gone (design/LAYERS.md) ---------------------
+# Compare the area beside the object before and after removal. See docs/dev/design/LAYERS-FORMAT.md.
 CHANGE = 2.5          # dE from which a pixel counts as changed by the edit
 MIRROR = .6           # least likeness of a reflection to the thing it repeats
 
