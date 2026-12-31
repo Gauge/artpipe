@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "loratrain",
+  "group": "visual",
+  "job": {"2d figures": {"loratrain": "a style or subject taught to the picture model"}},
+  "summary": "Train a LoRA on a prepared dataset with the shared ComfyUI.",
+  "inputs": {
+    "dataset": {
+      "types": [
+        "dataset"
+      ],
+      "required": true,
+      "help": "dataset.json from loraprep. Every training image needs the same size."
+    }
+  },
+  "options": {
+    "engine": {
+      "type": "str",
+      "default": "klein",
+      "enum": [
+        "klein"
+      ],
+      "help": "Klein 4B training family. Choose the weights with model."
+    },
+    "model": {
+      "type": "str",
+      "default": "klein-base-4b",
+      "enum": ["klein", "klein-base-4b", "klein-base-4b-bf16"],
+      "help": "klein is the fast distilled FP8 model. klein-base-4b is undistilled FP8. klein-base-4b-bf16 requires the corresponding registered BF16 profile. Selection is explicit."
+    },
+    "steps": {
+      "type": "int",
+      "default": 1000,
+      "min": 1,
+      "max": 100000
+    },
+    "rank": {
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 128
+    },
+    "learning_rate": {
+      "type": "num",
+      "default": 0.0003,
+      "min": 1e-07,
+      "max": 1,
+      "help": "At 0.001 for 300 steps, two distilled Klein trials missed the basket and its lid. Try 300 to 1,000 steps and check the result against the same seed without a LoRA."
+    },
+    "batch_size": {
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "max": 64
+    },
+    "megapixels": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0.05,
+      "max": 4,
+      "help": "Training resolution. Images are scaled to this area. 1 megapixel without offloading ran out of memory on a 16 GB card."
+    },
+    "trigger": {
+      "type": "str",
+      "default": null,
+      "help": "Text placed before every caption, for example a rare token. Must not start or end with spaces."
+    },
+    "offloading": {
+      "type": "bool",
+      "default": false,
+      "help": "Stream weights from RAM during training for GPUs smaller than the model."
+    }
+  },
+  "primary": "lora.safetensors",
+  "outputs": {
+    "lora.safetensors": {
+      "type": "lora",
+      "deliver": true
+    },
+    "train.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [
+    "klein"
+  ],
+  "backend": "comfy",
+  "needs": {
+    "packages": [
+      "PIL",
+      "safetensors"
+    ],
+    "nodes": [
+      "TrainLoraNode",
+      "SaveLoRA",
+      "LatentBatch",
+      "ConditioningCombine",
+      "ImageScaleToTotalPixels",
+      "VAEEncode",
+      "SaveImage"
+    ]
+  },
+  "resources": {
+    "vram_mib": null,
+    "ram_mib": 16384,
+    "disk_mib": 64,
+    "seconds": null,
+    "measured_on": {"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false}
+  },
+  "checks": {},
+  "example": {
+    "dataset": "$dataset",
+    "steps": 1000,
+    "rank": 8
+  },
+  "doc": "Train a text-to-image LoRA from a loraprep dataset. Both loraprep.base and loratrain.model default to undistilled Klein 4B FP8 (klein-base-4b). To change the training weights, set loratrain.model. The dataset label alone does not select weights. The trainer puts the optional trigger before each caption. The seed fixes adapter initialisation and noise.\n\nGenerate on undistilled Klein with engine=klein, model=klein-base-4b and loras=[{\"file\":\"@train/lora.safetensors\",\"weight\":1.0}] for a training step named train. Compare with the same prompt and seed without the adapter. Name loose parts and their positions in the prompt.\n\nCompare images with and without the adapter at the same seed. Check the trait you trained and test it in different views and scenes.\n\nComfyUI’s built-in trainer uses bf16 compute, gradient checkpointing per denoiser block and forward hooks that leave quantized weights untouched. Reference latents are unsupported. The adapter metadata and train.json record the training base, dataset digest and settings. train.json also records training time. ComfyUI needs a writable LoRA folder. A server with a fixed view of its model folders may require a restart before it sees new files.",
+  "review": "Compare generations with and without the LoRA at the same seeds. Check that it turns or poses the subject instead of copying a training image, that identity holds at the training views, and that prompts without the subject stay as they were.",
+  "tests": [
+    "eval/artpipe/test_loratrain.py"
+  ],
+  "cacheable": false
+}

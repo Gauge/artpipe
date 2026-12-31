@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "kind": "mixpreview",
+  "summary": "Place dialogue, effects and music on a timeline with bus gains, ducking and peak checks, rendered to a preview mix.",
+  "group": "sound",
+  "job": {
+    "sound effects": {
+      "mixpreview": "mix speech, effects and music"
+    }
+  },
+  "inputs": {
+    "dialogue": {
+      "types": [
+        "audio"
+      ],
+      "required": false,
+      "many": true,
+      "help": "Dialogue bus 16-bit PCM WAV clips. Supply at least one clip across dialogue, effects or music."
+    },
+    "effects": {
+      "types": [
+        "audio"
+      ],
+      "required": false,
+      "many": true,
+      "help": "Effects (SFX) bus 16-bit PCM WAV clips."
+    },
+    "music": {
+      "types": [
+        "audio"
+      ],
+      "required": false,
+      "many": true,
+      "help": "Music or ambience bus 16-bit PCM WAV clips."
+    }
+  },
+  "options": {
+    "placements": {
+      "type": "list",
+      "default": null,
+      "help": "Optional nonempty timeline placements: {bus, clip, start_s (>=0), gain_db (-60..24), pan (-1..1), fade_in_ms/fade_out_ms (0..10000; default 5/10), loop, duration_s (>0), label}."
+    },
+    "sequential": {
+      "type": "bool",
+      "default": false,
+      "help": "Play unplaced clips on each bus one after another instead of starting together at 0 s."
+    },
+    "bus_gains_db": {
+      "type": "object",
+      "default": {
+        "dialogue": 0.0,
+        "effects": 0.0,
+        "music": 0.0
+      },
+      "help": "Per-bus gain in dB (-60..24) for dialogue, effects and music."
+    },
+    "master_gain_db": {
+      "type": "num",
+      "default": 0.0,
+      "min": -48,
+      "max": 24,
+      "help": "Master bus gain in dB applied after summing buses."
+    },
+    "ducking": {
+      "type": "object",
+      "default": {
+        "enabled": false,
+        "source": "dialogue",
+        "targets": [
+          "music"
+        ],
+        "threshold_db": -36.0,
+        "reduction_db": 6.0,
+        "attack_ms": 30.0,
+        "hold_ms": 80.0,
+        "release_ms": 250.0
+      },
+      "help": "Sidechain ducking envelope configuration (targets cannot include source when enabled; threshold_db -90..0, reduction_db 0..48, attack_ms 0..2000, hold_ms/release_ms 0..5000)."
+    },
+    "duration_s": {
+      "type": "num",
+      "default": null,
+      "min": 0.1,
+      "max": 600,
+      "help": "Explicit mix duration in seconds; null fits the latest placement."
+    },
+    "sample_rate": {
+      "type": "int",
+      "default": 48000,
+      "min": 8000,
+      "max": 192000,
+      "help": "Output preview WAV sample rate in Hz."
+    },
+    "channels": {
+      "type": "int",
+      "default": 2,
+      "enum": [
+        1,
+        2
+      ],
+      "help": "Output channel count (1 mono or 2 stereo)."
+    },
+    "limiter": {
+      "type": "bool",
+      "default": false,
+      "help": "Apply transparent peak limiting at ceiling_dbfs; false preserves raw peaks for QA."
+    },
+    "ceiling_dbfs": {
+      "type": "num",
+      "default": -1.0,
+      "min": -24,
+      "max": -0.1,
+      "help": "Peak ceiling in dBFS used when limiter is true."
+    },
+    "max_peak_dbfs": {
+      "type": "num",
+      "default": null,
+      "min": -60,
+      "max": 0.0,
+      "help": "Optional acceptance check: maximum allowed master peak in dBFS."
+    },
+    "min_duck_db": {
+      "type": "num",
+      "default": null,
+      "min": 0.0,
+      "max": 48.0,
+      "help": "Optional acceptance check: minimum measured ducking attenuation in dB."
+    }
+  },
+  "primary": "mix.wav",
+  "outputs": {
+    "mix.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "mix.json": {
+      "type": "mixreport",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 16,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "mix_valid": {
+      "structural": true
+    },
+    "peak_dbfs": {
+      "op": "<=",
+      "option": "max_peak_dbfs"
+    },
+    "ducking_applied_db": {
+      "op": ">=",
+      "option": "min_duck_db"
+    }
+  },
+  "example": {
+    "dialogue": [
+      "$dialogue"
+    ],
+    "effects": [
+      "$effects"
+    ],
+    "music": [
+      "$music"
+    ],
+    "bus_gains_db": {
+      "dialogue": 0.0,
+      "effects": -3.0,
+      "music": -6.0
+    },
+    "ducking": {
+      "enabled": true,
+      "reduction_db": 6.0
+    },
+    "max_peak_dbfs": -0.5
+  },
+  "review": "Audition dialogue intelligibility, ducking attack/release, SFX placement and headroom at playback speed.",
+  "doc": "Places dialogue, effects and music WAV clips on a shared timeline with per-bus gains, sidechain ducking and peak/headroom inspection. Omit placements to auto-stage clips or supply explicit placements; emits mix.wav and mix.json.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_mixpreview.py"
+  ],
+  "results": []
+}

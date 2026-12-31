@@ -1,0 +1,5 @@
+{"version":1,"cases":[
+  {"id":"vox-steps","type":"companion","stratum":"volume","tags":["vox","stairs"],"seed":530,"source":"procedural","license":"project","size":[9,4,8],"path":"v1/vox-steps/model.vox","bytes":764,"sha256":"f2bba5b154cfe179dbf88313ee195248f196d96437cdae8c46c48122e9d2f90d"},
+  {"id":"vox-case","type":"companion","stratum":"volume","tags":["vox","hollow"],"seed":531,"source":"procedural","license":"project","size":[7,8,11],"path":"v1/vox-case/model.vox","bytes":1444,"sha256":"a21007d51a9193a92797d1154d9520b8e2ac84fdc66f32eb5e3ddd47e41e7723"},
+  {"id":"vox-post","type":"companion","stratum":"volume","tags":["vox","thin"],"seed":532,"source":"procedural","license":"project","size":[1,2,21],"path":"v1/vox-post/model.vox","bytes":228,"sha256":"420c77a360e15f79ea511546afbb1caa04e0eb1162af88854fa97c056c190aa9"}
+]}

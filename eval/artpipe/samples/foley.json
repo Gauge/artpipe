@@ -1,0 +1,29 @@
+{
+  "category": "sound",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Makes one sound for something that is seen.",
+  "look_for": "The described sound, once, clean start and natural end.",
+  "lead": [
+    {
+      "file": "sfx.wav",
+      "say": "{prompt}"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "foley",
+      "prompt": "{sound}, close clean recording.",
+      "seconds": {
+        "$range": [
+          1.5,
+          3.5
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

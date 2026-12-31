@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "kind": "sfx_moss",
+  "group": "sound",
+  "job": {"helps": "audio"},
+  "engine_for": "sfx",
+  "engines": {
+    "moss": {
+      "GB": 11.23,
+      "license": "Apache-2.0",
+      "vram_mib_est": 12000,
+      "steps": 100,
+      "cpu_s_load_generate_8_steps": 64.41,
+      "cold_import_s": 429.46,
+      "measured_on": [{"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false}, {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}]
+    }
+  },
+  "summary": "Synthesize mono sound effects and ambience with MOSS-SoundEffect v2.",
+  "inputs": {},
+  "options": {
+    "engine": {
+      "type": "str",
+      "enum": [
+        "moss"
+      ],
+      "default": "moss"
+    },
+    "prompt": {
+      "type": "str",
+      "required": true
+    },
+    "seconds": {
+      "type": "num",
+      "min": 0.05,
+      "max": 30,
+      "default": 3
+    },
+    "loop": {
+      "type": "bool",
+      "default": false
+    },
+    "trim_db": {
+      "type": "num",
+      "min": -120,
+      "max": -0.1,
+      "default": null,
+      "help": "One-shots only (cannot be combined with loop or trim_start): drop leading and trailing audio quieter than this many dB below the peak."
+    },
+    "trim_start": {
+      "type": "bool",
+      "default": false,
+      "help": "One-shots only (cannot be combined with loop or trim_db): cut leading silence while keeping a few ms before the onset."
+    },
+    "steps": {
+      "type": "int",
+      "min": 1,
+      "default": 100
+    },
+    "cfg": {
+      "type": "num",
+      "min": 0,
+      "default": 4
+    },
+    "sigma_shift": {
+      "type": "num",
+      "min": 0.001,
+      "default": 5
+    },
+    "device": {
+      "type": "str",
+      "enum": [
+        "cuda",
+        "cpu"
+      ],
+      "default": "cuda"
+    }
+  },
+  "primary": "sfx.wav",
+  "outputs": {
+    "sfx.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "audio.json": {
+      "type": "metadata",
+      "deliver": true
+    }
+  },
+  "models": [
+    "moss"
+  ],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "torch",
+      "transformers",
+      "einops",
+      "safetensors"
+    ]
+  },
+  "resources": {
+    "vram_mib": 12000,
+    "ram_mib": 24000,
+    "disk_mib": 10,
+    "seconds": null,
+    "measured_on": {"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false}
+  },
+  "checks": {},
+  "cacheable": false,
+  "example": {
+    "prompt": "Pebbles tumbling into a hollow wooden box",
+    "seconds": 2
+  },
+  "review": "Listen for prompt match, cutoff, repetition and audible loop seams.",
+  "doc": "Set `engine` to `moss` on `sfx`, `foley` or `ambienceloop`. Omission keeps Stable Audio 3.\nThe separate worker generates 48 kHz mono PCM up to 30 s including any crossfade margin (safetensors DAC VAE only, no pickle weights). Longest loop: 14.96 s for `ambienceloop` (which renders 2x plus the default 80 ms crossfade within the 30 s cap) or 29.92 s for direct `sfx_moss` with `loop: true`. Use `variants` for multiple seeds.\nThe example uses 8 CPU steps for a smoke test. CUDA needs about 12 GiB free. Both paths use BF16.\nInstall with `./art install sfx_moss`. Inspect `moss.log` for timing and CUDA allocation. See `workflows/artpipe/sfx_moss.json`.",
+  "tests": [
+    "eval/artpipe/test_capability_sfx_moss.py"
+  ],
+  "issues": [
+    "Output is 48 kHz mono up to 30 s including loop overlap (longest ambienceloop is 14.96 s at default 80 ms crossfade; direct sfx_moss loop up to 29.92 s); requires a 16 GB card (~10.1 GiB peak allocated VRAM with stage offload) because 100-step CPU inference exceeds 20 minutes per clip."
+  ],
+  "results": [
+    "Four 3 s default CUDA takes on a 16 GB card (seeds 101-104: wood-box pebbles, iron bolt latch, cave water splash and pine campfire loop) ran in 25.4-34.0 s load+inference per clip at 10,117 MiB peak allocated VRAM alongside default Stable Audio 3 sfx (1.6-2.8 s ComfyUI render, 2,905-2,936 MiB clean VRAM)."
+  ]
+}

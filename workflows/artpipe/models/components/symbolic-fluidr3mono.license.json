@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "symbolic-fluidr3mono.license",
+  "path": "packages/symbolic/FluidR3Mono_License.md",
+  "sha256": "0fa7d85b3114adb91cebd42fe955e22df6b19917e9c8e19c401080c075975636",
+  "bytes": 3263,
+  "source": {
+    "url": "https://raw.githubusercontent.com/musescore/MuseScore/f40e076428f6d549a05bb20cba7ac155c449a057/share/sound/FluidR3Mono_License.md"
+  },
+  "terms": {
+    "id": "fluidr3mono-gm"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/symbolic/install.lock.json": {
+      "order": 1,
+      "fields": {
+        "group": "symbolic-soundfont",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "symbolic-fluidr3mono.license",
+    "terms": "fluidr3mono-gm",
+    "parents": []
+  }
+}

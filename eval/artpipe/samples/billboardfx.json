@@ -1,0 +1,8 @@
+{
+  "category": "3d",
+  "for": "Prepares an effect for a card in a 3D scene, with soft edges and its own movement.",
+  "lead": [{"file": "atlas.png", "play": 12, "by": "atlas.json", "on": "dark", "say": "the effect, playing"}, {"file": "atlas.png", "on": "dark", "say": "its frames on one sheet"}],
+  "look_for": "The effect keeps its colours on a card with soft edges and depth.",
+  "show": ["atlas.png"],
+  "steps": [{"id": "fx", "kind": "particles", "size": [192, 192], "count": 12, "amount": {"$range": [30, 80]}, "fps": 12, "effect": {"$pick": ["embers", "burst", "frost"]}, "palette": {"$pick": [[{"$colour": "fire"}, {"$colour": "fire"}, {"$colour": "fire"}], [{"$colour": "magic"}, {"$colour": "magic"}, {"$colour": "magic"}]]}, "radius": {"$range": [1.6, 3.0]}}, {"id": "sample", "kind": "billboardfx", "input": "@fx/atlas.json", "sheet": "@fx"}]
+}

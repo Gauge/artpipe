@@ -1,0 +1,6 @@
+[
+  {"set": {"engine": "auto"}, "good": "any fill: something new in the mask, a wider picture, or a removal; with reuse_background it generates only what no other frame shows", "weak": "generated floor can get another texture, soft patches or pale joins"},
+  {"set": {"engine": "vace"}, "good": "use the tested video fill explicitly; same as auto", "weak": "generates a video when any area needs a model"},
+  {"set": {"engine": "cpu", "reuse_background": true, "grow_shadow": true}, "good": "removing a moving object and its shadow from a fixed shot: the floor comes from other frames, no model and no card", "weak": "can edit outside the mask over moving shade, stops when part of the floor is never seen, needs a mask and no padding"},
+  {"set": {"engine": "still", "reuse_background": true}, "good": "fixed-shot removal where part of the background stays covered: one checked Klein still supplies the missing floor under each frame's exposure", "weak": "requires Klein and Wan VACE; uses VACE if camera, light, texture or the painted join cannot support a still"}
+]

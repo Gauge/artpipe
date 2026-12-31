@@ -1,0 +1,20 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "rife",
+  "origin": "catalog",
+  "installer": {
+    "index": "workflows/artpipe/rife.lock.json",
+    "recipe": {
+      "files": [
+        {
+          "path": "models/frame_interpolation/rife-v426-safetensors/rife_v4.26.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/aa7009be4d1471ea0bac91d6fe4d7e4b637cbbfc/frame_interpolation/rife_v4.26.safetensors",
+          "bytes": 22674688,
+          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
+          "license": "mit"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "category": "rig",
+  "for": "A ready-made chain. Draws a robot, makes it a 3D figure with bones and lets it walk.",
+  "look_for": "The figure walks evenly, nothing tears, the feet stay on the ground.",
+  "lead": [
+    {
+      "file": "picture/*.png",
+      "say": "the drawing"
+    },
+    {
+      "file": "walk/*.glb",
+      "say": "walking",
+      "clip": "walk"
+    },
+    {
+      "file": "preview/*.mp4",
+      "say": "from three sides"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_3d_character",
+      "overrides": {
+        "picture": {
+          "prompt": "A simple {colour} humanoid {_job} robot with open hands in a symmetrical T-pose, front full body against pure white, clean toy design."
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

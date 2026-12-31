@@ -1,0 +1,37 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "anima.vae",
+  "path": "comfyui/models/vae/qwen_image_vae.safetensors",
+  "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+  "bytes": 253806246,
+  "source": {
+    "url": "https://huggingface.co/circlestone-labs/Anima/resolve/1bb9a04f43992ebb2ad28bcdb79bf14fc6ddf101/split_files/vae/qwen_image_vae.safetensors"
+  },
+  "terms": {
+    "id": "anima"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 18,
+      "fields": {
+        "group": "anime",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "anima.vae",
+    "terms": "anima",
+    "copies": {
+      "comfyui/models/vae/qwen_image_vae_comfyorg.safetensors": {
+        "id": "qwen-image.vae",
+        "terms": "qwen-image"
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+ "4": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sd_xl_base_1.0.safetensors"
+  }
+ },
+ "6": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "a brass lantern on a mossy stone step, wide view, painted illustration",
+   "clip": [
+    "4",
+    1
+   ]
+  }
+ },
+ "7": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "blurry, text, watermark",
+   "clip": [
+    "4",
+    1
+   ]
+  }
+ },
+ "5": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": [
+    "30",
+    0
+   ],
+   "height": [
+    "30",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "3": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "seed": 17,
+   "steps": 12,
+   "cfg": 6.0,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "positive": [
+    "6",
+    0
+   ],
+   "negative": [
+    "7",
+    0
+   ],
+   "latent_image": [
+    "5",
+    0
+   ],
+   "denoise": 1.0
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "3",
+    0
+   ],
+   "vae": [
+    "4",
+    2
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "8",
+    0
+   ],
+   "filename_prefix": "comfygraph"
+  }
+ },
+ "30": {
+  "class_type": "CM_SDXLResolution",
+  "inputs": {
+   "resolution": "1152x896"
+  }
+ },
+ "31": {
+  "class_type": "CM_IntBinaryOperation",
+  "inputs": {
+   "op": "Div",
+   "a": [
+    "30",
+    0
+   ],
+   "b": 4
+  }
+ },
+ "32": {
+  "class_type": "CM_IntBinaryOperation",
+  "inputs": {
+   "op": "Div",
+   "a": [
+    "30",
+    1
+   ],
+   "b": 4
+  }
+ },
+ "13": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "8",
+    0
+   ],
+   "upscale_method": "area",
+   "width": [
+    "31",
+    0
+   ],
+   "height": [
+    "32",
+    0
+   ],
+   "crop": "disabled"
+  }
+ },
+ "14": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "13",
+    0
+   ],
+   "filename_prefix": "comfygraph"
+  }
+ }
+}

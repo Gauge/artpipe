@@ -1,0 +1,4 @@
+{
+  "prompt": "Record the line “The ferry is ready.” with the local Kokoro voice af_heart. Run one Artpipe job to produce a mono 48 kHz WAV and matching WebVTT subtitles from that take. Use CPU only. Leave ComfyUI untouched, skip downloads and don’t commit.",
+  "mock": {"goal":"dialogue","text":"The ferry is ready.","engine":"kokoro","voice":"af_heart","seed":41,"subtitles":{"format":"vtt"}}
+}

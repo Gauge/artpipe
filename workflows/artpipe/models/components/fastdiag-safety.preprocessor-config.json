@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "fastdiag-safety.preprocessor-config",
+  "path": "models/fastdiag-safety/preprocessor_config.json",
+  "sha256": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d",
+  "bytes": 325,
+  "source": {
+    "url": "https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/resolve/7b38a3b35c797361399bcabbea95aa6f4ca87908/preprocessor_config.json",
+    "revision": "7b38a3b35c797361399bcabbea95aa6f4ca87908"
+  },
+  "terms": {
+    "id": "fastdiag-safety"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 94,
+      "fields": {
+        "group": "fastdiag-safety",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "fastdiag-safety.preprocessor-config",
+    "terms": "fastdiag-safety"
+  }
+}

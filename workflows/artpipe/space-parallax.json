@@ -1,0 +1,21 @@
+{
+  "name": "space-parallax",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "scene",
+      "kind": "parallax",
+      "layers": [
+        "$far",
+        "$mid",
+        "$near"
+      ],
+      "depths": [
+        6,
+        2,
+        0
+      ],
+      "crop": 0.94
+    }
+  ]
+}

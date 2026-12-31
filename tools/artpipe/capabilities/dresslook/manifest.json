@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "kind": "dresslook",
+ "group": "spatial",
+ "job": {"helps": "basemesh"},
+ "summary": "Ask the vision model that is set up where a dressed 3D figure differs from its drawings, and name the piece to look at.",
+ "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+ "inputs": {
+  "character": {"types": ["json"], "required": true, "help": "character.json of a character folder that holds 1-sheet, 2-layers, 4-model and 5-rig."},
+  "objects": {"types": ["directory"], "required": true, "help": "The finished step 6: turn_A.png at the eight angles and the pose pictures."}
+ },
+ "options": {
+  "poses": {"type": "bool", "default": true, "help": "Also look at every pose picture alone for cloth and limbs that go wrong, one question each."},
+  "minutes": {"type": "num", "min": 1, "max": 120, "default": 10, "help": "Stop after this long with what is there, counted from the first free place of the model. The record says how many questions were asked."}
+ },
+ "primary": "look.txt",
+ "outputs": {
+  "look.txt": {"type": "text", "deliver": true},
+  "step.json": {"type": "json", "deliver": true}
+ },
+ "backend": "python",
+ "needs": {"packages": ["numpy", "scipy", "PIL", "cv2"]},
+ "models": [],
+ "cacheable": false,
+ "resources": {"vram_mib": 0, "ram_mib": 700, "disk_mib": 5, "seconds": 720,
+  "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}},
+ "checks": {},
+ "tests": ["eval/artpipe/test_six_eye.py"],
+ "example": {"character": "$character", "objects": "$objects"},
+ "doc": "The last part of step 6 of a [character](../../../../docs/artpipe/SIX-STEPS.md). It shows the model the drawing beside the 3D figure, one region and one angle at a time: head, torso, legs, and the skirt of a long garment, cut out by the joints of the rig. Then every pose picture alone. All answers about one piece become one line with the pictures that show it, under the id of its layer in step 2, worst first. What was seen once comes last and says so. Some things the model often names without a cause, such as an open hand, hidden ears dark gloves or wide, dark trousers: unless a measure bears them out, the line says often a mistake.\nIt never passes or refuses anything. Without a vision model it says so in look_here under `why`, and the step goes on. It asks as many questions at once as the machine allows (`ARTPIPE_VLM_MAX_SLOTS`); 38 questions take about 10 minutes with six at once. After `minutes`, counted from the first free place of the model, it stops: every region from the front and one side comes first, then the other two sides, the figure at rest, the diagonals and the other poses.\nIn the recipe of step 6 add this step and deliver its step.json to step.json, so that the page and the command show the list:\n`{\"id\":\"eye\",\"kind\":\"dresslook\",\"character\":\"{root}/character.json\",\"objects\":\"@on/objects\"}`\nFor a folder that is finished already: `python tools/artpipe/six_eye.py FOLDER`.",
+ "review": "Look at every place it names, in the pictures themselves. It names some things that are right and may miss some that are wrong."
+}

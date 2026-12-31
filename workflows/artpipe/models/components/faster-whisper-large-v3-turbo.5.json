@@ -1,0 +1,41 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "faster-whisper-large-v3-turbo.5",
+  "path": "models/audioqa/faster-whisper-large-v3-turbo/tokenizer.json",
+  "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+  "bytes": 2710337,
+  "source": {
+    "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/tokenizer.json"
+  },
+  "terms": {
+    "id": "faster-whisper-turbo"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/transcriptalign/audioqa.lock.json": {
+      "order": 5,
+      "fields": {
+        "group": "faster-whisper-large-v3-turbo",
+        "component_license": true,
+        "component_source": [
+          "source"
+        ]
+      }
+    },
+    "workflows/artpipe/cast.lock.json": {
+      "order": 14,
+      "fields": {
+        "group": "cast-asr",
+        "component_license": true,
+        "component_source": [
+          "source"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "faster-whisper-large-v3-turbo.5",
+    "terms": "faster-whisper-turbo"
+  }
+}

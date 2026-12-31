@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "fastdiag-ocr.ch-pp-ocrv4-det",
+  "path": "models/ppocr-v4-onnx-9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCRv4_det.onnx",
+  "sha256": "30a86f5731181461d08021402766601e4302a9b9b9666be8aff402696339cdff",
+  "bytes": 4745517,
+  "source": {
+    "url": "https://huggingface.co/webnn/PP-OCRv4-ONNX/resolve/9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCRv4_det.onnx",
+    "revision": "9b098707824ebc488d13371b9cb27c52c9364bcb"
+  },
+  "terms": {
+    "id": "fastdiag-ocr"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 99,
+      "fields": {
+        "group": "fastdiag-ocr",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "fastdiag-ocr.ch-pp-ocrv4-det",
+    "terms": "fastdiag-ocr"
+  }
+}

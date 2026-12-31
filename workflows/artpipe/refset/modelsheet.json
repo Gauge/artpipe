@@ -1,0 +1,1582 @@
+{
+ "schema": "artpipe.refset.v1",
+ "summary": "Reference images a modeller and rigger need to build and rig one character: orthographic body turnaround on a shared scale, base body, head turnaround, VRM 1.0 expressions, hands, feet, range-of-motion poses, isolated items, clothing layers, material swatches and a palette.",
+ "conventions": {
+  "projection": "orthographic",
+  "yaw": "degrees, camera orbits counter-clockwise seen from above; 0 front, 90 shows the character's LEFT side (the figure faces image-left), 180 back, 270 right side",
+  "pitch": "degrees, positive raises the camera and looks down, negative looks up",
+  "sides": "left and right always mean the character's anatomical sides",
+  "skeleton": "OpenPose body 18 + 6 foot + 2 x 21 hand points from tools/artpipe/refrig.py",
+  "units": "figure height 1.0 from the ground line to the head top in the standing pose"
+ },
+ "defaults": {
+  "lighting": "flat_delit",
+  "background": "plain",
+  "outfit": "reference",
+  "expression": "neutral",
+  "pose": {
+   "skeleton": "apose"
+  },
+  "sizes": {
+   "full_body": [
+    832,
+    1216
+   ],
+   "head": [
+    1024,
+    1024
+   ],
+   "hand": [
+    1024,
+    1024
+   ],
+   "foot": [
+    1024,
+    1024
+   ],
+   "item": [
+    1024,
+    1024
+   ],
+   "swatch": [
+    768,
+    768
+   ]
+  },
+  "figure_scale": 0.86,
+  "ground_ratio": 0.95,
+  "background_rgb": [
+   200,
+   200,
+   200
+  ]
+ },
+ "facts": {
+  "lighting": {
+   "flat_delit": "flat, even, shadowless lighting with no cast shadows, no rim light and no baked highlights, colours as true albedo"
+  },
+  "background": {
+   "plain": "a plain uniform light grey background with nothing else in the frame"
+  },
+  "outfit": {
+   "reference": "wearing exactly the outfit, shoes and accessories from the reference",
+   "bodysuit": "wearing only a plain, seamless, form-fitting full-body suit in one neutral light grey colour that covers the body from neck to wrists and ankles with plain grey socks, no shoes, no accessories, no clothing details, smooth mannequin-like surface with no surface detail; same body proportions, face and hair as the reference",
+   "layers": "wearing only these clothing layers from the reference, everything else removed: {layers}; anything not listed is replaced by the plain form-fitting light grey full-body suit"
+  },
+  "views": {
+   "0": "front view, the character faces the viewer squarely",
+   "45": "three-quarter view: the character is turned 45 degrees to face image-left, showing the front and the character's left side",
+   "90": "exact side profile view: the character faces image-left, showing the character's left side",
+   "135": "three-quarter back view: the character faces away and to image-left, showing the back and the character's left side",
+   "180": "back view: the character faces directly away from the viewer, showing the back",
+   "225": "three-quarter back view: the character faces away and to image-right, showing the back and the character's right side",
+   "270": "exact side profile view: the character faces image-right, showing the character's right side",
+   "315": "three-quarter view: the character is turned 45 degrees to face image-right, showing the front and the character's right side"
+  },
+  "pitch": {
+   "60": "seen from high above, looking steeply down at the top of the head",
+   "-60": "seen from below, looking up at the underside"
+  },
+  "framing": {
+   "full_body": "one full-body figure, orthographic camera with no perspective, the whole figure from the top of the head to the soles of the feet inside the frame with margin, feet on one flat ground line, centred",
+   "head": "a close-up of the head and neck only, orthographic, centred, the whole head and hair inside the frame",
+   "hand": "a close-up of one hand only, orthographic, centred, the whole hand and wrist inside the frame",
+   "foot": "a close-up of one foot or shoe only, orthographic, centred, the whole foot inside the frame",
+   "item": "one item alone, isolated from the character, orthographic, centred, the whole item inside the frame",
+   "swatch": "a square close-up swatch of one material filling the whole frame, flat and facing the viewer"
+  },
+  "poses": {
+   "apose": "symmetrical A-pose: standing straight, arms straight and angled 45 degrees down from horizontal away from the body, palms facing the thighs, fingers relaxed, legs straight and slightly apart, feet flat",
+   "tpose": "T-pose: standing straight, arms straight out to the sides at shoulder height, palms down, fingers straight together, legs straight and slightly apart",
+   "arms_up": "both arms raised straight overhead, palms forward, fingers open, legs slightly apart",
+   "arms_forward": "both arms raised straight forward at shoulder height, palms facing each other, fingers open",
+   "crouch": "crouching with knees bent and hips low, torso leaning forward, feet flat on the ground, arms relaxed forward",
+   "deep_knee_bend": "a deep squat with thighs below horizontal and heels on the ground, torso leaning forward, both arms straight forward for balance",
+   "twist": "standing with the torso twisted 50 degrees toward the character's left from the hips while the hips and feet keep facing forward, arms in an A-pose",
+   "reach": "reaching up and forward with the right arm extended, the left arm relaxed at the side, slight lean",
+   "fists": "A-pose with both hands clenched into fists, elbows slightly bent",
+   "bend_forward": "bending forward from the hips with the back fairly straight, torso about 70 degrees forward, legs straight, arms hanging down in front, feet flat",
+   "sit": "sitting upright on a plain grey cube seat, thighs level, knees bent at a right angle, feet flat on the floor, hands resting on the thighs"
+  },
+  "hands": {
+   "open": "open flat hand with fingers straight and slightly apart",
+   "relaxed": "relaxed hand with fingers gently curled",
+   "fist": "hand clenched into a tight fist with the thumb across the fingers",
+   "spread": "hand with fingers spread wide"
+  },
+  "hand_views": {
+   "0": "palm facing the viewer, fingers pointing up",
+   "180": "back of the hand facing the viewer, fingers pointing up",
+   "90": "side view of the hand, thumb side toward the viewer, fingers pointing up"
+  },
+  "expressions": {
+   "neutral": "a calm neutral expression, mouth closed, eyes open and looking straight ahead",
+   "happy": "a happy expression: eyes curved into smiling crescents, a wide smile, cheeks raised",
+   "angry": "an angry expression: brows lowered and drawn together, eyes narrowed, mouth pressed tight",
+   "sad": "a sad expression: inner brow ends raised, eyes downcast, mouth corners turned down",
+   "relaxed": "a relaxed, content expression: eyelids half lowered, a gentle closed-mouth smile",
+   "surprised": "a surprised expression: brows raised high, eyes wide open, mouth open in a round O",
+   "aa": "mouth shaped for the vowel 'aa' as in 'father': jaw dropped, mouth wide open; eyes neutral",
+   "ih": "mouth shaped for the vowel 'ih' as in 'see': lips stretched wide, teeth slightly apart; eyes neutral",
+   "ou": "mouth shaped for the vowel 'ou' as in 'you': lips rounded and pushed forward into a small opening; eyes neutral",
+   "ee": "mouth shaped for the vowel 'ee' as in 'bed': mouth half open and slightly wide; eyes neutral",
+   "oh": "mouth shaped for the vowel 'oh' as in 'go': lips rounded into a medium open O; eyes neutral",
+   "blink": "both eyes fully closed, otherwise neutral",
+   "blinkLeft": "only the character's left eye closed (image-right in this front view), the right eye open, otherwise neutral",
+   "blinkRight": "only the character's right eye closed (image-left in this front view), the left eye open, otherwise neutral",
+   "lookUp": "eyes looking up, head still facing the viewer, otherwise neutral",
+   "lookDown": "eyes looking down, head still facing the viewer, otherwise neutral",
+   "lookLeft": "eyes looking toward the character's left (image-right), head still facing the viewer, otherwise neutral",
+   "lookRight": "eyes looking toward the character's right (image-left), head still facing the viewer, otherwise neutral"
+  }
+ },
+ "consistency": {
+  "body": {
+   "shared": [
+    "canvas",
+    "scale",
+    "ground_line",
+    "center_axis",
+    "eye_line",
+    "guide_lines"
+   ],
+   "tolerance": {
+    "raw_height": 0.05,
+    "ground_line": 0.01,
+    "eye_line": 0.02,
+    "guide_lines": 0.03,
+    "center_axis": 0.04
+   },
+   "note": "Tolerances are fractions of the shared figure height. Guide lines are shoulder, hip, knee and ankle heights against the front view."
+  },
+  "head": {
+   "shared": [
+    "canvas",
+    "head_scale",
+    "eye_line",
+    "center_axis"
+   ],
+   "tolerance": {
+    "head_height": 0.06,
+    "eye_line": 0.03
+   },
+   "note": "Fractions of the shared head height (crown to chin in the front view)."
+  },
+  "hands": {
+   "shared": [
+    "canvas",
+    "hand_scale"
+   ],
+   "tolerance": {
+    "hand_length": 0.08
+   }
+  },
+  "feet": {
+   "shared": [
+    "canvas",
+    "foot_scale"
+   ],
+   "tolerance": {
+    "foot_length": 0.08
+   }
+  },
+  "expression": {
+   "shared": [
+    "canvas",
+    "head_scale",
+    "eye_line",
+    "identity"
+   ],
+   "tolerance": {
+    "eye_line": 0.03
+   }
+  },
+  "rom": {
+   "shared": [
+    "canvas",
+    "scale",
+    "ground_line",
+    "center_axis"
+   ],
+   "tolerance": {
+    "ground_line": 0.01
+   },
+   "note": "ROM poses keep the standing figure scale; heights differ by pose."
+  }
+ },
+ "images": [
+  {
+   "name": "body_front",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Orthographic front body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item"
+   ]
+  },
+  {
+   "name": "body_three_quarter",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Orthographic three quarter body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 45,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item",
+    "one-sided items on the side they are worn"
+   ]
+  },
+  {
+   "name": "body_side",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Orthographic side body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item",
+    "one-sided items on the side they are worn"
+   ]
+  },
+  {
+   "name": "body_back",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Orthographic back body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item"
+   ]
+  },
+  {
+   "name": "body_side_right",
+   "group": "body",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Orthographic side right body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 270,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item",
+    "one-sided items on the side they are worn"
+   ]
+  },
+  {
+   "name": "body_three_quarter_right",
+   "group": "body",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Orthographic three quarter right body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 315,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item",
+    "one-sided items on the side they are worn"
+   ]
+  },
+  {
+   "name": "body_back_three_quarter",
+   "group": "body",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Orthographic back three quarter body view for modelling the silhouette, proportions and outfit, on the shared body scale.",
+   "camera": {
+    "yaw": 135,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item",
+    "one-sided items on the side they are worn"
+   ]
+  },
+  {
+   "name": "body_tpose_front",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Front T-pose matching the VRM 1.0 humanoid rest pose, for rig alignment and arm length.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "tpose"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item"
+   ]
+  },
+  {
+   "name": "body_tpose_side",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Side T-pose with arms straight and level, matching the VRM 1.0 rest pose, for rig alignment, arm length and silhouette.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "tpose"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the face, hair and every outfit item"
+   ]
+  },
+  {
+   "name": "body_tpose_back",
+   "group": "body",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Back T-pose with arms straight and level, matching the VRM 1.0 rest pose, for rig alignment, arm length and silhouette.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "tpose"
+   },
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "both feet on the ground line",
+    "both hands with five fingers each",
+    "the back of the hair and every outfit item"
+   ]
+  },
+  {
+   "name": "base_front",
+   "group": "base",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Base body (front) under the clothing, in a plain form-fitting full bodysuit, for sculpting the body on the shared scale.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "outfit": "bodysuit",
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "the body outline from neck to ankles",
+    "both hands with five fingers each"
+   ]
+  },
+  {
+   "name": "base_side",
+   "group": "base",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Base body (side) under the clothing, in a plain form-fitting full bodysuit, for sculpting the body on the shared scale.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "outfit": "bodysuit",
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "the body outline from neck to ankles",
+    "both hands with five fingers each"
+   ]
+  },
+  {
+   "name": "base_back",
+   "group": "base",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Base body (back) under the clothing, in a plain form-fitting full bodysuit, for sculpting the body on the shared scale.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "outfit": "bodysuit",
+   "consistency": "body",
+   "visible": [
+    "the whole figure from head top to soles",
+    "the body outline from neck to ankles",
+    "both hands with five fingers each"
+   ]
+  },
+  {
+   "name": "head_front",
+   "group": "head",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Head and hair front view at the shared head scale, for modelling the face, skull and hair.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "consistency": "head",
+   "visible": [
+    "the whole head and hair",
+    "the neck",
+    "the ears or where the hair covers them"
+   ]
+  },
+  {
+   "name": "head_three_quarter",
+   "group": "head",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Head and hair three quarter view at the shared head scale, for modelling the face, skull and hair.",
+   "camera": {
+    "yaw": 45,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "consistency": "head",
+   "visible": [
+    "the whole head and hair",
+    "the neck",
+    "the ears or where the hair covers them"
+   ]
+  },
+  {
+   "name": "head_side",
+   "group": "head",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Head and hair side view at the shared head scale, for modelling the face, skull and hair.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "consistency": "head",
+   "visible": [
+    "the whole head and hair",
+    "the neck",
+    "the ears or where the hair covers them"
+   ]
+  },
+  {
+   "name": "head_back",
+   "group": "head",
+   "tags": [
+    "core"
+   ],
+   "purpose": "Head and hair back view at the shared head scale, for modelling the face, skull and hair.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "consistency": "head",
+   "visible": [
+    "the whole head and hair",
+    "the neck",
+    "the ears or where the hair covers them"
+   ]
+  },
+  {
+   "name": "head_side_right",
+   "group": "head",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Head and hair side right view at the shared head scale, for modelling the face, skull and hair.",
+   "camera": {
+    "yaw": 270,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "consistency": "head",
+   "visible": [
+    "the whole head and hair",
+    "the neck",
+    "the ears or where the hair covers them"
+   ]
+  },
+  {
+   "name": "head_top",
+   "group": "head",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Hair seen from above, for the crown, parting and hair volume.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 60,
+    "framing": "head"
+   },
+   "consistency": null,
+   "visible": [
+    "the top of the head",
+    "the hair parting and crown"
+   ]
+  },
+  {
+   "name": "expr_neutral",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'neutral' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "neutral",
+   "consistency": "expression",
+   "vrm_preset": "neutral",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_happy",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'happy' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "happy",
+   "consistency": "expression",
+   "vrm_preset": "happy",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_angry",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'angry' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "angry",
+   "consistency": "expression",
+   "vrm_preset": "angry",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_sad",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'sad' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "sad",
+   "consistency": "expression",
+   "vrm_preset": "sad",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_relaxed",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'relaxed' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "relaxed",
+   "consistency": "expression",
+   "vrm_preset": "relaxed",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_surprised",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'surprised' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "surprised",
+   "consistency": "expression",
+   "vrm_preset": "surprised",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_aa",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'aa' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "aa",
+   "consistency": "expression",
+   "vrm_preset": "aa",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_ih",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'ih' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "ih",
+   "consistency": "expression",
+   "vrm_preset": "ih",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_ou",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'ou' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "ou",
+   "consistency": "expression",
+   "vrm_preset": "ou",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_ee",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'ee' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "ee",
+   "consistency": "expression",
+   "vrm_preset": "ee",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_oh",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'oh' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "oh",
+   "consistency": "expression",
+   "vrm_preset": "oh",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_blink",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'blink' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "blink",
+   "consistency": "expression",
+   "vrm_preset": "blink",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_blinkLeft",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'blinkLeft' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "blinkLeft",
+   "consistency": "expression",
+   "vrm_preset": "blinkLeft",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_blinkRight",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'blinkRight' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "blinkRight",
+   "consistency": "expression",
+   "vrm_preset": "blinkRight",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_lookUp",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'lookUp' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "lookUp",
+   "consistency": "expression",
+   "vrm_preset": "lookUp",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_lookDown",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'lookDown' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "lookDown",
+   "consistency": "expression",
+   "vrm_preset": "lookDown",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_lookLeft",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'lookLeft' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "lookLeft",
+   "consistency": "expression",
+   "vrm_preset": "lookLeft",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "expr_lookRight",
+   "group": "expression",
+   "tags": [
+    "core"
+   ],
+   "purpose": "VRM 1.0 expression preset 'lookRight' on the front head view, for blend-shape modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "head"
+   },
+   "expression": "lookRight",
+   "consistency": "expression",
+   "vrm_preset": "lookRight",
+   "visible": [
+    "the whole face",
+    "both eyes",
+    "the mouth"
+   ]
+  },
+  {
+   "name": "hand_left_open_palm",
+   "group": "hands",
+   "tags": [
+    "core"
+   ],
+   "purpose": "The left hand, open, palm view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "l_hand"
+   },
+   "pose": {
+    "hand": "open",
+    "side": "l"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the palm"
+   ]
+  },
+  {
+   "name": "hand_left_open_back",
+   "group": "hands",
+   "tags": [
+    "core"
+   ],
+   "purpose": "The left hand, open, back view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "l_hand"
+   },
+   "pose": {
+    "hand": "open",
+    "side": "l"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the back of the hand"
+   ]
+  },
+  {
+   "name": "hand_left_relaxed_side",
+   "group": "hands",
+   "tags": [
+    "core"
+   ],
+   "purpose": "The left hand, relaxed, side view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "l_hand"
+   },
+   "pose": {
+    "hand": "relaxed",
+    "side": "l"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the thumb side"
+   ]
+  },
+  {
+   "name": "hand_left_fist_back",
+   "group": "hands",
+   "tags": [
+    "core"
+   ],
+   "purpose": "The left hand, fist, back view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "l_hand"
+   },
+   "pose": {
+    "hand": "fist",
+    "side": "l"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the back of the hand"
+   ]
+  },
+  {
+   "name": "hand_left_fist_side",
+   "group": "hands",
+   "tags": [
+    "core"
+   ],
+   "purpose": "The left hand, fist, side view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "l_hand"
+   },
+   "pose": {
+    "hand": "fist",
+    "side": "l"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the thumb side"
+   ]
+  },
+  {
+   "name": "hand_right_open_palm",
+   "group": "hands",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The right hand, open, palm view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "r_hand"
+   },
+   "pose": {
+    "hand": "open",
+    "side": "r"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the palm"
+   ]
+  },
+  {
+   "name": "hand_right_open_back",
+   "group": "hands",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The right hand, open, back view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "r_hand"
+   },
+   "pose": {
+    "hand": "open",
+    "side": "r"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the back of the hand"
+   ]
+  },
+  {
+   "name": "hand_right_relaxed_side",
+   "group": "hands",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The right hand, relaxed, side view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "r_hand"
+   },
+   "pose": {
+    "hand": "relaxed",
+    "side": "r"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the thumb side"
+   ]
+  },
+  {
+   "name": "hand_right_fist_back",
+   "group": "hands",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The right hand, fist, back view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "r_hand"
+   },
+   "pose": {
+    "hand": "fist",
+    "side": "r"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the back of the hand"
+   ]
+  },
+  {
+   "name": "hand_right_fist_side",
+   "group": "hands",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The right hand, fist, side view, for hand modelling and finger rigging.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "hand",
+    "subject": "r_hand"
+   },
+   "pose": {
+    "hand": "fist",
+    "side": "r"
+   },
+   "consistency": "hands",
+   "visible": [
+    "all five fingers",
+    "the wrist",
+    "the thumb side"
+   ]
+  },
+  {
+   "name": "foot_left_side",
+   "group": "feet",
+   "tags": [
+    "core"
+   ],
+   "purpose": "The left foot or shoe, side view, for footwear modelling.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "foot",
+    "subject": "l_foot"
+   },
+   "consistency": "feet",
+   "visible": [
+    "the shoe or foot outline from heel to toe"
+   ]
+  },
+  {
+   "name": "foot_left_front",
+   "group": "feet",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The left foot or shoe, front view, for footwear modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "foot",
+    "subject": "l_foot"
+   },
+   "consistency": "feet",
+   "visible": [
+    "the toe shape and width"
+   ]
+  },
+  {
+   "name": "foot_left_back",
+   "group": "feet",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The left foot or shoe, back view, for footwear modelling.",
+   "camera": {
+    "yaw": 180,
+    "pitch": 0,
+    "framing": "foot",
+    "subject": "l_foot"
+   },
+   "consistency": "feet",
+   "visible": [
+    "the heel"
+   ]
+  },
+  {
+   "name": "foot_left_sole",
+   "group": "feet",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "The left foot or shoe, sole view, for footwear modelling.",
+   "camera": {
+    "yaw": 0,
+    "pitch": -60,
+    "framing": "foot",
+    "subject": "l_foot"
+   },
+   "consistency": null,
+   "visible": [
+    "the sole tread and outline"
+   ]
+  },
+  {
+   "name": "rom_arms_up_front",
+   "group": "rom",
+   "tags": [
+    "core",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'arms_up' (front) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "arms_up"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_crouch_side",
+   "group": "rom",
+   "tags": [
+    "core",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'crouch' (side) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "crouch"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_deep_knee_bend_front",
+   "group": "rom",
+   "tags": [
+    "core",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'deep_knee_bend' (front) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "deep_knee_bend"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_twist_front",
+   "group": "rom",
+   "tags": [
+    "core",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'twist' (front) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "twist"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_reach_three_quarter",
+   "group": "rom",
+   "tags": [
+    "core",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'reach' (three quarter) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 45,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "reach"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_arms_forward_side",
+   "group": "rom",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Range-of-motion pose 'arms_forward' (side) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "arms_forward"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_fists_front",
+   "group": "rom",
+   "tags": [
+    "extended"
+   ],
+   "purpose": "Range-of-motion pose 'fists' (front) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "fists"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_bend_forward_side",
+   "group": "rom",
+   "tags": [
+    "extended",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'bend_forward' (side) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "bend_forward"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "rom_sit_side",
+   "group": "rom",
+   "tags": [
+    "extended",
+    "rom2"
+   ],
+   "purpose": "Range-of-motion pose 'sit' (side) showing how the outfit, hair and body deform, for rig and skin-weight testing.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "pose": {
+    "skeleton": "sit"
+   },
+   "consistency": "rom",
+   "visible": [
+    "the whole figure from head top to soles",
+    "how clothing folds and stretches at the shoulders, elbows, hips and knees"
+   ]
+  },
+  {
+   "name": "item_{item}",
+   "group": "items",
+   "tags": [
+    "core"
+   ],
+   "per": "items",
+   "purpose": "One accessory or prop isolated from the character at the body scale, front view, for modelling it as a separate part.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "item"
+   },
+   "pose": null,
+   "consistency": null,
+   "visible": [
+    "the whole item",
+    "its attachment points"
+   ]
+  },
+  {
+   "name": "item_{item}_side",
+   "group": "items",
+   "tags": [
+    "extended"
+   ],
+   "per": "items",
+   "purpose": "The same isolated item from the side, for its depth.",
+   "camera": {
+    "yaw": 90,
+    "pitch": 0,
+    "framing": "item"
+   },
+   "pose": null,
+   "consistency": null,
+   "visible": [
+    "the whole item",
+    "its thickness"
+   ]
+  },
+  {
+   "name": "layer_{index}_{layer}",
+   "group": "layers",
+   "tags": [
+    "core"
+   ],
+   "per": "layers",
+   "purpose": "Clothing build-up, front A-pose: the character wearing only layers up to this one over the base bodysuit, for modelling each garment as its own mesh.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "full_body"
+   },
+   "outfit": "layers",
+   "consistency": "body",
+   "visible": [
+    "the whole figure",
+    "the edges where this layer meets the layers under it"
+   ]
+  },
+  {
+   "name": "swatch_{material}",
+   "group": "materials",
+   "tags": [
+    "extended"
+   ],
+   "per": "materials",
+   "purpose": "A flat material swatch for texturing: the colour, pattern and surface of one material from the outfit.",
+   "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "framing": "swatch"
+   },
+   "pose": null,
+   "consistency": null,
+   "visible": [
+    "the material pattern and surface filling the frame"
+   ]
+  }
+ ],
+ "derived": [
+  {
+   "name": "palette",
+   "from": [
+    "body_front"
+   ],
+   "purpose": "Oklab k-means palette of the front body view with swatch hex codes and pixel shares, for material colour callouts.",
+   "files": [
+    "palette.png",
+    "palette.json"
+   ]
+  },
+  {
+   "name": "sheet",
+   "from": "group:body",
+   "purpose": "The body views side by side on the shared ground line with horizontal guide lines at head top, eyes, chin, shoulders, chest, waist, crotch, knees and ankles.",
+   "files": [
+    "sheet.png"
+   ]
+  }
+ ]
+}

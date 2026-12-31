@@ -1,0 +1,73 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "anime",
+  "family": "anime",
+  "files": {
+    "denoiser": {
+      "file": "anima-aesthetic-v1.1.safetensors",
+      "precision": "bf16",
+      "component": "anima.v1.1"
+    },
+    "encoder": {
+      "file": "qwen_3_06b_base.safetensors",
+      "precision": "bf16",
+      "component": "anima.qwen3"
+    },
+    "vae": {
+      "file": "qwen_image_vae.safetensors",
+      "precision": "bf16",
+      "component": "anima.vae"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 9800,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ],
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 6666,
+        "cold_seconds": 53
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Tag lists or short descriptive phrases for anime/cel art; supports negative, cfg (default 4.5), box regions, and repair, but no ControlNet, IP-Adapter, or input references. Licence: circlestone-labs-non-commercial-license (weights restricted to non-commercial, non-production use)."
+  },
+  "links": {
+    "civitai_family": "anima"
+  },
+  "base_order": 1,
+  "capabilities": {
+    "image": 2,
+    "background": 2,
+    "character": 2,
+    "portrait": 2,
+    "icon": 2,
+    "prop": 2,
+    "texture": 2,
+    "illustration": 2,
+    "repair": 1,
+    "inpaint": 1,
+    "outpaint": 1,
+    "img2img": 1
+  },
+  "graph_defaults": {
+    "steps": 32,
+    "cfg": 4.5,
+    "sampler": "euler_ancestral",
+    "scheduler": "simple"
+  }
+}

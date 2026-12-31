@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.sam3.aemotion-5eac5d5.README.md",
+  "path": "models/sam3/aemotion-5eac5d5/README.md",
+  "sha256": "5dc3e2d3a68a7e9d6d3a72ff939e57063afb273901abd1fdf67ed858a8701dd1",
+  "bytes": 2617,
+  "source": {
+    "url": "https://huggingface.co/AEmotionStudio/sam3/resolve/5eac5d508135b2f19adc3ef095efb7d393236f75/README.md"
+  },
+  "terms": {
+    "id": "sam3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/segment/install.lock.json": {
+      "order": 15,
+      "fields": {
+        "group": "sam3",
+        "install_id": "plugin.models.sam3.aemotion-5eac5d5.README.md",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.sam3.aemotion-5eac5d5.README.md",
+    "terms": "sam3"
+  }
+}

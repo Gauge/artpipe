@@ -1,0 +1,125 @@
+{
+  "name": "chain_3d_character",
+  "description": "Generate a reference, reconstruct and bake a game mesh, then rig, animate and film it from three sides.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "picture",
+      "kind": "image",
+      "engine": "klein",
+      "prompt": "A simple slate-blue humanoid survey robot with open hands in a symmetrical T-pose, front full body against pure white, clean toy design.",
+      "size": [
+        512,
+        640
+      ],
+      "cutout": true
+    },
+    {
+      "id": "model",
+      "kind": "mesh",
+      "input": "@picture",
+      "resolution": 512,
+      "faces": 14000,
+      "material": "pbr"
+    },
+    {
+      "id": "game_mesh",
+      "kind": "meshprep",
+      "input": "@model",
+      "max_triangles": 9000,
+      "texture_size": 512
+    },
+    {
+      "id": "rig",
+      "kind": "rig",
+      "input": "@game_mesh",
+      "skeleton": "unirig",
+      "max_influences": 4
+    },
+    {
+      "id": "walk",
+      "kind": "retarget",
+      "input": "@rig",
+      "library": "walk",
+      "root_motion": false,
+      "loop": true,
+      "fps": 24
+    },
+    {
+      "id": "check",
+      "kind": "glbcheck",
+      "input": "@walk",
+      "require_skin": true,
+      "require_animation": true
+    },
+    {
+      "id": "front",
+      "kind": "dirsprite",
+      "input": "@walk",
+      "directions": 1,
+      "angle": 0,
+      "elevation": 8,
+      "require_animation": true,
+      "size": 832,
+      "samples": 8,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "id": "three_quarter",
+      "kind": "dirsprite",
+      "input": "@walk",
+      "directions": 1,
+      "angle": 45,
+      "elevation": 8,
+      "require_animation": true,
+      "size": 832,
+      "samples": 8,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "id": "side",
+      "kind": "dirsprite",
+      "input": "@walk",
+      "directions": 1,
+      "angle": 90,
+      "elevation": 8,
+      "require_animation": true,
+      "size": 832,
+      "samples": 8,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "id": "preview",
+      "kind": "videocut",
+      "clips": [
+        "@front/clips/00/00/frames.json",
+        "@three_quarter/clips/00/00/frames.json",
+        "@side/clips/00/00/frames.json"
+      ],
+      "cuts": [
+        {
+          "clip": 0
+        },
+        {
+          "clip": 0
+        },
+        {
+          "clip": 1
+        },
+        {
+          "clip": 1
+        },
+        {
+          "clip": 2
+        },
+        {
+          "clip": 2
+        }
+      ],
+      "background": "#c9ccd1"
+    }
+  ]
+}

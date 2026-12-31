@@ -1,0 +1,10 @@
+{
+  "goal": "score",
+  "id": "theme",
+  "seed": 691236,
+  "prompt": "Instrumental piano, bass, and a clear steady kick drum, no vocals",
+  "bpm": 120,
+  "bars": 4,
+  "audioloop": {"crossfade_ms": 60},
+  "audiopack": {}
+}

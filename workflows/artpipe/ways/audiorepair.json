@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "afftdn"}, "good": "steady hiss under any sound, music included, without a model", "weak": "hardly helps against changing noise", "quality": "voice error 1.4 dB below the voice after the repair, 1.1 dB before the repair (7 noisy recordings, denoise_db 12)", "time": {"cpu": "0.5 s for 12 s of speech, 108 MB of memory"}},
+ {"set": {"engine": "deepfilternet3"}, "good": "speech in any noise, at 48 kHz", "weak": "takes music and effects out too", "quality": "voice error 11.4 dB below the voice (the same 7 recordings, denoise_db 48; a lower denoise_db leaves more noise)", "time": {"cpu": "0.8 s for 12 s of speech on one thread, 175 MB of memory"}}
+]

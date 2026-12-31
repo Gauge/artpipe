@@ -1,0 +1,8 @@
+[
+ {"set": {"engine": "klein"}, "good": "an instruction such as \"Open the door\"", "weak": "a new thing larger than the region is cut off: raise grow", "quality": "showed what was asked in 14 of 16 tries"},
+ {"set": {"engine": "klein_inpaint"}, "good": "a description; keeps the pixels round the region in place", "weak": "follows the text less often", "quality": "9 of 16"},
+ {"set": {"engine": "sdxl"}, "good": "a description in the style of an SDXL picture, with its own model and LoRAs", "weak": "follows the text less often", "quality": "8 of 16"},
+ {"set": {"engine": "qwenedit"}, "good": "an instruction, on a card with 16 GiB", "weak": "not tested in this block"},
+ {"set": {"engine": "zimage"}, "good": "a description", "weak": "not tested in this block"},
+ {"set": {"engine": "anime"}, "good": "a description in anime style", "weak": "non-commercial licence; not tested in this block"}
+]

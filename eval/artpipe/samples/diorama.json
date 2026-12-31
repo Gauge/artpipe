@@ -1,0 +1,11 @@
+{
+  "category": "3d",
+  "for": "Splits one picture into layers with depth, so that a camera can move through it a little.",
+  "look_for": "Layers stand behind each other and a small camera move shows believable depth. No torn edges or doubled objects.",
+  "lead": [{"file": "in/picture.png", "say": "one flat picture"}, {"file": "preview.webp", "say": "the camera moves"}],
+  "inputs": {"picture": {"make": "picture", "of": "scene", "size": [960, 544]}},
+  "steps": [{"id": "sample", "kind": "diorama", "input": "$picture", "count": {"$range": [2, 4]}}],
+  "awkward": [{"name": "relief", "set": {"mode": "relief", "count": null}}],
+  "samples": 2,
+  "where": ["laptop", "desktop"]
+}

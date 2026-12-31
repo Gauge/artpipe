@@ -1,0 +1,33 @@
+{
+  "category": "layers",
+  "for": "Paints what was hidden behind the objects of a picture, so that they can be moved.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "layers/000_*.png", "say": "background with the hidden part painted in"}, {"file": "layers/*.png", "all": 6, "trim": true, "say": "all layers"}],
+  "look_for": "Move an occluder to reveal the fill. Check for the old silhouette, missing coverage and edge seams.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "kind": "layerfind",
+      "id": "find",
+      "input": "$picture"
+    },
+    {
+      "kind": "layerorder",
+      "id": "order",
+      "input": "$picture",
+      "elements": "@find/elements"
+    },
+    {
+      "id": "sample",
+      "kind": "layerfill",
+      "layerset": "@order/layerset",
+      "input": "$picture"
+    }
+  ],
+  "samples": 1
+}

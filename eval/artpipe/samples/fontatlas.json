@@ -1,0 +1,10 @@
+{
+  "category": "delivery",
+  "for": "Puts the letters of a font onto one sheet for a game.",
+  "lead": [{"file": "atlas.png", "say": "the letters on one sheet", "on": "dark"}],
+  "look_for": "Every asked-for letter is there, sharp, not cut, and spaced well in the preview line.",
+  "show": ["atlas.png"],
+  "inputs": {"font": {"make": "font"}},
+  "steps": [{"id": "sample", "kind": "fontatlas", "input": "$font", "mode": "bitmap", "size": {"$range": [24, 56, 4]}, "charset": {"$pick": [" ABCDEFGHIJKLMabcdefghijklm0123456789 {title}", " AVToWayjgq.,!?&%0123 {title}", " ÄÖÜäöüßéèñçøÅ€£ {title}", " {title}"]}}],
+  "awkward": [{"name": "stored as distances, for sharp letters at any size", "set": {"mode": "msdf"}}, {"name": "very small", "set": {"size": 9, "mode": "bitmap"}}]
+}

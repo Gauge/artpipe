@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "glbmaps",
+  "group": "spatial",
+  "job": {"helps": "mesh"},
+  "summary": "Take the texture maps out of a GLB as PNG files, or put edited maps back into it.",
+  "inputs": {
+    "input": {"types": ["glb"], "required": true},
+    "base_color": {"types": ["image"], "help": "New colour map for the chosen material."},
+    "normal": {"types": ["image"], "help": "New tangent normal map, +Y up."},
+    "orm": {"types": ["image"], "help": "New packed map: red occlusion, green roughness, blue metallic."},
+    "emissive": {"types": ["image"], "help": "New glow map."}
+  },
+  "options": {
+    "material": {"type": "str", "default": null, "help": "Material name. Omit it to use the material that covers the most triangles."}
+  },
+  "primary": "model.glb",
+  "outputs": {
+    "model.glb": {"type": "glb", "deliver": true},
+    "base_color.png": {"type": "image", "deliver": true},
+    "normal.png": {"type": "image", "deliver": true},
+    "orm.png": {"type": "image", "deliver": true},
+    "emissive.png": {"type": "image", "deliver": true},
+    "maps.json": {"type": "json", "deliver": true}
+  },
+  "backend": "python",
+  "needs": {"packages": ["numpy", "PIL"]},
+  "models": [],
+  "cacheable": true,
+  "resources": {"vram_mib": 0, "ram_mib": null, "disk_mib": null, "seconds": 2, "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}},
+  "checks": {},
+  "tests": ["eval/artpipe/test_capability_glbmaps.py"],
+  "example": {"input": "$glb"},
+  "doc": "Without a map input the step only reads. It writes base_color.png, normal.png, orm.png and emissive.png for the chosen material. A map the material does not have comes out as one flat colour with the same look and is listed under flat in maps.json. maps.json also lists every material with its maps and sizes. model.glb is then a copy of the input.\nWith one or more map inputs it writes the same model with those maps replaced. Mesh, UVs, rig, clips and all other materials stay as they are. A new map must keep the UV layout of the old one. Any size works, so an upscaled map fits.\nUpscale the colours of a model: `{\"steps\":[{\"id\":\"maps\",\"kind\":\"glbmaps\",\"input\":\"input/prop.glb\"},{\"id\":\"big\",\"kind\":\"upscale\",\"input\":\"@maps/base_color.png\",\"scale\":2},{\"id\":\"out\",\"kind\":\"glbmaps\",\"input\":\"input/prop.glb\",\"base_color\":\"@big\"}]}`\nA map for a slot the material did not have is added. The mesh needs UVs for that. KTX2 textures cannot be read here.",
+  "review": "Render the result from several sides and check the UV seams.",
+  "results": []
+}

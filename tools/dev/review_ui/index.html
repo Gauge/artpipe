@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artpipe · Review</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="#98e9c2" aria-hidden="true"><path d="M16 1 31 9 16 17 1 9Z M1 14 16 22 31 14V18L16 26 1 18Z M1 21 16 29 31 21V24L16 32 1 24Z"/></svg>Artpipe <small>REVIEW</small></div>
+  <input id="search" type="search" placeholder="Find a workflow…" aria-label="Find a workflow">
+  <button id="latest" class="active">Latest</button>
+  <button id="home">Showcase <span></span></button>
+  <button id="queue">Review queue <span></span></button>
+  <button id="runs">Test runs</button>
+  <a id="labelLink" href="/label">Label</a>
+  <a id="samplesLink" href="/samples">Samples</a>
+  <nav></nav>
+  <footer><span id="stats">Loading examples…</span><button id="rescan" title="Scan for new runs">↻ Refresh</button></footer>
+</aside>
+<main>
+  <div class="row"><strong id="crumb">LOCAL GALLERY</strong><span id="pin"></span><span class="grow"></span><span id="status" role="status"></span></div>
+  <header><h1 id="kind">Showcase</h1><span id="value"></span><span id="score"></span><span class="grow"></span><span id="progress"></span></header>
+  <p id="intro"></p>
+  <details id="quality" hidden></details>
+  <div id="tools" hidden>
+    <div class="row toolbar">
+      <label><input type="checkbox" id="all"> Show all runs</label>
+      <label><input type="checkbox" id="pending"> Unreviewed only</label>
+      <select id="format" aria-label="Filter media"></select>
+      <input type="search" id="filter" placeholder="Search runs, paths…" aria-label="Search runs or paths">
+      <span class="grow"></span>
+      <button id="notes">Workflow note</button>
+    </div>
+    <textarea id="kindNote" rows="3" maxlength="8000" hidden placeholder="Notes for this whole workflow…" aria-label="Workflow note"></textarea>
+  </div>
+  <div id="list"></div>
+</main>
+<dialog>
+  <div class="viewer">
+    <div class="bar row"><button id="close">← Gallery</button><b id="position"></b><span class="grow"></span><button id="compare">Pin to compare</button><button id="prev" aria-label="Previous item">←</button><button id="next" aria-label="Next item">→</button></div>
+    <div id="stages"></div>
+    <section id="inspector">
+      <strong id="workflow"></strong><h2 id="filename"></h2>
+      <a id="path" download></a><p id="seed"></p>
+      <details id="evidence"><summary>Prior review</summary><p></p></details>
+      <div id="assessment">
+      <hr>
+      <div class="row"><strong>OWNER FEEDBACK</strong><span class="grow"></span><span id="saved" role="status"></span></div>
+      <h3>Rating</h3><div id="rating"></div>
+      <h3>Verdict</h3><div id="verdict"></div>
+      <h3>Tags</h3><div id="tags"></div>
+      <h3><label for="note">Example note</label></h3>
+      <textarea id="note" maxlength="8000" rows="4" placeholder="What works? What should change?"></textarea>
+      <p>← → Browse &nbsp; · &nbsp; 1–5 Rate &nbsp; · &nbsp; Space Play</p>
+      </div>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

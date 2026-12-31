@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "minimax-h3.vae",
+  "path": "comfyui/models/vae/minimax_h3_image_vae_fp16.safetensors",
+  "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af",
+  "bytes": 1168505312,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/bacff39403ac8e4a4cb6e34d5a130455b3da3bf2/vae/minimax_h3_image_vae_fp16.safetensors"
+  },
+  "terms": {
+    "id": "minimax-h3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 61,
+      "fields": {
+        "group": "minimax-h3",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "minimax-h3.vae",
+    "terms": "minimax-h3"
+  }
+}

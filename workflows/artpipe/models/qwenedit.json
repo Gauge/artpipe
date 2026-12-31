@@ -1,0 +1,79 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "qwenedit",
+  "family": "qwenedit",
+  "files": {
+    "denoiser": {
+      "file": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "qwen-image.edit-2511"
+    },
+    "encoder": {
+      "file": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "precision": "fp8_scaled",
+      "component": "qwen-image.qwen25vl"
+    },
+    "vae": {
+      "file": "qwen_image_vae_comfyorg.safetensors",
+      "precision": "bf16",
+      "component": "qwen-image.vae"
+    },
+    "distill": {
+      "file": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "precision": "bf16",
+      "component": "qwen-image.lightning"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 15300,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ],
+    "ran_on": [
+      {
+        "vram_gib": 16,
+        "peak_mib": 15300
+      }
+    ]
+  },
+  "links": {
+    "civitai_family": "qwen_edit",
+    "tasks": [
+      "crop_repair",
+      "expression",
+      "hand_repair"
+    ]
+  },
+  "base_order": 3,
+  "prompt": {
+    "facts": "Plain natural-language edit instructions on 1 to 3 images; 4-step Lightning distilled CFG 1.0 by default (or distill=false 40-step CFG 4.0 with negative). Supports edit and repaint; no partial strength. Licence: Apache-2.0.",
+    "canary": {
+      "kind": "edit",
+      "width": 832,
+      "height": 1216,
+      "seed": 42,
+      "prompt": "Keep the exact character and pose while changing only the scarf colour to forest green on the plain neutral grey background."
+    }
+  },
+  "capabilities": {
+    "edit": 1
+  },
+  "graph_defaults": {
+    "steps": 4,
+    "cfg": 1.0,
+    "base_steps": 40,
+    "base_cfg": 4.0,
+    "shift": 3.1
+  }
+}

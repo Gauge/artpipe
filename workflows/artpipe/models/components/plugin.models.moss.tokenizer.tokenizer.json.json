@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.moss.tokenizer.tokenizer.json",
+  "path": "models/moss/tokenizer/tokenizer.json",
+  "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "bytes": 11422654,
+  "source": {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/tokenizer/tokenizer.json"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 8,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.models.moss.tokenizer.tokenizer.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.moss.tokenizer.tokenizer.json",
+    "terms": "moss"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "category": "music",
+  "for": "Plays a score with computer instruments.",
+  "lead": [{"file": "mix.wav", "say": "all instruments"}, {"file": "stems/lead.wav", "say": "the melody alone"}],
+  "look_for": "Clean multitrack MIDI and rendered stereo stems in time and tune without clicked note releases or clipped sum.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "symbolic",
+      "bpm": {
+        "$range": [
+          92,
+          136,
+          4
+        ]
+      },
+      "meter": {
+        "$pick": [
+          [
+            4,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "instruments": {
+        "bass": {
+          "program": 32,
+          "harmonics": [
+            1.0,
+            0.25
+          ],
+          "gain": 0.28
+        },
+        "chords": {
+          "program": 48,
+          "harmonics": [
+            1.0,
+            0.2
+          ],
+          "gain": 0.18
+        },
+        "lead": {
+          "program": 11,
+          "harmonics": [
+            1.0,
+            0.15,
+            0.25
+          ],
+          "gain": 0.3
+        }
+      },
+      "sections": [
+        {
+          "name": "motif",
+          "bars": 1,
+          "repeat": 2,
+          "notes": {
+            "bass": [
+              [
+                0,
+                1.5,
+                {
+                  "$pick": [
+                    45,
+                    48,
+                    50
+                  ]
+                },
+                94
+              ],
+              [
+                2,
+                0.9,
+                {
+                  "$pick": [
+                    41,
+                    43,
+                    45
+                  ]
+                },
+                86
+              ]
+            ],
+            "chords": [
+              [
+                0,
+                2.8,
+                57,
+                84
+              ],
+              [
+                0,
+                2.8,
+                60,
+                80
+              ]
+            ],
+            "lead": [
+              [
+                0,
+                0.5,
+                {
+                  "$pick": [
+                    64,
+                    67,
+                    69
+                  ]
+                },
+                92
+              ],
+              [
+                0.5,
+                0.5,
+                {
+                  "$pick": [
+                    69,
+                    72,
+                    74
+                  ]
+                },
+                88
+              ],
+              [
+                1,
+                1.5,
+                {
+                  "$pick": [
+                    72,
+                    76,
+                    79
+                  ]
+                },
+                95
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "awkward": [
+    {
+      "name": "brisk 3/4 waltz",
+      "set": {
+        "bpm": {"$range": [144, 176, 4]},
+        "meter": [
+          3,
+          4
+        ]
+      }
+    }
+  ]
+}

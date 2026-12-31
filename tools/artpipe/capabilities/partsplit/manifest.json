@@ -1,0 +1,183 @@
+{
+ "version": 1,
+ "kind": "partsplit",
+ "summary": "Split one figure into whole parts that can move without leaving rims behind, and say what moves with what and where it turns.",
+ "group": "visual",
+ "job": {"split layers": {"partsplit": "split a figure into limbs"}},
+ "engines": {
+  "sam3": {
+   "vram_mib": 6000,
+   "license": "SAM License",
+   "notes": "One model load per call and, with held, one more per person. They follow each other, so the memory peak is that of one."
+  }
+ },
+ "inputs": {
+  "input": {
+   "types": [
+    "image"
+   ],
+   "required": true,
+   "help": "The picture."
+  },
+  "elements": {
+   "types": [
+    "layerelements",
+    "json"
+   ],
+   "required": false,
+   "help": "elements.json holding the figure (layerfind, or parts.json from segment, or your own). Supply exactly one of elements or mask. Its part rows are used as they are when parts and body are not given."
+  },
+  "keypoints": {
+   "types": ["json"],
+   "required": false,
+   "help": "Optional keypoints.json on the source canvas for body=person. Covered joints remain in the report and do not drive the cut."
+  },
+  "mask": {
+   "types": [
+    "image"
+   ],
+   "required": false,
+   "help": "Instead of elements: the figure's mask, white on black or alpha, same size as the picture. Supply exactly one of elements or mask; needs parts or body."
+  }
+ },
+ "options": {
+  "element": {
+   "type": "str",
+   "default": null,
+   "help": "The figure's name in elements; needed when there are several."
+  },
+  "body": {
+   "type": "str",
+   "default": null,
+   "enum": [
+    "person",
+    "quadruped",
+    "bird",
+    "robot",
+    "generic"
+   ],
+   "help": "Use the ready part tree of this body type instead of naming parts. parts then trims the tree to these names and what they hang from. Cannot be combined with parents or head_things=false."
+  },
+  "detail": {
+   "type": "str",
+   "default": null,
+   "enum": [
+    "limbs",
+    "joints",
+    "fine"
+   ],
+   "help": "Requires body. How deep to cut: limbs (default: head, arms, legs), joints (also elbow, wrist, knee, ankle) or fine (also face parts, fingers and toes). Only pieces two signs agree on are cut; report.parts lists the others with the reason."
+  },
+  "parts": {
+   "type": "list",
+   "default": null,
+   "help": "Part names to find inside the figure, for example [\"head\", \"arm\", \"wing\"]. Without parts or body nothing is segmented and the part rows of elements are cleaned on the CPU."
+  },
+  "phrases": {
+   "type": "object",
+   "default": null,
+   "help": "Nonempty {part name: phrase} map (requires parts or body; keys must be in parts/tree or head things), for example {\"arm\": \"arm with shoulder armor\"} or {\"crown\": \"leaf crown\"}."
+  },
+  "figures": {
+   "type": "int",
+   "default": 1,
+   "min": 1,
+   "max": 12,
+   "help": "How many people to split where the mask or element holds several (values > 1 need parts or body and cannot be combined with sides): the main one by default. More come as NAME_2, NAME_3 with parts of their own."
+  },
+  "head_things": {
+   "type": "bool",
+   "default": true,
+   "help": "When a head is among parts, also look for ears, horns, hair, crown, hat and whiskers. They become part of the head; hair keeps its own row. Cannot be set to false with body."
+  },
+  "held": {
+   "type": "bool",
+   "default": true,
+   "help": "With a person whose pose is seen, also look for what the hands hold (pot, lantern, tool, instrument) and for a bag on a strap. Each becomes a part, held or worn, also where it lies outside the mask. One hand: it moves with that hand; both hands or a strap: with the body. One more model load per figure."
+  },
+  "parents": {
+   "type": "object",
+   "default": null,
+   "help": "{part name or word: parent name, or null for the body}. Cannot be combined with body. Default: ears, horns, hair and the like hang from the head, hands from their arm, everything else from the body."
+  },
+  "sides": {
+   "type": "object",
+   "default": null,
+   "help": "{\"hair\": {\"front\": [[x, y]], \"back\": [[x, y]]}}: points where a hair or cloth part meets a neighbour and passes in front of it or behind it. Overrides tree.json report.strata; requires figures=1."
+  },
+  "depth": {
+   "type": "bool",
+   "default": false,
+   "help": "Use a Depth Anything V2 Small map as extra evidence for the front and back split (GPU)."
+  },
+  "engine": {
+   "type": "str",
+   "default": "sam3",
+   "enum": [
+    "sam3"
+   ],
+   "help": "Segmentation engine."
+  }
+ },
+ "primary": "elements.json",
+ "outputs": {
+  "elements.json": {
+   "type": "layerelements",
+   "deliver": true
+  },
+  "masks": {
+   "type": "directory",
+   "deliver": true
+  },
+  "tree.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "preview.png": {
+   "type": "image",
+   "deliver": true
+  }
+ },
+ "models": [],
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "PIL",
+   "numpy",
+   "scipy",
+   "cv2"
+  ]
+ },
+ "resources": {
+  "vram_mib": 6000,
+  "ram_mib": 8192,
+  "disk_mib": 16,
+  "seconds": 15,
+  "measured_on": {
+   "vendor": "nvidia",
+   "type": "cuda",
+   "vram_gib": 16,
+   "arch": "sm_120",
+   "shared_memory": false
+  }
+ },
+ "checks": {},
+ "example": {
+  "input": "$picture",
+  "mask": "$figure_mask",
+  "parts": [
+   "head",
+   "arm",
+   "leg"
+  ]
+ },
+ "review": "Turn each part of tree.json about its joint: nothing of it may stay on a neighbour. Check report.strata where hair or cloth meets the body.",
+ "tests": [
+  "eval/artpipe/test_part_own.py",
+  "eval/artpipe/test_part_mend.py",
+  "eval/artpipe/test_part_held.py",
+  "eval/artpipe/test_part_short.py"
+ ],
+ "doc": "See docs/artpipe/LAYERS.md for the staged workflow. Optional second-opinion people models (See-through body parser and Sapiens2) are installed manually (not by `./art install`; see `./art licenses`); without them SAM 3 still runs alone. Every pixel of the figure gets one owner. Loose part masks are cleaned: rims and specks go to the part they touch and match, a solid area that touches one part only goes to that part, and borders move to the nearest colour edge within 0.6% of the figure's diagonal. Fine strands and whiskers outside the masks are picked up. Hair, manes, capes and scarves that pass behind and in front of the body become NAME_back and NAME_front with the same parent. elements.json lists the figure and its parts for layeredge and layerorder. tree.json lists for each part its parent, all parts that move with it, its joint (x, y in canvas pixels) and stratum; layerexport takes it as pivots. With body, points holds the pose model's body points as [x, y, confidence]. Where the mask holds several people, only the main one is split; report.crowd gives the boxes of those left out, and figures takes more of them, each with parts of its own (NAME_2_head) and its report in others. Before the cut, tears in the figure's mask are closed where the picture goes on in the figure's colours, and specks beside it are dropped (report.mended has the pixels). What a person holds becomes a part of its own, held, and a bag on a strap worn, also where the mask left it out; the figure's mask grows by it. In one hand it moves with that hand; in both hands, or on a strap, with the body. tree.json names the hands in held_by. A weak find at a hand is not cut but told in the findings. held=false turns this off. report.parts says for each asked part of a person whether it was found, is not_visible, or was missed, by the pose model, which is used where it is installed. An arm or leg that begins well below the pose's shoulder or hip gets the sleeve or trousers above it, cut from the body where the segmenter names that cloth; under a skirt, long coat, cape or a held thing it stays short (report.short says completed or what hides it), and what is neither is told in the findings with the limb and the place. An arm the pose is sure of that is in no part is made from its sleeve and takes its hand. report.findings, also shown as warnings, names what looks wrong: a visible part in no piece, a head without its face, a limb covering little of its length, a piece scattered or far smaller than its sibling. Nothing hidden is filled: use layerfill. Limits: works partly on people (arms and shoulders are hardest; crossed arms fail; legs under wide shorts start at the hem), while the splits are less reliable on robots and animals. Whiskers, claws and horn tips over busy backdrops can stay behind, loose hair can pull backdrop or skin lines of similar colour, borders across uniform textures can be uneven, and a part mask containing a neighbour's piece keeps it. With body and detail, a piece is cut only when two signs agree and otherwise stays on its parent; elbows and knees of animals, some robot feet, toes in fur, whiskers and parts under 10 px across are not cut, and fingers are cut only on confident pose hands. report names duplicates dropped (doubles), parts not found (missing), parts folded into another (folded) and names in parents or sides that match no part (unmatched).",
+ "cacheable": true
+}

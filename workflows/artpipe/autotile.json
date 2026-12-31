@@ -1,0 +1,55 @@
+{
+  "name": "autotile",
+  "seed": 42,
+  "description": "Generate two seamless terrain swatches and compose a 47-blob autotile sheet, Tiled TSJ, and 8-neighbor lookup JSON.",
+  "steps": [
+    {
+      "id": "base_raw",
+      "kind": "texture",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "Evenly lit mossy stone flagstones seen top-down, matte surface.",
+      "width": 512,
+      "height": 512,
+      "seed": 42
+    },
+    {
+      "id": "edge_raw",
+      "kind": "texture",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "Evenly lit packed earth and fine gravel seen top-down, matte surface.",
+      "width": 512,
+      "height": 512,
+      "seed": 43
+    },
+    {
+      "id": "base_tile",
+      "kind": "tile",
+      "input": "@base_raw"
+    },
+    {
+      "id": "edge_tile",
+      "kind": "tile",
+      "input": "@edge_raw"
+    },
+    {
+      "id": "tileset",
+      "kind": "autotile",
+      "input": "@base_tile",
+      "transition": "@edge_tile",
+      "mode": "blob47",
+      "tile_size": 64,
+      "corner_rule": "round",
+      "border": 0.25,
+      "feather": "smooth",
+      "margin": 0,
+      "spacing": 0,
+      "preview": true
+    }
+  ]
+}

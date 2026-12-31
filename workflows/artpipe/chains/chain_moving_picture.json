@@ -1,0 +1,86 @@
+{
+  "name": "chain_moving_picture",
+  "description": "Layer an illustration, relight it and add a small parallax drift with ambience.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "picture",
+      "kind": "image",
+      "engine": "klein",
+      "prompt": "A greenhouse aisle with large near leaves, rows of glass and a distant door, separated planes, gouache.",
+      "size": [
+        640,
+        384
+      ]
+    },
+    {
+      "id": "layers",
+      "kind": "layerise",
+      "input": "@picture"
+    },
+    {
+      "id": "light",
+      "kind": "relight",
+      "input": "@layers",
+      "lights": [
+        {
+          "direction": [
+            -0.6,
+            0.5,
+            0.6
+          ],
+          "colour": "#ffd9a0",
+          "intensity": 0.8
+        }
+      ],
+      "ambient": [
+        0.15,
+        0.18,
+        0.3
+      ]
+    },
+    {
+      "id": "drift",
+      "kind": "guidedvideo",
+      "engine": "vace",
+      "first": "@light",
+      "reference": "@light",
+      "width": 832,
+      "height": 480,
+      "frames": 49,
+      "fps": 16,
+      "strength": 0.9,
+      "prompt": "A slow steady sideways camera dolly along a watercolor greenhouse aisle. Broad close leaves shift gently faster than the far glass and the distant door. Preserve the source image, its lighting, texture and layout.",
+      "negative": "colored mosaic blocks, jitter, painting changes, sudden motion"
+    },
+    {
+      "id": "bed",
+      "kind": "sfx",
+      "prompt": "Continuous soft greenhouse rain on glass, gentle quiet patter, no speech.",
+      "seconds": 6
+    },
+    {
+      "id": "ambience",
+      "kind": "ambience",
+      "samples": [
+        "@bed"
+      ],
+      "layers": [
+        {
+          "clips": [
+            0
+          ]
+        }
+      ],
+      "seconds": 3.0625,
+      "target_lufs": -26
+    },
+    {
+      "id": "movie",
+      "kind": "videoexport",
+      "input": "@drift",
+      "audio": "@ambience",
+      "max_av_drift_ms": 50
+    }
+  ]
+}

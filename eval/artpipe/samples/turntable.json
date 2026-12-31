@@ -1,0 +1,72 @@
+{
+  "category": "3d",
+  "for": "Written as a goal, the way a caller does. Turns an outline into a round object and shows it from all sides.",
+  "look_for": "A smooth closed object, the same size from each side.",
+  "lead": [
+    {
+      "file": "prop.glb",
+      "say": "the object",
+      "turn": true
+    },
+    {
+      "file": "sample_dirsprite/atlas.png",
+      "say": "from all sides"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "turntable",
+      "profile": [
+        [
+          0,
+          0.2
+        ],
+        [
+          0.05,
+          0.21
+        ],
+        [
+          0.4,
+          {
+            "$range": [
+              0.24,
+              0.34
+            ]
+          }
+        ],
+        [
+          0.75,
+          {
+            "$range": [
+              0.09,
+              0.15
+            ]
+          }
+        ],
+        [
+          1,
+          {
+            "$range": [
+              0.12,
+              0.2
+            ]
+          }
+        ]
+      ],
+      "height": {
+        "$range": [
+          0.2,
+          0.6
+        ]
+      },
+      "body": {
+        "$colour": "stone"
+      },
+      "dirsprite": {
+        "directions": 8
+      }
+    }
+  ],
+  "samples": 1
+}

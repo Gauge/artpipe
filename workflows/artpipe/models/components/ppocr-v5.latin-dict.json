@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "ppocr-v5.latin-dict",
+  "path": "models/ppocr-v5-onnx-7b02d0a3/latin/dict.txt",
+  "sha256": "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff",
+  "bytes": 1634,
+  "source": {
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/latin/dict.txt"
+  },
+  "terms": {
+    "id": "ppocr-v5"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2005,
+      "fields": {
+        "group": "ppocr-v5",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "ppocr-v5.latin-dict",
+    "terms": "ppocr-v5"
+  }
+}

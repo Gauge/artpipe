@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "kind": "surfaceflow",
+  "group": "visual",
+  "job": {"helps": "particles"},
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "help": "Tiling source texture."
+    },
+    "paint": {
+      "types": [
+        "image"
+      ],
+      "help": "Sparse RG direction strokes with alpha as confidence. Use the velocity encoding below."
+    },
+    "obstacles": {
+      "types": [
+        "image"
+      ],
+      "help": "Aligned grayscale mask. White (128+) stays fixed."
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "cacheable": true,
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "tests": [
+    "eval/artpipe/test_capability_surfaceflow.py"
+  ],
+  "summary": "Bake a periodic flow map, foam mask and two-phase surface loop.",
+  "options": {
+    "arrows": {
+      "type": "list",
+      "default": [],
+      "help": "Brush marks [int x, int y, dx, dy] (x, y >= 0 inside texture; pixels per loop, right and down positive). Supply arrows or paint."
+    },
+    "range_px": {
+      "type": "num",
+      "min": 0,
+      "exclusive_min": true,
+      "default": 32,
+      "help": "Strictly positive (> 0) signed range for painted input. Output range expands to avoid clipping."
+    },
+    "sigma": {
+      "type": "num",
+      "min": 0,
+      "exclusive_min": true,
+      "default": null,
+      "help": "Strictly positive (> 0) interpolation radius in pixels, defaults to 1/6 of the longer side."
+    },
+    "count": {
+      "type": "int",
+      "min": 3,
+      "default": 24
+    },
+    "fps": {
+      "type": "num",
+      "min": 0,
+      "exclusive_min": true,
+      "max": 1000,
+      "default": 24,
+      "help": "Strictly positive (> 0) playback frame rate up to 1000."
+    },
+    "max_border": {
+      "type": "num",
+      "min": 0,
+      "default": null,
+      "help": "Maximum opposing border mean absolute difference in byte levels across frames and maps."
+    }
+  },
+  "primary": "atlas.png",
+  "outputs": {
+    "atlas.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "atlas.json": {
+      "type": "atlas",
+      "deliver": true
+    },
+    "preview.webp": {
+      "type": "image",
+      "deliver": false
+    },
+    "frames": {
+      "type": "directory",
+      "deliver": false
+    },
+    "velocity.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "foam.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "flow.json": {
+      "type": "flow",
+      "deliver": true
+    }
+  },
+  "checks": {
+    "no_leaks": {
+      "structural": true
+    },
+    "periodic": {
+      "structural": true
+    },
+    "border": {
+      "option": "max_border",
+      "op": "<="
+    }
+  },
+  "example": {
+    "input": "$tile",
+    "arrows": [
+      [
+        0,
+        0,
+        12,
+        4
+      ]
+    ]
+  },
+  "review": "Inspect the tiled loop at speed for stretch, edge jumps, obstacle leaks and pulsing.",
+  "doc": "Run `./art run workflows/artpipe/surfaceflow.json`. Supply a repeating texture (or use `tile`) and arrows or an aligned RGBA brush layer.\nDecode linear velocity bytes as (RG − 128) × range_px / 127 using `flow.json`. Foam is normalized velocity change. Halfway through a cycle two copies of the texture overlap: contrast drops by about a tenth and single strokes show twice, so prefer even textures and short arrows. Obstacles taper nearby displacement to keep both sampling phases outside the mask.\nThe report compares the last and first texels on both axes, checks the exact cycle boundary and counts leaks. Use `@asset/atlas.json` with `flipbook`.",
+  "results": [
+    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/surfaceflow/showcase.json`)."
+  ]
+}

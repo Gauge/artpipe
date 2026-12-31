@@ -1,0 +1,43 @@
+{
+  "category": "3d",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Makes a light 3D object for a game.",
+  "look_for": "The object keeps its shape with few faces, stands on the ground and has its picture on it.",
+  "lead": [
+    {
+      "file": "sample_mesh/surface.glb",
+      "say": "as made",
+      "turn": true
+    },
+    {
+      "file": "sample_meshprep/*.glb",
+      "say": "ready for a game",
+      "turn": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "gameprop",
+      "prompt": "One {_ob} {_oc}, three-quarter view, whole object large and centred. {style}.",
+      "meshprep": {
+        "height": {
+          "$range": [
+            0.3,
+            1.2
+          ]
+        },
+        "max_triangles": {
+          "$pick": [
+            2000,
+            4000
+          ]
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

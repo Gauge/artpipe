@@ -1,0 +1,42 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "animagine",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "animagine-xl-4.0.safetensors",
+      "precision": "fp16",
+      "component": "animagine.xl4",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "CreativeML Open RAIL++-M"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://huggingface.co/cagliostrolab/animagine-xl-4.0/resolve/2b7c1b397761bf5bd3cc42e5b39ec99314a75a96/animagine-xl-4.0.safetensors"
+  },
+  "prompt": {
+    "facts": "Danbooru-style comma-separated tags or short anime descriptors (select via model='animagine' on sdxl); supports negative, cfg, ControlNet, IP-Adapter, and regions. Strong 2D cel/anime linework; state style and exclusions explicitly and check limbs, text, and stray signatures. Licence: CreativeML Open RAIL++-M."
+  },
+  "links": {
+    "civitai_family": "animagine",
+    "tasks": [
+      "base_image"
+    ]
+  },
+  "builtin": true,
+  "pins_declared": true,
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 6920,
+        "cold_seconds": 37
+      }
+    ]
+  }
+}

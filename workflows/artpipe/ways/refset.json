@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "klein"}, "good": "a character's views and faces; clothes stay the same", "weak": "without a description and without a describe role, skin colour, age or a robot body can be lost; a walking stick can be left out", "quality": "kept the character in 14 of 14 side and 14 of 14 back views with the sentence read from the picture; without it 7 of 14 side views changed; small faults in 7 of the 28", "time": {"16": "24 to 38 s a view with loading"}},
+ {"set": {"engine": "qwenedit"}, "good": "a character's views, close-up and pose changes", "weak": "largest and slowest", "quality": "the same character in 6 of 6 pictures of one set; a stick in the hand was left out", "time": {"16": "10 min for a set, 12.3 GB"}}
+]

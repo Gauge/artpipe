@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "tpjson",
+  "summary": "Export TexturePacker JSON hash and array metadata from an atlas or animation record.",
+  "group": "delivery",
+  "job": {"tool": "delivery"},
+  "inputs": {
+    "input": {
+      "types": [
+        "atlas",
+        "flipbook",
+        "dirsprite",
+        "animexport",
+        "asset25d"
+      ],
+      "required": true,
+      "help": "Artpipe atlas.json, flipbook.json, animexport.json, or 25d.json."
+    }
+  },
+  "options": {
+    "layout": {
+      "type": "str",
+      "default": "hash",
+      "enum": [
+        "hash",
+        "array",
+        "both"
+      ],
+      "help": "TexturePacker frames layout: hash object, array list, or both files."
+    },
+    "image": {
+      "type": "str",
+      "default": null,
+      "help": "Optional sibling image filename without directory separators for meta.image (e.g. atlas.webp or atlas.ktx2)."
+    },
+    "name": {
+      "type": "str",
+      "default": null,
+      "help": "Default animation name when source metadata has no clip or frameTag entries."
+    }
+  },
+  "primary": "texturepacker.json",
+  "outputs": {
+    "texturepacker.json": {
+      "type": "texturepacker",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": []
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 128,
+    "disk_mib": 2,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "valid_spec": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$atlas",
+    "layout": "hash"
+  },
+  "review": "Verify frame rectangles, trim offsets, rotation flags, pivots and animation sequences in a 2D loader.",
+  "doc": "Converts Artpipe atlas, flipbook, animexport or 25d.json metadata to TexturePacker JSON Hash and/or JSON Array with frames, rotated, trimmed, spriteSourceSize, sourceSize, pivot, meta and animations. When layout is both, writes texturepacker.json (hash) and texturepacker-array.json (array).",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_webformats.py"
+  ],
+  "results": [
+    "4/4 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/tpjson/showcase.json`)."
+  ]
+}

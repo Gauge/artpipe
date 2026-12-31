@@ -1,0 +1,8 @@
+{
+  "category": "3d",
+  "for": "Turns a photo of a surface into one that repeats without visible joins.",
+  "lead": [{"file": "photo/transformed.png", "say": "the photo"}, {"file": "photo/transformed.png", "tile": 2, "say": "repeated as it is: the joins show"}, {"file": "albedo.png", "tile": 4, "say": "the result repeated: no joins"}],
+  "look_for": "In the two by two check, a regular pattern keeps its original line spacing and sharpness across each join. Irregular textures keep their size and have no conspicuous seam.",
+  "show": ["repeat-check.png", "albedo.png"],
+  "steps": [{"id": "wall", "kind": "materialset", "scale": {"$range": [3, 8]}, "size": 512, "$with": {"$pick": [{"pattern": "planks", "base_color": {"$colour": "wood"}, "accent_color": "#3E2C20"}, {"pattern": "bricks", "base_color": {"$colour": "brick"}, "accent_color": {"$colour": "plaster"}}, {"pattern": {"$pick": ["voronoi", "hex", "tiles"]}, "base_color": {"$colour": "stone"}, "accent_color": "#4A4640"}, {"pattern": "tiles", "base_color": {"$colour": "plaster"}, "accent_color": {"$colour": "water"}}]}}, {"id": "photo", "kind": "transform", "input": "@wall/albedo.png", "ops": [{"op": "crop", "box": [{"$range": [5, 60]}, {"$range": [5, 60]}, {"$range": [330, 460]}, {"$range": [330, 460]}]}]}, {"id": "sample", "kind": "tile", "input": "@photo"}]
+}

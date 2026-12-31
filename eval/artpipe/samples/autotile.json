@@ -1,0 +1,8 @@
+{
+  "category": "sprites",
+  "for": "Makes all corner and edge tiles between two grounds, so that a map can be painted freely.",
+  "lead": [{"file": "tileset.png", "say": "the finished tiles"}, {"file": "preview.png", "say": "a map made of them"}],
+  "look_for": "Neighbouring tiles join without seams, and corners and edges are the right way round.",
+  "steps": [{"id": "ground", "kind": "materialset", "mode": "pbr", "size": 256, "pattern": {"$pick": ["noise", "voronoi"]}, "scale": {"$range": [2, 6]}, "base_color": {"$pick": [{"$colour": "leaf"}, {"$colour": "sand"}]}, "accent_color": {"$colour": "earth"}}, {"id": "edge", "kind": "materialset", "mode": "pbr", "size": 256, "pattern": {"$pick": ["bricks", "planks", "hex"]}, "scale": {"$range": [2, 6]}, "base_color": {"$pick": [{"$colour": "stone"}, {"$colour": "earth"}, {"$colour": "brick"}]}, "accent_color": {"$colour": "earth"}}, {"id": "sample", "kind": "autotile", "input": "@ground/albedo.png", "transition": "@edge/albedo.png", "mode": {"$pick": ["edge16", "blob47"]}, "tile_size": {"$pick": [32, 48]}, "corner_rule": {"$pick": ["round", "square"]}, "feather": {"$pick": ["smooth", "hard"]}, "border": {"$range": [0.12, 0.4]}}],
+  "awkward": [{"name": "tiny tiles", "set": {"tile_size": 8}}]
+}

@@ -1,0 +1,21 @@
+{
+  "category": "layers",
+  "for": "Turns a flat picture into layers you can move, with the hidden parts painted in.",
+  "lead": [{"file": "in/picture.png", "say": "flat picture"}, {"file": "layers/*.png", "all": 6, "trim": true, "say": "its layers"}],
+  "look_for": "The editable stack separates the main objects and hides completed areas at rest.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "layerise",
+      "input": "$picture"
+    }
+  ],
+  "samples": 1
+}

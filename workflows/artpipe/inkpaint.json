@@ -1,0 +1,11 @@
+{
+  "name": "Paint the next drawing",
+  "description": "Carry the flat colours of a painted key over to the next line drawing.",
+  "seed": 17,
+  "steps": [
+    {"id": "cel-lines", "kind": "transform", "input": "workflows/artpipe/cel-lines.xpm", "ops": [{"op": "crop", "box": [0, 0, 26, 22]}]},
+    {"id": "cel-color", "kind": "transform", "input": "workflows/artpipe/cel-color.xpm", "ops": [{"op": "crop", "box": [0, 0, 26, 22]}]},
+    {"id": "cel-next", "kind": "transform", "input": "workflows/artpipe/cel-next.xpm", "ops": [{"op": "crop", "box": [0, 0, 26, 22]}]},
+    {"id": "cel", "kind": "inkpaint", "input": "@cel-next", "key_ink": "@cel-lines", "key_paint": "@cel-color"}
+  ]
+}

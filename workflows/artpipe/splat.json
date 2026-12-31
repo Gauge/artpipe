@@ -1,0 +1,14 @@
+{
+  "name": "splat",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "scene",
+      "kind": "splat",
+      "input": "$scan",
+      "arc": 16,
+      "frames": 6,
+      "size": 192
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "qwen3vl.4b-bf16",
+  "path": "comfyui/models/text_encoders/qwen3vl_4b_bf16.safetensors",
+  "sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+  "bytes": 8875719384,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/4742d4bec410034142c8e65559e5f00c6f29eccb/text_encoders/qwen3vl_4b_bf16.safetensors"
+  },
+  "terms": {
+    "id": "qwen3vl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 72,
+      "fields": {
+        "group": "fibo-2.0",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "qwen3vl.4b-bf16",
+    "terms": "qwen3vl"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Notes in the sprite sheet where each animation begins and which frame makes a sound or a hit.",
+  "lead": [{"file": "sheet.png", "say": "the frames with their notes"}],
+  "look_for": "The preview and data name the right frames; tags and events land on the frames asked for.",
+  "show": ["sheet.png"],
+  "inputs": {"frames": {"make": "frames", "count": {"$range": [6, 12]}, "size": [192, 192], "of": "alive"}},
+  "steps": [{"id": "sheet", "kind": "atlas", "input": "$frames", "columns": {"$range": [3, 6]}}, {"id": "sample", "kind": "animmeta", "input": "@sheet/atlas.json", "frame_tags": [{"name": {"$pick": ["cycle", "idle", "attack"]}, "from": 0, "to": {"$range": [2, 5]}, "direction": {"$pick": ["forward", "reverse", "pingpong"]}, "loop": {"$pick": [true, false]}}], "events": [{"frame": {"$range": [0, 5]}, "tag": {"$pick": ["contact", "sound", "spark"]}}]}]
+}

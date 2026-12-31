@@ -1,0 +1,9 @@
+{
+  "category": "image",
+  "where": ["laptop", "desktop"],
+  "for": "Draws a figure in exactly the pose you ask for.",
+  "lead": [{"file": "control.png", "say": "the pose asked for"}, {"file": "pass-01.png", "say": "the figure drawn in it"}],
+  "look_for": "The body takes the named pose, limbs are complete, and clothes follow the text.",
+  "steps": [{"id": "sample", "kind": "pose", "pose": {"$pick": ["walk", "wave", "arms_crossed", "victory", "hands_on_hips", "point", "sit", "kneel", "crouch", "dab", "contrapposto"]}, "prompt": "{person}, full body, one figure, plain white background. {style}.", "width": {"$pick": [640, 768]}, "height": {"$pick": [896, 1024]}}],
+  "awkward": [{"name": "small canvas", "set": {"width": 448, "height": 640}}]
+}

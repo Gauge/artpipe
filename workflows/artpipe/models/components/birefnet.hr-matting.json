@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "birefnet.hr-matting",
+  "path": "models/birefnet_hr_matting/model.safetensors",
+  "sha256": "a5a4de698739ea5e0e8bbab28e1b293dde95092b87a442d566cbc585c53cef55",
+  "bytes": 444473596,
+  "source": {
+    "url": "https://huggingface.co/ZhengPeng7/BiRefNet_HR-matting/resolve/5d6b6f8adcb5b417c871b1d84ceaae9871355b7f/model.safetensors"
+  },
+  "terms": {
+    "id": "birefnet"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 7,
+      "fields": {
+        "group": "birefnet_matting",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "birefnet.hr-matting",
+    "terms": "birefnet"
+  }
+}

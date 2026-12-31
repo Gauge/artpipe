@@ -1,0 +1,56 @@
+{
+  "name": "identity-study",
+  "description": "Create a standing figure, change the expression and make a waving cutout for a scene card.",
+  "seed": 1721,
+  "steps": [
+    {
+      "id": "subject",
+      "kind": "character",
+      "engine": "klein",
+      "prompt": "One adult gardener with short dark curls, a green jacket, tan trousers and brown shoes, standing front on. Full length, visible face and relaxed hands, plain background.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "expression",
+      "kind": "edit",
+      "seed": 1722,
+      "input": "@subject",
+      "prompt": "Give the gardener a smile. Keep the same age, face, clothing, background and framing.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "greeting",
+      "kind": "pose",
+      "model": "sdxl",
+      "steps": 25,
+      "cfg": 5,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras",
+      "seed": 1723,
+      "reference": "@expression",
+      "reference_fit": "pad",
+      "reference_stage": "initial",
+      "weight": 0.75,
+      "pose": "wave",
+      "controlnet": "xinsir-union",
+      "prompt": "The same adult gardener waving one hand, smiling. Short dark curls, green jacket, tan trousers, brown shoes, full length on a plain background.",
+      "cutout": true,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Additive sprite sequence",
+  "description": "Register a short particle loop and export an atlas with playback metadata.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "source",
+      "kind": "particles",
+      "effect": "motes",
+      "size": [128, 128],
+      "count": 12,
+      "fps": 12,
+      "preview": false
+    },
+    {
+      "id": "clip",
+      "kind": "vid2sheet",
+      "input": "@source/frames",
+      "alpha": "max",
+      "threshold": 0,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "id": "sheet",
+      "kind": "atlas",
+      "input": "@clip/frames.json",
+      "columns": 4
+    },
+    {
+      "id": "playback",
+      "kind": "flipbook",
+      "input": "@sheet/atlas.json"
+    }
+  ]
+}

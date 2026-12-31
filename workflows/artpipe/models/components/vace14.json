@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "vace14",
+  "path": "comfyui/models/diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+  "sha256": "f202a5c59b8a91ada1862c46a038214f1f7f216c61ec8350d25f69b919da4307",
+  "bytes": 34675323640,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files/diffusion_models/wan2.1_vace_14B_fp16.safetensors"
+  },
+  "terms": {
+    "id": "wan21"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 7,
+      "fields": {
+        "group": "vace14",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "vace14",
+    "terms": "wan21",
+    "parents": [
+      "wan.umt5",
+      "wan21-vae"
+    ]
+  }
+}

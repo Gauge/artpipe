@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "kind": "audio2midi",
+  "group": "sound",
+  "job": {
+    "music pieces": {
+      "audio2midi": "the notes of a recording, as MIDI"
+    }
+  },
+  "backend": "python",
+  "models": [],
+  "cacheable": false,
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy",
+      "onnxruntime"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "note_track": {
+      "structural": true
+    }
+  },
+  "tests": [
+    "eval/artpipe/test_capability_audio2midi.py"
+  ],
+  "summary": "Transcribe one cleared instrument stem to MIDI and editable note data with Basic Pitch.",
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "bpm": {
+      "type": "num",
+      "default": 120,
+      "min": 4,
+      "max": 1000
+    },
+    "grid": {
+      "type": "int",
+      "min": 1,
+      "max": 960,
+      "default": null,
+      "help": "Optional onset divisions per quarter note."
+    },
+    "activation": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": 0.25
+    },
+    "onset": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "help": "Split sustained pitches at onset peaks."
+    },
+    "min_ms": {
+      "type": "num",
+      "min": 0,
+      "default": 60
+    },
+    "overtones": {
+      "type": "bool",
+      "default": false,
+      "help": "Keep faint notes that sit on an overtone of a louder note below. Off, they are left out. Turn it on when a quiet voice doubles another one an octave or more above."
+    },
+    "bends": {
+      "type": "bool",
+      "default": true
+    }
+  },
+  "primary": "notes.mid",
+  "outputs": {
+    "notes.mid": {
+      "type": "midi",
+      "deliver": true
+    },
+    "notes.json": {
+      "type": "notes",
+      "deliver": true
+    },
+    "symbolic.json": {
+      "type": "job",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$stem"
+  },
+  "doc": "Install the pinned Basic Pitch 0.4.0 wheel with `./art install audio2midi`. Artpipe verifies it and reads only the ONNX model on CPU.\nUse a single PCM16 WAV. BPM sets the MIDI clock. No tempo detection. Set grid to 4 for sixteenth-note starts.\nReview notes.json for original seconds, frame and onset scores, bends in semitones and exported ticks. Scores are activations, not calibrated probabilities.\nLower activation or min_ms for quieter or shorter candidates. All detected notes stay editable. Overlapping notes keep bends in JSON only. MIDI assumes ±2 semitones.\nRun symbolic.json with the symbolic plugin for a straight-pitch preview.\nPlan with `./art plan workflows/artpipe/audio2midi.json --inputs '{\"stem\":\"input/stem.wav\"}'`.",
+  "review": "Compare original attacks and note tails. Listen for octave errors, harmonics, retriggers and bends.",
+  "results": []
+}

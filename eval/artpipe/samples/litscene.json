@@ -1,0 +1,11 @@
+{
+  "category": "3d",
+  "for": "Sets a cut-out picture into a small lit 3D scene.",
+  "look_for": "The flat figure stands on the ground, lit from one side, with a shadow that touches its foot.",
+  "lead": [{"file": "card/atlas.png", "trim": true, "say": "the flat picture"}, {"file": "lit.png", "say": "standing in the scene, with its shadow"}],
+  "inputs": {"model": {"make": "model", "of": ["furniture", "plant", "vehicle", "animal"], "not": ["thin"], "max_width": 1.4}},
+  "steps": [
+    {"id": "card", "kind": "dirsprite", "input": "$model", "directions": 1, "frames": 1, "angle": {"$pick": [-35, 35]}, "size": {"$range": [320, 480, 32]}, "elevation": 0, "samples": 8, "padding": 0, "preview": false},
+    {"id": "sample", "kind": "litscene", "input": "@card", "size": [640, 480], "span": 1.9, "target": [0, 0.42, 0], "light": [{"$range": [-4.0, -2.0]}, {"$range": [3.0, 5.0]}, {"$range": [1.0, 3.0]}]}],
+  "awkward": ["thin"]
+}

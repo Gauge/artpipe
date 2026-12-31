@@ -1,0 +1,19 @@
+{
+  "name": "qacheck",
+  "description": "Compare two short loops of floating motes for coverage and a steady visual center.",
+  "steps": [
+    {"id": "first", "kind": "particles", "preset": "motes", "seed": 17, "count": 4, "size": [64, 64], "preview": false},
+    {"id": "second", "kind": "particles", "preset": "motes", "seed": 18, "count": 4, "size": [64, 64], "preview": false},
+    {
+      "id": "compare",
+      "kind": "qacheck",
+      "media": "frames",
+      "takes": {"first": "@first/frames", "second": "@second/frames"},
+      "anchor": "centroid",
+      "checks": {
+        "alpha_coverage": {"min": 0.01, "hard": true},
+        "jitter_px": {"max": 0}
+      }
+    }
+  ]
+}

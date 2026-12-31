@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "kind": "spatialsound",
+  "summary": "Render room responses, labelled speaker channels or first-order ambisonics.",
+  "group": "sound",
+  "job": {
+    "sound effects": {
+      "spatialsound": "a sound placed in a room"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": false,
+      "help": "Dry 16-bit PCM WAV take or @step. Omit to render a room impulse audition preview."
+    },
+    "ir": {
+      "types": [
+        "audio"
+      ],
+      "required": false,
+      "help": "Optional supplied mono or stereo room impulse response WAV."
+    },
+    "stems": {
+      "types": [
+        "audio"
+      ],
+      "many": true,
+      "help": "Aligned mono WAVs. Supply with exactly one of channel_map or directions and no non-default room settings."
+    }
+  },
+  "options": {
+    "room_size": {
+      "type": "list",
+      "default": [
+        6.0,
+        5.0,
+        3.0
+      ],
+      "help": "Generated shoebox room [width_x, depth_y, height_z] in 0.5..200 metres (+X right, +Y forward, +Z up)."
+    },
+    "rt60": {
+      "type": "num",
+      "default": 0.6,
+      "min": 0.05,
+      "max": 8.0,
+      "help": "Target reverberation decay time T60 in seconds for generated room responses."
+    },
+    "damping": {
+      "type": "num",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 0.95,
+      "help": "High-frequency damping factor for generated room tails."
+    },
+    "max_order": {
+      "type": "int",
+      "default": 3,
+      "min": 0,
+      "max": 6,
+      "help": "Image-source early reflection order."
+    },
+    "source_pos": {
+      "type": "list",
+      "default": null,
+      "help": "Optional explicit source [x, y, z] in metres strictly inside (0, room_size)."
+    },
+    "listener_pos": {
+      "type": "list",
+      "default": null,
+      "help": "Optional listener [x, y, z] in metres strictly inside (0, room_size). Defaults to room center at ear height."
+    },
+    "listener_yaw": {
+      "type": "num",
+      "default": 0.0,
+      "min": -360.0,
+      "max": 360.0,
+      "help": "Listener facing yaw in degrees (0=+Y, +90=+X)."
+    },
+    "wet": {
+      "type": "num",
+      "default": 0.35,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Wet room-reverb mix fraction."
+    },
+    "predelay_ms": {
+      "type": "num",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 200.0,
+      "help": "Extra reverb pre-delay in milliseconds."
+    },
+    "peak_dbfs": {
+      "type": "num",
+      "default": -3.0,
+      "min": -24.0,
+      "max": -0.5,
+      "help": "Output normalization peak ceiling in dBFS."
+    },
+    "min_mono_ratio": {
+      "type": "num",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Fail if mono-to-stereo downmix energy ratio falls below this threshold."
+    },
+    "max_tail_db": {
+      "type": "num",
+      "default": null,
+      "min": -120.0,
+      "max": 0.0,
+      "help": "Fail if RMS of the final 50 ms exceeds this dBFS."
+    },
+    "channel_map": {
+      "type": "list",
+      "default": null,
+      "help": "2..8 unique discrete labels (one per stem, in input order) from FL FR FC LFE BL BR SL SR. Requires stems and listener_yaw=0."
+    },
+    "directions": {
+      "type": "list",
+      "default": null,
+      "help": "One [azimuth (-360..360), elevation (-90..90)] in degrees per mono stem (requires stems). Azimuth increases to the right, elevation up."
+    }
+  },
+  "primary": "spatial.wav",
+  "outputs": {
+    "spatial.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "spatial.json": {
+      "type": "spatial_audio",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ],
+    "commands": [
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 4,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "stereo_output": {
+      "structural": true
+    },
+    "mono_ratio": {
+      "op": ">=",
+      "option": "min_mono_ratio"
+    },
+    "tail_dbfs": {
+      "op": "<=",
+      "option": "max_tail_db"
+    }
+  },
+  "example": {
+    "room_size": [
+      6.0,
+      5.0,
+      3.0
+    ],
+    "rt60": 0.6
+  },
+  "review": "Check the room tail or verify stem positions in the labelled master. Audition the stereo and mono fold.",
+  "doc": "Set room_size and optionally listener_pos and source_pos in metres inside the room. The axes are right, forward and up. Supply ir to use a recorded response. With no input take, spatial.wav auditions the response with a short impulse. Adjust wet mix and predelay_ms on a supplied take.\n\nFor spatial delivery, replace room inputs with aligned mono `stems` (PCM16 or PCM24). Their rate and frame count are retained. Set exactly one of the following options.\n\n- `\"channel_map\":[\"FR\",\"FL\",\"FC\"]` maps three stems to labelled speakers. The WAV interleaves them in speaker-mask order.\n- `\"directions\":[[0,0],[90,20],[-90,0]]` assigns three directions. Supply world azimuth (clockwise from forward) and elevation (up), both degrees. Subtract `listener_yaw` to face a new direction. The four-channel WAV uses ACN order W Y Z X and SN3D normalization. Local X is forward, Y left, Z up.\n\nA single attenuation enforces `peak_dbfs`. Check `spatial.json` for coefficients, channel labels, peaks and gain. Use `spatial.wav` for delivery and `downmix.wav` for audition in place of `ir.wav`. Stereo uses a horizontal cardioid pair for ambisonics. It cannot distinguish elevation. The speaker preview omits LFE. The mono ratio checks the stereo preview. Keep the JSON with the WAV and set the receiving decoder explicitly.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_spatialsound.py"
+  ],
+  "results": [],
+  "issues": [
+    "Opposite-polarity side channels can lose level when folded to mono; check mono compatibility before delivery."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "category": "sprites",
+  "for": "Dresses one character with exchangeable clothes and colours.",
+  "lead": [{"file": "previews/plain.png", "say": "plain"}, {"file": "previews/dressed.png", "say": "dressed"}],
+  "look_for": "The shirt sits on the body and the hat on the head, also where a socket moved. Every look shows the right parts in the right colours.",
+  "show": ["previews/dressed.png", "previews/plain.png", "previews/hat.png"],
+  "inputs": {"body": {"make": "doll", "part": "body"}, "shirt": {"make": "doll", "part": "shirt"}, "hat": {"make": "doll", "part": "hat"}},
+  "steps": [{"id": "sample", "kind": "modsprite", "images": ["$body", "$shirt", "$hat"], "size": [256, 256], "sockets": {"root": [128, 128], "neck": [128, 104], "head": [128, 72]}, "order": ["body", "shirt", "hat"], "masks": ["$shirt"], "items": {"base": {"image": 0, "slot": "body", "socket": "root", "anchor": [128, 128]}, "shirt": {"image": 1, "slot": "shirt", "socket": "neck", "anchor": [128, 104], "mask": 0}, "hat": {"image": 2, "slot": "hat", "socket": "head", "anchor": [128, 72]}}, "palettes": {"one": [{"$colour": "cloth"}], "two": [{"$colour": "cloth"}]}, "looks": {"plain": {"items": ["base", "shirt"], "palette": "one"}, "hat": {"items": ["base", "hat"]}, "dressed": {"items": ["base", "shirt", "hat"], "palette": "two"}}}],
+  "awkward": [{"name": "canvas and sockets moved", "set": {"size": [320, 300], "sockets": {"root": [170, 160], "neck": [170, 136], "head": [170, 104]}}}]
+}

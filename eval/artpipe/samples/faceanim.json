@@ -1,0 +1,133 @@
+{
+  "category": "rig",
+  "where": [
+    "desktop"
+  ],
+  "for": "Makes the face of a model speak and blink in time with a voice. Here the whole way: a picture, the 3D head made from it, a spoken line, the speaking head.",
+  "look_for": "The lips part with the words and rest in the pauses. The movement stays near the mouth and fades out smoothly. The lids close over the eyes. The head keeps its shape.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "one picture"
+    },
+    {
+      "file": "head/surface.glb",
+      "turn": true,
+      "say": "the 3D head made from it"
+    },
+    {
+      "file": "face.glb",
+      "clip": "Face",
+      "yaw": 0,
+      "pitch": 0,
+      "say": "speaking"
+    },
+    {
+      "file": "say/voice.wav",
+      "say": "the voice"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "plain",
+      "size": [
+        1024,
+        1024
+      ],
+      "prompt": {
+        "$pick": [
+          "Bust of {_age} {_job}, head and neck only, clean shaven, bare forehead, looking straight at the viewer, closed mouth with a clear lip line, open eyes, soft even light, on a plain empty light grey background. realistic 3D character render.",
+          "Bust of {_age} {_job}, head and neck only, clean shaven, bare forehead, looking straight at the viewer, closed mouth with a clear lip line, large open eyes, soft even light, on a plain empty light grey background. stylised 3D cartoon figure with smooth shapes.",
+          "Bust of {_age} {_job}, head and neck only, clean shaven, bare forehead, looking straight at the viewer, closed mouth with a clear lip line, open eyes, soft even light, on a plain empty light grey background. painted clay figure."
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "head",
+      "kind": "mesh",
+      "input": "$picture"
+    },
+    {
+      "id": "say",
+      "kind": "voice",
+      "text": "{line}",
+      "voice": {
+        "$pick": [
+          "af_heart",
+          "af_bella",
+          "am_fenrir",
+          "am_michael",
+          "bf_emma",
+          "bm_george"
+        ]
+      }
+    },
+    {
+      "id": "mouth",
+      "kind": "lipsync",
+      "input": "@say",
+      "cues": "@say/cues.json"
+    },
+    {
+      "id": "sample",
+      "kind": "faceanim",
+      "input": "@head",
+      "audio": "@say",
+      "cues": "@mouth",
+      "expressions": {
+        "Blink": [
+          [
+            0,
+            0
+          ],
+          [
+            0.4,
+            0
+          ],
+          [
+            0.48,
+            1
+          ],
+          [
+            0.6,
+            0
+          ],
+          [
+            1.6,
+            0
+          ],
+          [
+            1.68,
+            1
+          ],
+          [
+            1.8,
+            0
+          ]
+        ]
+      },
+      "jaw": "Jaw",
+      "blink": "Blink",
+      "ramp_ms": 30
+    }
+  ],
+  "awkward": [
+    {
+      "name": "a cartoon face with large eyes",
+      "inputs": {
+        "picture": {
+          "prompt": {
+            "$pick": [
+              "Bust of {_age} {_job}, head and neck only, clean shaven, mature face with wrinkles on the forehead and round the eyes, looking straight at the viewer, small closed mouth, very large open eyes, short {colour} hair, soft even light, on a plain empty light grey background. middle-aged cartoon character as a 3D figure.",
+              "Bust of {_age} {_job}, head and neck only, clean shaven, mature face with wrinkles on the forehead and round the eyes, looking straight at the viewer, small closed mouth, very large open eyes, {colour} hair tied back, soft even light, on a plain empty light grey background. middle-aged cartoon character as a 3D figure."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "qwen-image.v2-1-bf16",
+  "path": "comfyui/models/diffusion_models/qwen_image_2.1_bf16.safetensors",
+  "sha256": "89f4158d066cc33906a199fca85634f766892dd78f49b6698dabf187ac86c4bc",
+  "bytes": 14230280616,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_bf16.safetensors"
+  },
+  "terms": {
+    "id": "qwen-research"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 68,
+      "fields": {
+        "group": "qwen-image-2.1",
+        "license": "Qwen Research License",
+        "vram_mib": 27074,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "qwen-image.v2-1-bf16",
+    "terms": "qwen-research",
+    "parents": [
+      "qwen-image.qwen3vl-8b-int8",
+      "qwen-image.v2-1-vae"
+    ]
+  }
+}

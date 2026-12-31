@@ -1,0 +1,23 @@
+{
+  "category": "sprites",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Generates one object, to be cut out and put on a pixel grid afterwards.",
+  "look_for": "One whole object with a bold, simple shape on an even ground.",
+  "lead": [
+    {
+      "file": "*.png",
+      "say": "the object"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "pixel",
+      "prompt": "{object}."
+    }
+  ],
+  "samples": 1
+}

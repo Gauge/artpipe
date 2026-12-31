@@ -1,0 +1,23 @@
+{
+  "note": "Choices on the simple screens in ComfyUI. `engine` names the model; its settings come from the ranges of liked pictures (choice.middle).",
+  "kinds": {
+    "Anime": {"engine": "klein", "style": "Anime illustration, clean ink lines, cel shading, vivid colours."},
+    "Flat illustration": {"engine": "klein", "style": "Flat vector illustration, simple shapes, few solid colours, no gradients."},
+    "Line art": {"engine": "klein", "style": "Black ink line art on white paper, clear even lines, no shading, no colour."},
+    "3D look": {"engine": "klein", "style": "Stylised 3D render, soft studio light, smooth rounded shapes."},
+    "Photo": {"engine": "zimage", "style": "Photograph, natural light, real textures."},
+    "Painting": {"engine": "zimage", "style": "Painting with visible brush strokes and rich colours."}
+  },
+  "shapes": {
+    "Square": [1024, 1024],
+    "Tall": [832, 1216],
+    "Wide": [1216, 832]
+  },
+  "behind": {
+    "As described": {},
+    "Nothing (transparent)": {"words": "The whole subject stands alone in front of one plain, even, light grey background, with empty space on every side. No ground, no shadow on the ground, no frame.", "fields": {"cutout": true}}
+  },
+  "change": {"words": "Anything new is in the same style as the rest of the picture. Keep everything else exactly the same.", "fields": {"engine": "klein", "steps": 4, "sampler": "euler", "scheduler": "flux2"}},
+  "most": 8,
+  "grounds": {"on-magenta": [255, 0, 255], "on-dark": [24, 24, 28]}
+}

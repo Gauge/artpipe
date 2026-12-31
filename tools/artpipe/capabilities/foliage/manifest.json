@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "kind": "foliage",
+  "summary": "Build wind-weighted foliage cards with a distant cylindrical impostor.",
+  "group": "spatial",
+  "job": {
+    "helps": "branching"
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "many": false
+    }
+  },
+  "options": {
+    "height": {
+      "type": "num",
+      "default": 1
+    },
+    "planes": {
+      "type": "int",
+      "default": 2,
+      "min": 1
+    },
+    "segments": {
+      "type": "int",
+      "default": 6,
+      "min": 1
+    },
+    "trim": {
+      "type": "bool",
+      "default": true
+    },
+    "cutoff": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "bend": {
+      "type": "num",
+      "default": 0.45,
+      "min": 0,
+      "max": 1
+    },
+    "wind_power": {
+      "type": "num",
+      "default": 1.5
+    },
+    "transition": {
+      "type": "list",
+      "default": [
+        8,
+        12
+      ]
+    },
+    "views": {
+      "type": "int",
+      "default": 8,
+      "min": 3,
+      "max": 32
+    },
+    "size": {
+      "type": "int",
+      "default": 64,
+      "min": 8,
+      "max": 2048
+    },
+    "samples": {
+      "type": "int",
+      "default": 32,
+      "min": 1,
+      "max": 256
+    }
+  },
+  "primary": "foliage.glb",
+  "outputs": {
+    "foliage.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "distant.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "albedo.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "impostor.json": {
+      "type": "impostor",
+      "deliver": true
+    },
+    "lod.json": {
+      "type": "lod",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 8,
+    "seconds": 5,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "example": {
+    "input": "$plant"
+  },
+  "review": "Check stem anchoring, wind weights, alpha coverage and directional silhouettes.",
+  "doc": "One plane for a flat clump or multiple planes crossed at the stem. Trim follows alpha by horizontal bands. Bend tilts normals outward and up. COLOR_1.r is wind amplitude from root to tip, COLOR_0 stays white. Use lod.json to crossfade in metres and turn the distant quad toward the camera. The sample function in lod.py returns yaw, UV offsets and complementary weights. GLB viewers show one level at a time.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_foliage.py"
+  ],
+  "results": []
+}

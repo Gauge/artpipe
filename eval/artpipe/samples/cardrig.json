@@ -1,0 +1,9 @@
+{
+  "category": "rig",
+  "for": "Turns flat drawn cards into a small model that bends at its joints, such as grass, flags or flowers.",
+  "look_for": "The upper card bends at the joint and stays attached. The loop closes.",
+  "lead": [{"file": "preview.webp", "say": "it sways"}, {"file": "atlas.png", "say": "all frames"}],
+  "show": ["preview.webp", "cards.glb", "atlas.png"],
+  "steps": [
+    {"id": "sample", "kind": "cardrig", "template": [{"name": "base", "parent": null, "head": [0, 0, 0], "tail": [0, 0, 1]}, {"name": "tip", "parent": 0, "head": [0, 0, 1], "tail": [0, 0, 2]}], "cards": [{"bone": "base", "center": [0, 0, 0.5], "size": [0.38, 1.12], "stroke": [[0.5, 0.02], [0.32, 0.58], [0.5, 0.98]], "color": {"$colour": "leaf"}, "width": 0.36}, {"bone": "tip", "center": [0, -0.01, 1.5], "size": [0.8, 1.08], "stroke": [[0.5, 0.98], [0.18, 0.57], [0.5, 0.1], [0.82, 0.57], [0.5, 0.98]], "color": {"$colour": "magic"}, "width": 0.14}], "keys": [["tip", 0, 0, 0, -25], ["tip", {"$range": [1, 3]}, {"$range": [-15, 15]}, 0, {"$range": [10, 45]}], ["tip", 4, 0, 0, -25]], "size": 96, "samples": 6}]
+}

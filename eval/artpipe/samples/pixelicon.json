@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Turns a drawing into a small pixel icon.",
+  "lead": [{"file": "in/icon.png", "say": "drawing"}, {"file": "pixel.png", "say": "pixel icon, enlarged"}],
+  "look_for": "A readable icon on a clean pixel grid, few colours, no half pixels.",
+  "inputs": {"icon": {"make": "subject", "size": [{"$range": [200, 700]}, {"$range": [200, 700]}], "of": "prop"}},
+  "steps": [{"id": "sample", "kind": "pixelicon", "input": "$icon"}],
+  "awkward": ["busy", "dark", "tiny", "large"]
+}

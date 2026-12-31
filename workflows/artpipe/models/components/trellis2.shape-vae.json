@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "trellis2.shape-vae",
+  "path": "comfyui/models/vae/trellis_2_shape_vae_bf16.safetensors",
+  "sha256": "de0cb4949a76c59ee5c091a995a69bcc8c51d5aeda939f0c641a50d2a72341f4",
+  "bytes": 1095844024,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/vae/trellis_2_shape_vae_bf16.safetensors"
+  },
+  "terms": {
+    "id": "trellis"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 29,
+      "fields": {
+        "group": "mesh",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "trellis2.shape-vae",
+    "terms": "trellis"
+  }
+}

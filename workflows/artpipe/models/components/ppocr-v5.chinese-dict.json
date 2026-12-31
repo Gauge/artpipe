@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "ppocr-v5.chinese-dict",
+  "path": "models/ppocr-v5-onnx-7b02d0a3/chinese/dict.txt",
+  "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+  "bytes": 74012,
+  "source": {
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/chinese/dict.txt"
+  },
+  "terms": {
+    "id": "ppocr-v5"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2007,
+      "fields": {
+        "group": "ppocr-v5",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "ppocr-v5.chinese-dict",
+    "terms": "ppocr-v5"
+  }
+}

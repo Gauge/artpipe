@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "openposexl2.sdxl",
+  "path": "comfyui/models/controlnet/OpenPoseXL2.safetensors",
+  "sha256": "5a4b928cb1e93748217900cb66d4135bf70d932d2924232f925910fad9e43a92",
+  "bytes": 5004167829,
+  "source": {
+    "url": "https://huggingface.co/thibaud/controlnet-openpose-sdxl-1.0"
+  },
+  "terms": {
+    "id": "openposexl2"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/sdxl.lock.json": {
+      "order": 3,
+      "fields": {
+        "group": "openposexl2",
+        "component_license": true,
+        "component_source": [
+          "source"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "openposexl2.sdxl",
+    "terms": "openposexl2",
+    "parents": [
+      "sdxl.base"
+    ],
+    "download": "https://huggingface.co/thibaud/controlnet-openpose-sdxl-1.0/resolve/1db673ed3dad75181fcf2e24f827597fe34e97b7/OpenPoseXL2.safetensors"
+  }
+}

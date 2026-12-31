@@ -1,0 +1,13 @@
+# CPython 3.12. The CPU wheel keeps this environment independent of the GPU lock.
+torch==2.8.0+cpu
+pillow==12.2.0
+numpy==2.3.5
+filelock==4.6.1
+typing-extensions==4.16.0
+setuptools==84.2.1
+sympy==1.14.0
+networkx==3.7
+jinja2==3.1.6
+fsspec==2026.9.0
+mpmath==1.3.0
+markupsafe==3.0.4

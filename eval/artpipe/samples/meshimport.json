@@ -1,0 +1,11 @@
+{
+  "category": "3d",
+  "for": "Turns a model file from another program into the one form that all other steps take.",
+  "look_for": "The part stands on the ground, the right way up, with its parts and colours. import.json gives a believable size.",
+  "lead": [{"file": "model.glb", "say": "imported"}, {"file": "model.glb", "wire": true, "say": "its faces"}],
+  "inputs": {"file": {"make": "foreign", "format": "obj"}},
+  "steps": [{"id": "sample", "kind": "meshimport", "input": "$file", "height": {"$range": [0.3, 2.0]}}],
+  "awkward": [
+    {"name": "size from the file, no colours", "set": {"height": null, "scale": 0.001}, "inputs": {"file": {"format": "stl"}}},
+    {"name": "ply without colours", "inputs": {"file": {"format": "ply"}}}]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "juggernaut-xl-v9-lightning.weights",
+  "path": "comfyui/models/checkpoints/freshset-juggernaut-xl-v9-rdphoto2-lightning-4s/Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors",
+  "sha256": "c8df560d2992ac04299412be6a36fa53a4e7a1b74f27b94867ad3f84f4b425a5",
+  "bytes": 7105348284,
+  "source": {
+    "url": "https://huggingface.co/RunDiffusion/Juggernaut-XL-Lightning/resolve/9c35e7ca1112b7e567ae7b24400b83935909916d/Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors"
+  },
+  "terms": {
+    "id": "juggernaut-xl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2018,
+      "fields": {
+        "group": "juggernaut-xl-v9-lightning",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "juggernaut-xl-v9-lightning.weights",
+    "terms": "juggernaut-xl"
+  }
+}

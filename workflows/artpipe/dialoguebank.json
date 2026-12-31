@@ -1,0 +1,45 @@
+{
+  "name": "dialoguebank",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "bank",
+      "kind": "dialoguebank",
+      "speakers": {
+        "guide": {
+          "voice": "af_heart",
+          "speed": 1.0
+        },
+        "operator": {
+          "voice": "bm_george",
+          "speed": 0.98
+        }
+      },
+      "placeholder_values": {
+        "target": "Sector Four"
+      },
+      "lines": [
+        {
+          "id": "briefing_01",
+          "speaker": "guide",
+          "locale": "en-US",
+          "text": "Proceed to {target}. Signal check is complete."
+        },
+        {
+          "id": "briefing_02",
+          "speaker": "operator",
+          "locale": "en-GB",
+          "text": "Confirmed. Standing by at the relay."
+        }
+      ],
+      "subtitle_format": "vtt",
+      "max_placeholder_errors": 0
+    },
+    {
+      "id": "captions",
+      "kind": "subtitles",
+      "input": "@bank/cues.json",
+      "format": "vtt"
+    }
+  ]
+}

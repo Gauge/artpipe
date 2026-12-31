@@ -1,0 +1,10 @@
+[
+  {
+    "group": "novasr",
+    "path": "models/novasr/NovaSR.safetensors",
+    "license": "apache-2.0",
+    "bytes": 47984,
+    "sha256": "54596fbab5118aee5010eea5ffe20f50fce3e094aa846f7afadda152e3777ebe",
+    "url": "https://huggingface.co/drbaph/NovaSR/resolve/10cc928e2126a6ee9564eb86ac736d111fdb3d5e/NovaSR.safetensors"
+  }
+]

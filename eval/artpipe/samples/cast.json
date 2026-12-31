@@ -1,0 +1,43 @@
+{
+  "category": "voice",
+  "for": "Lets one voice speak new lines.",
+  "lead": [{"file": "anchor/voice.wav", "say": "the voice"}, {"file": "lines/*.wav", "say": "a new line in the same voice"}],
+  "look_for": "Cloned line preserves the anchor speaker timbre and pronounces the new text clearly without metallic warble.",
+  "steps": [
+    {
+      "id": "anchor",
+      "kind": "voice",
+      "voice": {
+        "$pick": [
+          "af_bella",
+          "bm_george",
+          "af_heart"
+        ]
+      },
+      "text": "{longline}"
+    },
+    {
+      "id": "sample",
+      "kind": "cast",
+      "device": "cuda",
+      "speaker": "harbour_guard",
+      "anchor": "@anchor",
+      "transcript": "{longline}",
+      "lines": [
+        {
+          "id": "take_01",
+          "text": "{reply}",
+          "language": "English"
+        }
+      ]
+    }
+  ],
+  "awkward": [
+    {"name": "long line", "set": {"lines": [{"id": "take_01", "text": "{reply} {_ha} {_hb} {_hc}. {_ha} {_hb}, and {_hb} {_hc}.", "language": "English"}]}}
+  ],
+  "samples": 2,
+  "where": [
+    "laptop",
+    "desktop"
+  ]
+}

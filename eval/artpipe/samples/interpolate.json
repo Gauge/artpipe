@@ -1,0 +1,9 @@
+{
+  "category": "video",
+  "for": "Adds frames between the frames, so that a movement runs smoothly.",
+  "lead": [{"file": "in/frames/*.png", "play": 6, "say": "before"}, {"file": "frames/*.png", "play": 12, "say": "after: with new frames in between"}],
+  "look_for": "Added frames lie between their neighbours, without double images, smears or a halo.",
+  "inputs": {"frames": {"make": "film", "count": {"$range": [6, 9]}, "size": [512, 288]}},
+  "steps": [{"id": "sample", "kind": "interpolate", "input": "$frames", "multiplier": {"$pick": [2, 4]}, "fps": 12, "loop": false}],
+  "awkward": [{"name": "clear ground, closed loop, four times the frames", "set": {"multiplier": 4, "loop": true}, "inputs": {"frames": {"make": "frames", "count": 5, "size": [320, 320]}}}]
+}

@@ -1,0 +1,14 @@
+{
+  "category": "3d",
+  "for": "Lays strips of hair along drawn guide lines.",
+  "look_for": "The strips cover the crown, the sides and the back like hair. The face stays free, and no strip stands out sideways.",
+  "lead": [
+    {"file": "cards.glb", "with": "in/head.glb", "yaw": 40, "say": "the strips of hair on a head"},
+    {"file": "strips.png", "trim": true, "say": "the hair picture on them"},
+    {"file": "in/head.glb", "yaw": 40, "say": "the bald head"}],
+  "show": ["*.glb", "strips.png"],
+  "inputs": {"head": {"make": "head", "size": [0.86, 1.18, 0.96]}, "locks": {"make": "locks", "size": [0.86, 1.18, 0.96]}},
+  "steps": [
+    {"id": "sample", "kind": "haircards", "input": "$locks", "around": [0, 0, 0], "cards": 88, "segments": 10, "width": {"$range": [0.028, 0.036]}, "taper": {"$range": [0.3, 0.6]}, "strip": [32, 128], "$with": {"$pick": [{"color": "#2a1c14", "tip_color": "#5a3a26"}, {"color": "#5a3620", "tip_color": "#9a6238"}, {"color": "#8a4a22", "tip_color": "#c08a50"}, {"color": "#b98a4a", "tip_color": "#e2c48c"}]}}],
+  "awkward": [{"name": "few wide strips", "set": {"cards": 40, "width": 0.055}}]
+}

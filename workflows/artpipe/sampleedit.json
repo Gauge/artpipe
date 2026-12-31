@@ -1,0 +1,22 @@
+{
+  "name": "sampleedit",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "take",
+      "kind": "voice",
+      "text": "One. Two. Three."
+    },
+    {
+      "id": "edited",
+      "kind": "sampleedit",
+      "input": "@take",
+      "mode": "both",
+      "names": ["one", "two", "three"],
+      "bed_name": "room_bed",
+      "bed_seconds": 1.0,
+      "min_clips": 2,
+      "max_clipped": 0
+    }
+  ]
+}

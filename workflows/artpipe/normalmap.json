@@ -1,0 +1,32 @@
+{
+  "name": "normalmap",
+  "seed": 42,
+  "description": "Luminance is a relief heuristic, not physical PBR.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "texture",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "Ribbed rubber surface with evenly spaced fine grooves.",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "base",
+      "kind": "tile",
+      "input": "@sample"
+    },
+    {
+      "id": "normal",
+      "kind": "normalmap",
+      "input": "@base",
+      "strength": 2,
+      "convention": "opengl"
+    }
+  ]
+}

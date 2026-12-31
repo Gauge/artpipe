@@ -1,0 +1,27 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "cast-base.7",
+  "path": "models/voice/base/speech_tokenizer/model.safetensors",
+  "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+  "bytes": 682293092,
+  "source": {
+    "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/resolve/5d83992436eae1d760afd27aff78a71d676296fc/speech_tokenizer/model.safetensors"
+  },
+  "terms": {
+    "id": "qwen-tts"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/cast.lock.json": {
+      "order": 7,
+      "fields": {
+        "group": "cast-base",
+        "license": "Apache-2.0",
+        "component_source": [
+          "source"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "tile3d",
+  "description": "Export four tile meshes and their shared atlas.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "platform",
+      "kind": "tile3d",
+      "input": "workflows/artpipe/tile3d.xpm",
+      "tile_size": 16,
+      "pixels_per_unit": 16,
+      "wall_height": 0.5,
+      "collider": "trimesh",
+      "tiles": [
+        {
+          "tile": 1,
+          "role": "wall",
+          "floor": 0
+        },
+        {
+          "tile": 3,
+          "role": "edge",
+          "floor": 0,
+          "direction": "east"
+        },
+        {
+          "tile": 2,
+          "role": "ramp",
+          "floor": 0
+        },
+        0
+      ]
+    },
+    {
+      "id": "geometry",
+      "kind": "glbcheck",
+      "input": "@platform"
+    },
+    {
+      "id": "isometric",
+      "kind": "dirsprite",
+      "input": "@platform",
+      "angle": 45,
+      "elevation": 35.2643897,
+      "directions": 1,
+      "size": 512,
+      "samples": 16,
+      "preview": false,
+      "padding": 0
+    }
+  ]
+}

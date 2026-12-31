@@ -1,0 +1,27 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "siglip-base-patch16-224.4",
+  "path": "models/siglip-base-patch16-224/tokenizer.json",
+  "sha256": "c6e405cb7c670d56636a9402c81023a55bc6c3c53d89cf02b92f5c5005bfe920",
+  "bytes": 2399357,
+  "source": {
+    "url": "https://huggingface.co/google/siglip-base-patch16-224/resolve/7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed/tokenizer.json"
+  },
+  "terms": {
+    "id": "siglip-so400m"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/pixelicon/nyx.lock.json": {
+      "order": 4,
+      "fields": {
+        "group": "siglip-base-patch16-224",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

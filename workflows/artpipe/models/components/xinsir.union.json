@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "xinsir.union",
+  "path": "comfyui/models/controlnet/xinsir-union-sdxl-1.0.safetensors",
+  "sha256": "a9e13fd61f3193887791c8a0dd07a07202174dc47d5ddaea94ea1344f07c7467",
+  "bytes": 2512030408,
+  "source": {
+    "url": "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/801a4a3fa3d4c936f4feea95b98607bc6726f80c/diffusion_pytorch_model.safetensors"
+  },
+  "terms": {
+    "id": "xinsir"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/sdxl.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "xinsir-union",
+        "component_license": true,
+        "component_source": [
+          "source"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "xinsir.union",
+    "terms": "xinsir",
+    "parents": [
+      "sdxl.base"
+    ]
+  }
+}

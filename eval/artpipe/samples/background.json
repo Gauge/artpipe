@@ -1,0 +1,23 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws a wide backdrop for a game or a story.",
+  "look_for": "A place without a main figure, wide, with depth and calm room in front. No words.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the backdrop"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "background",
+      "prompt": "{scene}. {style}."
+    }
+  ],
+  "samples": 1
+}

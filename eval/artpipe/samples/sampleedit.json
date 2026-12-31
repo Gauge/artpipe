@@ -1,0 +1,9 @@
+{
+  "category": "sound",
+  "for": "Cuts a recording into single sounds.",
+  "lead": [{"file": "in/take.wav", "say": "the recording"}, {"file": "exports/oneshots/*.wav", "say": "the first sound cut from it"}, {"file": "exports/beds/*.wav", "say": "its background as a loop"}],
+  "look_for": "Cleanly split foreground one-shots and a continuous loopable ambience bed with preserved transient attacks, smooth fades and zero clicks.",
+  "inputs": {"take": {"make": "field_take", "seconds": 3.4}},
+  "steps": [{"id": "sample", "kind": "sampleedit", "input": "$take", "mode": "both", "normalize": true}],
+  "awkward": [{"name": "quiet", "inputs": {"take": {"awkward": "quiet"}}}]
+}

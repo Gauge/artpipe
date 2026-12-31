@@ -1,0 +1,48 @@
+{
+  "category": "edit",
+  "for": "Redraws a draft larger, with finer detail everywhere.",
+  "look_for": "It is still the same picture: same thing, same place, same light. Edges and texture are finer, nothing is doubled.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "retouched.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        1024,
+        1024
+      ],
+      "prompt": "One {_ob} alone in the middle of the picture {setting}, {light}. {style}."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "second_pass",
+      "input": "$picture",
+      "scale": 1.5,
+      "denoise": {
+        "$pick": [
+          0.3,
+          0.4
+        ]
+      },
+      "prompt": "One {_ob} {setting}, {light}. {style}.",
+      "engine": "sdxl",
+      "steps": 28,
+      "cfg": 6,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras"
+    }
+  ],
+  "samples": 2
+}

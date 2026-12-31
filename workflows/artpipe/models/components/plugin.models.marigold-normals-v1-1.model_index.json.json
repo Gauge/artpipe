@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.marigold-normals-v1-1.model_index.json",
+  "path": "models/marigold-normals-v1-1/model_index.json",
+  "sha256": "2a9df1f02d91e9b8da08dea89768368dadb647d52f07e207f1f6fce88507877e",
+  "bytes": 512,
+  "source": {
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/model_index.json"
+  },
+  "terms": {
+    "id": "marigold"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/light_split/install.lock.json": {
+      "order": 12,
+      "fields": {
+        "group": "marigold",
+        "install_id": "plugin.models.marigold-normals-v1-1.model_index.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.marigold-normals-v1-1.model_index.json",
+    "terms": "marigold"
+  }
+}

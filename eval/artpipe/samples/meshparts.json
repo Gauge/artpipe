@@ -1,0 +1,8 @@
+{
+  "category": "3d",
+  "for": "Builds or recolours single named parts of a model.",
+  "look_for": "Only the largest piece of clothing has the new colour. The shape is unchanged.",
+  "lead": [{"file": "in/figure.glb", "say": "input"}, {"file": "parts.glb", "say": "one part in a new colour"}],
+  "inputs": {"figure": {"make": "figure", "apart": true}},
+  "steps": [{"id": "sample", "kind": "meshparts", "input": "$figure", "parts": {"Body": {"color": {"$unlike": ["figure", "dye"]}}}}]
+}

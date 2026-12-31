@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "audioqa-faster-whisper.0",
+  "path": "packages/audioqa/faster_whisper/__init__.py",
+  "sha256": "5396c3a025a7b0cf81246fcd680c0bb7e384e2e587cc2e18f9518cef4c26d56c",
+  "bytes": 430,
+  "source": {
+    "url": "https://pypi.org/project/faster-whisper/1.2.1/"
+  },
+  "terms": {
+    "id": "faster-whisper"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/transcriptalign/audioqa.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "audioqa-faster-whisper",
+        "component_license": true,
+        "component_source": [
+          "source"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "audioqa-faster-whisper.0",
+    "terms": "faster-whisper"
+  }
+}

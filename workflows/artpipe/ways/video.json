@@ -1,0 +1,8 @@
+[
+ {"set": {"engine": "ti2v"}, "good": "one subject, one motion, 1280 x 704", "weak": "lumps, little motion", "quality": "not measured", "time": {"16": "72 to 84 s for 33 frames", "8": "180 s for 17 frames"}},
+ {"set": {"engine": "a14b"}, "good": "camera moves; kept one difficult subject whole", "weak": "832 x 480, needs much system memory", "quality": "not measured", "time": {"16": "172 to 185 s for 33 frames"}},
+ {"set": {"engine": "vace"}, "good": "smallest model file, 4.3 GB; ti2v has 10", "weak": "less fine detail, 832 x 480", "quality": "not measured", "time": {"16": "101 to 249 s for 49 frames", "8": "52 s, one short clip"}},
+ {"set": {"engine": "vace14"}, "good": "finer detail than vace", "weak": "heavy", "quality": "not measured"},
+ {"goal": "guidedvideo", "good": "first and last picture, loops, masks and tracks", "weak": "you supply the pictures"},
+ {"see": ["videocut", "videoexport", "interpolate"]}
+]

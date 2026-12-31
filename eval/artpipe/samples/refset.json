@@ -1,0 +1,9 @@
+{
+  "category": "image",
+  "where": ["laptop", "desktop"],
+  "for": "Draws one character from several sides, as a reference for artists or for 3D.",
+  "look_for": "One character throughout: same face, hair, clothes and colours in every view.",
+  "inputs": {"character": {"make": "picture", "prompt": "{person}. The main garment is {colour}. Full body front view, standing, arms slightly apart, plain light background. {style}.", "size": [832, 1216]}},
+  "steps": [{"id": "sample", "kind": "refset", "input": "$character", "images": ["group:body"], "description": "{person}. The main garment is {colour}.", "style": {"$pick": ["anime_cel", "anime_realistic", "anime_3d_render"]}}],
+  "samples": 1
+}

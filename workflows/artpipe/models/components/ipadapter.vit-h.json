@@ -1,0 +1,28 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "ipadapter.vit-h",
+  "path": "comfyui/models/clip_vision/ViT-H-14_laion2b_s32b_b79k.safetensors",
+  "sha256": "0084e75319a50ad85ef45377bad5bc38f2f58824459eb690048d51c9f8863be5",
+  "bytes": 3944517836,
+  "source": {
+    "url": "https://huggingface.co/h94/IP-Adapter"
+  },
+  "terms": {
+    "id": "ipadapter"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/sdxl.lock.json": {
+      "order": 5,
+      "fields": {
+        "group": "reference"
+      }
+    }
+  },
+  "review": {
+    "id": "ipadapter.vit-h",
+    "terms": "ipadapter",
+    "download": "https://huggingface.co/laion/CLIP-ViT-H-14-laion2B-s32B-b79K/resolve/1c2b8495b28150b8a4922ee1c8edee224c284c0c/open_clip_model.safetensors"
+  }
+}

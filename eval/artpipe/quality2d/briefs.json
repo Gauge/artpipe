@@ -1,0 +1,1243 @@
+{
+ "version": 1,
+ "seeds": [
+  17,
+  42,
+  101,
+  2026
+ ],
+ "styles": [
+  "photo",
+  "blend",
+  "cel",
+  "paint",
+  "flat"
+ ],
+ "subjects": [
+  "apose",
+  "turnaround",
+  "face",
+  "hands",
+  "duo",
+  "prop",
+  "env",
+  "texture",
+  "icon"
+ ],
+ "style_text": {
+  "photo": "photorealistic photograph, natural skin and fabric texture, soft studio lighting",
+  "blend": "semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light",
+  "cel": "anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows",
+  "paint": "painterly digital painting with visible brush strokes and oil-paint texture",
+  "flat": "flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture"
+ },
+ "briefs": [
+  {
+   "id": "apose-photo",
+   "style": "photo",
+   "subject": "apose",
+   "kind": "character",
+   "prompt": "Full-body character reference of a woman in her thirties with short curly black hair, wearing a fitted olive-green field jacket, dark grey cargo trousers and brown leather boots, standing in a symmetrical A-pose with arms straight and angled down about 30 degrees away from the body, legs straight and slightly apart, facing the camera, neutral expression, the whole figure from head to feet visible, plain light grey background, even lighting. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "view"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the character wearing an olive-green jacket and brown boots?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the character have short curly black hair?",
+     "tag": "attribute"
+    }
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1
+  },
+  {
+   "id": "apose-blend",
+   "style": "blend",
+   "subject": "apose",
+   "kind": "character",
+   "prompt": "Full-body character reference of a young man with shoulder-length silver-white hair, wearing a navy high-collared coat with brass buttons, black trousers and black gloves, standing in a symmetrical A-pose with arms straight and angled down about 30 degrees away from the body, legs straight and slightly apart, facing the camera, neutral expression, the whole figure from head to feet visible, plain light grey background, even lighting. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "view"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the character wearing a navy coat with brass buttons?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the character have silver-white hair reaching the shoulders?",
+     "tag": "attribute"
+    }
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1
+  },
+  {
+   "id": "apose-cel",
+   "style": "cel",
+   "subject": "apose",
+   "kind": "character",
+   "prompt": "Full-body character reference of a teenage girl with two long teal braids, wearing a yellow hooded raincoat over a white shirt, blue shorts and red rubber boots, standing in a symmetrical A-pose with arms straight and angled down about 30 degrees away from the body, legs straight and slightly apart, facing the camera, neutral expression, the whole figure from head to feet visible, plain light grey background, even lighting. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "view"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the character wearing a yellow raincoat and red boots?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the character have two teal braids?",
+     "tag": "attribute"
+    }
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1
+  },
+  {
+   "id": "apose-paint",
+   "style": "paint",
+   "subject": "apose",
+   "kind": "character",
+   "prompt": "Full-body character reference of an elderly man with a short grey beard, wearing a burgundy wool tunic, a brown leather belt, tan trousers and dark boots, standing in a symmetrical A-pose with arms straight and angled down about 30 degrees away from the body, legs straight and slightly apart, facing the camera, neutral expression, the whole figure from head to feet visible, plain light grey background, even lighting. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "view"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the character wearing a burgundy tunic with a brown belt?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the character have a short grey beard?",
+     "tag": "attribute"
+    }
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1
+  },
+  {
+   "id": "apose-flat",
+   "style": "flat",
+   "subject": "apose",
+   "kind": "character",
+   "prompt": "Full-body character reference of a round-faced child wearing an orange hoodie, blue shorts and white sneakers, standing in a symmetrical A-pose with arms straight and angled down about 30 degrees away from the body, legs straight and slightly apart, facing the camera, neutral expression, the whole figure from head to feet visible, plain light grey background, even lighting. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "view"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the character wearing an orange hoodie and blue shorts?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the character appear to be a child?",
+     "tag": "attribute"
+    }
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1
+  },
+  {
+   "id": "turnaround-photo",
+   "style": "photo",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a man in his forties with a shaved head, wearing a red puffer vest over a grey long-sleeved shirt, black jeans and white trainers. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Do all three figures wear a red vest over a grey shirt?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1
+  },
+  {
+   "id": "turnaround-blend",
+   "style": "blend",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a young woman with a long black ponytail, wearing a white and crimson short jacket, a black pleated skirt, black tights and white boots. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Do all three figures wear a white and crimson jacket with a black skirt?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1
+  },
+  {
+   "id": "turnaround-cel",
+   "style": "cel",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a boy with spiky orange hair, wearing a green zip-up track jacket, khaki shorts and a blue backpack. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Do all three figures wear a green jacket and carry a blue backpack?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1
+  },
+  {
+   "id": "turnaround-paint",
+   "style": "paint",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a woman traveller with a long brown braid, wearing a hooded dark-teal cloak over a cream blouse, brown trousers and tall boots. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Do all three figures wear a dark-teal hooded cloak?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1
+  },
+  {
+   "id": "turnaround-flat",
+   "style": "flat",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a stocky robot with a boxy yellow body, round blue eyes and short grey legs. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Is the same yellow robot shown in all three views?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1
+  },
+  {
+   "id": "face-photo",
+   "style": "photo",
+   "subject": "face",
+   "kind": "portrait",
+   "prompt": "Close-up portrait of a woman in her twenties with freckles and wavy auburn hair, head and shoulders, looking at the camera, laughing with her mouth open and eyes crinkled, simple soft-focus background. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Is the person laughing with an open mouth?",
+     "tag": "expression"
+    },
+    {
+     "q": "Does the person have wavy auburn hair and freckles?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the face fill a large part of the image, framed from the shoulders up?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both eyes well formed and looking in the same direction?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "faces": 1
+  },
+  {
+   "id": "face-blend",
+   "style": "blend",
+   "subject": "face",
+   "kind": "portrait",
+   "prompt": "Close-up portrait of a young man with messy dark-blue hair and amber eyes, head and shoulders, looking at the camera, surprised, with raised eyebrows and a small open mouth, simple soft-focus background. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Does the person look surprised, with raised eyebrows?",
+     "tag": "expression"
+    },
+    {
+     "q": "Does the person have dark-blue hair?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the face fill a large part of the image, framed from the shoulders up?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both eyes well formed and looking in the same direction?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "faces": 1
+  },
+  {
+   "id": "face-cel",
+   "style": "cel",
+   "subject": "face",
+   "kind": "portrait",
+   "prompt": "Close-up portrait of a girl with a short pink bob haircut and a hair clip shaped like a star, head and shoulders, looking at the camera, angry, frowning with clenched teeth, simple soft-focus background. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Does the person look angry, with a frown?",
+     "tag": "expression"
+    },
+    {
+     "q": "Is there a star-shaped hair clip in her hair?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the face fill a large part of the image, framed from the shoulders up?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both eyes well formed and looking in the same direction?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "faces": 1
+  },
+  {
+   "id": "face-paint",
+   "style": "paint",
+   "subject": "face",
+   "kind": "portrait",
+   "prompt": "Close-up portrait of an old woman with white hair tied in a bun and deep wrinkles, head and shoulders, looking at the camera, gently smiling with closed lips, simple soft-focus background. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Is the person smiling gently with closed lips?",
+     "tag": "expression"
+    },
+    {
+     "q": "Does the person have white hair tied in a bun?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the face fill a large part of the image, framed from the shoulders up?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both eyes well formed and looking in the same direction?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "faces": 1
+  },
+  {
+   "id": "face-flat",
+   "style": "flat",
+   "subject": "face",
+   "kind": "portrait",
+   "prompt": "Close-up portrait of a man with a thick black moustache and round glasses, head and shoulders, looking at the camera, winking with one eye closed and a grin, simple soft-focus background. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Is the person winking with exactly one eye closed?",
+     "tag": "expression"
+    },
+    {
+     "q": "Is the person wearing round glasses?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Does the face fill a large part of the image, framed from the shoulders up?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the face symmetrical apart from the wink, with no distorted features?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "faces": 1
+  },
+  {
+   "id": "hands-photo",
+   "style": "photo",
+   "subject": "hands",
+   "kind": "image",
+   "prompt": "Close-up of two adult hands holding a white ceramic coffee cup by its body, fingers wrapped around it, on a wooden table. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Are exactly two hands visible?",
+     "tag": "count"
+    },
+    {
+     "q": "Are the hands holding a white cup?",
+     "tag": "action"
+    },
+    {
+     "q": "Does every visible hand have exactly five fingers, with no merged, missing or extra fingers?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Are the fingers wrapped around the cup naturally, without passing through it?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "hands": 2
+  },
+  {
+   "id": "hands-blend",
+   "style": "blend",
+   "subject": "hands",
+   "kind": "image",
+   "prompt": "A young woman with long silver hair shown from the waist up, holding a red apple in her left hand raised to chest height and pointing at it with the index finger of her right hand. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Is the person holding a red apple in one hand?",
+     "tag": "action"
+    },
+    {
+     "q": "Is the other hand pointing at the apple with one finger?",
+     "tag": "action"
+    },
+    {
+     "q": "Does every visible hand have exactly five fingers, with no merged, missing or extra fingers?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Are both hands attached to the arms naturally?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "hands": 2
+  },
+  {
+   "id": "hands-cel",
+   "style": "cel",
+   "subject": "hands",
+   "kind": "image",
+   "prompt": "A boy shown from the waist up, holding an open hardcover book with both hands in front of his chest, thumbs on the pages. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Is the person holding an open book?",
+     "tag": "action"
+    },
+    {
+     "q": "Are both hands on the book?",
+     "tag": "action"
+    },
+    {
+     "q": "Does every visible hand have exactly five fingers, with no merged, missing or extra fingers?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Are the thumbs placed on the pages?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "hands": 2
+  },
+  {
+   "id": "hands-paint",
+   "style": "paint",
+   "subject": "hands",
+   "kind": "image",
+   "prompt": "Close-up of an old person's wrinkled hands holding an open brass pocket watch with its chain hanging down. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Are the hands holding an open pocket watch?",
+     "tag": "action"
+    },
+    {
+     "q": "Is a chain hanging from the watch?",
+     "tag": "action"
+    },
+    {
+     "q": "Does every visible hand have exactly five fingers, with no merged, missing or extra fingers?",
+     "tag": "anatomy"
+    },
+    {
+     "q": "Do the hands look elderly and wrinkled?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "hands": 2
+  },
+  {
+   "id": "duo-photo",
+   "style": "photo",
+   "subject": "duo",
+   "kind": "image",
+   "prompt": "Two people shaking hands in an office lobby: a tall man in a navy suit on the left and a short woman in a red dress on the right, both smiling. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Are there exactly two people in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the person on the left wearing a navy suit?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is the person on the right wearing a red dress?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Are the two people shaking hands?",
+     "tag": "action"
+    },
+    {
+     "q": "Do both people have normal anatomy, with no merged, missing or extra limbs?",
+     "tag": "anatomy"
+    }
+   ],
+   "hands": 4,
+   "faces": 2
+  },
+  {
+   "id": "duo-cel",
+   "style": "cel",
+   "subject": "duo",
+   "kind": "image",
+   "prompt": "Two children in a park: a girl with a purple jacket on the left handing a wrapped green present to a boy with a yellow cap on the right. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Are there exactly two people in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the person on the left wearing a purple jacket?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is the person on the right wearing a yellow cap?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is one person handing a wrapped present to the other?",
+     "tag": "action"
+    },
+    {
+     "q": "Do both people have normal anatomy, with no merged, missing or extra limbs?",
+     "tag": "anatomy"
+    }
+   ],
+   "hands": 4,
+   "faces": 2
+  },
+  {
+   "id": "duo-blend",
+   "style": "blend",
+   "subject": "duo",
+   "kind": "image",
+   "prompt": "A knight in silver armour on the left handing a rolled scroll to a woman in a long green robe on the right, inside a stone hall. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Are there exactly two people in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the person on the left wearing silver armour?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is the person on the right wearing a long green robe?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is a scroll being passed between them?",
+     "tag": "action"
+    },
+    {
+     "q": "Do both people have normal anatomy, with no merged, missing or extra limbs?",
+     "tag": "anatomy"
+    }
+   ],
+   "hands": 4,
+   "faces": 2,
+   "regions": [
+    {
+     "box": [
+      0,
+      0,
+      512,
+      1024
+     ],
+     "prompt": "a knight in silver armour holding out a rolled scroll"
+    },
+    {
+     "box": [
+      512,
+      0,
+      512,
+      1024
+     ],
+     "prompt": "a woman in a long green robe reaching for a scroll"
+    }
+   ]
+  },
+  {
+   "id": "duo-paint",
+   "style": "paint",
+   "subject": "duo",
+   "kind": "image",
+   "prompt": "Two dancers holding hands mid-spin on a wooden stage: a man in a white shirt on the left and a woman in a black dress on the right. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Are there exactly two people in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the person on the left wearing a white shirt?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Is the person on the right wearing a black dress?",
+     "tag": "attribute"
+    },
+    {
+     "q": "Are the two people holding hands?",
+     "tag": "action"
+    },
+    {
+     "q": "Do both people have normal anatomy, with no merged, missing or extra limbs?",
+     "tag": "anatomy"
+    }
+   ],
+   "hands": 4,
+   "faces": 2,
+   "regions": [
+    {
+     "box": [
+      0,
+      0,
+      512,
+      1024
+     ],
+     "prompt": "a male dancer in a white shirt"
+    },
+    {
+     "box": [
+      512,
+      0,
+      512,
+      1024
+     ],
+     "prompt": "a female dancer in a black dress"
+    }
+   ]
+  },
+  {
+   "id": "prop-photo",
+   "style": "photo",
+   "subject": "prop",
+   "kind": "prop",
+   "prompt": "A single a brass oil lantern with four glass panes and a ring handle, centred, three-quarter view, the whole object in frame, on a plain neutral grey background. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Is the object a brass lantern with glass panes?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there exactly one object?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the whole object inside the frame with space around it?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "plain": true
+  },
+  {
+   "id": "prop-paint",
+   "style": "paint",
+   "subject": "prop",
+   "kind": "prop",
+   "prompt": "A single a wooden treasure chest with iron bands and a closed lid, centred, three-quarter view, the whole object in frame, on a plain neutral grey background. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Is the object a wooden chest with iron bands?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there exactly one object?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the whole object inside the frame with space around it?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "plain": true
+  },
+  {
+   "id": "prop-flat",
+   "style": "flat",
+   "subject": "prop",
+   "kind": "prop",
+   "prompt": "A single a red fire extinguisher with a black hose, centred, three-quarter view, the whole object in frame, on a plain neutral grey background. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Is the object a red fire extinguisher with a black hose?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there exactly one object?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the whole object inside the frame with space around it?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "plain": true
+  },
+  {
+   "id": "env-photo",
+   "style": "photo",
+   "subject": "env",
+   "kind": "background",
+   "prompt": "A misty pine forest at dawn with a winding dirt path leading into the distance and low sun rays between the trunks. Wide establishing shot, no people. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Is there a dirt path leading into the distance?",
+     "tag": "content"
+    },
+    {
+     "q": "Are the trees pine or other conifers?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there visible mist or fog?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the scene free of people and characters?",
+     "tag": "extra_people"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ]
+  },
+  {
+   "id": "env-blend",
+   "style": "blend",
+   "subject": "env",
+   "kind": "background",
+   "prompt": "A narrow city alley at night with wet pavement reflecting glowing pink and blue lights, stacked air-conditioning units and hanging cables. Wide establishing shot, no people. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Is it night?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the pavement wet and reflective?",
+     "tag": "content"
+    },
+    {
+     "q": "Are there pink and blue lights?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the scene free of people and characters?",
+     "tag": "extra_people"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ]
+  },
+  {
+   "id": "env-cel",
+   "style": "cel",
+   "subject": "env",
+   "kind": "background",
+   "prompt": "An empty school classroom in late afternoon, rows of wooden desks, warm sunlight coming through tall windows on the left side. Wide establishing shot, no people. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Are there rows of desks?",
+     "tag": "content"
+    },
+    {
+     "q": "Is sunlight coming through windows on the left?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the classroom empty of people?",
+     "tag": "extra_people"
+    },
+    {
+     "q": "Is the horizon or floor line level rather than tilted?",
+     "tag": "perspective"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ]
+  },
+  {
+   "id": "env-paint",
+   "style": "paint",
+   "subject": "env",
+   "kind": "background",
+   "prompt": "A coastal cliff village of white houses with blue roofs above a calm sea, a lighthouse on the far headland, midday. Wide establishing shot, no people. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Are there white houses with blue roofs?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there a lighthouse?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the sea visible?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the scene free of people and characters?",
+     "tag": "extra_people"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ]
+  },
+  {
+   "id": "env-flat",
+   "style": "flat",
+   "subject": "env",
+   "kind": "background",
+   "prompt": "A desert landscape at sunset with layered orange dunes, three green cacti in the foreground and a large setting sun. Wide establishing shot, no people. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Are there exactly three cacti?",
+     "tag": "count"
+    },
+    {
+     "q": "Is there a large setting sun?",
+     "tag": "content"
+    },
+    {
+     "q": "Are there layered dunes?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the scene free of people and characters?",
+     "tag": "extra_people"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ]
+  },
+  {
+   "id": "texture-photo",
+   "style": "photo",
+   "subject": "texture",
+   "kind": "texture",
+   "prompt": "Seamless tileable texture: Mossy grey cobblestones with green moss growing in the gaps, viewed straight from above, flat even lighting, no perspective, filling the whole frame. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Are the stones covered with moss in the gaps?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the surface viewed straight from above with no perspective or horizon?",
+     "tag": "perspective"
+    },
+    {
+     "q": "Is the pattern spread evenly over the whole image with no single focal object?",
+     "tag": "tiling"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "tileable": true
+  },
+  {
+   "id": "texture-paint",
+   "style": "paint",
+   "subject": "texture",
+   "kind": "texture",
+   "prompt": "Seamless tileable texture: Weathered wooden floor planks with visible grain, knots and small nails, viewed straight from above, flat even lighting, no perspective, filling the whole frame. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Does the surface show wooden planks with grain?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the surface viewed straight from above with no perspective or horizon?",
+     "tag": "perspective"
+    },
+    {
+     "q": "Is the pattern spread evenly over the whole image with no single focal object?",
+     "tag": "tiling"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "tileable": true
+  },
+  {
+   "id": "texture-flat",
+   "style": "flat",
+   "subject": "texture",
+   "kind": "texture",
+   "prompt": "Seamless tileable texture: A repeating pattern of blue and white hexagon tiles with thin grey grout lines, viewed straight from above, flat even lighting, no perspective, filling the whole frame. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Are the tiles hexagonal and coloured blue and white?",
+     "tag": "content"
+    },
+    {
+     "q": "Is the surface viewed straight from above with no perspective or horizon?",
+     "tag": "perspective"
+    },
+    {
+     "q": "Is the pattern spread evenly over the whole image with no single focal object?",
+     "tag": "tiling"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "tileable": true
+  },
+  {
+   "id": "icon-cel",
+   "style": "cel",
+   "subject": "icon",
+   "kind": "icon",
+   "prompt": "Game inventory icon of a round glass potion bottle with glowing pink liquid and a cork stopper, single object centred, bold readable silhouette, plain white background. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Is the object a potion bottle with pink liquid and a cork?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there exactly one object, centred?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the object fully inside the frame?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "plain": true
+  },
+  {
+   "id": "icon-paint",
+   "style": "paint",
+   "subject": "icon",
+   "kind": "icon",
+   "prompt": "Game inventory icon of a round wooden shield with an iron rim and a central iron boss, single object centred, bold readable silhouette, plain white background. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Is the object a round wooden shield with an iron rim?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there exactly one object, centred?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the object fully inside the frame?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "plain": true
+  },
+  {
+   "id": "icon-flat",
+   "style": "flat",
+   "subject": "icon",
+   "kind": "icon",
+   "prompt": "Game inventory icon of a golden key, single object centred, bold readable silhouette, plain white background. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Is the object a golden key?",
+     "tag": "content"
+    },
+    {
+     "q": "Is there exactly one object, centred?",
+     "tag": "count"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Is the object fully inside the frame?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the image free of any text, letters, watermark or signature?",
+     "tag": "text"
+    }
+   ],
+   "plain": true
+  }
+ ]
+}

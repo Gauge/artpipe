@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "face_landmarker",
+  "path": "models/mediapipe/face_landmarker.task",
+  "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "bytes": 3758596,
+  "source": {
+    "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+  },
+  "terms": {
+    "id": "mediapipe-figure"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/figure.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "mediapipe-figure",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "face_landmarker",
+    "terms": "mediapipe-figure"
+  }
+}

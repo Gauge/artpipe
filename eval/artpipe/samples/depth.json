@@ -1,0 +1,10 @@
+{
+  "category": "image",
+  "for": "Measures how far away each part of a picture is, for fog, parallax or relighting.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "*.png", "say": "distance: light is near, dark is far"}],
+  "look_for": "Near things are clearly nearer than far ones, edges follow the subject, no bands.",
+  "inputs": {"picture": {"make": "picture", "of": "any"}},
+  "steps": [{"id": "sample", "kind": "depth", "input": "$picture"}],
+  "awkward": ["dark", "busy", "tiny", "odd_size"],
+  "where": ["laptop", "desktop"]
+}

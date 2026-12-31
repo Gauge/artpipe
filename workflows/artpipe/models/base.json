@@ -1,0 +1,85 @@
+{
+  "zimage": {
+    "denoiser": "z_image_turbo_int8_convrot.safetensors",
+    "encoder": "qwen_3_4b_fp8_mixed.safetensors",
+    "vae": "ae.safetensors"
+  },
+  "anime": {
+    "denoiser": "anima-aesthetic-v1.1.safetensors",
+    "encoder": "qwen_3_06b_base.safetensors",
+    "vae": "qwen_image_vae.safetensors"
+  },
+  "klein": {
+    "denoiser": "flux-2-klein-4b-fp8.safetensors",
+    "encoder": "qwen_3_4b_fp8_mixed.safetensors",
+    "vae": "klein-4b-vae.safetensors"
+  },
+  "qwenedit": {
+    "denoiser": "qwen_image_edit_2511_int8_convrot.safetensors",
+    "encoder": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "vae": "qwen_image_vae_comfyorg.safetensors",
+    "distill": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
+  },
+  "sdxl": {
+    "checkpoint": "sd_xl_base_1.0.safetensors"
+  },
+  "xinsir-union": {
+    "controlnet": "xinsir-union-sdxl-1.0.safetensors"
+  },
+  "openposexl2": {
+    "controlnet": "OpenPoseXL2.safetensors"
+  },
+  "wan": {
+    "denoiser": "wan2.2_ti2v_5B_fp16.safetensors",
+    "encoder": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "vae": "wan2.2_vae.safetensors"
+  },
+  "sfx": {
+    "checkpoint": "stable_audio_3_small_sfx.safetensors",
+    "encoder": "t5gemma_b_b_ul2.safetensors"
+  },
+  "music": {
+    "checkpoint": "stable_audio_3_small_music.safetensors",
+    "encoder": "t5gemma_b_b_ul2.safetensors"
+  },
+  "acestep": {
+    "checkpoint": "ace_step_1.5_turbo_aio.safetensors",
+    "lego": "acestep_v1.5_base.safetensors"
+  },
+  "mesh": {
+    "denoiser": "trellis_2_int8_convrot.safetensors",
+    "vision": "dino_v3_vit_l.safetensors",
+    "vae": "trellis_2_shape_vae_bf16.safetensors",
+    "texture_vae": "trellis_2_texture_vae_bf16.safetensors"
+  },
+  "cutout": {
+    "matte": "birefnet.safetensors"
+  },
+  "depth": {
+    "depth": "depth_anything_3_base.safetensors"
+  },
+  "upscale": {
+    "upscaler": "RealESRGAN_x4plus.safetensors"
+  },
+  "flux1": {
+    "checkpoint": "flux1-dev-fp8-aio/flux.1_dev_8x8_e4m3fn-marduk191.safetensors"
+  },
+  "krea2": {
+    "denoiser": "freshset-krea-2-turbo-official-comfy-org-checkpoints-krea2-/krea2_turbo_int8_convrot.safetensors",
+    "encoder": "freshset-qwen3vl-4b/qwen3vl_4b_fp8_scaled.safetensors",
+    "vae": "qwen_image_vae_comfyorg.safetensors"
+  },
+  "chroma": {
+    "denoiser": "Chroma1-HD-fp8mixed.safetensors",
+    "encoder": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+    "vae": "ae.safetensors"
+  },
+  "sd15": {
+    "checkpoint": "freshset-dreamshaper-8/DreamShaper8_pruned.safetensors"
+  },
+  "ming-layer": {
+    "denoiser": "ming-image-0.2-design-layer/ming_image_0.2_design_layer_int8_convrot.safetensors",
+    "encoder": "ming-image-0.2-design-layer/ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors",
+    "vae": "ming-image-0.2-design-layer/ming_image_vae_bf16.safetensors"
+  }
+}

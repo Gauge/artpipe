@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "chroma.t5xxl",
+  "path": "comfyui/models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors",
+  "sha256": "a498f0485dc9536735258018417c3fd7758dc3bccc0a645feaa472b34955557a",
+  "bytes": 5157348688,
+  "source": {
+    "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5/t5xxl_fp8_e4m3fn_scaled.safetensors"
+  },
+  "terms": {
+    "id": "t5xxl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2014,
+      "fields": {
+        "group": "chroma",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "chroma.t5xxl",
+    "terms": "t5xxl"
+  }
+}

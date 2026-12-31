@@ -1,0 +1,10 @@
+{
+  "category": "video",
+  "for": "Measures the distance of everything in a video, frame by frame.",
+  "lead": [{"file": "in/frames/*.png", "play": 8, "say": "video"}, {"file": "depth/*.png", "play": 8, "say": "distance: light is near"}],
+  "look_for": "Foreground moving shape separates cleanly from background in depth and normals without frame-to-frame pumping.",
+  "where": ["laptop", "desktop"],
+  "inputs": {"frames": {"make": "frames", "count": {"$range": [6, 10]}, "size": [320, 240], "background": "room"}},
+  "steps": [{"id": "sample", "kind": "videodepth", "input": "$frames", "engine": "da3"}],
+  "awkward": [{"name": "short four-frame burst", "inputs": {"frames": {"count": 4}}}]
+}

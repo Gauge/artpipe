@@ -1,0 +1,34 @@
+{
+  "category": "sprites",
+  "for": "Written as a goal, the way a caller does. Films a figure from one picture, to be turned into animation frames afterwards.",
+  "look_for": "The figure does the asked action and stays whole and in place on an even ground.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "one picture"
+    },
+    {
+      "file": "video.mp4",
+      "say": "the film"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "size": [
+        1280,
+        704
+      ],
+      "prompt": "{actor}, whole body in view, seen from the side, on a plain empty light grey background. {style}."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "videosprite",
+      "input": "$picture",
+      "prompt": "{actor} {_am}, stays in place. Fixed camera."
+    }
+  ],
+  "samples": 1
+}

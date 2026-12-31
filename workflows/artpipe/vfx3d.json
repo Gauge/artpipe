@@ -1,0 +1,23 @@
+{
+  "name": "vfx3d",
+  "description": "A short loop of sparks with forward motion vectors.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "sparks",
+      "kind": "vfx3d",
+      "effect": "sparks",
+      "palette": [
+        "#ef4411",
+        "#ffad22",
+        "#fff8cc"
+      ],
+      "samples": 32,
+      "glow": 1.6,
+      "blend": "additive-src-alpha",
+      "frames": 8,
+      "resolution": 64,
+      "motion_vectors": true
+    }
+  ]
+}

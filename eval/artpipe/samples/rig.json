@@ -1,0 +1,11 @@
+{
+  "category": "rig",
+  "for": "Puts a skeleton into a figure, so that it can move.",
+  "look_for": "Joints sit in the shoulders, elbows, hips and knees. Bent limbs keep their thickness and pull nothing else along.",
+  "lead": [{"file": "in/figure.glb", "say": "a stiff figure"}, {"file": "rigged.glb", "bones": true, "say": "its new skeleton inside"}],
+  "inputs": {"figure": {"make": "figure"}},
+  "steps": [{"id": "sample", "kind": "rig", "input": "$figure"}],
+  "awkward": [
+    {"name": "an animal", "inputs": {"figure": {"make": "pose", "at": 0, "clip": "idle"}}},
+    {"name": "simple template", "set": {"skeleton": "humanoid", "skinning": "distance"}}]
+}

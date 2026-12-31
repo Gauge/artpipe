@@ -1,0 +1,25 @@
+{
+  "category": "image",
+  "where": ["laptop", "desktop"],
+  "for": "Draws a new picture from a sentence.",
+  "lead": [{"file": "pass-01.png"}],
+  "look_for": "The subject, setting and light read clearly. Check silhouettes and hands at full size.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "image",
+      "prompt": "{style} illustration of {subject} {setting}, {view} and {light}."
+    }
+  ],
+  "awkward": [
+    {
+      "name": "small canvas",
+      "set": {
+        "size": [
+          512,
+          512
+        ]
+      }
+    }
+  ]
+}

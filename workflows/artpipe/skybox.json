@@ -1,0 +1,13 @@
+{
+  "name": "skybox",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "scene",
+      "kind": "skybox",
+      "model": "klein",
+      "steps": 12,
+      "prompt": "Full 360 degree equirectangular panorama of rolling grasslands and distant hills under scattered clouds, level horizon across the middle, continuous landscape."
+    }
+  ]
+}

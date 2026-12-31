@@ -1,0 +1,9 @@
+{
+  "category": "delivery",
+  "for": "Makes a model file smaller and saves it for other programs.",
+  "look_for": "The packed model looks the same and is smaller. Exchange files open again.",
+  "lead": [{"file": "in/model.glb", "say": "input"}, {"file": "packed.glb", "say": "packed"}],
+  "inputs": {"model": {"make": "model"}},
+  "steps": [{"id": "sample", "kind": "glbpack", "input": "$model", "compression": {"$pick": ["meshopt", "none"]}, "exchange": {"$pick": [[], ["fbx"], ["usdz"], ["stl"]]}}],
+  "awkward": [{"name": "a figure", "inputs": {"model": {"of": "person", "is": ["rigged"]}}}]
+}

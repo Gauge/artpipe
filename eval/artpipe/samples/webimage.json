@@ -1,0 +1,9 @@
+{
+  "category": "delivery",
+  "for": "Makes a picture small for the web without visible loss.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "image.*", "say": "after"}],
+  "look_for": "The small file looks like the source, transparency included.",
+  "inputs": {"picture": {"make": "picture", "of": "any"}},
+  "steps": [{"id": "sample", "kind": "webimage", "input": "$picture", "formats": [{"$pick": ["webp", "avif"]}]}],
+  "awkward": ["odd_size", "dark"]
+}

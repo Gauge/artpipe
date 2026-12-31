@@ -1,0 +1,8 @@
+{
+  "category": "3d",
+  "for": "Makes a sky for any time of day that lights a scene.",
+  "lead": [{"file": "preview.png", "say": "the sky, unrolled"}, {"file": "preview.png", "sky": true, "say": "three balls lit by it"}],
+  "look_for": "A believable sky for the asked sun height. The sun is in one place, no hard steps.",
+  "steps": [{"id": "sample", "kind": "environment", "elevation": {"$range": [0.0, 80.0]}, "rotation": {"$range": [0.0, 359.0]}, "strength": {"$range": [0.5, 2.0]}}],
+  "awkward": [{"name": "sun below the horizon", "set": {"elevation": -4}}]
+}

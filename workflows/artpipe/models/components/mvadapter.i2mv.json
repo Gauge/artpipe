@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "mvadapter.i2mv",
+  "path": "models/mvadapter/mvadapter_i2mv_sdxl.safetensors",
+  "sha256": "260e486d507247db30601d22de317e3f9c07f75a29912d43ed5c3a4aab4db4c9",
+  "bytes": 3602537816,
+  "source": {
+    "url": "https://huggingface.co/huanngzh/mv-adapter/resolve/6de4033df6b53366f3c009d22f5ec434bb55e59f/mvadapter_i2mv_sdxl.safetensors"
+  },
+  "terms": {
+    "id": "mvadapter"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/multiview.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "multiview",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "mvadapter.i2mv",
+    "terms": "mvadapter",
+    "parents": [
+      "sdxl.base"
+    ]
+  }
+}

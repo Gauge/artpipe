@@ -1,0 +1,96 @@
+{
+  "name": "chain_3d_scene",
+  "description": "Place several meshes, change one material, and render a lit turntable under a sky.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "vessel",
+      "kind": "lathe",
+      "profile": [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.18,
+          0.32
+        ],
+        [
+          0.88,
+          0.23
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
+      "body": "#407878",
+      "height": 0.68
+    },
+    {
+      "id": "bowl",
+      "kind": "lathe",
+      "profile": [
+        [
+          0,
+          0.35
+        ],
+        [
+          0.28,
+          0.56
+        ],
+        [
+          1,
+          0.83
+        ]
+      ],
+      "body": "#aa7955",
+      "height": 0.18
+    },
+    {
+      "id": "texture",
+      "kind": "retexture",
+      "input": "@vessel",
+      "prompt": "Deep teal glazed ceramic with subtle cream speckles and one thin cream band around the lip. Consistent colours in flat studio lighting.",
+      "size": 1024,
+      "roughness": 0.72
+    },
+    {
+      "id": "scene",
+      "kind": "scene3d",
+      "models": [
+        "@texture",
+        "@bowl"
+      ],
+      "ground": 0.95,
+      "ground_color": "#3b4144"
+    },
+    {
+      "id": "sky",
+      "kind": "environment",
+      "width": 512,
+      "elevation": 25,
+      "rotation": 45
+    },
+    {
+      "id": "turn",
+      "kind": "dirsprite",
+      "input": "@scene",
+      "hdri": "@sky/environment.exr",
+      "hdri_strength": 0.23,
+      "camera": "orthographic",
+      "ortho_scale": 1.05,
+      "elevation": 22,
+      "directions": 8,
+      "frames": 1,
+      "size": 512,
+      "samples": 16
+    },
+    {
+      "id": "flip",
+      "kind": "flipbook",
+      "input": "@turn/atlas.json",
+      "loop": true
+    }
+  ]
+}

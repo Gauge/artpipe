@@ -1,0 +1,13 @@
+{
+  "name": "videodepth",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "videodepth",
+      "id": "asset",
+      "input": "$frames",
+      "engine": "vda_small",
+      "resolution": 280
+    }
+  ]
+}

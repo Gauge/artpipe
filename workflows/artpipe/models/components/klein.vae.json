@@ -1,0 +1,37 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "klein.vae",
+  "path": "comfyui/models/vae/klein-4b-vae.safetensors",
+  "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+  "bytes": 336211292,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors"
+  },
+  "terms": {
+    "id": "klein"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 26,
+      "fields": {
+        "group": "edit",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "klein.vae",
+    "terms": "klein",
+    "copies": {
+      "comfyui/models/vae/flux2-vae.safetensors": {
+        "id": "flux2.vae",
+        "terms": "klein"
+      }
+    }
+  }
+}

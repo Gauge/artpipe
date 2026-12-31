@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.kimodo.LICENSE",
+  "path": "models/kimodo/LICENSE",
+  "sha256": "11ccdcb47db87ac30b63765b5e5154403026c4fbb52c19919d99d912ec454e19",
+  "bytes": 10229,
+  "source": {
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2/resolve/0e3c89024d896064b6851201373f7834784a386b/LICENSE"
+  },
+  "terms": {
+    "id": "kimodo-soma"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/textmotion/install.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "kimodo",
+        "install_id": "plugin.models.kimodo.LICENSE",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.kimodo.LICENSE",
+    "terms": "kimodo-soma"
+  }
+}

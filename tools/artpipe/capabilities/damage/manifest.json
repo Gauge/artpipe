@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "kind": "damage",
+  "group": "sprites",
+  "job": {"helps": "image"},
+  "summary": "Stamp approved decals into cumulative intact, worn and broken maps across facings.",
+  "inputs": {
+    "images": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": true,
+      "help": "One registered set per facing, flattened in roles order; length must be a multiple of roles."
+    },
+    "decals": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": true
+    }
+  },
+  "options": {
+    "roles": {
+      "type": "list",
+      "default": [
+        "albedo"
+      ],
+      "help": "Nonempty distinct list starting with albedo, then optional normal, height, ao, roughness, orm, emissive, rim."
+    },
+    "stamps": {
+      "type": "list",
+      "required": true,
+      "help": "Nonempty list. Each entry has state (worn or broken), uv ([u,v,width,height] in [0,1] with positive width/height inside [0,1]) and either paint (nonempty role-to-decal-index map) or erase (decal index)."
+    },
+    "parts": {
+      "type": "list",
+      "default": null,
+      "help": "One integer [x,y,width,height] rectangle (x,y >= 0, width,height >= 1) per facing."
+    },
+    "pivots": {
+      "type": "list",
+      "default": null,
+      "help": "Normalized [x,y] in [0,1] per facing."
+    },
+    "normal_y": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "up",
+        "down"
+      ],
+      "help": "Supply exactly when normal is in roles."
+    }
+  },
+  "primary": "damage.json",
+  "outputs": {
+    "damage.json": {
+      "type": "damage",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ]
+  },
+  "checks": {
+    "untouched": {
+      "structural": true
+    },
+    "registered": {
+      "structural": true
+    }
+  },
+  "example": {
+    "images": [
+      "$base"
+    ],
+    "decals": [
+      "$mark"
+    ],
+    "stamps": [
+      {
+        "state": "worn",
+        "uv": [
+          0.2,
+          0.2,
+          0.5,
+          0.4
+        ],
+        "paint": {
+          "albedo": 0
+        }
+      },
+      {
+        "state": "broken",
+        "uv": [
+          0.4,
+          0.4,
+          0.6,
+          0.6
+        ],
+        "erase": 0
+      }
+    ]
+  },
+  "doc": "`./art run workflows/artpipe/damage.json` stamps a chip on a small wall tile. Supply 8-bit images per facing, e.g. `@lit/albedo.png` and `@lit/roughness.png` for roles `[\"albedo\",\"roughness\"]`. Output maps use straight RGBA and write `{intact,worn,broken}/<facing>/<role>.png` plus `mask.png`. Normal maps use tangent space.\n\nEach stamp uses `[u,v,width,height]` from the top left of the full image or tracked part. `paint` blends RGB by decal alpha inside visible pixels. `erase` reduces alpha across maps. Indices start at zero. Worn stamps run first and persist into broken. Supply corresponding parts and pivots for each view. Check per-map differences and cumulative masks in `damage.json`, especially views with no changed pixels.",
+  "review": "Check decal registration, erased edges and untouched pixel counts for each facing.",
+  "backend": "python",
+  "models": [],
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "tests": [
+    "eval/artpipe/test_capability_damage.py"
+  ],
+  "cacheable": true,
+  "results": [
+    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/damage/showcase.json`)."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "category": "edit",
+  "for": "Last touch on the processor: sharpness, grain and colour.",
+  "look_for": "The change is small and even. No bright rims, no lost shadows, no odd skin colour.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "finished.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "finish",
+      "input": "$picture",
+      "sharpen": {
+        "$pick": [
+          0.3,
+          0.6
+        ]
+      },
+      "grain": {
+        "$pick": [
+          0,
+          0.02
+        ]
+      },
+      "contrast": {
+        "$pick": [
+          0.1,
+          -0.1
+        ]
+      },
+      "warmth": {
+        "$pick": [
+          0.1,
+          -0.1
+        ]
+      }
+    }
+  ]
+}

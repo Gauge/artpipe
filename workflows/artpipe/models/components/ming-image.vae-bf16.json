@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "ming-image.vae-bf16",
+  "path": "comfyui/models/vae/ming-image-0.2-design-layer/ming_image_vae_bf16.safetensors",
+  "sha256": "7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+  "bytes": 253816696,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/vae/ming_image_vae_bf16.safetensors",
+    "upstream": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer/tree/8cee63bf56703672f8a3a3b0a92fb34b9424d1ec"
+  },
+  "terms": {
+    "id": "ming-image-0.2-design-layer"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2025,
+      "fields": {
+        "group": "minglayer",
+        "license": "MIT",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "ming-image.vae-bf16",
+    "terms": "ming-image-0.2-design-layer"
+  }
+}

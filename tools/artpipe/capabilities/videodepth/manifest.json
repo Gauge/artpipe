@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "group": "visual",
+  "job": {"helps": "video"},
+  "inputs": {
+    "input": {
+      "types": [
+        "directory"
+      ],
+      "required": true
+    }
+  },
+  "models": [
+    "depth"
+  ],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2"
+    ]
+  },
+  "resources": {
+    "vram_mib": null,
+    "ram_mib": 6144,
+    "disk_mib": 2,
+    "seconds": 26,
+    "measured_on": [
+      {"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false},
+      {"vendor": "nvidia", "type": "cuda", "vram_gib": 8, "arch": "sm_86", "shared_memory": false}
+    ]
+  },
+  "engines": {
+    "da3": {
+      "vram_mib": 1280,
+      "memory_notes": "715 MiB sampled device peak from a cold 314 MiB baseline on 8 GB for two 832x1216 frames at resolution 518. The 565 MiB margin above the device peak allows for between-sample peaks and variation at the default resolution."
+    },
+    "vda_small": {
+      "vram_mib": 4250,
+      "memory_notes": "3024 MiB reserved for 12 frames of 832x458 at resolution 518, 3224 for 30 frames, 5566 at resolution 700 and 1026 at 280, measured on 24 GB. The budget is for the default resolution in 16:9 and 1920x1080 frames. Each run asks for what its own size needs. Below that device=auto uses the processor and 0 MiB."
+    }
+  },
+  "checks": {},
+  "cacheable": false,
+  "kind": "videodepth",
+  "summary": "Extract registered relative depth and tangent normals from PNG clips.",
+  "options": {
+    "engine": {
+      "type": "str",
+      "enum": [
+        "da3",
+        "vda_small"
+      ],
+      "default": "vda_small",
+      "help": "vda_small is Video Depth Anything Small (116 MB, Apache-2.0, steady over time; needs torch, torchvision, einops, tqdm, safetensors and video.lock.json). da3 runs in ComfyUI with depth weights (1280 MiB VRAM) and flickers more."
+    },
+    "resolution": {
+      "type": "int",
+      "default": 518,
+      "min": 140,
+      "max": 2520,
+      "help": "Must be a multiple of 14."
+    },
+    "device": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "cuda",
+        "cpu"
+      ],
+      "help": "For vda_small only (non-auto values are rejected for da3). auto takes the card when enough of it is free, else the processor, which needs about a minute or two for each 22 frames."
+    },
+    "multiview": {
+      "type": "bool",
+      "default": false,
+      "help": "DA3 only (2–24 frames; rejected with explicit engine=vda_small, auto-selects da3 when engine is omitted)."
+    },
+    "stability": {
+      "type": "num",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "help": "Lit sprite optical-flow smoothing amount."
+    },
+    "relief": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0,
+      "max": 4,
+      "help": "Depth of the subject for the normals, as a part of its shorter side. 0 gives flat normals."
+    }
+  },
+  "primary": "clip.json",
+  "outputs": {
+    "clip.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "depth": {
+      "type": "directory",
+      "deliver": true
+    },
+    "normal": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$frames",
+    "resolution": 280
+  },
+  "tests": [
+    "eval/artpipe/test_videodepth.py"
+  ],
+  "review": "Play normals and depth at source speed. Check silhouettes and the last-to-first transition.",
+  "doc": "Use a directory of equal-sized PNGs or @clip/frames from vid2sheet. Resolution must be a multiple of 14.\nThe default vda_small looks at 32 frames together and needs no ComfyUI. It takes the card when enough of it is free, else the processor. clip.json names the device and, after a change to the processor, the reason. engine=da3 uses ComfyUI. `./art doctor` on your job names the install command.\nKeep vda_small when the depth moves something, as in parallax or relighting. On 8 clips of 12 frames it flickered 0.3 % of the depth range, DA3 2.4 %. DA3 changed sky, white paper and blurred backdrops between frames and lost a drawn penguin. Take DA3 for close subjects before a plain wall when ComfyUI is running anyway.\nDepth uses white for near, scaled once per clip from the visible pixels, so a cutout uses the whole range. DA3 frames are matched to the frame before, which stops brightness pumping. An approach of the whole subject to the camera is lost by this. Use @asset/depth/0000.png for a parallax view.\nNormal frames use the litsprite OpenGL convention. Original alpha is retained. No metric scale or cyclic constraint."
+}

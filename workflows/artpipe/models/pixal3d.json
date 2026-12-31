@@ -1,0 +1,50 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "pixal3d",
+  "family": "mesh",
+  "files": {
+    "denoiser": {
+      "file": "pixal3d_multiview_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "pixal3d.multiview.int8",
+      "pin_from_component": true
+    },
+    "vision": {
+      "file": "dino_v3_L_naf_fp32.safetensors",
+      "precision": "fp32",
+      "component": "pixal3d.dinov3.naf",
+      "pin_from_component": true
+    },
+    "vae": {
+      "file": "trellis_2_shape_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.shape-vae"
+    },
+    "texture_vae": {
+      "file": "trellis_2_texture_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.texture-vae"
+    }
+  },
+  "origin": "shipped",
+  "terms": {
+    "license": "MIT"
+  },
+  "variant_of": "mesh",
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Pixal3D"
+  },
+  "builtin": true,
+  "pins_declared": true,
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7797,
+        "cold_seconds": 597,
+        "resolution": 1024
+      }
+    ]
+  }
+}

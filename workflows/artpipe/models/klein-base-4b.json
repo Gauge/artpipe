@@ -1,0 +1,42 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "klein-base-4b",
+  "family": "klein",
+  "files": {
+    "denoiser": {
+      "file": "flux-2-klein-base-4b-fp8.safetensors",
+      "precision": "fp8",
+      "component": "klein.base-4b-fp8",
+      "pin_from_component": true
+    },
+    "encoder": {
+      "file": "qwen_3_4b_fp8_mixed.safetensors",
+      "precision": "fp8_mixed",
+      "component": "klein.qwen3"
+    },
+    "vae": {
+      "file": "klein-4b-vae.safetensors",
+      "precision": "fp32",
+      "component": "klein.vae"
+    }
+  },
+  "terms": {
+    "license": "apache-2.0"
+  },
+  "origin": "shipped",
+  "variant_of": "klein",
+  "sampling": {
+    "distilled": false,
+    "steps": 28,
+    "cfg": 4.0
+  },
+  "source": {
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4b-fp8/blob/103db268c10d4d3921101b46057671f9ac460da6/flux-2-klein-base-4b-fp8.safetensors"
+  },
+  "links": {
+    "civitai_family": "klein_4b_base"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

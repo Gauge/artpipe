@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "fracture",
+  "group": "spatial",
+  "job": {
+    "3d motion": {
+      "fracture": "a prop that breaks into pieces"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    }
+  },
+  "primary": "fragments.glb",
+  "outputs": {
+    "fragments.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "fracture.json": {
+      "type": "meshinfo",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "trimesh",
+      "scipy",
+      "rtree",
+      "PIL"
+    ],
+    "solid": true
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_fracture.py"
+  ],
+  "summary": "Cut closed props into seeded Voronoi fragments and bake rigid GLB motion.",
+  "options": {
+    "cells": {
+      "type": "int",
+      "default": 6,
+      "min": 2,
+      "help": "Sites per closed connected solid."
+    },
+    "frames": {
+      "type": "int",
+      "default": 24,
+      "min": 2
+    },
+    "fps": {
+      "type": "num",
+      "default": 24,
+      "min": 0,
+      "exclusive_min": true,
+      "unit": "fps"
+    },
+    "speed": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "help": "Outward velocity in m/s."
+    },
+    "spin": {
+      "type": "num",
+      "default": 2,
+      "help": "Angular speed in radians/s."
+    },
+    "gravity": {
+      "type": "num",
+      "default": 0,
+      "help": "Downward acceleration in metres per second squared.",
+      "unit": "m/s²"
+    },
+    "max_rest_error": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    },
+    "max_volume_error": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    }
+  },
+  "checks": {
+    "reconstruction": {
+      "structural": true
+    },
+    "rest_error": {
+      "op": "<=",
+      "option": "max_rest_error"
+    },
+    "volume_error": {
+      "op": "<=",
+      "option": "max_volume_error"
+    }
+  },
+  "example": {
+    "input": "$glb",
+    "cells": 5
+  },
+  "doc": "Install with `./art setup --tools fracture` (Linux x86-64). Use closed static GLBs. Run an open model through meshfix first, with solid:true if holes remain. Each solid fractures separately. Amber triangles are cuts, also listed by zero-based triangle index in fracture.json. Outer triangles keep the colour picture of the model, all pictures on one sheet. A model without one gives its material colours as vertex colours. Tracks are ballistic with independent rotations, without collisions. Rest error samples both directions at exterior vertices and triangle centres in metres. Volume error is relative to initial volume.",
+  "review": "Inspect interior labels and the rest frame before playing the GLB at fps. Check thin slivers and intersecting pieces.",
+  "results": []
+}

@@ -1,0 +1,8 @@
+{
+  "category": "sprites",
+  "for": "Describes a sheet of effect frames so that a game engine plays it at the right speed.",
+  "lead": [{"file": "sheet/atlas.png", "say": "the sheet", "on": "dark"}, {"file": "sheet/atlas.png", "play": 12, "by": "flipbook.json", "on": "dark", "say": "played as described"}],
+  "look_for": "The clip plays all frames in order at the right speed, and the loop has no jump.",
+  "say": "{#uvs} frames of {frame_size} pixels on a sheet of {atlas_size}, loop: {loop}, first row at the {origin}.",
+  "steps": [{"id": "flecks", "kind": "particles", "size": [{"$range": [160, 256, 8]}, {"$range": [160, 256, 8]}], "count": {"$range": [12, 24]}, "fps": {"$range": [8, 24]}, "amount": {"$range": [30, 90]}, "effect": {"$pick": ["embers", "burst", "frost", "motes"]}, "palette": {"$pick": [[{"$colour": "fire"}, {"$colour": "fire"}, {"$colour": "fire"}], [{"$colour": "magic"}, {"$colour": "magic"}, {"$colour": "magic"}]]}, "radius": {"$range": [1.6, 3.2]}}, {"id": "sheet", "kind": "atlas", "input": "@flecks/frames", "columns": {"$range": [3, 6]}}, {"id": "sample", "kind": "flipbook", "input": "@sheet/atlas.json", "origin": {"$pick": ["top-left", "bottom-left"]}, "loop": {"$pick": [true, false]}}]
+}

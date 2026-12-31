@@ -1,0 +1,16 @@
+{
+  "name": "isolate",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "voice",
+      "id": "take",
+      "text": "We can hear the signal clearly."
+    },
+    {
+      "kind": "isolate",
+      "id": "stems",
+      "input": "@take"
+    }
+  ]
+}

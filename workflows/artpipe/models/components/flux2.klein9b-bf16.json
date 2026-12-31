@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux2.klein9b-bf16",
+  "path": "comfyui/models/diffusion_models/flux-2-klein-9b.safetensors",
+  "sha256": "0975d6b77b5f510b99547d6724a208e36527df654e8f6134f59ece3f9f30da58",
+  "bytes": 18157185168,
+  "source": {
+    "url": "https://huggingface.co/unsloth/FLUX.2-klein-9B/resolve/455f1273c2f08f1fc93d725c2e6f1d7fc681cd94/flux-2-klein-9b.safetensors"
+  },
+  "terms": {
+    "id": "flux2-nc"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 65,
+      "fields": {
+        "group": "flux2-klein-9b",
+        "vram_mib": 26948,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux2.klein9b-bf16",
+    "terms": "flux2-nc",
+    "parents": [
+      "flux2.qwen3-8b-fp8mixed",
+      "flux2.vae"
+    ]
+  }
+}

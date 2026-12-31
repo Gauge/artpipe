@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Builds a registered turnaround for the first character step.",
+  "look_for": "Check the direction of the profiles, matching clothes and the ground below the feet.",
+  "lead": [{"file": "sheet.png", "say": "eight directions"}],
+  "show": ["sheet.png"],
+  "inputs": {"person": {"make": "sheet_person"}},
+  "steps": [{"id": "sample", "kind": "refsheet", "character": "$person", "work": "output/samples/refsheet/work", "tries": 1}]
+}

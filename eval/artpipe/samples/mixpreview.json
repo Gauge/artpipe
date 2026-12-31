@@ -1,0 +1,87 @@
+{
+  "category": "sound",
+  "for": "Mixes speech, effects and music. The music steps back while someone speaks.",
+  "lead": [{"file": "in/speech.wav", "say": "speech"}, {"file": "in/bed.wav", "say": "music"}, {"file": "mix.wav", "say": "the mix"}],
+  "look_for": "Balanced stereo mix where music ducks smoothly under dialogue and returns cleanly with headroom intact.",
+  "inputs": {
+    "speech": {
+      "make": "speech",
+      "text": "{line}"
+    },
+    "fx": {
+      "make": "tone",
+      "seconds": 0.8,
+      "of": "hits"
+    },
+    "bed": {
+      "make": "tone",
+      "seconds": 3.5,
+      "of": "melody"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "mixpreview",
+      "dialogue": [
+        "$speech"
+      ],
+      "effects": [
+        "$fx"
+      ],
+      "music": [
+        "$bed"
+      ],
+      "bus_gains_db": {
+        "dialogue": 0.0,
+        "effects": -4.0,
+        "music": -5.0
+      },
+      "ducking": {
+        "enabled": true,
+        "source": "dialogue",
+        "targets": [
+          "music"
+        ],
+        "threshold_db": -36.0,
+        "reduction_db": {
+          "$range": [
+            5.0,
+            9.0
+          ]
+        },
+        "attack_ms": 25.0,
+        "hold_ms": 90.0,
+        "release_ms": 220.0
+      },
+      "placements": [
+        {
+          "bus": "music",
+          "clip": 0,
+          "start_s": 0.0,
+          "loop": true,
+          "fade_in_ms": 40.0,
+          "fade_out_ms": 150.0
+        },
+        {
+          "bus": "effects",
+          "clip": 0,
+          "start_s": 0.15,
+          "pan": -0.3
+        },
+        {
+          "bus": "dialogue",
+          "clip": 0,
+          "start_s": 0.45,
+          "pan": 0.0
+        }
+      ],
+      "limiter": true,
+      "ceiling_dbfs": -1.5
+    }
+  ],
+  "awkward": [
+    "quiet",
+    "long_text"
+  ]
+}

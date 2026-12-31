@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Takes the parts of a sprite apart by their masks.",
+  "lead": [{"file": "in/sprite.png", "say": "one sprite"}, {"file": "layers/prop-*.png", "say": "the object alone"}, {"file": "layers/figure-*.png", "say": "the figure alone"}],
+  "look_for": "Each part holds the whole prop or the whole figure and nothing else, with a clean edge.",
+  "inputs": {"left": {"make": "subject", "of": "prop", "size": [200, 200], "background": "none"}, "right": {"make": "subject", "of": "character", "size": [150, 360], "background": "none"}},
+  "steps": [{"id": "scene", "kind": "compose", "images": ["$left", "$right"], "size": [400, 400], "background": {"$pick": ["#8FA8B8FF", "#B7A58CFF", "#6E7F63FF"]}, "layers": [{"image": 0, "x": 10, "y": 180}, {"image": 1, "x": 235, "y": 20}]}, {"id": "sample", "kind": "maskparts", "input": "@scene", "parts": {"prop": {"box": [10, 180, 210, 380]}, "figure": {"box": [235, 20, 385, 380]}}}],
+  "where": ["laptop", "desktop"]
+}

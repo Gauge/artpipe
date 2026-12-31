@@ -1,0 +1,10 @@
+{
+  "category": "sprites",
+  "for": "Gives a flat sprite depth, so that lamps in a game can light it from any side.",
+  "lead": [{"file": "in/sprite.png", "say": "flat sprite"}, {"file": "light-left.png", "say": "lamp on the left"}, {"file": "light-right.png", "say": "lamp on the right"}],
+  "look_for": "The light falls from one side, the shape reads as raised, and the outline stays clean.",
+  "show": ["light-left.png", "light-right.png", "albedo.png", "rim.png"],
+  "inputs": {"sprite": {"make": "subject", "size": [{"$range": [80, 420]}, {"$range": [80, 420]}], "of": "any"}},
+  "steps": [{"id": "sample", "kind": "litsprite", "input": "$sprite", "method": "bevel", "strength": {"$range": [3.0, 7.0]}, "rim_width": {"$range": [1, 5]}, "roughness": {"$range": [0.1, 0.9]}, "preview": true}],
+  "awkward": ["tiny", "odd_size", "dark", "large"]
+}

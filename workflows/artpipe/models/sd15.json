@@ -1,0 +1,53 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "sd15",
+  "family": "sd15",
+  "files": {
+    "checkpoint": {
+      "file": "freshset-dreamshaper-8/DreamShaper8_pruned.safetensors",
+      "precision": "fp16",
+      "component": "sd15.dreamshaper8"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 4200,
+        "method": "estimated",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Comma-separated tags or short phrases at sizes near 512x768; takes a negative, cfg, clip_skip and SD 1.5 LoRAs. Licence: CreativeML OpenRAIL-M."
+  },
+  "links": {
+    "civitai_family": "sd15"
+  },
+  "base_order": 18,
+  "capabilities": {
+    "image": 7,
+    "background": 7,
+    "character": 7,
+    "portrait": 7,
+    "icon": 7,
+    "prop": 7,
+    "texture": 7,
+    "illustration": 7
+  },
+  "graph_defaults": {
+    "steps": 24,
+    "cfg": 6.5,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "clip_skip": 2
+  }
+}

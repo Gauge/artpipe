@@ -1,0 +1,70 @@
+{
+  "category": "video",
+  "for": "Makes a video that starts from a given picture.",
+  "lead": [
+    {
+      "file": "in/first.png",
+      "say": "first picture"
+    },
+    {
+      "file": "frames/*.png",
+      "play": 12,
+      "say": "video"
+    }
+  ],
+  "look_for": "Clip starts cleanly from the opening picture, moves smoothly with the prompt, and loops or settles without flicker.",
+  "inputs": {
+    "first": {
+      "make": "picture",
+      "prompt": "{actor} standing {setting}, {light}, whole body in view, seen from the side. {style}.",
+      "size": [
+        1280,
+        704
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "guidedvideo",
+      "first": "$first",
+      "prompt": "{actor} {_am} {setting}, smooth natural motion, steady camera.",
+      "fps": {
+        "$pick": [
+          12,
+          16
+        ]
+      },
+      "loop": {
+        "$pick": [
+          false,
+          true
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    {
+      "name": "camera move",
+      "set": {
+        "engine": "a14b",
+        "loop": false,
+        "prompt": "The camera glides slowly forward through the scene {setting}, {light}, smooth steady movement, nothing else changes."
+      },
+      "inputs": {
+        "first": {
+          "prompt": {
+            "$pick": [
+              "A footpath {setting}, leading straight into the depth, {light}, eye level, no people. {style}.",
+              "A narrow paved lane {setting}, leading straight into the depth, {light}, eye level, no people. {style}.",
+              "A wooden walkway {setting}, leading straight into the depth, {light}, eye level, no people. {style}.",
+              "A row of tall stone arches {setting}, leading straight into the depth, {light}, eye level, no people. {style}.",
+              "An avenue of old trees {setting}, leading straight into the depth, {light}, eye level, no people. {style}."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "samples": 2
+}

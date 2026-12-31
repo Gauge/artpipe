@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "isolate",
+  "summary": "Separate speech from backgrounds or recover drums, bass, other instruments and vocals.",
+  "group": "sound",
+  "job": {
+    "sound effects": {
+      "isolate": "separate vocals or instruments"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true
+    },
+    "reference": {
+      "types": [
+        "audio"
+      ],
+      "help": "Optional aligned clean voice WAV."
+    },
+    "references": {
+      "types": [
+        "audio"
+      ],
+      "many": true,
+      "help": "Music evaluation only. Four aligned clean WAVs in drums, bass, other, voice order."
+    }
+  },
+  "options": {
+    "min_sdr_db": {
+      "type": "num",
+      "default": null
+    },
+    "mode": {
+      "type": "str",
+      "enum": [
+        "speech",
+        "music"
+      ],
+      "default": "speech"
+    },
+    "engine": {
+      "type": "str",
+      "enum": [
+        "deepfilternet3",
+        "gtcrn",
+        "bsroformer",
+        "htdemucs"
+      ],
+      "default": null,
+      "help": "Speech: deepfilternet3 (48 kHz, taken when left out) or gtcrn (16 kHz). Music: bsroformer (taken when left out) or htdemucs, four to five times faster."
+    }
+  },
+  "primary": "voice.wav",
+  "outputs": {
+    "voice.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "isolation.json": {
+      "type": "audioinfo",
+      "deliver": true
+    }
+  },
+  "models": [
+    "deepfilternet3",
+    "gtcrn",
+    "bsroformer",
+    "htdemucs"
+  ],
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy",
+      "onnxruntime"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 2048,
+    "disk_mib": 3,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "sdr_db": {
+      "option": "min_sdr_db",
+      "op": ">="
+    }
+  },
+  "example": {
+    "input": "$audio"
+  },
+  "review": "Compare soloed stems and their sum to the known parts for bleed, lost attacks and smearing.",
+  "doc": "Use mono or stereo PCM16 WAV. DeepFilterNet3 estimates denoised speech at 48 kHz per channel; `\"engine\":\"gtcrn\"` works at 16 kHz. Median masks split the residual into sustained and transient sounds, approximate music and effects only. All stems retain the source clock and share the gain in isolation.json. Pairwise correlation indicates possible bleed. Supply an aligned dry voice to measure SDR and lag and enable min_sdr_db. For genuinely empty stems set integrity.audible to false.\n\nSet `\"mode\":\"music\"` for Mini-BS-RoFormer on the processor, 4 to 10 s for each second of music on one thread. `\"engine\":\"htdemucs\"` is four to five times faster with a little more bleed. Both return `drums.wav`, `bass.wav`, `other.wav` and `voice.wav` (vocals). Work only with an approved mix. The speech default returns `voice.wav`, `harmonic.wav` and `percussive.wav`.\nUse e.g. `{\"goal\":\"isolate\",\"mode\":\"music\",\"input\":\"input/mix.wav\",\"references\":[\"input/drums.wav\",\"input/bass.wav\",\"input/other.wav\",\"input/voice.wav\"]}`. Omit references to separate without scoring. Match length, channel count and rate. Use silence for missing parts.\nBoth models use overlapping 44.1 kHz stereo windows. Mono is duplicated then folded back. Files return to the source clock. Divide by the common gain before summing. The sum is measured without forcing it to match. A small residual does not rule out bleed.\nWith music references, min_sdr_db gates the weakest non-silent target. Compare each estimate with its clean stem using SDR and lag. Bleed is the RMS of other sources fitted jointly by least squares, relative to clean target RMS. Artifact RMS measures what the fit cannot explain. Correlated stems make attribution unreliable. Null ratios indicate silence or ambiguity. Listen for lost attacks, smearing and leaked notes.",
+  "backend": "python",
+  "tests": [
+    "eval/artpipe/test_isolate.py"
+  ],
+  "cacheable": false,
+  "results": [],
+  "issues": [
+    "Separated stems can retain bleed from drums, consonants or melody and soften bass attacks or drum tails."
+  ]
+}

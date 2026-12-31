@@ -1,0 +1,23 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "acestep_xl",
+  "origin": "catalog",
+  "engine_family": "acestep",
+  "prompt": {
+    "facts": "Optional larger 4B XL Turbo music engine (install via ./art install --component acestep_xl; ~18.5 GiB weights, ~10.8 s / 24 s take on 16 GiB GPU with dynamic offload). Supply one of prompt, comma-separated tags, or style, plus optional structured lyrics (default '[Instrumental]'); fixed 8-step CFG 1.0 with Qwen3-4B/0.6B conditioning (generate mode only, no source edits). Licence: Apache-2.0."
+  },
+  "graph_components": {
+    "denoiser": "acestep_xl.dit",
+    "clip_06b": "acestep_xl.qwen06b",
+    "clip_4b": "acestep_xl.qwen4b",
+    "vae": "acestep_xl.vae"
+  },
+  "graph_defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "shift": 3.0
+  }
+}

@@ -1,0 +1,356 @@
+{
+ "schema": "artpipe.refset.acceptance.v1",
+ "summary": "Strict per-image acceptance for reference sets. An image is accepted only when every applicable check passes; a set is delivered only when every image is accepted. Failed or unmeasurable checks fail (never skipped silently).",
+ "checks": {
+  "resolution": {
+   "what": "written size equals the spec size",
+   "applies": "all"
+  },
+  "sharpness": {
+   "what": "Laplacian variance of the foreground at a 1024 px long edge",
+   "min": {
+    "full_body": 60,
+    "head": 60,
+    "hand": 40,
+    "foot": 40,
+    "item": 40,
+    "swatch": 20
+   },
+   "applies": "all"
+  },
+  "background": {
+   "what": "plain background: border Oklab spread, one subject, and a flat backdrop (share of background pixels within flat_tolerance levels of its median; catches a pasted backdrop box); and the backdrop's median colour within colour_tolerance levels of the set's background_rgb (a kept input left on its own white backdrop passed the flatness test)",
+   "max_border_spread": 0.04,
+   "max_figures": 1,
+   "applies": "all but swatch",
+   "min_flat_share": 0.97,
+   "flat_tolerance": 2,
+   "colour_tolerance": 3
+  },
+  "cropping": {
+   "what": "the subject does not touch the image edge",
+   "applies": "full_body, head, hand, foot, item"
+  },
+  "identity_body": {
+   "what": "DINOv3 figure cosine against the accepted body_front",
+   "min": 0.7,
+   "min_back": 0.55,
+   "applies": "full_body except body_front"
+  },
+  "identity_input": {
+   "what": "DINOv3 figure cosine of body_front against the input (cross-style allowed)",
+   "min": 0.45,
+   "applies": "body_front"
+  },
+  "identity_head": {
+   "what": "DINOv3 head-crop cosine against the accepted head_front",
+   "min": 0.7,
+   "min_back": 0.5,
+   "applies": "head, expression"
+  },
+  "pose_body": {
+   "what": "mean joint error over figure height and PCK@5% against the requested skeleton",
+   "max_error": 0.035,
+   "min_pck": 0.75,
+   "min_joints": 8,
+   "applies": "full_body"
+  },
+  "pose_hand": {
+   "what": "similarity-aligned hand landmark error over hand length",
+   "max_error": 0.12,
+   "min_pck": 0.8,
+   "applies": "hand"
+  },
+  "hand_anatomy": {
+   "what": "tools/artpipe/hand_check.py on final pixels: primary CPU MediaPipe Hands (Apache-2.0, 25% border pad + horizontal mirror-flip stability + high-res fingertip separation) gives finger_count, finger_ratios, mid_over_palm and keypoint confidence; second CPU detector (unsliced medial-axis skeleton digits + interior ghost-sliver components + 3 px dark outline share, BSD-3-Clause/Apache-2.0) cross-checks visible digit branches, extra stub digits and faint ghost finger slivers. Calibrated 2026-12-17 against 17 stored blind-reviewed close-up and full-body cases: 12/12 posekit accuracy (kappa 1.0) and 12/12 bad cases rejected (0 false accepts).",
+   "finger_count": 5,
+   "min_confidence": 0.55,
+   "min_joints_on_hand": 19,
+   "min_tips_on_hand": 5,
+   "min_finger_sep": 0.145,
+   "min_thumb_sep": 0.22,
+   "min_ratios": {
+    "thumb": 0.55,
+    "index": 0.65,
+    "ring": 0.68,
+    "little": 0.52
+   },
+   "mid_over_palm": [
+    0.65,
+    1.38
+   ],
+   "max_flip_error": 0.23,
+   "max_outline": 0.1,
+   "ghost_area_frac": 0.003,
+   "min_ghost_px": 16,
+   "applies": "hand, full_body with visible hands"
+  },
+  "facing": {
+   "what": "nose on the side the yaw convention requires",
+   "applies": "full_body and head views at yaw 45, 90, 270, 315"
+  },
+  "back_view": {
+   "what": "no face detected in back views",
+   "applies": "yaw 135-225"
+  },
+  "cross_view": {
+   "what": "eye line, guide lines, raw height, ground line and centre axis against body_front (spec tolerances). The knee line is skipped when clothing hides the knees (mean DWPose knee confidence below 0.6 or silhouette width at the knee row above 0.3 of the figure height): a full-length skirt scored 0.50-0.57 and 0.40-0.53 on six views; a knee-exposing outfit 0.80 and 0.135, where a 0.06 knee shift still fails",
+   "applies": "body consistency group"
+  },
+  "style": {
+   "what": "the vision endpoint (vlm_client) answers each style check yes (1) or no (0)",
+   "min": 0.5,
+   "applies": "all"
+  },
+  "artifacts": {
+   "what": "the vision endpoint's yes/no answers to the defect questions, asked with the style and front-on-back questions in one request per image",
+   "applies": "all",
+   "questions": [
+    {
+     "q": "Is there any text, lettering, numbers, labels or a watermark in the image?",
+     "want": false
+    },
+    {
+     "q": "Does the image show more than one person or more than one view of the character?",
+     "want": false,
+     "skip": [
+      "swatch",
+      "item"
+     ]
+    },
+    {
+     "q": "Does any person in the image have an extra or missing arm, leg, hand or head?",
+     "want": false,
+     "skip": [
+      "swatch",
+      "item",
+      "hand",
+      "foot"
+     ]
+    },
+    {
+     "q": "Are any hands malformed, with fused, missing or extra fingers?",
+     "want": false,
+     "skip": [
+      "swatch",
+      "item",
+      "foot",
+      "head"
+     ]
+    },
+    {
+     "q": "Is any part of the character or object cut off by the edge of the image?",
+     "want": false,
+     "skip": [
+      "swatch"
+     ]
+    },
+    {
+     "q": "Are there melted, smeared or garbled details anywhere in the image?",
+     "want": false
+    },
+    {
+     "q": "Is there a cast shadow on the floor, a visible backdrop edge, or a rectangle of a different shade behind the character?",
+     "want": false,
+     "skip": [
+      "swatch"
+     ]
+    }
+   ]
+  },
+  "hand_fingers": {
+   "what": "vision endpoint: the hand shows five fingers in the requested shape",
+   "applies": "hand",
+   "questions": {
+    "open": "Is the hand open and flat with all five fingers straight and clearly visible?",
+    "relaxed": "Is the hand relaxed with the fingers gently curled?",
+    "fist": "Is the hand clenched into a closed fist?",
+    "spread": "Is the hand open with all five fingers spread wide apart?"
+   }
+  },
+  "expression": {
+   "what": "vision endpoint: the face shows the requested VRM preset",
+   "applies": "expression",
+   "questions": {
+    "neutral": "Does the face have a calm, neutral expression with the mouth closed?",
+    "happy": "Is the person smiling happily?",
+    "angry": "Does the face look angry, with lowered, drawn-together eyebrows?",
+    "sad": "Does the face look sad?",
+    "relaxed": "Does the face look relaxed and content, with softly lowered eyelids?",
+    "surprised": "Does the face look surprised, with raised eyebrows and an open mouth?",
+    "aa": "Is the mouth wide open, as when saying 'aa'?",
+    "ih": "Are the lips stretched wide with the teeth slightly apart, as when saying 'ee' in 'see'?",
+    "ou": "Are the lips rounded and pushed forward into a small opening?",
+    "ee": "Is the mouth half open and slightly wide?",
+    "oh": "Are the lips rounded into an open O shape?",
+    "blink": "Are both eyes closed?",
+    "blinkLeft": "Is exactly one eye closed while the other eye is open?",
+    "blinkRight": "Is exactly one eye closed while the other eye is open?",
+    "lookUp": "Are the eyes looking upward?",
+    "lookDown": "Are the eyes looking downward?",
+    "lookLeft": "Are the eyes looking toward the right side of the image?",
+    "lookRight": "Are the eyes looking toward the left side of the image?"
+   }
+  },
+  "bodysuit": {
+   "what": "vision endpoint: base views show a plain full-body suit covering torso, arms and legs",
+   "applies": "outfit bodysuit",
+   "question": "Is the person wearing a plain, one-colour full-body suit that covers the torso, arms and legs?",
+   "want": true
+  },
+  "inventory": {
+   "what": "SAM 3 finds each caller-listed element expected in this view (text prompt = the element name) covering at least min_share of the figure; one SAM 3 batch per gate run. Replaced Qwen3-VL yes/no questions 2026-12-17. A presence check only: on 91 reviewed turn views the lowest share on good views was 0.005 (a bow seen edge-on), and two views whose bodice Qwen3-VL called missing still scored 0.010-0.011 against good views' 0.008-0.03, so missing-but-similar items rest on review.",
+   "min_share": 0.004,
+   "applies": "full_body and head views with an inventory"
+  },
+  "identity_corpus": {
+   "what": "best DINOv3 figure cosine against approved identity references of the same view class and outfit. Calibration: trial corpus same-view matches 0.83-0.96 (line art, chibi lower) vs another outfit 0.73; approved-look references: generated views of the same design 0.92-0.94 vs another outfit 0.56-0.69",
+   "min": 0.82,
+   "applies": "full_body, when a corpus is given"
+  },
+  "palette": {
+   "what": "figure palette drift from the accepted body_front: share-weighted Oklab distance x100 from each of its 6 palette colours to the nearest candidate colour. Used for dynamic poses, where row and mirror checks do not apply. Calibration: approved views of one design 1.6-3.3; other outfits of the same character 4.2-7.5. Figure-level only, so a small item changing colour can pass. Recalibrated 2026-12-17 against blind review (62 calibration views): at 3.8 it failed 34 of 74 views that reviewers did not fault for colour and caught 4 of 17 that they did; no figure-level or front-anchored colour-class measure separated named colour drifts (3.1-5.9) from the rest (2.9-10.4). It is now a gross off-design guard only: garbled or other-outfit renders 6.5-6.8, every view reviewers accepted at most 3.8. Small colour drifts rest on review.",
+   "max_drift": 6.0,
+   "applies": "full_body except body_front"
+  },
+  "reference_match": {
+   "what": "the vision endpoint on the approved same-view reference (left) and the candidate (right) side by side, once per inventory item visible at that yaw. Added because single-image item questions said yes to items that were present but wrong (an underskirt that no longer hid the legs scored 0.80).",
+   "question": "The left picture is the approved reference and the right picture is a new picture of the same character in a different pose. Ignoring the pose and the background, is {item} on the right the same as on the left, with the same shape, length, layers and colours?",
+   "min": 0.5,
+   "applies": "full_body views with an identity reference of the same view, per inventory item"
+  },
+  "occlusion": {
+   "what": "mean DWPose confidence of knees and ankles against the same-view identity reference (or the input for body_front, or the accepted front): clothing that hides the legs in the reference must keep hiding them, and the other way round. Calibration on a full-length garment: approved front, three-quarter and side 0.57-0.66; five generated fronts with the lower garment opened 0.78-0.87 (change at least 0.21 against the approved front); approved views against each other at most 0.09. Back-facing views measured against the front check only a rise (exposure): pixel-identical pasted feet scored 0.48 on one outline-matched back and 0.74 on another, so a drop measures the detection box.",
+   "max_change": 0.12,
+   "applies": "standing full-body views (body group)"
+  },
+  "arm_colour": {
+   "what": "Share of each arm segment (upper arm, forearm: 20-75% along the detected joints, the wrist end left out) whose Oklab chroma (a,b x100) lies within `tolerance` of the reference's upper-arm colour; the lowest segment must reach min_share. Chroma only, because the reference's hanging arms are shaded and an A-pose arm is lit; a share, because hair crossing an arm takes part of it while a sleeve takes all of it. Calibrated 2026-12-17 at tolerance 5: 7 bare-arm fronts 0.64-1.00, 3 fronts with invented sleeves 0.00-0.05.",
+   "tolerance": 5,
+   "min_share": 0.35
+  },
+  "hand_open": {
+   "what": "Each requested hand cropped (0.16 x figure height, centred just past the wrist along the forearm) and asked both questions; every answer must be at least 0.5. Views at both_yaws need both hands, other views at least one (the far hand may be hidden). Calibrated 2026-12-17: open relaxed hands 0.98-1.0 on both; closed fists and fingerless stumps 0.0 on the first, 0.0-0.44 on the second.",
+   "questions": [
+    "Is this an open hand with separate, clearly visible fingers?",
+    "Does the hand have exactly five fingers, including the thumb?"
+   ],
+   "both_yaws": [
+    0,
+    180
+   ]
+  },
+  "old_arms": {
+   "what": "front_method arms_edit only: share of the input's arm pixels (outside the new arms, dilated 12 px) that still have the input's arm colour after the edit. Calibrated 2026-12-17: clean edits 0.17-0.22 (the shoulder ends stay skin), an edit that left the old arm beside the bodice 0.46. Small leftover hand blobs (a few hundred pixels) stay below the limit; the blind review catches those.",
+   "max_share": 0.32
+  },
+  "front_on_back": {
+   "what": "Back-facing full-body views (yaw between 90 and 270): every inventory item marked front_only is asked its back_questions ({q, max}, default 'Is there NAME visible on the character?' at 0.5), and every answer must stay at or below its max. Limits live in the inventory because they name design details. Calibrated 2026-12-17 on 8 back views: literal long item wording answered yes on clean backs too (0.68-0.73), so short presence questions are used instead (0.87-1.0 on 6 bad backs carrying front-only details to the back vs 0.02-0.62 on clean backs, hence max 0.75 / 0.2 per question). Not gating since 2026-12-17: on 70 blind-reviewed back three-quarters the presence questions caught 21 of 42 views reviewers marked with front parts on the back, failed 10 of 28 clean ones, and passed both known-bad controls (0.65 and 0.50). The answers are recorded (advisory, would_fail) for the reviewer; front parts on the back rest on review.",
+   "gating": false
+  },
+  "view_angle": {
+   "what": "Standing full-body views at these yaws are measured by turnangle (torso symmetry plus DWPose face landmarks, face=True); the check fails when either reading fails or neither is measurable. The questions are the retired Qwen3-VL ones (until 2026-12-17), kept for the record: every answer must land on its side of 0.5 (want true: >= 0.5, want false: < 0.5). Views made by turn_method direct_edit have no skeleton, so this replaces pose_body for them. 270 and 315 mirror 90 and 45. Calibrated 2026-12-17 on 12 direct edits labelled by eye: at 45 'full side profile' 0.62 on a near-profile and 0.01-0.27 on good takes; at 90 'both eyes visible' 0.90 on a three-quarter take and 0.00-0.06 on profiles; at 180 every back 1.0 / face 0.0. At 135 the questions did not separate a straight back from a back three-quarter (all 'directly behind' 1.0), so 135 and 225 only check that the face is hidden; their angle rests on review.",
+   "yaws": [45, 90, 135, 180, 225, 270, 315],
+   "questions": {
+    "45": [
+     {
+      "q": "Is the character turned partway toward image left, between a front view and a side profile, with both eyes visible?",
+      "want": true
+     },
+     {
+      "q": "Is the character shown in a full side profile?",
+      "want": false
+     },
+     {
+      "q": "Is the character facing the viewer directly from the front?",
+      "want": false
+     }
+    ],
+    "315": [
+     {
+      "q": "Is the character turned partway toward image right, between a front view and a side profile, with both eyes visible?",
+      "want": true
+     },
+     {
+      "q": "Is the character shown in a full side profile?",
+      "want": false
+     },
+     {
+      "q": "Is the character facing the viewer directly from the front?",
+      "want": false
+     }
+    ],
+    "90": [
+     {
+      "q": "Is the character shown in a full side profile facing image left, with only one eye visible?",
+      "want": true
+     },
+     {
+      "q": "Are both of the character's eyes visible?",
+      "want": false
+     }
+    ],
+    "270": [
+     {
+      "q": "Is the character shown in a full side profile facing image right, with only one eye visible?",
+      "want": true
+     },
+     {
+      "q": "Are both of the character's eyes visible?",
+      "want": false
+     }
+    ],
+    "135": [
+     {
+      "q": "Is the character's face visible?",
+      "want": false
+     }
+    ],
+    "225": [
+     {
+      "q": "Is the character's face visible?",
+      "want": false
+     }
+    ],
+    "180": [
+     {
+      "q": "Is the character seen from directly behind?",
+      "want": true
+     },
+     {
+      "q": "Is the character's face visible?",
+      "want": false
+     }
+    ]
+   }
+  },
+  "turn_lean": {
+   "what": "Back three-quarters (yaw strictly between 90 and 270, not 180) with accepted neighbour views (gate anchors: 180 and the profile on the same side): DINOv3 figure and head lean toward the back over the profile, normalised by the neighbours' own similarity (turnangle.neighbour_lean). Calibrated 2026-12-17 on blind yaw reads of 62 long-skirt calibration views: reads 135-145/215-225 -0.10 to +0.08, straight backs read 170-195 +0.15 to +0.49, read 250-255 -0.43 to -0.46; held-out 29 views: 5 of 5 straight backs caught, 0 of 19 correct angles failed.",
+   "toward_back_max": 0.12,
+   "toward_side_min": -0.4,
+   "applies": "full_body back three-quarters when anchors are given"
+  }
+ },
+ "review": {
+  "what": "When an agent or the vision reviewer looks at an image (tools/artpipe/reviewrank.py, ./art reviews). Gate fails are never reviewed. Gate passes are ranked by their measured checks (rank_by margin: the weakest check's distance from its limit, then the mean distance) and reviewed best first; review stops at the first accept or after max_reviews per slot. review_at final: in a chain only a stage's final pick is reviewed; earlier steps take the best-ranked pass unless a check sits within near_limit of its limit (share of the room between the limit and the far end) or an advisory check would fail. second_pass: a second reviewer pass on an accepted final pick. control run: one known-bad control per run, always fresh. trust: a check decides alone (fail or pass) when the lower 95% Wilson bound of its agreement with reviewer verdicts reaches min_agreement over at least min_samples images from at least min_groups groups (./art reviews trust).",
+  "max_reviews": 3,
+  "review_at": "final",
+  "second_pass": false,
+  "near_limit": 0.1,
+  "rank_by": "margin",
+  "control": "run",
+  "trust": {"min_samples": 20, "min_groups": 3, "min_agreement": 0.9}
+ },
+ "selection": "Among candidates that pass every check, keep the highest mean of identity and (1 - pose error / limit). Regenerate failures with new seeds up to the retry limit; then mark the image unresolved with the failing checks.",
+ "pose_agreement": {
+  "what": "tools/artpipe/refset_poseagree.py, a re-posed front against the front it was re-posed from (same canvas). outside_change: share of figure pixels outside the moved-limb zone whose colour changed (dE76 > 12). behind_change: share of non-skin pixels within 40 px of the new limbs that changed (hair and clothing behind the limb redrawn). islands: small hair-coloured pieces that overlap no source hair. hand_outline: share of the 3 px band just outside each hand's skin (a disc of 0.075 figure heights around the requested hand) that is dark and not excluded saturated hair colour (ignore_hue): a drawn outline.",
+  "max": {
+   "outside_change": 0.05,
+   "behind_change": 0.1,
+   "islands": 0,
+   "hand_outline": 0.1
+  },
+  "calibration": "2026-12-17, trial A-pose. Known-bad: the arms edit two blind reviews rejected at 5/10 (loose hair pieces, a redrawn strand behind the forearm, smeared strands) gives outside 0.12, behind 0.25, islands 1. Full-canvas Klein and Qwen pose edits: outside 0.22-0.40, behind 0.57-0.72, islands 4-15. Front pixels with pasted arms and an inpainted old-arm gap: outside 0.0015-0.002, behind 0.00-0.012, islands 0. The same image against itself: 0, 0, 0. hand_outline (2026-12-17, trial A-pose, full frame): hand passes with the outline-inducing prompt (reviewers: cel outlined) 0.22-0.38 on at least one hand; the accepted A-pose and the reworded hand pass 0.009.",
+  "applies": "pose fronts derived from an accepted front (arms or limbs moved, nothing else)"
+ }
+}

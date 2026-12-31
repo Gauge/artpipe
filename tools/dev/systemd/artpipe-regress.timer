@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Artpipe renders on a quiet GPU each night
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

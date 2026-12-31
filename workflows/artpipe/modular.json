@@ -1,0 +1,139 @@
+{
+  "name": "modular",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "wall",
+      "kind": "modular",
+      "part": "wall",
+      "width": 12,
+      "height": 4,
+      "depth": 0.3,
+      "bays": 5,
+      "profile": {
+        "inset": 0.04,
+        "bevel": 0.015,
+        "wear": 0.5
+      },
+      "piece": "partition",
+      "grid": 0.01,
+      "texels_per_meter": 256,
+      "materials": {
+        "post": {
+          "id": "frame",
+          "color": "#6a5042"
+        },
+        "panel": {
+          "id": "infill",
+          "color": "#c8b49a"
+        }
+      }
+    },
+    {
+      "id": "door",
+      "kind": "modular",
+      "part": "door",
+      "width": 1.8,
+      "height": 2.4,
+      "depth": 0.3,
+      "bays": 2,
+      "profile": {
+        "gap": 0.012,
+        "thickness": 0.1,
+        "inset": 0.11
+      },
+      "kit": "@wall/module.json"
+    },
+    {
+      "id": "stairs",
+      "kind": "modular",
+      "part": "stairs",
+      "width": 1,
+      "height": 1.5,
+      "depth": 2.2,
+      "bays": 8,
+      "profile": {
+        "inset": 0.03,
+        "thickness": 0.04
+      },
+      "kit": "@door/module.json"
+    },
+    {
+      "id": "table",
+      "kind": "modular",
+      "part": "table",
+      "width": 0.18,
+      "height": 0.08,
+      "depth": 0.07,
+      "bays": 2,
+      "kit": "@stairs/module.json"
+    },
+    {
+      "kind": "modular",
+      "id": "window",
+      "part": "window",
+      "width": 3,
+      "height": 2,
+      "depth": 0.3,
+      "bays": 2,
+      "profile": {
+        "thickness": 0.1,
+        "inset": 0.13
+      },
+      "materials": {
+        "pane": {
+          "id": "glass",
+          "color": "#a9dce4",
+          "opacity": 0.3
+        }
+      },
+      "kit": "@table/module.json"
+    },
+    {
+      "id": "gable",
+      "kind": "modular",
+      "part": "gable",
+      "width": 3,
+      "height": 1.2,
+      "depth": 0.3,
+      "profile": {},
+      "materials": {
+        "gable": {
+          "id": "infill",
+          "color": "#c8b49a"
+        }
+      },
+      "kit": "@window/module.json"
+    },
+    {
+      "id": "repaint",
+      "kind": "modular",
+      "part": "wall",
+      "width": 12,
+      "height": 4,
+      "depth": 0.3,
+      "bays": 5,
+      "profile": {
+        "inset": 0.04,
+        "bevel": 0.015,
+        "wear": 0.5
+      },
+      "piece": "partition",
+      "materials": {
+        "post": {
+          "id": "frame",
+          "color": "#6a5042"
+        },
+        "panel": {
+          "id": "paint",
+          "color": "#6d9692",
+          "shade": "#3f5f66",
+          "toony": 0.95,
+          "outline": 0.01,
+          "outline_color": "#20282a"
+        }
+      },
+      "kit": "@gable/module.json"
+    }
+  ]
+}

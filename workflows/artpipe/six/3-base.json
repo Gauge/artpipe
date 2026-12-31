@@ -1,0 +1,32 @@
+{
+ "needs": [
+  {
+   "file": "_body/body_000.png",
+   "say": "Put this figure's plain grey body there: body.npz, or body_000, 090, 180 and 270.png seen through 1-sheet/camera.json.",
+   "or": [
+    "_body/body.npz",
+    "2-layers/_body/body_000.png"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "off",
+   "kind": "undress",
+   "character": "{root}/character.json",
+   "sheet": "{root}/1-sheet",
+   "body": "{root}/_body",
+   "work": "{root}/_undress",
+   "objects": false
+  }
+ ],
+ "deliver": [
+  {
+   "from": "@off/base",
+   "to": "."
+  }
+ ],
+ "own": {
+  "trunk": "{trunk}"
+ }
+}

@@ -1,0 +1,699 @@
+#!/usr/bin/env -S python3 -IB
+"""Prepare optional local copies for nvme-art. No writes to the shared installation."""
+
+import argparse
+from contextlib import closing
+import hashlib
+from importlib.metadata import distributions
+import json
+import math
+import os
+from pathlib import Path
+import re
+import runpy
+import shutil
+import socket
+import sqlite3
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+
+BASE = Path(os.environ.get("ARTPIPE_DEV_ROOT", ""))
+SOURCE = Path(os.environ.get("ARTPIPE_CANONICAL", ""))
+RUNTIME = BASE / "runtime"
+READY = RUNTIME / "ready"
+CACHES = ["hf", "torch", "numba", "matplotlib", "qwen-tools"]
+PACKAGES = ["ktx", "gltfpack", "manifold3d-3.2.1", "vtracer", "resvg-py-0.5.0", "c2patool", "delivery",
+            "gapkit", "qwen-tools", "altvisual", "vda", "moss", "writing", "audioqa", "symbolic"]
+MODEL_EXTENSIONS = {".safetensors", ".gguf", ".ckpt", ".bin", ".pt", ".pth", ".onnx"}
+PARTIAL_EXTENSIONS = {".partial", ".part", ".tmp", ".incomplete", ".altgen"}
+
+
+def install_cli():
+    # Reuse only the frozen wheels from offline test setup. Never install into ComfyUI.
+    venv = RUNTIME / "cli"
+    if venv.exists():
+        raise SystemExit(f"Keep the existing {venv} or stage a fresh development root")
+    os.environ.update(UV_CACHE_DIR=str(BASE / "uv-cache"), UV_OFFLINE="1", TMPDIR=str(BASE / "tmp"))
+    run = subprocess.check_call
+    run(["uv", "venv", "--python", BASE / "venv/bin/python", venv])
+    python = venv / "bin/python"
+    run(["uv", "pip", "install", "--python", python, "--no-deps", "--no-build", "-r", BASE / "offline.txt"])
+    pins = subprocess.check_output(["uv", "pip", "freeze", "--python", python], text=True)
+    if sorted(pins.splitlines()) != sorted((BASE / "offline.txt").read_text().splitlines()):
+        raise SystemExit("Unexpected CLI package versions")
+    site, = venv.glob("lib/python*/site-packages")
+    fallback = SOURCE / "comfyui/.venv" / site.relative_to(venv)
+    if not fallback.is_dir():
+        raise SystemExit("No matching ComfyUI Python for optional runtime dependencies")
+    (site / "artpipe-runtime.pth").write_text(f"{fallback}\n")
+    (READY / "cli").touch()
+
+
+def install_ml():
+    # Keep large optional imports out of the test environment and the server.
+    site, = (RUNTIME / "cli").glob("lib/python*/site-packages")
+    search = site / "artpipe-runtime.pth"
+    target = RUNTIME / "ml"
+    if target.exists() or not search.is_file():
+        raise SystemExit("Expected an existing CLI and an unused runtime/ml path")
+    pins = set((BASE / "frozen.txt").read_text().splitlines())
+    extra = (RUNTIME / "ml-pins.txt").read_text().splitlines()
+    if not set(extra) <= pins:
+        raise SystemExit("ML pins must match the shared interpreter")
+    python = RUNTIME / "cli/bin/python"
+    env = dict(os.environ, UV_CACHE_DIR=str(RUNTIME / "cache/uv"), TMPDIR=str(BASE / "tmp"),
+               UV_OFFLINE="1", CUDA_VISIBLE_DEVICES="", HF_HUB_OFFLINE="1",
+               XDG_CACHE_HOME=str(RUNTIME / "cache"), TORCH_HOME=str(RUNTIME / "cache/torch"))
+    subprocess.check_call(["uv", "pip", "install", "--offline", "--no-build", "--no-deps",
+                           "--python", python, "--target", target,
+                           "--index", "https://download.pytorch.org/whl/cu128",
+                           *extra, *sorted((RUNTIME / "wheels").glob("*.whl"))], env=env)
+    for dist in distributions(path=[str(target)]):
+        name = re.sub(r"[-_.]+", "-", dist.metadata["Name"]).lower()
+        if f"{name}=={dist.version}" not in pins:
+            raise SystemExit(f"Unpinned optional package {name}")
+    smoke = """from pathlib import Path
+import sys
+import torch, torchaudio, torchvision, transformers
+for module in (torch, torchaudio, torchvision, transformers):
+    if not Path(module.__file__).is_relative_to(sys.argv[1]):
+        raise ImportError(f"Missing local copy of {module.__name__}")
+torch.ones(1, device="cpu")
+"""
+    subprocess.check_call([python, "-Bs", "-c", smoke, target], env=dict(env, PYTHONPATH=str(target)))
+    pending = search.with_suffix(".new")
+    pending.write_text(f"{target}\n" + search.read_text())
+    pending.replace(search)
+
+
+def mirror(folder, name):
+    # rsync verifies each transfer. -c also checks any files from an interrupted copy.
+    if folder not in ("cache", "packages") or not re.fullmatch(r"[\w-][\w.-]*", name):
+        raise ValueError(f"Invalid runtime folder {folder}/{name}")
+    cache = folder == "cache"
+    source = SOURCE / ("data/artpipe/cache" if cache else "packages") / name
+    target = RUNTIME / folder / name
+    marker = READY / f"{folder}-{name}"
+    if marker.exists() or not source.is_dir() or source.resolve() != source:
+        return
+    if target.resolve() != target:
+        raise ValueError(f"Expected a local copy at {target}")
+    target.mkdir(parents=True, exist_ok=True)
+    subprocess.check_call(["rsync", "-aHc", "--modify-window=-1", "--checksum-choice=xxh128",
+                           f"{source}/", f"{target}/"])
+    marker.touch()
+
+
+def digest(path, output=None, *, pace=None):
+    sha = hashlib.sha256()
+    with path.open("rb") as stream:
+        while True:
+            started = pace.before_read() if pace else None
+            block = stream.read(4 * 1024 * 1024 if pace else 8 * 1024 * 1024)
+            if not block:
+                break
+            sha.update(block)
+            if output:
+                output.write(block)
+            if pace:
+                pace.after_read(started, len(block))
+    return sha.hexdigest()
+
+
+def copy_model(original, copy, sync=True, *, pins=None, pace=None):
+    if copy.resolve() != copy:
+        raise ValueError(f"Expected a local copy at {copy}")
+    before = original.stat()
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    tmp = tempfile.NamedTemporaryFile(dir=copy.parent, delete=False)
+    staged = Path(tmp.name)
+    try:
+        with tmp:
+            sha = digest(original, tmp, pace=pace) if pace else digest(original, tmp)
+            tmp.flush()
+            if sync:
+                os.fsync(tmp.fileno())
+        after = original.stat()
+        if pins is not None and sha not in pins:
+            raise RuntimeError(f"SHA-256 differs from recorded pins: {original}")
+        if (not os.path.samestat(before, after) or before.st_size != after.st_size
+                or before.st_mtime_ns != after.st_mtime_ns or before.st_ctime_ns != after.st_ctime_ns
+                or digest(staged) != sha):
+            raise RuntimeError(f"Changed or corrupt model: {original}")
+        shutil.copystat(original, staged)
+        staged.replace(copy)
+    finally:
+        staged.unlink(missing_ok=True)
+    return {"size": before.st_size, "mtime": before.st_mtime_ns, "sha256": sha}
+
+
+def copy_install(tops, target):
+    if target.resolve() != target:
+        raise ValueError(f"Expected a local copy at {target}")
+    files = size = 0
+    for top in tops:
+        walk = os.walk(top) if top.is_dir() and not top.is_symlink() else [(top.parent, [], [top.name])]
+        for folder, dirs, names in walk:
+            local = target / Path(folder).relative_to(SOURCE)
+            local.mkdir(parents=True, exist_ok=True)
+            links = [name for name in dirs if (Path(folder) / name).is_symlink()]
+            for name in sorted(names + links):
+                original, copy = Path(folder) / name, local / name
+                if original.is_symlink():
+                    if not copy.is_symlink():
+                        copy.symlink_to(os.readlink(original))
+                    continue
+                info = original.stat()
+                files, size = files + 1, size + info.st_size
+                # A copy gets its final name and time only after its hash matched.
+                if not (copy.is_file() and (copy.stat().st_size, copy.stat().st_mtime_ns)
+                        == (info.st_size, info.st_mtime_ns)):
+                    copy_model(original, copy, sync=False)
+                if files % 2000 == 0:
+                    print(f"{files} files, {size >> 20} MiB", flush=True)
+    os.sync()
+    return files, size
+
+
+def comfy():
+    """Copy the installed ComfyUI core, venv, custom nodes and Python. A rerun continues an interrupted copy."""
+    launch = runpy.run_path(str(Path(__file__).resolve().with_name("nvme-art")))
+    stamp = launch["comfy_stamp"](SOURCE)
+    marker, target = READY / f"comfy-{stamp}", RUNTIME / "comfy-install" / stamp
+    if marker.exists():
+        print(f"Already staged: {target}")
+        return
+    tops = [SOURCE / launch["COMFY_PYTHON"], *sorted(p for p in (SOURCE / "comfyui").iterdir()
+                                                     if p.name not in launch["COMFY_LIVE"])]
+    files, size = copy_install(tops, target)
+    if launch["comfy_stamp"](SOURCE) != stamp:
+        raise RuntimeError("ComfyUI changed during the copy. Run this again.")
+    marker.write_text(json.dumps({"files": files, "bytes": size}) + "\n")
+    print(f"Staged {files} files, {size >> 20} MiB: {target}")
+
+
+def sandbox():
+    """Stage a prepared sandbox with its trial nodes and their dependencies."""
+    launch = runpy.run_path(str(Path(__file__).resolve().with_name("nvme-art")))
+    stamp = launch["sandbox_stamp"](SOURCE)
+    marker, target = READY / "sandbox", RUNTIME / "sandbox-install" / stamp
+    if marker.is_file() and marker.read_text().strip() == stamp and target.is_dir():
+        print(f"Already staged: {target}")
+        return
+    comfy = SOURCE / launch["SANDBOX"] / "comfyui"
+    tops = sorted(path for path in comfy.iterdir() if path.name not in launch["SANDBOX_LIVE"])
+    python = SOURCE / launch["COMFY_PYTHON"]
+    if python.is_dir():
+        tops.append(python)
+    files, size = copy_install(tops, target)
+    if launch["sandbox_stamp"](SOURCE) != stamp:
+        raise RuntimeError("The sandbox changed during staging. Run this again.")
+    with tempfile.NamedTemporaryFile("w", dir=READY, delete=False) as ready:
+        ready.write(stamp + "\n")
+        temporary = Path(ready.name)
+    try:
+        temporary.replace(marker)
+    finally:
+        temporary.unlink(missing_ok=True)
+    print(f"Staged {files} files, {size >> 20} MiB: {target}")
+
+
+def model_pins(checkouts, *, dev_root=BASE, canonical=SOURCE):
+    """Prefer exact installation paths. A license row must name the file and one digest."""
+    locks, licenses = {}, {}
+    repo = dev_root / "repo"
+    for root in (repo, *checkouts):
+        if root.resolve() != root or not (root.is_relative_to(repo) or root == canonical):
+            raise ValueError(f"Expected a reviewed checkout under the development repo: {root}")
+        work = root / "workflows/artpipe"
+        files = list(work.glob("*.lock.json"))
+        files.extend((root / "tools/artpipe/capabilities").glob("*/*.lock.json"))
+        for path in files:
+            if not path.is_file() or path.resolve() != path:
+                continue
+            rows = json.loads(path.read_text())
+            for row in rows if isinstance(rows, list) else []:
+                if not isinstance(row, dict):
+                    continue
+                name = row.get("path", "").removeprefix("comfyui/")
+                sha = row.get("sha256", "")
+                if name.startswith("models/") and re.fullmatch("[0-9a-fA-F]{64}", sha):
+                    locks.setdefault(name, {})[sha.lower()] = (str(path), row.get("bytes"), row.get("url"))
+        for path in (work / "models").glob("*.json"):
+            if path.resolve() != path:
+                continue
+            profile = json.loads(path.read_text())
+            if profile.get("record") != "model" or profile.get("origin") != "shipped":
+                continue
+            for entry in profile.get("files", {}).values():
+                pin, name = entry.get("pin", {}), entry.get("file")
+                sha, size = pin.get("sha256", ""), pin.get("bytes")
+                if name and isinstance(size, int) and re.fullmatch("[0-9a-fA-F]{64}", sha):
+                    licenses.setdefault((Path(name).name, size), {})[sha.lower()] = (str(path), size, pin.get("url"))
+        doc = root / "docs/artpipe/LICENSES.md"
+        if not doc.is_file() or doc.resolve() != doc:
+            continue
+        for number, line in enumerate(doc.read_text().splitlines(), 1):
+            if not line.startswith("|"):
+                continue
+            hashes = re.findall(r"\b[0-9a-fA-F]{64}\b", line)
+            if len(hashes) != 1:
+                continue
+            # Published source tables use either the runtime path or a title linking to the file.
+            cells = [field.strip() for field in line.strip("|").split("|")]
+            field = cells[0]
+            link = re.fullmatch(r"\[(.+?)\]\((.+?)\)", field)
+            name = (link[1] if link else field).strip("`").removeprefix("comfyui/")
+            size = int(cells[2].replace(",", "")) if len(cells) >= 4 and cells[2].replace(",", "").isdigit() else None
+            url = link[2] if link and Path(urlsplit(link[2]).path).suffix.lower() in MODEL_EXTENSIONS else None
+            pin = (f"{doc}:{number}", size, url)
+            if not name.startswith("models/") and link:
+                source = unquote(urlsplit(link[2]).path)
+                name = ("models/" + source.split("/split_files/", 1)[1]
+                        if "/split_files/" in source else Path(source).name)
+                # Some publisher links have no local path, e.g. a GGUF renamed
+                # on download. Match the size and format before hashing an alias.
+                if "/" not in name and size:
+                    key = (Path(name).suffix, size)
+                    licenses.setdefault(key, {})[hashes[0].lower()] = pin
+            licenses.setdefault(name, {})[hashes[0].lower()] = pin
+    return locks, licenses
+
+
+def local_models(checkouts):
+    locks, licenses = model_pins(checkouts)
+    for path in sorted((BASE / "models").rglob("*")):
+        name = path.relative_to(BASE).as_posix()
+        if (not path.is_file() or path.resolve() != path
+                or path.suffix in PARTIAL_EXTENSIONS
+                or any(os.path.lexists(root / name) for root in (SOURCE, SOURCE / "comfyui"))):
+            continue
+        info = path.stat()
+        pins = (locks.get(name) or licenses.get(name) or licenses.get(path.name)
+                or licenses.get((path.name, info.st_size))
+                or licenses.get((path.suffix, info.st_size)))
+        if not pins:
+            print("Skipping unpinned file", name, file=sys.stderr)
+            continue
+        sha = digest(path)
+        after = path.stat()
+        if (not info.st_size or sha not in pins or path.resolve() != path
+                or not os.path.samestat(info, after) or info.st_ctime_ns != after.st_ctime_ns):
+            print("Skipping changed or mismatched file", name, file=sys.stderr)
+            continue
+        yield name, original_record(path, info, sha, pins[sha][0])
+
+
+def original_record(path, info, sha, pin):
+    return {"storage": "nvme-only", "source": str(path), "pin": pin,
+            "sha256": sha, "size": info.st_size, "mtime": info.st_mtime_ns,
+            "ctime": info.st_ctime_ns, "inode": info.st_ino, "device": info.st_dev}
+
+
+class WeightCopyPace:
+    """Pace shared-drive reads and yield to model loading by local GPU workers."""
+
+    def __init__(self, source, mbps):
+        self.source, self.bytes_per_second = source, mbps * 1_000_000
+        self.prefixes = (str(source / "models") + "/", str(source / "comfyui/models") + "/")
+        self.device = source.stat().st_dev
+        self.io = {}
+        self.checked, self.paused = float("-inf"), False
+
+    def on_shared_drive(self, path, root=Path("/")):
+        if not path.startswith("/"):
+            path = str(self.source / path)
+        if not path.startswith(self.prefixes):
+            return False
+        try:
+            return (root / path.lstrip("/")).stat().st_dev == self.device
+        except OSError:
+            return False
+
+    def reading_model(self, pid, io):
+        proc = Path("/proc") / str(pid)
+        try:
+            read = sum(int(line.split()[1]) for line in (proc / "io").read_text().splitlines()
+                       if line.startswith(("rchar:", "read_bytes:")))
+            fields = (proc / "stat").read_text().rsplit(")", 1)[1].split()
+            io[pid] = read + int(fields[9])  # Major faults include demand reads of mmap weights.
+            if io[pid] <= self.io.get(pid, -1):
+                return False
+            with (proc / "maps").open() as mappings:
+                if any(len(fields := line.rstrip().split(maxsplit=5)) == 6
+                       and self.on_shared_drive(fields[5], proc / "root") for line in mappings):
+                    return True
+            for fd in (proc / "fd").iterdir():
+                try:
+                    if self.on_shared_drive(os.readlink(fd), proc / "root"):
+                        return True
+                except OSError:
+                    continue
+        except (OSError, ValueError, IndexError):
+            pass
+        return False
+
+    def gpu_loading(self):
+        db = self.source / "data/artpipe/broker.sqlite3"
+        pids, waiting = set(), False
+        try:
+            if not db.is_file():
+                return False
+            with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=1)) as queue:
+                rows = queue.execute("SELECT state,job,process,usage FROM jobs WHERE state IN ('leased','running','waiting')").fetchall()
+            for state, job, process, usage in rows:
+                job, process, usage = json.loads(job), json.loads(process or "{}"), json.loads(usage or "{}")
+                weight_pid = process.get("pid")
+                for owner in (process, usage.get("sandbox_child") or {}):
+                    if owner.get("host") == socket.gethostname() and type(owner.get("pid")) is int:
+                        pids.add(owner["pid"])
+                if job.get("port") == 8188:
+                    try:
+                        weight_pid = json.loads((self.source / "output/comfyui.lock").read_text())["pid"]
+                        pids.add(weight_pid)
+                    except (OSError, ValueError, KeyError):
+                        pass
+                view = Path("/proc") / str(weight_pid) / "root"
+                waiting |= state == "leased" and any(self.on_shared_drive(path, view) for path in job.get("weights", {}))
+        except (OSError, ValueError, sqlite3.Error):
+            return True   # Avoid competing with a loader when the live queue is unavailable.
+        io = {}
+        active = [self.reading_model(pid, io) for pid in pids]
+        self.io = io
+        return waiting or any(active)
+
+    def before_read(self):
+        while True:
+            now = time.monotonic()
+            if now - self.checked >= .5:
+                self.checked = now
+                paused = self.gpu_loading()
+                if paused and not self.paused:
+                    print("Pausing model reads for a GPU job loading from the shared drive", file=sys.stderr, flush=True)
+                self.paused = paused
+            if not self.paused:
+                return time.monotonic()
+            time.sleep(.5)
+
+    def after_read(self, start, size):
+        delay = size / self.bytes_per_second - (time.monotonic() - start)
+        if delay > 0:
+            time.sleep(delay)
+
+
+def publish_models(published, records):
+    index = tempfile.NamedTemporaryFile(dir=READY, mode="w", delete=False)
+    staged = Path(index.name)
+    try:
+        with index:
+            json.dump(records, index)
+            index.flush()
+            os.fsync(index.fileno())
+        staged.replace(published)
+    finally:
+        staged.unlink(missing_ok=True)
+    fd = os.open(published.parent, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def verified_copy(path, pins, size):
+    if path.resolve() != path or not path.is_file():
+        return None
+    before = path.stat()
+    if not before.st_size or size is not None and before.st_size != size:
+        return None
+    sha = digest(path)
+    after = path.stat()
+    if (sha in pins and pins[sha][1] in (None, before.st_size)
+            and os.path.samestat(before, after) and before.st_ctime_ns == after.st_ctime_ns):
+        return sha
+    return None
+
+
+def check_space(path, size, reserve):
+    if reserve and shutil.disk_usage(path).free - size < reserve:
+        raise RuntimeError(f"Insufficient free space to stage {size / 1e9:.2f} GB and keep the requested reserve")
+
+
+def download_model(copy, url, pins, size, reserve):
+    parts = urlsplit(url)
+    auth = {"auth", "authorization", "token", "accesstoken", "key", "apikey", "sig", "signature", "password"}
+    query_keys = {re.sub(r"[-_]", "", key.casefold()) for key, _ in parse_qsl(parts.query)}
+    if (parts.scheme != "https" or not parts.hostname or parts.username is not None
+            or query_keys & auth or any(key.startswith(("xamz", "xgoog")) for key in query_keys)
+            or parts.fragment):
+        raise ValueError("Expected a public HTTPS model URL without credentials")
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    check_space(copy.parent, size, reserve)
+    print(f"Fetching {copy.name} ({size / 1e9:.2f} GB) to NVMe", file=sys.stderr, flush=True)
+    with tempfile.NamedTemporaryFile(dir=copy.parent, prefix=".download-", delete=False) as stream:
+        staged = Path(stream.name)
+    try:
+        code = subprocess.run(["curl", "-q", "--fail", "--location", "--silent", "--show-error",
+                               "--proto", "=https", "--proto-redir", "=https", "--retry", "2",
+                               "--connect-timeout", "15", "--speed-limit", "1024", "--speed-time", "120",
+                               "--max-filesize", str(size), "--output", staged, "--", url], check=False)
+        if code.returncode:
+            raise RuntimeError(f"Public download failed (curl exit {code.returncode})")
+        sha = verified_copy(staged, pins, size)
+        if not sha:
+            raise RuntimeError("Downloaded size or SHA-256 differs from recorded pins")
+        with staged.open("rb") as stream:
+            os.fsync(stream.fileno())
+        staged.replace(copy)
+        return sha
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def stage_selected_model(path, records, locks, licenses, pace, reserve=0):
+    if (path.is_absolute() or ".." in path.parts
+            or not any(path.is_relative_to(folder) for folder in ("models", "comfyui/models"))):
+        raise ValueError("Expected a model file path relative to the shared installation")
+    logical = path.as_posix().removeprefix("comfyui/")
+    candidates = (SOURCE / path, SOURCE / logical, SOURCE / "comfyui" / logical)
+    original = next((candidate for candidate in candidates if os.path.lexists(candidate)), None)
+    source = original.resolve(strict=True) if original else None
+    if source is not None and not any(source.is_relative_to(SOURCE / folder) for folder in ("models", "comfyui/models")):
+        raise ValueError("A model link points outside the model directories")
+    name = source.relative_to(SOURCE).as_posix() if source else logical
+    info = source.stat() if source else None
+    if ((info and (not stat.S_ISREG(info.st_mode) or not info.st_size))
+            or path.suffix in PARTIAL_EXTENSIONS or Path(name).suffix in PARTIAL_EXTENSIONS):
+        raise ValueError("Expected a completed regular model file")
+    size = info.st_size if info else None
+    alias = None
+    slots = {"unet": "diffusion_models", "diffusion_models": "unet"}
+    if source and (slot := slots.get(source.parent.name)):
+        sibling = source.parent.parent / slot / source.name
+        if sibling.is_file() and sibling.resolve() == sibling and source.samefile(sibling):
+            alias = sibling.relative_to(SOURCE).as_posix()
+    alias_pin = (alias or "").removeprefix("comfyui/")
+    named = (locks.get(logical) or licenses.get(logical) or licenses.get(path.name)
+             or licenses.get((path.name, size)) or locks.get(alias_pin) or licenses.get(alias_pin))
+    pins = named or licenses.get((path.suffix, size))
+    if not pins:
+        raise ValueError("No recorded SHA-256 pin")
+    if size is not None:
+        pins = {sha: pin for sha, pin in pins.items() if pin[1] in (None, size)}
+        if not pins:
+            raise ValueError("Content size differs from recorded pins")
+    copy = (RUNTIME / "weights" / name) if source else (BASE / logical)
+    if copy.resolve() != copy:
+        raise ValueError(f"Expected a local copy at {copy}")
+    old = records.get(name, {})
+    sha = verified_copy(copy, pins, size)
+    if not source and not copy.exists():
+        for relative in dict.fromkeys((logical, f"comfyui/{logical}")):
+            cached = RUNTIME / "weights" / relative
+            if sha := verified_copy(cached, pins, None):
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                os.link(cached, copy)
+                break
+    if (sha and info and old.get("storage") != "nvme-only"
+            and (info.st_size, info.st_mtime_ns, sha) == (old.get("size"), old.get("mtime"), old.get("sha256"))
+            and copy.stat().st_mtime_ns == info.st_mtime_ns):
+        return {"path": name, "status": "already mirrored", "bytes": size}
+    if alias and not copy.exists():
+        peer, staged = records.get(alias, {}), RUNTIME / "weights" / alias
+        if (peer.get("storage") != "nvme-only" and peer.get("sha256") in pins
+                and (info.st_size, info.st_mtime_ns) == (peer.get("size"), peer.get("mtime"))
+                and staged.is_file() and staged.resolve() == staged and digest(staged) == peer["sha256"]
+                and copy.resolve() == copy):
+            current = source.stat()
+            if not os.path.samestat(info, current) or info.st_ctime_ns != current.st_ctime_ns:
+                raise RuntimeError("Model changed during verification")
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            os.link(staged, copy)
+            records[name] = peer
+            return {"path": name, "status": "linked alias", "bytes": 0, "sha256": peer["sha256"]}
+    status = "registered"
+    if not sha:
+        urls = {(url, n or size) for _, n, url in (named or {}).values()
+                if url and (size is None or n in (None, size))}
+        if urls:
+            if len(urls) != 1:
+                raise ValueError("Expected one public source and recorded size")
+            url, download_size = next(iter(urls))
+            if type(download_size) is not int or download_size <= 0:
+                raise ValueError("No recorded download size")
+            download_pins = {sha: pin for sha, pin in pins.items()
+                             if pin[2] == url and pin[1] in (None, download_size)}
+            sha = download_model(copy, url, download_pins, download_size, reserve)
+            status = "downloaded"
+        elif source and not any(pin[2] for pin in pins.values()):
+            check_space(RUNTIME, size, reserve)
+            records[name] = copy_model(source, copy, pins=pins, pace=pace)
+            return {"path": name, "status": "copied", **records[name]}
+        else:
+            raise ValueError("No usable public pin for this model size")
+    if info:
+        current = source.stat()
+        if not os.path.samestat(info, current) or info.st_ctime_ns != current.st_ctime_ns:
+            raise RuntimeError("Model changed during verification")
+        os.utime(copy, ns=(copy.stat().st_atime_ns, info.st_mtime_ns))
+        records[name] = {"size": size, "mtime": info.st_mtime_ns, "sha256": sha}
+    else:
+        records[name] = original_record(copy, copy.stat(), sha, pins[sha][0])
+    return {"path": name, "status": status, **records[name]}
+
+
+def selected_models(selection, checkouts, mbps, reserve=0):
+    published = READY / "models.json"
+    records = json.loads(published.read_text()) if published.is_file() else {}
+    locks, licenses = model_pins(checkouts)
+    pace = WeightCopyPace(SOURCE, mbps)
+    errors = False
+    for path in dict.fromkeys(selection):
+        try:
+            result = stage_selected_model(path, records, locks, licenses, pace, reserve)
+            if result["status"] != "already mirrored":
+                publish_models(published, records)
+        except (OSError, RuntimeError, ValueError) as exc:
+            result = {"path": str(path), "status": "skipped", "error": str(exc)}
+            errors = True
+        print(json.dumps(result), flush=True)
+    return not errors
+
+
+def models(checkouts=(), reserve=0):
+    published = READY / "models.json"
+    previous = json.loads(published.read_text()) if published.is_file() else {}
+    records, current, pending = dict(previous), set(), []
+    # Existing loader links keep resolving through their original targets. Only
+    # ordinary weights under ComfyUI's model directories enter the private view.
+    roots = [SOURCE / "models"]
+    roots.extend((SOURCE / "comfyui/models").glob("*"))
+    for root in sorted(roots):
+        if not root.is_dir() or root.is_symlink() or root.name == "configs":
+            continue
+        for path in sorted(root.rglob("*")):
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or not info.st_size or path.resolve() != path
+                    or path.suffix in PARTIAL_EXTENSIONS):
+                continue
+            name = str(path.relative_to(SOURCE))
+            copy = RUNTIME / "weights" / name
+            old = previous.get(name)
+            cached = (old and old.get("storage") != "nvme-only"
+                      and (info.st_size, info.st_mtime_ns) == (old.get("size"), old.get("mtime"))
+                      and copy.is_file() and copy.resolve() == copy
+                      and (copy.stat().st_size, copy.stat().st_mtime_ns) == (info.st_size, info.st_mtime_ns))
+            pending.append((name, path, copy, info.st_size, cached))
+    size = sum(n for _, _, _, n, cached in pending if not cached)
+    print(f"Models: {size / 1e9:.2f} GB planned to copy, plus any failed cache checks", flush=True)
+    for name, path, copy, size, cached in pending:
+        current.add(name)
+        if cached and digest(copy) == previous[name]["sha256"]:
+            continue
+        check_space(RUNTIME, size, reserve)
+        records[name] = copy_model(path, copy)
+        publish_models(published, records)
+        print(name, records[name]["sha256"], flush=True)
+    for name, record in local_models(checkouts):
+        current.add(name)
+        records[name] = record
+        publish_models(published, records)
+        print("nvme-only", name, record["sha256"], flush=True)
+    publish_models(published, {name: record for name, record in records.items() if name in current})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("cli", "ml", "tools", "models", "comfy", "sandbox"))
+    parser.add_argument("packages", metavar="PACKAGE", nargs="*", help="with tools, select package directories")
+    parser.add_argument("--pins-from", action="append", type=Path, default=[], metavar="CHECKOUT",
+                        help="also use a reviewed dev worktree's install locks and LICENSES table")
+    parser.add_argument("--select", action="append", type=Path, metavar="MODEL",
+                        help="verify or stage only this pinned model file; repeat for more files")
+    parser.add_argument("--rate-mbps", type=float, default=60, metavar="MBPS",
+                        help="maximum shared-drive read rate for --select (default: 60 MB/s)")
+    parser.add_argument("--keep-free-gb", type=int, default=0, metavar="GB",
+                        help="minimum free space to retain when staging models")
+    args = parser.parse_args()
+    for key in ("ARTPIPE_DEV_ROOT", "ARTPIPE_CANONICAL"):
+        if not os.environ.get(key):
+            parser.error(f"Set {key} to an absolute path before staging")
+    if (args.pins_from or args.select) and args.action != "models":
+        parser.error("Only models takes --pins-from or --select")
+    if not math.isfinite(args.rate_mbps) or args.rate_mbps <= 0:
+        parser.error("Expected a positive read rate")
+    if args.keep_free_gb < 0 or args.keep_free_gb and args.action != "models":
+        parser.error("Expected a nonnegative model staging space reserve")
+    if args.packages and args.action != "tools":
+        parser.error("Only tools takes package names")
+    if (BASE.resolve() != BASE or SOURCE.resolve() != SOURCE or RUNTIME.resolve() != RUNTIME
+            or READY.resolve() != READY
+            or BASE.is_relative_to(SOURCE) or SOURCE.is_relative_to(BASE)
+            or not (BASE / "repo/art.py").is_file() or not (SOURCE / "art.py").is_file()):
+        parser.error("Expected separate absolute development and canonical roots")
+    subprocess.check_call(["ionice", "-c3", "-p", str(os.getpid())])
+    READY.mkdir(parents=True, exist_ok=True)
+    source = READY / "source"
+    if source.exists() and source.read_text().strip() != str(SOURCE):
+        parser.error("The staged runtime belongs to another installation")
+    if not source.exists():
+        source.write_text(f"{SOURCE}\n")
+    if args.action == "cli":
+        install_cli()
+    elif args.action == "ml":
+        install_ml()
+    elif args.action == "comfy":
+        comfy()
+    elif args.action == "sandbox":
+        sandbox()
+    elif args.action == "tools":
+        for name in CACHES:
+            mirror("cache", name)
+        packages = args.packages or [*PACKAGES, "sam3"]
+        if not args.packages:
+            portable = (SOURCE / "packages/cli/bin/python").resolve().parent.parent
+            if portable.parent == SOURCE / "packages" and portable.name.startswith("cpython-"):
+                packages.append(portable.name)
+        for name in packages:
+            mirror("packages", name)
+    else:
+        import fcntl
+
+        with (READY / "models.lock").open("a+b") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                sys.exit("Another model staging run is active")
+            if args.select:
+                if not selected_models(args.select, args.pins_from, args.rate_mbps, args.keep_free_gb * 10**9):
+                    sys.exit(1)
+            else:
+                models(args.pins_from, args.keep_free_gb * 10**9)
+
+
+if __name__ == "__main__":
+    main()

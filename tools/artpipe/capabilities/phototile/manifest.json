@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "kind": "phototile",
+  "summary": "Rectify a measured surface and make a repeating texture.",
+  "group": "visual",
+  "job": {
+    "surface textures": {
+      "phototile": "tileable texture from a photo"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    },
+    "crossed": {
+      "types": [
+        "image"
+      ],
+      "help": "Cross-polarized shot in matching exposure."
+    },
+    "views": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Registered diffuse images after input."
+    },
+    "parallel": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Matching parallel-polarized exposures including the first."
+    }
+  },
+  "options": {
+    "corners": {
+      "type": "list",
+      "required": true,
+      "help": "Four source pixel centres clockwise from top left."
+    },
+    "crossed_corners": {
+      "type": "list",
+      "default": null,
+      "help": "Four convex clockwise pixel centres for crossed. Requires crossed."
+    },
+    "metres": {
+      "type": "list",
+      "required": true,
+      "help": "Positive measured [width, height]; metres * ppm must be at least 3x3 pixels."
+    },
+    "ppm": {
+      "type": "num",
+      "required": true,
+      "help": "Positive pixels per metre."
+    },
+    "reference": {
+      "type": "list",
+      "default": null,
+      "help": "Seven integers [x,y,w,h,R,G,B] (x,y >= 0, w,h >= 1, R,G,B in 1..255)."
+    },
+    "glare": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 255,
+      "help": "Minimum mean RGB byte drop to crossed shot, or single-shot brightness. Cannot be combined with lights."
+    },
+    "lights": {
+      "type": "list",
+      "default": null,
+      "help": "At least three nonzero [x,y,z] directions (one per diffuse shot, including input; len(views) = len(lights) - 1). Cannot be combined with crossed or glare.",
+      "example": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "even_light": {
+      "type": "bool",
+      "default": true,
+      "help": "Take out light that falls off across the photo (applied when lights is omitted and min output side >= 48 px). capture.json says how much there was."
+    },
+    "holdout": {
+      "type": "int",
+      "default": null,
+      "help": "Excluded relighting index from zero (requires at least four views). Writes relit.png and residual.png.",
+      "min": 0
+    }
+  },
+  "primary": "albedo.png",
+  "outputs": {
+    "albedo.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "crop.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "glare.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "repeat-check.png": {
+      "type": "image",
+      "deliver": false
+    },
+    "capture.json": {
+      "type": "capture",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "repeat": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$photo",
+    "corners": [
+      [
+        8,
+        6
+      ],
+      [
+        118,
+        10
+      ],
+      [
+        124,
+        88
+      ],
+      [
+        3,
+        90
+      ]
+    ],
+    "metres": [
+      0.24,
+      0.16
+    ],
+    "ppm": 500,
+    "reference": [
+      0,
+      0,
+      4,
+      4,
+      128,
+      128,
+      128
+    ],
+    "glare": 245
+  },
+  "review": "Inspect seams, highlighted pixels and low-frequency shading across repeats.",
+  "doc": "Provide your own photograph and bind its path as `photo` in the example below. Regular features such as bricks and boards can fail to line up where the tile repeats. Use opaque sRGB shots. Measure a convex rectangle in TL, TR, BR, BL order. The same linear RGB gains apply to both exposures. Specify crossed_corners if the camera moved. A crossed shot replaces glare pixels, otherwise the mask flags them for repair. With glare omitted, only clipped whites are flagged and a crossed shot supplies the whole crop. Light that falls off across the photo would repeat as waves, so `even_light` takes it out. Set it to false for a surface whose own colour changes slowly from side to side. The tile step corrects boundaries. Shading is the range of quadrant mean luma in byte units, including real surface variation.\n\nFor registered photometric capture, supply the first diffuse image as `input`, the remaining images in `views` and one direction toward each light in `lights` (+X right, +Y up, +Z toward camera). Use opaque, equal-power sRGB shots with identical exposure and camera. Use crossed shots as diffuse and optionally matching `parallel` shots for the peak positive linear difference in specular.png. This measures sampled highlights, not a BRDF or roughness. A zero-based `holdout` excludes one direction and saves its diffuse prediction and absolute linear residual as sRGB plus linear MAE. known.png excludes black, clipped and invalid training pixels. confidence.png measures fit, not calibration accuracy. Shadows, motion and interreflection bias the solve.\n\nThe same corners rectify every shot. normal.png (+Y up) and all response maps align with crop.png. Only albedo.png receives the repeat correction. glare.png marks unknown samples.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_phototile.py"
+  ],
+  "issues": [
+    "Regular patterns such as bricks and boards do not line up when made to repeat.",
+    "Clipped bright areas stay unknown and must be masked out."
+  ],
+  "results": []
+}

@@ -1,0 +1,12 @@
+{
+  "name": "pixelicon",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "pixelicon",
+      "id": "asset",
+      "engine": "nyx",
+      "prompt": "pixel art icon of a ceramic teapot"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Turns a picture into real pixel art with few colours.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "pixel.png", "say": "pixel art, enlarged"}],
+  "look_for": "Real pixels on an even grid. The subject still reads at the small size, with no stray dots or fringe.",
+  "inputs": {"picture": {"make": "picture", "of": "object", "background": "plain", "size": [768, 768]}},
+  "steps": [{"id": "sample", "kind": "pixelize", "input": "$picture", "size": {"$pick": [32, 48, 64, 96]}, "colors": {"$range": [4, 32]}, "defringe": {"$pick": [true, false]}, "outline": {"$maybe": {"$colour": "ui_dark"}}}],
+  "awkward": ["transparent", "dark", "busy", {"name": "very few pixels", "set": {"size": 16, "colors": 4}}]
+}

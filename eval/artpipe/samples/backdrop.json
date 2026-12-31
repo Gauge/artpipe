@@ -1,0 +1,27 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws a place and measures how far away each part is.",
+  "look_for": "A place without a main figure. In the depth picture near and far parts differ and edges follow the drawing.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the place"
+    },
+    {
+      "file": "sample_depth/*.png",
+      "say": "how far away each part is"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "backdrop",
+      "prompt": "{scene}. {style}."
+    }
+  ],
+  "samples": 1
+}

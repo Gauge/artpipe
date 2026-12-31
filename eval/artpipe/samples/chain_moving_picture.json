@@ -1,0 +1,33 @@
+{
+  "category": "layers",
+  "for": "A ready-made chain. Splits a drawing into layers, lights it anew and lets the view drift.",
+  "look_for": "Near things move more than far ones, nothing tears, the light is even over time, the sound fits.",
+  "lead": [
+    {
+      "file": "picture/pass-01.png",
+      "say": "the drawing"
+    },
+    {
+      "file": "movie/*.mp4",
+      "say": "moving, with sound"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_moving_picture",
+      "overrides": {
+        "picture": {
+          "prompt": "{scene}, large leaves near the viewer, a middle ground and a far background, separated planes. gouache."
+        },
+        "drift": {
+          "prompt": "A slow steady sideways camera dolly past {scene}. Things near the viewer shift gently faster than the far background. Preserve the source image, its lighting, texture and layout."
+        },
+        "bed": {
+          "prompt": "Continuous soft wind {outside}, gentle and quiet, no speech."
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

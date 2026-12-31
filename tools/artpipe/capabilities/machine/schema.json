@@ -1,0 +1,208 @@
+{
+  "title": "machine.json, artpipe.machine/1",
+  "description": "One machine as it stands in its picture. Millimetres and degrees. Right handed: x right, y away from the viewer, z up. Every place is given in machine coordinates with all joints at 0, which is the state in the picture.",
+  "type": "object",
+  "required": ["format", "name", "units", "scale", "materials", "parts", "joints", "controls", "cycle"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"type": "string", "enum": ["artpipe.machine/1"]},
+    "name": {"type": "string"},
+    "units": {"type": "string", "enum": ["mm"]},
+    "scale": {
+      "type": "object", "required": ["what", "mm"], "additionalProperties": false,
+      "description": "The one stated real size from which all other measures follow.",
+      "properties": {"what": {"type": "string"}, "mm": {"type": "number"}}
+    },
+    "pictures": {
+      "type": "object",
+      "description": "By name, all of equal weight. Each is compared with the machine from its own camera. x = (u - origin_px[0]) * mm_per_px and z = (origin_px[1] - v) * mm_per_px for the front; the side and top views use their own two axes the same way.",
+      "additionalProperties": {
+        "type": "object", "required": ["file", "view"], "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string", "description": "Path beside machine.json."},
+          "view": {"type": "string", "enum": ["front", "back", "left", "right", "top", "bottom", "three_quarter", "open", "exploded"]},
+          "size_px": {"type": "array", "items": {"type": "number"}, "length": 2},
+          "mm_per_px": {"type": "number"},
+          "origin_px": {"type": "array", "items": {"type": "number"}, "length": 2},
+          "mask": {"type": "string", "description": "White, or opaque, where the machine is. The outline check needs it."},
+          "points": {
+            "type": "array",
+            "description": "For a view that is not straight: places on the machine and where they lie in the picture. The camera follows from points and rounds together.",
+            "items": {"type": "object", "required": ["at", "px"], "properties": {
+              "at": {"type": "array", "items": {"type": "number"}, "length": 3},
+              "px": {"type": "array", "items": {"type": "number"}, "length": 2}}}
+          },
+"camera": {"type": "object", "description": "The camera of the picture as camera.py fits it: basis, translation_mm, focal_px, size_px. Wins over points and rounds."},
+          "rounds": {
+            "type": "array",
+            "description": "The same with round edges, such as a rim or a flange: the circle and the box its drawn curve fills. null for a side that is hidden.",
+            "items": {"type": "object", "required": ["at", "axis", "radius", "box"], "properties": {
+              "at": {"type": "array", "items": {"type": "number"}, "length": 3},
+              "axis": {"type": "array", "items": {"type": "number"}, "length": 3},
+              "radius": {"type": "number"},
+              "box": {"type": "array", "length": 4, "description": "x0, y0, x1, y1 in pixels."}}}
+          }
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "required": ["color", "metallic", "roughness"],
+        "properties": {
+          "color": {"type": "string", "description": "#RRGGBB"},
+          "metallic": {"type": "number"}, "roughness": {"type": "number"}
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "kind", "at", "axis", "material"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "description": "Name of the node in the GLB. Lower case letters, digits, underscore."},
+          "kind": {"type": "string", "enum": ["gear", "pinion", "ratchet", "escape_wheel", "pallet", "wheel", "shaft", "plate", "frame", "housing", "lever", "rod", "slider", "cam", "spring", "screw", "nut", "bolt", "rivet", "pipe", "flange", "bearing", "chain", "wire", "belt", "free"]},
+          "at": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Origin of the part's own frame, on its true axis."},
+          "axis": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Own z. Turned and cut-out parts have their axis or thickness along it. [0,-1,0] looks at the viewer, then own x is right and own y is up as in the front picture."},
+          "x": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Own x, made square to axis. Left out: machine x, or machine y when axis lies along x."},
+          "turn": {"type": "number", "description": "Extra degrees about axis. Gears have the middle of one tooth on own x; the mesh angle is set here by `settle`."},
+          "material": {"type": "string"},
+          "shape": {"type": "object", "description": "Measures for the builder of this kind, in the part's own frame. mesh names a ready GLB (standard metres, y up) and wins; solids is the general list every kind may use."},
+          "room": {
+            "type": "object", "required": ["parts", "gap"], "additionalProperties": false,
+            "description": "This part makes way: everything that the named parts pass through on the whole cycle is cut out of it, and gap mm more.",
+            "properties": {"parts": {"type": "array", "items": {"type": "string"}}, "gap": {"type": "number"}}
+          },
+          "group": {"type": "string", "description": "Same name for equal parts, such as all bolts of one circle."},
+          "repeat": {
+            "type": "object", "required": ["count"], "additionalProperties": false,
+            "description": "Equal parts on a circle, such as bolts or dogs. This entry is the first; the others are turned about the axis and are called id_1, id_2 and so on. Joints, rods and links that name the part are repeated with it.",
+            "properties": {
+              "count": {"type": "integer"},
+              "at": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Centre of the circle. Left out: 0, 0, 0."},
+              "axis": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Left out: the axis of the part."}
+            }
+          },
+          "symmetry": {"type": "integer", "description": "The part looks the same again after 360/symmetry degrees about its axis (teeth, spokes). For the closed loop."},
+          "assumed": {"type": "string", "description": "Why it is there although no picture shows it. Left out for seen parts."},
+          "seen": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["picture"],
+              "properties": {
+                "picture": {"type": "string"},
+                "box": {"type": "array", "items": {"type": "number"}, "length": 4, "description": "x0, y0, x1, y1 in pixels."},
+                "mask": {"type": "string"},
+                "measured": {"type": "object", "description": "What the image measurement gave, before the rules corrected it."},
+                "sure": {"type": "number", "description": "0 to 1."}
+              }
+            }
+          },
+          "marks": {
+            "type": "object", "required": ["color", "surface", "box"],
+            "description": "What is drawn on the front, such as a dial. Laid on the faces that look at the camera of the front picture; the others keep the plain material.",
+            "properties": {
+              "color": {"type": "string", "description": "Picture beside machine.json, without light and shadow."},
+              "surface": {"type": "string", "description": "Picture of the same size: green is roughness, blue is metal."},
+              "box": {"type": "array", "items": {"type": "number"}, "length": 4, "description": "Where it lies in the front picture: left, top, right, bottom in pixels."}
+            }
+          },
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "joints": {
+      "type": "array",
+      "description": "How each part hangs on its parent. One per part; a part without one is fixed to the ground. No loops here: a loop is closed by a rod or pin in links.",
+      "items": {
+        "type": "object", "required": ["part", "type"], "additionalProperties": false,
+        "properties": {
+          "part": {"type": "string", "description": "The joint has the name of its part."},
+          "parent": {"type": "string", "description": "A part, or ground."},
+          "type": {"type": "string", "enum": ["fixed", "turn", "slide", "screw", "turn_slide", "ball"]},
+          "at": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Left out: at of the part."},
+          "axis": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Left out: axis of the part. Positive turns are right handed about it."},
+          "range": {"type": "array", "items": {"type": "number"}, "length": 2, "description": "Degrees for turn and screw, mm for slide."},
+          "upright": {"type": "boolean", "description": "turn: the part hangs from this joint and stays upright however its carrier turns."},
+          "lead": {"type": "number", "description": "screw: mm along the axis for each positive turn of 360 degrees. Negative for a left hand thread."},
+          "nut": {"type": "string", "description": "screw: the part whose inner thread it runs in. That part is turned until the threads meet. Both threads start at angle 0 at z = 0 of their own part."},
+          "welded": {"type": "boolean", "description": "fixed only: one piece with its parent in the real machine, so the two may overlap."}
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "description": "What drives what. Values of a joint are degrees (turn, screw) or mm (slide).",
+      "items": {
+        "type": "object", "required": ["type"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string", "enum": ["gear", "rack", "ratio", "follow", "pin", "ratchet", "spring"]},
+          "a": {"type": "string", "description": "gear, rack, ratio, follow, ratchet: the driving joint. pin, spring: a part."},
+          "b": {"type": "string", "description": "gear, rack, ratio, follow, ratchet: the driven joint. pin, spring: the other part."},
+          "teeth": {"type": "array", "items": {"type": "integer"}, "length": 2, "description": "gear: of a and b. Negative for an inner ring."},
+          "module": {"type": "number", "description": "gear, rack: mm, the same for both. Centres lie module*(teeth a + teeth b)/2 apart."},
+          "carrier": {"type": "string", "description": "gear: joint of the arm that carries the pair, for planet gears."},
+          "ratio": {"type": "number", "description": "ratio: b = ratio * a + offset. rack: mm for each degree, left out when module and teeth are given."},
+          "offset": {"type": "number"},
+          "table": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "follow: rising [a, b] pairs. For cams, levers with lost motion, escapements and pawls."},
+          "smooth": {"type": "boolean", "description": "follow: a soft curve through the pairs without overshoot instead of straight lines."},
+          "period": {"type": "number", "description": "follow: the table repeats after this much of a."},
+          "step": {"type": "number", "description": "follow: b gains this much with every period, as in an escapement."},
+          "at": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "pin: the point both parts share, in the pictured state. spring: its end on a."},
+          "to": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "spring: its end on b."},
+          "part": {"type": "string", "description": "spring: the spring part. It stays between its two ends."}
+        }
+      }
+    },
+    "rods": {
+      "type": "array",
+      "description": "A rod between two moving parts. It gets its own joint on a and a pin on b; its length stays the same.",
+      "items": {
+        "type": "object", "required": ["part", "a", "a_at", "b", "b_at"], "additionalProperties": false,
+        "properties": {
+          "part": {"type": "string"},
+          "a": {"type": "string"}, "a_at": {"type": "array", "items": {"type": "number"}, "length": 3},
+          "b": {"type": "string"}, "b_at": {"type": "array", "items": {"type": "number"}, "length": 3},
+          "axis": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Of both pins. Left out: ball ends."}
+        }
+      }
+    },
+    "locks": {
+      "type": "array",
+      "description": "A joint that is held until another is far enough: dogs open, then the door swings.",
+      "items": {
+        "type": "object", "required": ["joint", "held", "until"], "additionalProperties": false,
+        "properties": {
+          "joint": {"type": "string"},
+          "held": {"type": "number", "description": "Its value while locked."},
+          "until": {
+            "type": "object", "required": ["joint"], "additionalProperties": false,
+            "properties": {"joint": {"type": "string"}, "min": {"type": "number"}, "max": {"type": "number"}}
+          }
+        }
+      }
+    },
+    "joined": {"type": "boolean", "description": "Parts that never move against each other may reach into one another, as in one piece."},
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "joint", "range"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"}, "joint": {"type": "string"},
+          "range": {"type": "array", "items": {"type": "number"}, "length": 2},
+          "moves": {"type": "array", "items": {"type": "string"}, "description": "Parts that must move with it. The check proves each."}
+        }
+      }
+    },
+    "cycle": {
+      "type": "object", "required": ["seconds", "keys"], "additionalProperties": false,
+      "description": "One closed round of all controls.",
+      "properties": {
+        "seconds": {"type": "number"}, "fps": {"type": "integer"},
+        "ease": {"type": "string", "enum": ["soft", "even"], "description": "soft starts and stops gently at every key (default), even runs straight through."},
+        "keys": {"type": "array", "items": {"type": "object", "required": ["t"]}, "description": "{t: seconds, control: value, ...}. A control left out keeps its last value. The last key brings the machine back to the first state."}
+      }
+    }
+  }
+}

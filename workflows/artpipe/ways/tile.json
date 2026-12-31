@@ -1,0 +1,4 @@
+[
+ {"set": {"redraw": false}, "good": "regular repeating textures cropped to whole repeats, or irregular ones with a seam blend; fast on CPU", "weak": "cuts across motifs or softens seams on large irregular pieces", "time": {"cpu": "0.1 to 2 s"}},
+ {"set": {"redraw": true}, "good": "irregular surfaces with whole motifs (stones, leaves, tiles): Klein repaints the shifted seam cross in up to 4 tries", "weak": "needs a GPU and Klein weights", "also": "prompt describes the surface", "time": {"16": "7 to 30 s"}}
+]

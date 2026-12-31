@@ -1,0 +1,67 @@
+{
+  "name": "sockettrack",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "spot",
+      "kind": "particles",
+      "effect": "burst",
+      "count": 1,
+      "padding": 0,
+      "size": [
+        32,
+        32
+      ],
+      "preview": false
+    },
+    {
+      "id": "move",
+      "kind": "animate",
+      "size": [
+        64,
+        64
+      ],
+      "count": 6,
+      "fps": 12,
+      "loop": false,
+      "preview": false,
+      "parts": [
+        {
+          "name": "light",
+          "input": "@spot",
+          "at": [
+            32,
+            32
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "frame": 5,
+              "x": 6,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tracked",
+      "kind": "sockettrack",
+      "input": "@move/atlas.json",
+      "anchors": {
+        "center": [
+          {
+            "frame": 0,
+            "x": 0.5,
+            "y": 0.5
+          }
+        ]
+      },
+      "fb_px": 1
+    }
+  ]
+}

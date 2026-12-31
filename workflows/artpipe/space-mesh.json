@@ -1,0 +1,26 @@
+{
+  "name": "space-mesh",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "geometry",
+      "kind": "mesh",
+      "input": "$image",
+      "resolution": 512,
+      "faces": 16000,
+      "material": "pbr"
+    },
+    {
+      "id": "inspection",
+      "kind": "glbcheck",
+      "input": "@geometry"
+    },
+    {
+      "id": "views",
+      "kind": "dirsprite",
+      "input": "@geometry",
+      "directions": 8,
+      "size": 320
+    }
+  ]
+}

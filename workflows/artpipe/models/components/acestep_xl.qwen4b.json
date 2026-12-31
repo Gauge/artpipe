@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "acestep_xl.qwen4b",
+  "path": "comfyui/models/text_encoders/qwen_4b_ace15.safetensors",
+  "sha256": "ffe5ffb855086c2ab55e467e9859fb01894781020a0376484dd19de166b79873",
+  "bytes": 8379154232,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/text_encoders/qwen_4b_ace15.safetensors"
+  },
+  "terms": {
+    "id": "acestep"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 120,
+      "fields": {
+        "group": "acestep_xl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "acestep_xl.qwen4b",
+    "terms": "acestep",
+    "parents": []
+  }
+}

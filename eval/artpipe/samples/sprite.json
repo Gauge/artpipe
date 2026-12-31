@@ -1,0 +1,23 @@
+{
+  "category": "sprites",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Generates one object on a plain ground, to be cut out afterwards.",
+  "look_for": "One whole object with a clean edge on an even ground.",
+  "lead": [
+    {
+      "file": "*.png",
+      "say": "the object"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "sprite",
+      "prompt": "{object}. {style}."
+    }
+  ],
+  "samples": 1
+}

@@ -1,0 +1,10 @@
+{
+  "category": "sprites",
+  "for": "Moves cut-out parts along a path and saves the frames for a game.",
+  "lead": [{"file": "in/*.png", "all": 2, "say": "the parts"}, {"file": "preview.webp", "say": "moving", "trim": true}],
+  "look_for": "The parts move smoothly along their keys, the loop closes, nothing is cut at the frame edge.",
+  "show": ["preview.webp", "atlas.png"],
+  "inputs": {"body": {"make": "subject", "size": [{"$range": [150, 190]}, {"$range": [160, 210]}], "of": "alive"}, "extra": {"make": "subject", "size": [{"$range": [60, 100]}, {"$range": [60, 100]}], "of": "prop"}},
+  "steps": [{"id": "sample", "kind": "animate", "size": [320, 320], "count": {"$range": [8, 20]}, "fps": {"$range": [8, 24]}, "loop": true, "parts": [{"name": "body", "input": "$body", "at": [150, 170], "keys": [{"frame": 0, "angle": {"$range": [-10, 0]}, "y": 0}, {"frame": 4, "angle": {"$range": [1, 10]}, "y": {"$range": [-12, 12]}}]}, {"name": "extra", "input": "$extra", "parent": "body", "at": [{"$range": [50, 80]}, {"$range": [-20, 20]}], "keys": [{"frame": 0, "angle": 0}, {"frame": 5, "angle": {"$range": [-60, 60]}}]}]}],
+  "awkward": [{"name": "few frames", "set": {"count": 6}}, "tiny", "large", "dark"]
+}

@@ -1,0 +1,24 @@
+{
+  "category": "layers",
+  "for": "Finds the joints of a person in a picture, for posing or animation.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "preview.png", "say": "the joints it found"}],
+  "look_for": "Visible joints match the person in the preview. Check left and right and joints behind occluders.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "keypoints",
+      "input": "$picture"
+    }
+  ],
+  "awkward": [
+    "busy",
+    "tiny"
+  ]
+}

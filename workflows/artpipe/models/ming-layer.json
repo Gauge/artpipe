@@ -1,0 +1,90 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "ming-layer",
+  "family": "ming-layer",
+  "files": {
+    "denoiser": {
+      "file": "ming-image-0.2-design-layer/ming_image_0.2_design_layer_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "ming-image.layer-dit-int8",
+      "pin_from_component": true
+    },
+    "encoder": {
+      "file": "ming-image-0.2-design-layer/ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors",
+      "precision": "w4a8",
+      "component": "ming-image.layer-te-w4a8",
+      "pin_from_component": true
+    },
+    "vae": {
+      "file": "ming-image-0.2-design-layer/ming_image_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "ming-image.vae-bf16",
+      "pin_from_component": true
+    }
+  },
+  "origin": "base",
+  "terms": {
+    "license": "MIT",
+    "id": "ming-image-0.2-design-layer"
+  },
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/tree/6d403d8d73dcad7de33d60c856ceeb1e6a90e591",
+    "upstream": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer/tree/8cee63bf56703672f8a3a3b0a92fb34b9424d1ec"
+  },
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 23052,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 24,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      },
+      {
+        "value": 14441,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ],
+    "ram_mib": 24000,
+    "ran_on": [
+      {
+        "vram_gib": 24,
+        "peak_mib": 23052,
+        "cold_seconds": 175,
+        "steady_seconds": 105,
+        "resolution": 512,
+        "layers": 8
+      },
+      {
+        "vram_gib": 16,
+        "peak_mib": 14441,
+        "cold_seconds": 18,
+        "steady_seconds": 18,
+        "resolution": 512,
+        "layers": 2
+      }
+    ]
+  },
+  "graph_defaults": {
+    "steps": 12,
+    "cfg": 2.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "max_shift": 1.15,
+    "base_shift": 0.5,
+    "attention": "comfy kitchen attention"
+  },
+  "base_order": 19
+}

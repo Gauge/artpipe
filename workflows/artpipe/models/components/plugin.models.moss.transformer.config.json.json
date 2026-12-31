@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.moss.transformer.config.json",
+  "path": "models/moss/transformer/config.json",
+  "sha256": "168ed701ba50c85d15a4a052a29038b81a8dbde0590cda3c5672b3cb1a263906",
+  "bytes": 311,
+  "source": {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/transformer/config.json"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 11,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.models.moss.transformer.config.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.moss.transformer.config.json",
+    "terms": "moss"
+  }
+}

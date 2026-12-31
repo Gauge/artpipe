@@ -1,0 +1,11 @@
+{
+  "category": "check",
+  "for": "Finds jumps and faults in an animation.",
+  "lead": [{"file": "in/frames/*.png", "play": 8, "say": "the animation"}, {"file": "in/frames/*.png", "all": 14, "say": "the checked frames. {#issues} issues found"}],
+  "look_for": "The report is right: a loop without a jump passes, and what it blames can be seen.",
+  "show": ["contacts.png"],
+  "say": "{#issues} issues over {frames_per_direction} frames: {issues}.",
+  "inputs": {"frames": {"make": "frames", "count": {"$range": [8, 14]}, "size": [192, 192], "of": "alive", "move": {"$pick": ["hop", "sway", "breathe"]}, "fault": {"$pick": ["none", "jump"]}}},
+  "steps": [{"id": "sheet", "kind": "atlas", "input": "$frames", "columns": {"$range": [4, 7]}}, {"id": "sample", "kind": "animqa", "input": "@sheet/atlas.json", "check_contacts": false, "alpha_threshold": 64, "min_iou": {"$range": [0.4, 0.7]}}],
+  "awkward": [{"name": "every frame shakes", "inputs": {"frames": {"fault": "shake"}}}]
+}

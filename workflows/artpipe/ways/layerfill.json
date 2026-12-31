@@ -1,0 +1,10 @@
+[
+  {"set": {"engine": "auto"}, "good": "any picture: shared fill with FLUX.2 Klein sees the whole picture and generates it anew without the subject"},
+  {"set": {"engine": "source"}, "good": "a picture that carries its own generation settings, routed to the shared fill with its recipe", "weak": "its model must be installed"},
+  {"set": {"engine": "cpu"}, "good": "plain, flat backgrounds; no model and no card", "weak": "a smooth smear in place of any detail"},
+  {"set": {"engine": "cpu", "method": "nearest"}, "good": "flat art, cel and line art; what cpu takes there by itself", "weak": "streaks in shaded or painted pictures", "brief": true},
+  {"set": {"engine": "cpu", "method": "smooth"}, "good": "shaded pictures; what cpu takes there by itself", "weak": "no edge or texture, only colours that blend across the hole", "brief": true},
+  {"set": {"engine": "cpu", "method": "pushpull"}, "good": "the same as smooth, to compare with", "weak": "shows blocks", "brief": true},
+  {"set": {"engine": "cpu", "method": "telea"}, "good": "thin gaps", "weak": "on broad holes it drew wedges that kept the subject's outline", "brief": true},
+  {"set": {"engine": "cpu", "method": "ns"}, "good": "thin gaps, to compare with telea", "weak": "not measured alone", "brief": true}
+]

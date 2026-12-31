@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "kind": "animmeta",
+  "summary": "Round-trip animation metadata across sheet edits and formats.",
+  "group": "sprites",
+  "job": {"tool": "delivery"},
+  "inputs": {
+    "input": {
+      "types": [
+        "atlas",
+        "flipbook",
+        "dirsprite",
+        "animexport",
+        "animmeta"
+      ],
+      "required": true,
+      "help": "Source sheet or animation metadata JSON."
+    },
+    "target": {
+      "types": [
+        "atlas",
+        "flipbook",
+        "dirsprite",
+        "animexport",
+        "animmeta"
+      ],
+      "required": false,
+      "help": "Optional edited target sheet JSON onto which metadata is transferred."
+    },
+    "metadata": {
+      "types": [
+        "animmeta"
+      ],
+      "required": false,
+      "help": "Optional external animmeta.json to merge before inline overrides."
+    },
+    "image": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional explicit sheet PNG override."
+    }
+  },
+  "options": {
+    "name": {
+      "type": "str",
+      "default": "animation",
+      "help": "Clip or asset identifier."
+    },
+    "frame_map": {
+      "type": "list",
+      "default": null,
+      "help": "Optional per-target-frame source index, null, or {source?,flip_x?,offset?,scale?}; source may be null."
+    },
+    "frame_tags": {
+      "type": "list",
+      "default": null,
+      "help": "Optional [{name,from,to,direction?,loop?}] frame tags."
+    },
+    "durations_ms": {
+      "type": "list",
+      "default": null,
+      "help": "Optional per-frame positive integer durations in milliseconds."
+    },
+    "events": {
+      "type": "list",
+      "default": null,
+      "help": "Optional [{frame,tag,data?}] frame events."
+    },
+    "sockets": {
+      "type": "object",
+      "default": null,
+      "help": "Optional {name:[{x,y,angle?,visible?}|null,...]} attachment points per frame."
+    },
+    "hitboxes": {
+      "type": "object",
+      "default": null,
+      "help": "Optional {name:[{x,y,w,h,kind?,active?}|null,...]} boxes per frame."
+    },
+    "root_motion": {
+      "type": "list",
+      "default": null,
+      "help": "Optional per-frame [dx,dy,dz,dyaw] root deltas in metres and radians."
+    },
+    "coord_space": {
+      "type": "str",
+      "default": "normalized",
+      "enum": [
+        "normalized",
+        "pixels"
+      ],
+      "help": "Coordinate space for supplied sockets and hitboxes."
+    },
+    "keep_target_durations": {
+      "type": "bool",
+      "default": false,
+      "help": "When transferring to target, keep target frame durations instead of source durations."
+    },
+    "pixels_per_unit": {
+      "type": "num",
+      "default": null,
+      "min": 0.001,
+      "help": "Optional pixels per metre for 25d.json and animexport.json."
+    },
+    "indexed": {
+      "type": "object",
+      "default": null,
+      "help": "Export cels/*.png and cels/timeline.json with shared indexed slots. Set transparent and reserved. For lossy conversion supply colors and alpha_threshold."
+    }
+  },
+  "primary": "animmeta.json",
+  "outputs": {
+    "animmeta.json": {
+      "type": "animmeta",
+      "deliver": true
+    },
+    "sheet.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "atlas.json": {
+      "type": "atlas",
+      "deliver": true
+    },
+    "flipbook.json": {
+      "type": "flipbook",
+      "deliver": true
+    },
+    "animexport.json": {
+      "type": "animexport",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 128,
+    "disk_mib": 4,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "metadata_valid": {
+      "structural": true
+    },
+    "roundtrip_preserved": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$atlas",
+    "frame_tags": [
+      {
+        "name": "cycle",
+        "from": 0,
+        "to": 3,
+        "direction": "forward",
+        "loop": true
+      }
+    ],
+    "events": [
+      {
+        "frame": 1,
+        "tag": "contact"
+      }
+    ]
+  },
+  "review": "Verify tag spans, event timestamps, socket/hitbox alignment and root deltas after sheet edits.",
+  "doc": "Attach, transfer and round-trip frame tags, durations, events, sockets, hitboxes and root motion across atlas, flipbook, dirsprite and animexport sheets.\nSupply target to project metadata onto an edited, repacked, trimmed, rescaled or mirrored sheet using optional frame_map entries.\nSockets and hitboxes normalize to untrimmed frame [0..1] coordinates and transform accurately under rescale, offset and horizontal flip.\nOutputs emit animmeta.json, sheet.png, atlas.json, flipbook.json, animexport.json and 25d.json with structural round-trip verification.\nUse `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for editable cels and tagged frame ranges. See [indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels).",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_animmeta.py"
+  ],
+  "results": [
+    "5/6 showcase examples marked `works` and 1 marked `limitation` on 2026-12-16 (`output/showcase/animmeta/showcase.json`).",
+    "“The timing survives the indexed conversion. Binary alpha hardens the edges of the tentacles.” (`output/showcase/animmeta/showcase.json`, `holdjelly`)",
+    "“Keep the original sheet for translucent edges.” (`output/showcase/animmeta/showcase.json`, `holdjelly`)"
+  ]
+}

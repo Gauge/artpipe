@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux3.klein-bf16",
+  "path": "comfyui/models/diffusion_models/flux3-image-klein-bf16.safetensors",
+  "sha256": "c3e9813cdd049c831c836b2e9db61150e49a93fc1a4c63b256494642fee0bd7c",
+  "bytes": 11097404512,
+  "source": {
+    "url": "https://huggingface.co/ml-resources/flux-3-image-klein-comfy/resolve/3ba0f7064cbb1666a71e2820d3cc5c2273bb6cd0/diffusion_models/flux3-image-klein-bf16.safetensors"
+  },
+  "terms": {
+    "id": "flux3-kommunity"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 67,
+      "fields": {
+        "group": "flux3-klein",
+        "vram_mib": 18508,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux3.klein-bf16",
+    "terms": "flux3-kommunity",
+    "parents": [
+      "qwen3vl.4b-bf16",
+      "flux2.vae"
+    ]
+  }
+}

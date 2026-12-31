@@ -1,0 +1,10 @@
+{
+  "category": "3d",
+  "for": "Gives a 3D figure the look of a drawing: flat colours, a clear edge to the shade and a drawn outline.",
+  "look_for": "The clothes named Body take the new colour and a dark outline, everything else stays. The shape is unchanged.",
+  "lead": [{"file": "in/figure.glb", "say": "input"}, {"file": "look.glb", "say": "new colour and outline"}],
+  "show": ["*.glb", "parts/*/base.png"],
+  "inputs": {"figure": {"make": "figure"}},
+  "steps": [
+    {"id": "sample", "kind": "charlook", "input": "$figure", "materials": {"Body": {"base": {"$pick": ["#E8622A", "#2F8FD0", "#D9A41E", "#C8405A", "#3FA060", "#8A58C8"]}, "shade": {"$colour": "ui_dark"}, "hull_width": 0.008, "outline_color": "#101418", "ramp_softness": {"$range": [0.0, 0.6]}, "normal_smoothing": {"$range": [0.0, 1.0]}}}}]
+}

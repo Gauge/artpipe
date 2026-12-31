@@ -1,0 +1,5 @@
+[
+ {"aim": "outpaint", "when": {"pad": true}},
+ {"aim": "inpaint"},
+ {"set": {"engine": "qwenedit"}, "good": "a fill that follows up to 3 pictures", "brief": true, "weak": "largest and slowest; cut off where the new thing is larger than the mask", "quality": "3 of 4 pictures good"}
+]

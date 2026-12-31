@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "trellis2.bf16",
+  "path": "comfyui/models/diffusion_models/trellis_2_bf16.safetensors",
+  "sha256": "bf8ebe29f2d73722ca8a17b7aa65ef07650eb26d04799ae600482058f96921b5",
+  "bytes": 10338297616,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/diffusion_models/trellis_2_bf16.safetensors"
+  },
+  "terms": {
+    "id": "trellis"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 75,
+      "fields": {
+        "group": "mesh-bf16",
+        "vram_mib": 27900,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "trellis2.bf16",
+    "terms": "trellis",
+    "parents": [
+      "dinov3.vit-l",
+      "trellis2.shape-vae"
+    ]
+  }
+}

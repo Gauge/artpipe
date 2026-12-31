@@ -1,0 +1,529 @@
+{
+ "schema": "artpipe.generate_taxonomy/2",
+ "source": "civitai survey_images.jsonl (prompt keyword lexicons; weight = total reactions); gap clusters from the gap corpus",
+ "prompts": 4811,
+ "reaction_total": 10254429,
+ "styles": {
+  "photoreal": {
+   "images": 1436,
+   "weight": 2640172,
+   "share": 0.1038,
+   "game_need": "",
+   "floor_lifted": false,
+   "corpus_images": 162,
+   "blend_share": 0.0953,
+   "weighted_briefs": 19
+  },
+  "dark_moody": {
+   "images": 1741,
+   "weight": 3797913,
+   "share": 0.1365,
+   "game_need": "",
+   "floor_lifted": false,
+   "corpus_images": 162,
+   "blend_share": 0.1113,
+   "weighted_briefs": 21
+  },
+  "painterly": {
+   "images": 733,
+   "weight": 1494818,
+   "share": 0.0556,
+   "game_need": "",
+   "floor_lifted": false,
+   "corpus_images": 162,
+   "blend_share": 0.0717,
+   "weighted_briefs": 17
+  },
+  "oil_painting": {
+   "images": 233,
+   "weight": 374082,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 138,
+   "blend_share": 0.0509,
+   "weighted_briefs": 14
+  },
+  "watercolor": {
+   "images": 207,
+   "weight": 430079,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 46,
+   "blend_share": 0.0257,
+   "weighted_briefs": 11
+  },
+  "ink_wash": {
+   "images": 85,
+   "weight": 182448,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 40,
+   "blend_share": 0.0241,
+   "weighted_briefs": 11
+  },
+  "pencil_sketch": {
+   "images": 170,
+   "weight": 351644,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 67,
+   "blend_share": 0.0315,
+   "weighted_briefs": 12
+  },
+  "line_art": {
+   "images": 283,
+   "weight": 603320,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 23,
+   "blend_share": 0.0196,
+   "weighted_briefs": 10
+  },
+  "comic_manga": {
+   "images": 218,
+   "weight": 381624,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 70,
+   "blend_share": 0.0323,
+   "weighted_briefs": 12
+  },
+  "cel_anime": {
+   "images": 1789,
+   "weight": 4458870,
+   "share": 0.1501,
+   "game_need": "",
+   "floor_lifted": false,
+   "corpus_images": 162,
+   "blend_share": 0.118,
+   "weighted_briefs": 22
+  },
+  "semi_real": {
+   "images": 65,
+   "weight": 100926,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 0,
+   "blend_share": 0.0262,
+   "weighted_briefs": 11
+  },
+  "chibi_cute": {
+   "images": 335,
+   "weight": 1083182,
+   "share": 0.0325,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 116,
+   "blend_share": 0.0477,
+   "weighted_briefs": 14
+  },
+  "flat_vector": {
+   "images": 201,
+   "weight": 447599,
+   "share": 0.0267,
+   "game_need": "icons, UI",
+   "floor_lifted": true,
+   "corpus_images": 65,
+   "blend_share": 0.0309,
+   "weighted_briefs": 12
+  },
+  "toon_3d": {
+   "images": 132,
+   "weight": 327135,
+   "share": 0.0267,
+   "game_need": "props, characters",
+   "floor_lifted": true,
+   "corpus_images": 50,
+   "blend_share": 0.0268,
+   "weighted_briefs": 11
+  },
+  "iso_lowpoly": {
+   "images": 29,
+   "weight": 64468,
+   "share": 0.0267,
+   "game_need": "tiles, props",
+   "floor_lifted": true,
+   "corpus_images": 40,
+   "blend_share": 0.0241,
+   "weighted_briefs": 11
+  },
+  "pixel_art": {
+   "images": 71,
+   "weight": 197568,
+   "share": 0.0267,
+   "game_need": "sprites, tiles",
+   "floor_lifted": true,
+   "corpus_images": 40,
+   "blend_share": 0.0241,
+   "weighted_briefs": 8
+  },
+  "stained_glass": {
+   "images": 40,
+   "weight": 77731,
+   "share": 0.0267,
+   "game_need": "",
+   "floor_lifted": true,
+   "corpus_images": 10,
+   "blend_share": 0.0196,
+   "weighted_briefs": 10
+  },
+  "craft_clay": {
+   "images": 120,
+   "weight": 194313,
+   "share": 0.0267,
+   "game_need": "props",
+   "floor_lifted": true,
+   "corpus_images": 40,
+   "blend_share": 0.0241,
+   "weighted_briefs": 11
+  },
+  "retro_vaporwave": {
+   "images": 533,
+   "weight": 1362986,
+   "share": 0.0453,
+   "game_need": "",
+   "floor_lifted": false,
+   "corpus_images": 162,
+   "blend_share": 0.0666,
+   "weighted_briefs": 16
+  },
+  "surreal_abstract": {
+   "images": 893,
+   "weight": 2260261,
+   "share": 0.0756,
+   "game_need": "",
+   "floor_lifted": false,
+   "corpus_images": 162,
+   "blend_share": 0.0814,
+   "weighted_briefs": 18
+  },
+  "typography_poster": {
+   "images": 125,
+   "weight": 276969,
+   "share": 0.0267,
+   "game_need": "title screens, posters",
+   "floor_lifted": true,
+   "corpus_images": 57,
+   "blend_share": 0.0287,
+   "weighted_briefs": 11
+  },
+  "pop_graphic": {
+   "images": 181,
+   "weight": 367589,
+   "share": 0.0267,
+   "game_need": "stickers, decals",
+   "floor_lifted": true,
+   "corpus_images": 13,
+   "blend_share": 0.0196,
+   "weighted_briefs": 10
+  }
+ },
+ "subjects": {
+  "human": {
+   "images": 2628,
+   "weight": 5884001,
+   "share": 0.1431,
+   "game_need": "sprites",
+   "corpus_images": 80.0,
+   "blend_share": 0.0842,
+   "weighted_briefs": 17
+  },
+  "humanoid": {
+   "images": 718,
+   "weight": 1870129,
+   "share": 0.0423,
+   "game_need": "sprites",
+   "corpus_images": 154,
+   "blend_share": 0.0587,
+   "weighted_briefs": 14
+  },
+  "animal": {
+   "images": 599,
+   "weight": 1569563,
+   "share": 0.0396,
+   "game_need": "",
+   "corpus_images": 188,
+   "blend_share": 0.0663,
+   "weighted_briefs": 15
+  },
+  "creature": {
+   "images": 425,
+   "weight": 1119130,
+   "share": 0.0396,
+   "game_need": "creatures",
+   "corpus_images": 106,
+   "blend_share": 0.0451,
+   "weighted_briefs": 13
+  },
+  "vehicle": {
+   "images": 258,
+   "weight": 467382,
+   "share": 0.0396,
+   "game_need": "vehicles",
+   "corpus_images": 93,
+   "blend_share": 0.0417,
+   "weighted_briefs": 12
+  },
+  "building": {
+   "images": 720,
+   "weight": 1308131,
+   "share": 0.0396,
+   "game_need": "architecture",
+   "corpus_images": 184,
+   "blend_share": 0.0653,
+   "weighted_briefs": 15
+  },
+  "prop": {
+   "images": 965,
+   "weight": 2280534,
+   "share": 0.054,
+   "game_need": "props",
+   "corpus_images": 168,
+   "blend_share": 0.0675,
+   "weighted_briefs": 15
+  },
+  "food": {
+   "images": 187,
+   "weight": 483535,
+   "share": 0.0396,
+   "game_need": "",
+   "corpus_images": 16,
+   "blend_share": 0.0266,
+   "weighted_briefs": 11
+  },
+  "plant": {
+   "images": 890,
+   "weight": 1979045,
+   "share": 0.0483,
+   "game_need": "",
+   "corpus_images": 98,
+   "blend_share": 0.0468,
+   "weighted_briefs": 13
+  },
+  "icon_ui": {
+   "images": 155,
+   "weight": 275929,
+   "share": 0.0396,
+   "game_need": "icons, UI",
+   "corpus_images": 0,
+   "blend_share": 0.0351,
+   "weighted_briefs": 12
+  },
+  "vfx": {
+   "images": 1558,
+   "weight": 3591776,
+   "share": 0.0861,
+   "game_need": "effects",
+   "corpus_images": 0,
+   "blend_share": 0.0764,
+   "weighted_briefs": 16
+  },
+  "environment": {
+   "images": 2004,
+   "weight": 4307284,
+   "share": 0.107,
+   "game_need": "",
+   "corpus_images": 330,
+   "blend_share": 0.133,
+   "weighted_briefs": 22
+  },
+  "multi_character": {
+   "images": 165,
+   "weight": 303115,
+   "share": 0.0396,
+   "game_need": "",
+   "corpus_images": 0,
+   "blend_share": 0.0351,
+   "weighted_briefs": 12
+  },
+  "text_graphic": {
+   "images": 451,
+   "weight": 629831,
+   "share": 0.0396,
+   "game_need": "title and sign art",
+   "corpus_images": 69,
+   "blend_share": 0.0355,
+   "weighted_briefs": 12
+  },
+  "pattern_symbol": {
+   "images": 732,
+   "weight": 1511369,
+   "share": 0.0396,
+   "game_need": "decals, emblems",
+   "corpus_images": 143,
+   "blend_share": 0.0547,
+   "weighted_briefs": 14
+  },
+  "portrait": {
+   "images": 1506,
+   "weight": 3470212,
+   "share": 0.0832,
+   "game_need": "dialogue portraits",
+   "corpus_images": 80.0,
+   "blend_share": 0.0577,
+   "weighted_briefs": 14
+  },
+  "sheet": {
+   "images": 5,
+   "weight": 1933,
+   "share": 0.0396,
+   "game_need": "sprite sheets, tilesets",
+   "corpus_images": 0,
+   "blend_share": 0.0351,
+   "weighted_briefs": 12
+  },
+  "perspective": {
+   "images": 595,
+   "weight": 1496988,
+   "share": 0.0396,
+   "game_need": "",
+   "corpus_images": 0,
+   "blend_share": 0.0351,
+   "weighted_briefs": 12
+  }
+ },
+ "corpus": {
+  "images": 1787,
+  "source": "gap_corpus corpus.jsonl style and subject labels (capped per label at collection)"
+ },
+ "gap_clusters": {
+  "painterly_portrait": {
+   "corpus_clusters": "c34 c8 c1 c36",
+   "popularity": 0.114,
+   "styles": [
+    "painterly",
+    "oil_painting",
+    "semi_real"
+   ],
+   "subjects": [
+    "portrait"
+   ]
+  },
+  "dark_fantasy": {
+   "corpus_clusters": "c19 c22 c40",
+   "popularity": 0.1,
+   "styles": [
+    "dark_moody"
+   ],
+   "subjects": [
+    "creature",
+    "humanoid",
+    "human"
+   ]
+  },
+  "east_asian_ink": {
+   "corpus_clusters": "c46",
+   "popularity": 0.037,
+   "styles": [
+    "ink_wash"
+   ],
+   "subjects": [
+    "animal",
+    "plant",
+    "building",
+    "environment"
+   ]
+  },
+  "game_sheet": {
+   "corpus_clusters": "c33 c4 c47 c23",
+   "popularity": 0.034,
+   "styles": [
+    "pixel_art",
+    "flat_vector",
+    "cel_anime",
+    "iso_lowpoly"
+   ],
+   "subjects": [
+    "sheet",
+    "icon_ui"
+   ]
+  },
+  "mecha_cyborg": {
+   "corpus_clusters": "c41",
+   "popularity": 0.039,
+   "styles": [
+    "semi_real",
+    "toon_3d",
+    "photoreal",
+    "painterly"
+   ],
+   "subjects": [
+    "humanoid"
+   ]
+  },
+  "typography": {
+   "corpus_clusters": "c25 c24 c7",
+   "popularity": 0.056,
+   "styles": [
+    "typography_poster"
+   ],
+   "subjects": [
+    "text_graphic"
+   ]
+  }
+ },
+ "briefs": {
+  "style": {
+   "tune": {
+    "photoreal": 11,
+    "dark_moody": 12,
+    "painterly": 9,
+    "oil_painting": 9,
+    "watercolor": 9,
+    "ink_wash": 9,
+    "pencil_sketch": 9,
+    "line_art": 9,
+    "comic_manga": 9,
+    "cel_anime": 12,
+    "semi_real": 9,
+    "chibi_cute": 9,
+    "flat_vector": 9,
+    "toon_3d": 9,
+    "iso_lowpoly": 9,
+    "pixel_art": 9,
+    "stained_glass": 9,
+    "craft_clay": 9,
+    "retro_vaporwave": 9,
+    "surreal_abstract": 10,
+    "typography_poster": 9,
+    "pop_graphic": 9
+   },
+   "held": {
+    "photoreal": 11,
+    "dark_moody": 12,
+    "painterly": 9,
+    "oil_painting": 9,
+    "watercolor": 9,
+    "ink_wash": 9,
+    "pencil_sketch": 9,
+    "line_art": 9,
+    "comic_manga": 9,
+    "cel_anime": 12,
+    "semi_real": 9,
+    "chibi_cute": 9,
+    "flat_vector": 9,
+    "toon_3d": 9,
+    "iso_lowpoly": 9,
+    "pixel_art": 9,
+    "stained_glass": 9,
+    "craft_clay": 9,
+    "retro_vaporwave": 9,
+    "surreal_abstract": 10,
+    "typography_poster": 9,
+    "pop_graphic": 9
+   }
+  },
+  "subject_min": {
+   "tune": 8,
+   "held": 8
+  },
+  "per_group_min": 8
+ }
+}

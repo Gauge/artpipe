@@ -1,0 +1,9 @@
+{
+  "category": "delivery",
+  "for": "Joins video, voice and subtitles into one file.",
+  "lead": [{"file": "in/clip.mp4", "say": "video"}, {"file": "spoken/voice.wav", "say": "voice"}, {"file": "video.mp4", "sound": true, "say": "together in one file"}],
+  "look_for": "Video, loudness-normalized audio and soft subtitles play in sync without clipped peaks, truncated words or A/V drift.",
+  "inputs": {"clip": {"make": "film", "seconds": 2, "fps": 16, "size": [640, 352]}},
+  "steps": [{"id": "spoken", "kind": "voice", "text": "{line}", "speed": {"$range": [0.95, 1.1]}}, {"id": "subs", "kind": "subtitles", "input": "@spoken/cues.json", "format": "vtt"}, {"id": "sample", "kind": "videoexport", "input": "$clip", "audio": "@spoken", "subtitles": "@subs", "align": "hold_frame", "target_lufs": {"$pick": [-18.0, -16.0]}, "webm": {"$pick": [false, true]}}],
+  "awkward": ["long_text"]
+}

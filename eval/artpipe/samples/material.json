@@ -1,0 +1,23 @@
+{
+  "category": "3d",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Generates a surface, to be made repeating and given its relief afterwards.",
+  "look_for": "Flat, even light, the surface fills the picture. No objects, horizon or perspective.",
+  "lead": [
+    {
+      "file": "*.png",
+      "say": "the surface"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "material",
+      "prompt": "{material} surface with a hint of {colour}, {_marks}, seen straight from above, flat surface filling the frame, even light"
+    }
+  ],
+  "samples": 1
+}

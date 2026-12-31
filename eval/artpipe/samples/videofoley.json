@@ -1,0 +1,11 @@
+{
+  "category": "sound",
+  "for": "Adds sounds to a video at the moment something lands.",
+  "lead": [{"file": "in/clip.mp4", "say": "video"}, {"file": "foley.wav", "say": "the sounds, in time with it"}],
+  "look_for": "A knock at each landing, on time, none before the first landing and none missing.",
+  "show": ["foley.wav"],
+  "say": "{#contacts} contacts found, {#placements} sounds placed over {duration_s} seconds.",
+  "inputs": {"clip": {"make": "drop", "of": "prop", "background": "room", "seconds": {"$range": [2.1, 2.6]}, "fps": 24, "size": [640, 448]}, "tap": {"make": "tone", "seconds": 0.25, "of": "hits"}},
+  "steps": [{"id": "sample", "kind": "videofoley", "video": "$clip", "samples": ["$tap"], "motion": false, "threshold": {"$range": [0.025, 0.055]}, "cooldown_ms": {"$range": [80, 160]}, "zones": [{"rect": [{"$range": [0.3, 0.36]}, {"$range": [0.8, 0.82]}, 0.34, 0.16], "clips": [0]}]}],
+  "awkward": ["quiet"]
+}

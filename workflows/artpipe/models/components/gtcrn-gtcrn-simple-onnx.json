@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "gtcrn-gtcrn-simple-onnx",
+  "path": "models/gtcrn/gtcrn_simple.onnx",
+  "sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+  "bytes": 535190,
+  "source": {
+    "url": "https://raw.githubusercontent.com/Xiaobin-Rong/gtcrn/502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73/stream/onnx_models/gtcrn_simple.onnx"
+  },
+  "terms": {
+    "id": "gtcrn"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 41,
+      "fields": {
+        "group": "gtcrn",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "gtcrn-gtcrn-simple-onnx",
+    "terms": "gtcrn"
+  }
+}

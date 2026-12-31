@@ -1,0 +1,30 @@
+{
+  "category": "voice",
+  "for": "A ready-made chain. Draws a face, speaks a line and moves the mouth.",
+  "look_for": "The mouth moves with the words, the face stays the same, the subtitles fit.",
+  "lead": [
+    {
+      "file": "talk/preview.webm",
+      "say": "the talking face"
+    },
+    {
+      "file": "voice/voice.wav",
+      "say": "the voice"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_talking_character",
+      "overrides": {
+        "face": {
+          "prompt": "Head and shoulders portrait of {_age} {_job} with {_hair}, mouth closed, looking at the viewer, plain pale {colour} background. soft painted illustration."
+        },
+        "voice": {
+          "text": "{line}"
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

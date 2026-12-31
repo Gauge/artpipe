@@ -1,0 +1,98 @@
+[
+  {
+    "group": "FeyNobg",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/feyninc/FeyNobg/resolve/c1fd67fbefe3efeb78fe2a003270fb5350a0bb1c/config.json",
+    "path": "models/FeyNobg/config.json",
+    "sha256": "1384c6af29d5a54bde9531faac136f02654fea2a38d6bf97fa9fa51949cc6f3a",
+    "bytes": 406
+  },
+  {
+    "group": "FeyNobg",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/feyninc/FeyNobg/resolve/c1fd67fbefe3efeb78fe2a003270fb5350a0bb1c/preprocessor_config.json",
+    "path": "models/FeyNobg/preprocessor_config.json",
+    "sha256": "ecd4050a0e22ff56310484c3618f4361fbd63b9c4ccfd941816fa3346c2cff90",
+    "bytes": 370
+  },
+  {
+    "group": "FeyNobg",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/feyninc/FeyNobg/resolve/c1fd67fbefe3efeb78fe2a003270fb5350a0bb1c/model.safetensors",
+    "path": "models/FeyNobg/model.safetensors",
+    "sha256": "7ee181389acf07c6dcf3d72caba2d169224caacdde8bb837ecf7aa3e22e0c3aa",
+    "bytes": 1051353168
+  },
+  {
+    "group": "nobg",
+    "license": "Apache-2.0",
+    "url": "https://files.pythonhosted.org/packages/3b/72/2eee8319450799836ae95c262451128e6decb9507dfc7710ad660218ad57/nobg-0.3.2-py3-none-any.whl",
+    "path": "packages/altvisual/nobg-0.3.2-py3-none-any.whl",
+    "sha256": "0ab733c95289fc9f4dee99e89679cdd52ad43b55dae71b51ec0d3155f7c2403f",
+    "bytes": 78190
+  },
+  {
+    "group": "pymatting",
+    "license": "MIT",
+    "url": "https://files.pythonhosted.org/packages/47/8e/2c00f3615fc906c01f5168d2caedf61811db6259b8d0c9a1b14d7c9af61a/pymatting-1.1.16-py3-none-any.whl",
+    "path": "packages/altvisual/pymatting-1.1.16-py3-none-any.whl",
+    "sha256": "6ad3f787f90d7720b60e9734c33588cb30f98a66abf7bd772fa499d3a32b466a",
+    "bytes": 56257
+  },
+  {
+    "group": "numba",
+    "license": "BSD-2-Clause",
+    "url": "https://files.pythonhosted.org/packages/43/23/0813ab091f60403c33cb741392ae77db13324587748df6f52167bf3a2404/numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "path": "packages/altvisual/numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "8b33fee239194b9b6cb9b176f3c2563b94e5882fd846748ad0cf960daeee5406",
+    "bytes": 3890001
+  },
+  {
+    "group": "llvmlite",
+    "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
+    "url": "https://files.pythonhosted.org/packages/4c/72/22b6449e15bec4cc86c62b659e6c625ab777d01e87aaec717ecef440f87a/llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "path": "packages/altvisual/llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "d501e5103076b9a14be885d2574dc2f6793171aa54a853d1244e011d476f1399",
+    "bytes": 59696588
+  },
+  {
+    "group": "birefnet_matting",
+    "license": "mit",
+    "url": "https://huggingface.co/ZhengPeng7/BiRefNet_HR-matting/resolve/5d6b6f8adcb5b417c871b1d84ceaae9871355b7f/model.safetensors",
+    "path": "models/birefnet_hr_matting/model.safetensors",
+    "sha256": "a5a4de698739ea5e0e8bbab28e1b293dde95092b87a442d566cbc585c53cef55",
+    "bytes": 444473596
+  },
+  {
+    "group": "lucida",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/884af709e9b795d89dafbf97f29c8d6a2386f5c6/background_removal/lucida.safetensors",
+    "path": "models/lucida/lucida.safetensors",
+    "sha256": "a43e3dd84cbe84db76bd2015ef8f7034c9503c50d9b56fa2155803b69bd2f408",
+    "bytes": 884878856
+  },
+  {
+    "group": "ben2",
+    "license": "mit",
+    "url": "https://huggingface.co/PramaLLC/BEN2/resolve/e48a20765fb421d19dcdb0bf3cc61e802ca5ec8f/model.safetensors",
+    "path": "models/ben2/model.safetensors",
+    "sha256": "ea8b7907176a09667c86343dc7d00de6a6d871076cb90bb5f753618fd6fb3ebb",
+    "bytes": 380577976
+  },
+  {
+    "group": "birefnet_dynamic",
+    "license": "mit",
+    "url": "https://huggingface.co/ZhengPeng7/BiRefNet_dynamic-matting/resolve/facfa6f385b2031e50501b4ea941017f0950fd23/model.safetensors",
+    "path": "models/matting/birefnet-dynamic-matting/model.safetensors",
+    "sha256": "ae177d331c79dcb849ef5b8aea39cea6effd6ca0df36b5a41431658f990e9ee7",
+    "bytes": 444473596
+  },
+  {
+    "group": "pixelmatte",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/WhiteYC/PixelMatte/resolve/556b2ab6a67390412c35e4ee2dee431c49feed57/PRX-7B/model.safetensors",
+    "path": "models/matting/pixelmatte-prx-7b/model.safetensors",
+    "sha256": "9bf155f619616f373ec8585d0cf04b6bb804fe01b930ad37f61926e9af604ef1",
+    "bytes": 14012835444
+  }
+]

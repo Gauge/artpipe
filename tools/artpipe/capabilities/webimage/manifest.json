@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "webimage",
+  "summary": "Encode raster images or sprite sheets to lossless WebP and optional AVIF via Pillow.",
+  "group": "delivery",
+  "job": {"tool": "delivery"},
+  "inputs": {
+    "input": {
+      "types": [
+        "image",
+        "directory"
+      ],
+      "required": true,
+      "help": "Source raster image or sprite atlas."
+    }
+  },
+  "options": {
+    "formats": {
+      "type": "list",
+      "default": [
+        "webp"
+      ],
+      "help": "Non-empty, unique list of target formats from ['webp', 'avif']."
+    },
+    "lossless": {
+      "type": "bool",
+      "default": true,
+      "help": "Encode WebP losslessly with exact RGB preservation under alpha (default true)."
+    },
+    "quality": {
+      "type": "int",
+      "default": 80,
+      "min": 1,
+      "max": 100,
+      "help": "Quality setting for lossy WebP and AVIF (1..100, default 80)."
+    },
+    "avif_lossless": {
+      "type": "bool",
+      "default": false,
+      "help": "Encode AVIF at quality 100 with 4:4:4 chroma subsampling (reduces YUV error)."
+    },
+    "method": {
+      "type": "int",
+      "default": 4,
+      "min": 0,
+      "max": 6,
+      "help": "WebP encoder compression effort (0..6, default 4)."
+    },
+    "speed": {
+      "type": "int",
+      "default": 6,
+      "min": 0,
+      "max": 10,
+      "help": "AVIF encoder speed (0 slowest/smallest .. 10 fastest, default 6)."
+    },
+    "derivatives": {
+      "type": "list",
+      "default": null,
+      "help": "Exact named outputs with source rect, protected boxes, fit, matte, format and optional byte cap."
+    },
+    "animation": {
+      "type": "object",
+      "default": null,
+      "help": "Encode a PNG directory with explicit frame durations, alpha and sRGB colour."
+    }
+  },
+  "primary": "webimage.json",
+  "outputs": {
+    "webimage.json": {
+      "type": "webimageinfo",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "decoded_ok": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$image",
+    "formats": [
+      "webp"
+    ]
+  },
+  "review": "Inspect alpha edges, fine pixel art and subtle gradients; use lossless WebP for pixel-exact delivery and verify AVIF chroma fidelity.",
+  "doc": "Exports lossless WebP (default, exact RGB under alpha) and/or optional AVIF using Pillow, verifying each encoded file decodes cleanly with matching dimensions and alpha.\n\nAlternatively supply derivatives, e.g. [{\"name\":\"wide\",\"size\":[960,400],\"fit\":\"crop\",\"protect\":[[40,30,95,80]],\"format\":\"jpeg\",\"matte\":\"#ffffff\",\"max_bytes\":70000}]. Each optional rect and protect box is [x,y,width,height] in original pixels. Crop centres on the selected rectangle then shifts to retain protected boxes where possible. Pad fits inside the canvas. Matte flattens alpha and fills padding. JPEG requires matte. Formats are png (default), jpeg or webp. The report lists clipped box indices and budget misses. Lossy JPEG or WebP searches down from quality. Impossible budgets keep the smallest tested file for inspection.\n\nFor a naturally ordered PNG directory set animation, e.g. {\"format\":\"apng\",\"durations_ms\":[80,120],\"alpha\":\"straight\",\"color\":\"srgb\",\"loop\":0}. Supply one duration to repeat or one per frame. Supply sRGB pixels. A profile is embedded for APNG and WebP. GIF assumes sRGB, needs 10 ms multiples and binary alpha. Use alpha \"opaque\" with matte \"#rrggbb\" to flatten. Loop 0 repeats indefinitely. Compare decoded timing, alpha error, endpoint difference and bytes in webimage.json. Derivatives and animation each replace the original formats export. When either is present, `formats` must be omitted or exactly `['webp']`; other format lists are rejected, and derivatives and animation are mutually exclusive. Animation requires at least two PNGs with matching dimensions. Ordinary exports produce bundle-eligible `image.webp` and/or `image.avif`; derivatives produce bundle-eligible `derivatives/<name>.<format>`; animation produces bundle-eligible `animation.png` for APNG, otherwise `animation.webp` or `animation.gif`. The `webimage.json` report is not bundle-eligible.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_webformats.py"
+  ],
+  "results": [
+    "7/9 showcase examples marked `works` and 2 marked `limitation` on 2026-12-16 (`output/showcase/webimage/showcase.json`).",
+    "“The GIF keeps a transparent border. Its palette turns the sky gradient into visible bands.” (`output/showcase/webimage/showcase.json`, `delivery26fjordloop`)",
+    "“The four frames use sRGB. GIF uses binary transparency.” (`output/showcase/webimage/showcase.json`, `delivery26fjordloop`)"
+  ],
+  "issues": [
+    "“The wide strip cannot include both protected corners. The report identifies each clipped box.” (`output/showcase/webimage/showcase.json`, `delivery26fjord`)"
+  ]
+}

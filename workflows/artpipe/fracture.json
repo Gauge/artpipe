@@ -1,0 +1,27 @@
+{
+  "name": "fracture",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "panel",
+      "kind": "modular",
+      "part": "wall",
+      "width": 1.8,
+      "height": 1.4,
+      "depth": 0.25,
+      "profile": {
+        "thickness": 0.15
+      }
+    },
+    {
+      "id": "pieces",
+      "kind": "fracture",
+      "input": "@panel",
+      "cells": 3,
+      "frames": 16,
+      "fps": 16,
+      "speed": 1.7,
+      "gravity": 2
+    }
+  ]
+}

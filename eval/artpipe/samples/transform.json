@@ -1,0 +1,9 @@
+{
+  "category": "image",
+  "for": "Flips, turns, scales or crops a picture and moves marked points along.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "transformed.png", "say": "after: mirrored and tilted"}],
+  "look_for": "The picture is mirrored and tilted as a whole and the reported points follow. Check for clipping and size drift.",
+  "inputs": {"picture": {"make": "subject", "size": [{"$range": [384, 576, 32]}, {"$range": [384, 576, 32]}], "background": "none", "of": "any"}},
+  "steps": [{"id": "sample", "kind": "transform", "input": "$picture", "ops": [{"op": "flip", "axis": "x"}, {"op": "rotate", "degrees": {"$pick": [-35, -25, 25, 35]}, "expand": true}], "points": [[150, 210]]}],
+  "awkward": ["tiny", "large", "dark"]
+}

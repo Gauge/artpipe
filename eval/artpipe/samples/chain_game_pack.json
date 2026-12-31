@@ -1,0 +1,51 @@
+{
+  "category": "sound",
+  "for": "A ready-made chain. Makes a small object, its sound, a background sound and music together.",
+  "look_for": "The object is whole. In the mix the music, the sound and the background can all be heard, and nothing is too loud.",
+  "lead": [
+    {
+      "file": "prop/*.png",
+      "say": "the object",
+      "on": "dark"
+    },
+    {
+      "file": "effect/sfx.wav",
+      "say": "its sound"
+    },
+    {
+      "file": "mix/master.wav",
+      "say": "everything together"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_game_pack",
+      "overrides": {
+        "prop": {
+          "prompt": "One {_ob}, original cozy game prop, front isometric, centered alone on white. {style}."
+        },
+        "effect": {
+          "prompt": "{sound}, a single short dry sound."
+        },
+        "bed": {
+          "prompt": {
+            "$as": [
+              "bed",
+              "Steady quiet breeze through leaves {outside}, no distinct events or speech."
+            ]
+          }
+        },
+        "ambience": {
+          "prompt": {
+            "$as": [
+              "bed",
+              "Steady quiet breeze through leaves {outside}, no distinct events or speech."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

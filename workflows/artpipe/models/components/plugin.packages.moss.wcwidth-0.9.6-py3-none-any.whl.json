@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.wcwidth-0.9.6-py3-none-any.whl",
+  "path": "packages/moss/wcwidth-0.9.6-py3-none-any.whl",
+  "sha256": "a1e564ff7fc57c735e8d798048c2be7ccad6f6e8caa5e2e44979ec56b98aa85c",
+  "bytes": 329650,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/d0/fa/11b9b721d6e4026b4552b5f344e1c115b08684bfb42824d790c060434799/wcwidth-0.9.6-py3-none-any.whl"
+  },
+  "terms": {
+    "id": "wcwidth"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 37,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.wcwidth-0.9.6-py3-none-any.whl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.wcwidth-0.9.6-py3-none-any.whl",
+    "terms": "wcwidth"
+  }
+}

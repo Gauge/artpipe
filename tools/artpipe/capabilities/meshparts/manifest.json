@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "meshparts",
+  "group": "spatial",
+  "job": {
+    "helps": "meshsplit"
+  },
+  "summary": "Build named surfaces with independent materials or edit individual meshes in a GLB.",
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "help": "Optional existing static or skinned GLB with unique node names."
+    },
+    "donor": {
+      "types": [
+        "glb"
+      ],
+      "help": "Copy geometry from named nodes in a second GLB in matching mesh-local coordinates."
+    },
+    "geometry": {
+      "types": [
+        "json"
+      ],
+      "help": "External parts mapping for large vertex sets. Inline parts override fields by name."
+    }
+  },
+  "options": {
+    "parts": {
+      "type": "object",
+      "default": {},
+      "help": "Node name to vertices and faces or rings, optional uv, regions, color, scale, pivot and radius."
+    }
+  },
+  "primary": "parts.glb",
+  "outputs": {
+    "parts.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "parts.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy",
+      "PIL"
+    ]
+  },
+  "models": [],
+  "cacheable": true,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_meshparts.py"
+  ],
+  "example": {
+    "parts": {
+      "Band": {
+        "rings": [
+          [
+            0,
+            0,
+            0,
+            0.3,
+            0.2
+          ],
+          [
+            0,
+            0.2,
+            0,
+            0.26,
+            0.18
+          ]
+        ],
+        "color": "#C06628"
+      }
+    }
+  },
+  "doc": "Use glTF local xyz metres (+Y up), counterclockwise triangle or convex quad faces indexing vertices from zero, and optional per-vertex uv (top left origin). Alternatively loft open elliptical rings [x,y,z,rx,rz] bottom to top with sides (default 32). Each new name gets a node, mesh and material. color is sRGB #RRGGBB.\nSupply regions such as {\"MOUTH\":[4,5,6]} for overlapping vertex masks. Read _REGION_MOUTH on the primitive after binding, since exporters can reorder vertices. parts.json indexes materials, region vertices and stream hashes.\nWith input, only listed meshes change. Try parts={\"Band\":{\"scale\":[1.1,1,1.1],\"pivot\":[0,0.1,0],\"radius\":0.35}} for smooth falloff to the radius in local metres. Omit radius for uniform influence. Recolour with color alone.\nFor a GLB swap set donor and parts={\"Hair\":{\"from_node\":\"Braid\"}}. This copies rest positions, triangle indices, first UV set and region masks in mesh-local space. It ignores donor node transforms, materials, weights and morphs.\nProviding geometry again replaces that surface in place. Skin weights come from the closest old vertex in the same rest frame. Split pieces at moving joints. Use charfit to bind new garments.\nEdit one dense, unique triangle primitive per named node before compression or morphing. Replacement retains the material, discards previous attributes and needs fresh UVs for textures. Old binary data stays in the file to preserve unchanged streams.",
+  "review": "Check region borders, seam continuity, transferred weights and fit from all directions.",
+  "results": []
+}

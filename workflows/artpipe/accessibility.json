@@ -1,0 +1,19 @@
+{
+  "name": "accessibility",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "labels",
+      "kind": "accessibility",
+      "labels": [
+        "Continue",
+        "Audio settings"
+      ],
+      "width": 208,
+      "height": 50,
+      "expand_pct": 35,
+      "foreground": "#ffd787",
+      "background": "#17253a"
+    }
+  ]
+}

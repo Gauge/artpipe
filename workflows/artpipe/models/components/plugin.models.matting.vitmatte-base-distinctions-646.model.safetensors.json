@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.matting.vitmatte-base-distinctions-646.model.safetensors",
+  "path": "models/matting/vitmatte-base-distinctions-646/model.safetensors",
+  "sha256": "0d1e43962bfc6daecec29a76b90194b51902ad0286dfaaf91e1b8a4f17d15348",
+  "bytes": 386782180,
+  "source": {
+    "url": "https://huggingface.co/hustvl/vitmatte-base-distinctions-646/resolve/b58373f8dbbfbeb58157456e2e4949f9f872aa18/model.safetensors"
+  },
+  "terms": {
+    "id": "vitmatte"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/layeredge/matte.lock.json": {
+      "order": 3,
+      "fields": {
+        "group": "vitmatte_base",
+        "install_id": "plugin.models.matting.vitmatte-base-distinctions-646.model.safetensors",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.matting.vitmatte-base-distinctions-646.model.safetensors",
+    "terms": "vitmatte"
+  }
+}

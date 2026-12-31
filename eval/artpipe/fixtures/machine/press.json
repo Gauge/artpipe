@@ -1,0 +1,19 @@
+{"format": "artpipe.reading/2", "name": "press", "scale": {"what": "height", "mm": 400, "px": 832}, "pictures": {"front": {"file": "press.png", "view": "front"}}, "parts": [
+  {"id": "base", "kind": "housing", "color": "#2A2A2B", "layer": 0, "box": [383, 850, 962, 929]},
+  {"id": "foot", "kind": "housing", "color": "#2A2A2B", "layer": 1, "box": [476, 752, 865, 850]},
+  {"id": "column_left", "kind": "shaft", "color": "#2A2A2B", "layer": 1, "line": [[525, 752], [525, 336]], "width": 74},
+  {"id": "column_right", "kind": "shaft", "color": "#2A2A2B", "layer": 1, "line": [[813, 752], [813, 336]], "width": 74},
+  {"id": "head", "kind": "housing", "color": "#2A2A2B", "layer": 2, "box": [470, 263, 870, 337]},
+  {"id": "spindle", "kind": "screw", "color": "#303032", "layer": 1, "line": [[669, 596], [669, 202]], "width": 56, "turns": 30, "metal": true},
+  {"id": "handle", "kind": "shaft", "color": "#2A2A2B", "layer": 3, "line": [[669, 232], [669, 98]], "profile": [[0, 24], [30, 24], [31, 30], [120, 30], [134, 24]]},
+  {"id": "grip", "kind": "lever", "color": "#2A2A2B", "layer": 3, "line": [[477, 120], [865, 120]], "profile": [[0, 8], [8, 18], [60, 18], [150, 13], [238, 13], [328, 18], [380, 18], [388, 8]]},
+  {"id": "plate", "kind": "plate", "color": "#3A3A3B", "layer": 2, "box": [563, 596, 772, 622]}], 
+ "relations": [
+  {"part": "foot", "how": "fixed", "on": "base"},
+  {"part": "column_left", "how": "fixed", "on": "foot"},
+  {"part": "column_right", "how": "fixed", "on": "foot"},
+  {"part": "head", "how": "fixed", "on": "column_left"},
+  {"part": "spindle", "how": "screws", "on": "head"},
+  {"part": "handle", "how": "fixed", "on": "spindle", "by_hand": true},
+  {"part": "grip", "how": "fixed", "on": "handle"},
+  {"part": "plate", "how": "fixed", "on": "spindle"}]}

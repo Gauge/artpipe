@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux2.qwen3-8b-fp8mixed",
+  "path": "comfyui/models/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+  "sha256": "abad16806e0cbabc54e0325d6565847443fe396d5f0be38bb3cd3fe75a1201d6",
+  "bytes": 8664848742,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/resolve/1138ce884c8e977cdacacbe779784fec4426bb3f/split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors"
+  },
+  "terms": {
+    "id": "flux2-nc"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 66,
+      "fields": {
+        "group": "flux2-klein-9b",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux2.qwen3-8b-fp8mixed",
+    "terms": "flux2-nc"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.moss.transformer.diffusion_pytorch_model.safetensors",
+  "path": "models/moss/transformer/diffusion_pytorch_model.safetensors",
+  "sha256": "bda86e4d6730ff47cea47851d219880191e9d21d4d264b21a6ffe7cb2db9dfb0",
+  "bytes": 5664274560,
+  "source": {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/transformer/diffusion_pytorch_model.safetensors"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 12,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.models.moss.transformer.diffusion_pytorch_model.safetensors",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.moss.transformer.diffusion_pytorch_model.safetensors",
+    "terms": "moss"
+  }
+}

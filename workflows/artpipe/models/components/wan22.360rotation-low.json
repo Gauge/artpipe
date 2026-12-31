@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "wan22.360rotation-low",
+  "path": "comfyui/models/loras/wan2.2_360rotation_redmond_low_noise.safetensors",
+  "sha256": "258af1a39cad4a4f4d2e027d752ce07b03623e1a07849b5b0994ff17c169530b",
+  "bytes": 153453616,
+  "source": {
+    "url": "https://huggingface.co/artificialguybr/360Rotation-Redmond-WAN2-I2V-14B/resolve/f89d5e868c483364279cd62e282c33eb8c6b6a1b/%5BWAN2.2%5D360Rotation_Redmond_low_noise.safetensors"
+  },
+  "terms": {
+    "id": "wan22-360rotation"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 77,
+      "fields": {
+        "group": "wan22-360rotation",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "wan22.360rotation-low",
+    "terms": "wan22-360rotation",
+    "parents": [
+      "a14b-i2v-low"
+    ]
+  }
+}

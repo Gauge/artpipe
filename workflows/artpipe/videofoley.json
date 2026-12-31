@@ -1,0 +1,21 @@
+{
+  "goal": "videofoley",
+  "seed": 17,
+  "video": "$video",
+  "samples": [
+    "$tap"
+  ],
+  "zones": [
+    {
+      "rect": [
+        0.42,
+        0.75,
+        0.16,
+        0.12
+      ],
+      "clips": [
+        0
+      ]
+    }
+  ]
+}

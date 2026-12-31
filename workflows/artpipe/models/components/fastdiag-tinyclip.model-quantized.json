@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "fastdiag-tinyclip.model-quantized",
+  "path": "models/fastdiag-tinyclip/model_quantized.onnx",
+  "sha256": "10921310ddef06557ec1598d1260470a0a4db53f70ffe0deb60b946dcad6d27a",
+  "bytes": 24281512,
+  "source": {
+    "url": "https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX/resolve/9463a9c508a344c837ffefe9d724f3827bf2dc79/onnx/model_quantized.onnx",
+    "revision": "9463a9c508a344c837ffefe9d724f3827bf2dc79"
+  },
+  "terms": {
+    "id": "fastdiag-tinyclip"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 89,
+      "fields": {
+        "group": "fastdiag-tinyclip",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "fastdiag-tinyclip.model-quantized",
+    "terms": "fastdiag-tinyclip"
+  }
+}

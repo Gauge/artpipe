@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "airnoise",
+  "group": "sound",
+  "job": {
+    "helps": "audio"
+  },
+  "backend": "python",
+  "models": [],
+  "cacheable": false,
+  "needs": {
+    "packages": [
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1000,
+    "disk_mib": 10,
+    "seconds": 5,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_airnoise.py"
+  ],
+  "summary": "Make wind or quiet room tone from filtered noise that loops exactly.",
+  "inputs": {},
+  "options": {
+    "sound": {
+      "type": "str",
+      "enum": [
+        "wind",
+        "room"
+      ],
+      "required": true
+    },
+    "seconds": {
+      "type": "num",
+      "min": 4,
+      "max": 180,
+      "default": 24
+    },
+    "rate": {
+      "type": "int",
+      "min": 32000,
+      "max": 96000,
+      "default": 48000
+    },
+    "target_lufs": {
+      "type": "num",
+      "min": -65,
+      "max": -14,
+      "default": null,
+      "help": "Loudness. Default -26 for wind and -48 for room."
+    }
+  },
+  "primary": "loop.wav",
+  "outputs": {
+    "loop.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "audio.json": {
+      "type": "metadata",
+      "deliver": true
+    }
+  },
+  "example": {
+    "sound": "wind",
+    "seconds": 24
+  },
+  "doc": "Use it instead of a sound model for wind and room tone: in blind listening the models' wind and room takes held surf, voices, knocks and screeches.\nThe last sample runs into the first, so it needs no audioloop step. Each seed gives other gusts.\nThe room tone is very quiet noise that no listener has reliably judged: the same listener also heard air in a silent file. Plain silence is the alternative.\nKeep a room tone quiet: raised to the level of a wind it is heard as an airplane cabin. mixpreview leaves its level alone on the music bus. The ambience step raises quiet beds, so do not send a room tone through it.",
+  "review": "Listen at the level of the finished mix, beside silence for a room tone.",
+  "results": [],
+  "issues": [
+    "Room tone can occasionally read as having a faint hum depending on seed; audition before use."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "category": "video",
+  "for": "Makes a short video from a sentence. The opening picture is drawn first.",
+  "lead": [
+    {
+      "file": "video.mp4"
+    }
+  ],
+  "look_for": "Smooth subject motion matching the prompt without frozen frames, tearing or garbled sky blobs.",
+  "steps": [
+    {
+      "id": "still",
+      "kind": "image",
+      "prompt": "{actor} {_am} {setting}, {light}. Whole body in view, smooth natural motion, steady camera. This is the first frame of a film: everything is sharp, in place and just about to begin the movement.",
+      "width": 1280,
+      "height": 704
+    },
+    {
+      "id": "sample",
+      "kind": "video",
+      "prompt": "{actor} {_am} {setting}, {light}. Whole body in view, smooth natural motion, steady camera.",
+      "width": 1280,
+      "height": 704,
+      "frames": {
+        "$pick": [
+          33,
+          49
+        ]
+      },
+      "fps": 24,
+      "input": "@still"
+    }
+  ],
+  "awkward": [
+    "dark",
+    "busy"
+  ],
+  "samples": 2
+}

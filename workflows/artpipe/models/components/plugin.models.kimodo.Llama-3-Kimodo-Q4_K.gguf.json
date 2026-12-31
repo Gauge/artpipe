@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.kimodo.Llama-3-Kimodo-Q4_K.gguf",
+  "path": "models/kimodo/Llama-3-Kimodo-Q4_K.gguf",
+  "sha256": "b47f3d57c72660df7faa18338749be945e725032f1db467fe3cabf580a80e012",
+  "bytes": 4389729536,
+  "source": {
+    "url": "https://huggingface.co/LocalAI-io/Llama-3-Kimodo-GGML/resolve/f583f3ee2b093f6d9ec524463b4152622abf11a6/Llama-3-Kimodo-Q4_K.gguf"
+  },
+  "terms": {
+    "id": "kimodo-llama3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/textmotion/install.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "kimodo",
+        "install_id": "plugin.models.kimodo.Llama-3-Kimodo-Q4_K.gguf",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.kimodo.Llama-3-Kimodo-Q4_K.gguf",
+    "terms": "kimodo-llama3"
+  }
+}

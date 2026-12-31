@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.charbase.mpfb2-232321450cb8.tar.gz",
+  "path": "models/charbase/mpfb2-232321450cb8.tar.gz",
+  "sha256": "cfe41d173f9d9f7ae8b7fa84d12b82e71ea15d10068ab848e70b29f442405b81",
+  "bytes": 44695160,
+  "source": {
+    "url": "https://codeload.github.com/makehumancommunity/mpfb2/tar.gz/232321450cb8f1090efb30dd70465c6749dc94d6"
+  },
+  "terms": {
+    "id": "mpfb2"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/charbase.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "mpfb2",
+        "install_id": "plugin.models.charbase.mpfb2-232321450cb8.tar.gz",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "mpfb2.assets",
+    "terms": "mpfb2"
+  }
+}

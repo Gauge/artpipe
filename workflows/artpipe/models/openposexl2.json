@@ -1,0 +1,14 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "openposexl2",
+  "family": "openposexl2",
+  "files": {
+    "controlnet": {
+      "file": "OpenPoseXL2.safetensors",
+      "component": "openposexl2.sdxl"
+    }
+  },
+  "origin": "base",
+  "base_order": 6
+}

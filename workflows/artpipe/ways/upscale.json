@@ -1,0 +1,7 @@
+[
+ {"set": {"method": "auto"}, "good": "larger with new detail; pixel art stays exact", "weak": "photos gain little: better in half the cases", "quality": "226 of 230 right; +1.4 dB on Lanczos", "time": {"16": "0.3 s up to 512 px"}},
+ {"set": {"method": "lanczos"}, "good": "exact and smooth, no model", "weak": "no new detail", "quality": "no damage in 176 of 176; none of 12 pixel sprites", "time": {"cpu": "0.1 s for 1024 to 2048 px"}},
+ {"set": {"method": "nearest"}, "good": "pixel art at whole scales", "weak": "everything else gets blocks (20 of 20)", "quality": "12 of 12 pixel sprites", "time": {"cpu": "under 0.1 s"}},
+ {"set": {"method": "esrgan"}, "good": "line art", "weak": "photos: 80 % right", "quality": "85 % right", "also": "variant=hfa2k-plksr for other drawings"},
+ {"set": {"method": "bicubic"}, "good": "smooth, no model", "weak": "softer than Lanczos in every picture", "quality": "0.1 to 0.2 dB below Lanczos in 8 styles", "time": {"cpu": "0.1 s for 1024 to 2048 px"}}
+]

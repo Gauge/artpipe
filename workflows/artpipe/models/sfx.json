@@ -1,0 +1,33 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "sfx",
+  "family": "sfx",
+  "files": {
+    "checkpoint": {
+      "file": "stable_audio_3_small_sfx.safetensors",
+      "precision": "fp32",
+      "component": "sa3.sfx"
+    },
+    "encoder": {
+      "file": "t5gemma_b_b_ul2.safetensors",
+      "precision": "bf16",
+      "component": "t5gemma"
+    }
+  },
+  "origin": "base",
+  "base_order": 8,
+  "capabilities": {
+    "audio": 0,
+    "sfx": 0
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 2310,
+        "cold_seconds": 8
+      }
+    ]
+  }
+}

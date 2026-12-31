@@ -1,0 +1,19 @@
+{
+  "name": "trace",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "vector_icon",
+      "kind": "trace",
+      "input": "$icon",
+      "clustering": "color-cluster",
+      "mode": "spline",
+      "preview_sizes": [
+        32,
+        64,
+        128,
+        256
+      ]
+    }
+  ]
+}

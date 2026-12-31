@@ -1,0 +1,8 @@
+{
+  "category": "delivery",
+  "for": "Packs several surfaces with their relief onto one sheet, to save memory.",
+  "lead": [{"file": "pages/atlas.png", "say": "colours of both surfaces"}, {"file": "pages/normal-0.png", "say": "their relief, in the same places"}],
+  "look_for": "Colour, normal and roughness maps share one layout, with nothing bleeding between the tiles.",
+  "show": ["pages/atlas.png", "pages/*"],
+  "steps": [{"id": "one", "kind": "materialset", "mode": "pbr", "size": 256, "pattern": {"$pick": ["bricks", "voronoi"]}, "scale": {"$range": [2, 6]}, "base_color": {"$colour": "brick"}, "accent_color": {"$colour": "stone"}}, {"id": "two", "kind": "materialset", "mode": "pbr", "size": 256, "pattern": {"$pick": ["planks", "hex"]}, "scale": {"$range": [2, 6]}, "base_color": {"$colour": "wood"}, "accent_color": {"$colour": "stone"}}, {"id": "sample", "kind": "mapatlas", "albedo": ["@one/albedo.png", "@two/albedo.png"], "normal": ["@one/normal.png", "@two/normal.png"], "orm": ["@one/orm.png", "@two/orm.png"]}]
+}

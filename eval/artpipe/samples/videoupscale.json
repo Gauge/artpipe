@@ -1,0 +1,9 @@
+{
+  "category": "video",
+  "for": "Makes a video larger and sharper.",
+  "lead": [{"file": "in/clip.mp4", "say": "before: a part of it", "crop": [0.3, 0.3, 0.4, 0.4]}, {"file": "video.mp4", "say": "after: the same part", "crop": [0.3, 0.3, 0.4, 0.4]}],
+  "look_for": "Play the enlarged clip at its source speed and check moving fine lines for shimmer or doubled edges.",
+  "where": ["laptop", "desktop"],
+  "inputs": {"clip": {"make": "film", "seconds": 1.5, "fps": 16, "size": [384, 256]}},
+  "steps": [{"id": "sample", "kind": "videoupscale", "input": "$clip"}]
+}

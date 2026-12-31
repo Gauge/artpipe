@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.demucs.htdemucs.onnx",
+  "path": "models/demucs/htdemucs.onnx",
+  "sha256": "d2b401f322558cd57d67a752ed7be3fa55178a0626011eda8ac7bb74e17280c0",
+  "bytes": 304321552,
+  "source": {
+    "url": "https://huggingface.co/smank/htdemucs-onnx/resolve/fb1fd25aa6260c253d86bbb4aa26b73aebc79f10/htdemucs.onnx"
+  },
+  "terms": {
+    "id": "htdemucs"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/isolate/install.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "htdemucs",
+        "install_id": "plugin.models.demucs.htdemucs.onnx",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "htdemucs-onnx",
+    "terms": "htdemucs"
+  }
+}

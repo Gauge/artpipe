@@ -1,0 +1,69 @@
+{
+  "name": "chain_video",
+  "description": "Generate a clip, remove a tracked object and its shadow, optionally add a new object, then enlarge, interpolate and export with sound.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "video",
+      "kind": "video",
+      "engine": "vace",
+      "prompt": "A single vividly orange matte ball rolls slowly from right to left on a level pale blue tiled countertop. It casts a small soft contact shadow directly beneath it. The camera, grout lines and lighting stay still throughout.",
+      "width": 832,
+      "height": 480,
+      "frames": 49,
+      "fps": 16
+    },
+    {
+      "id": "track",
+      "kind": "segment",
+      "input": "@video/frames",
+      "engine": "sam3",
+      "sam2_variant": "small",
+      "device": "auto",
+      "parts": {
+        "ball": "round orange rolling ball",
+        "shadow": "the full soft cast shadow across the tiled countertop"
+      },
+      "track": true
+    },
+    {
+      "id": "fill",
+      "kind": "videofill",
+      "input": "@video/frames.json",
+      "mask_input": "@track/tracks.json",
+      "parts": ["ball", "shadow"],
+      "prompt": "Pale blue tiles with continuous straight grout lines and even lighting across the countertop.",
+      "grow": 32,
+      "reuse_background": true,
+      "grow_shadow": true,
+      "fail_on_dark_patch": true,
+      "work_side": 832,
+      "steps": 20
+    },
+    {
+      "id": "large",
+      "kind": "videoupscale",
+      "input": "@fill/frames.json",
+      "frame_batch": 4
+    },
+    {
+      "id": "smooth",
+      "kind": "interpolate",
+      "input": "@large/frames.json",
+      "multiplier": 2
+    },
+    {
+      "id": "sound",
+      "kind": "sfx",
+      "prompt": "A soft short ceramic countertop tap, with quiet room tone.",
+      "seconds": 3
+    },
+    {
+      "id": "export",
+      "kind": "videoexport",
+      "input": "@smooth",
+      "audio": "@sound",
+      "max_av_drift_ms": 50
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "kind": "voicefill",
+  "group": "sound",
+  "job": {"spoken voice": {"voicefill": "replace a word in a recording"}},
+  "summary": "Replace a word or sentence in a voice recording in its own voice while keeping all surrounding audio bit-exact.",
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "help": "PCM16, PCM24 or PCM32 mono or stereo WAV voice recording whose speaker consented to voice cloning."
+    },
+    "alignment": {
+      "types": [
+        "json"
+      ],
+      "required": false,
+      "help": "Optional alignment.json from @transcriptalign; when omitted, transcriptalign runs automatically on input."
+    }
+  },
+  "options": {
+    "find": {
+      "type": "str",
+      "required": true,
+      "help": "Nonempty word, phrase or sentence in the recording to replace (located via transcriptalign)."
+    },
+    "replace": {
+      "type": "str",
+      "required": true,
+      "help": "Nonempty word, phrase or sentence to synthesize in the recording's voice."
+    },
+    "transcript": {
+      "type": "str",
+      "default": null,
+      "help": "Optional nonempty full reference transcript of input; auto-transcribed with faster-whisper when omitted."
+    },
+    "occurrence": {
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "default": 1,
+      "help": "1-based match index when find appears multiple times in the recording."
+    },
+    "language": {
+      "type": "str",
+      "default": "English",
+      "help": "Spoken language (English, Japanese, Korean, Chinese, Spanish, French, German, Italian, Portuguese, Russian)."
+    },
+    "device": {
+      "type": "str",
+      "enum": [
+        "cuda",
+        "cpu"
+      ],
+      "default": "cuda",
+      "help": "Execution device for Qwen3-TTS Base voice synthesis (cuda or cpu)."
+    },
+    "fade_ms": {
+      "type": "num",
+      "min": 1.0,
+      "max": 100.0,
+      "default": 15.0,
+      "help": "Raised-cosine crossfade duration in milliseconds inside both boundaries of the replaced span."
+    },
+    "pad_ms": {
+      "type": "num",
+      "min": 0.0,
+      "max": 150.0,
+      "default": 15.0,
+      "help": "Maximum boundary cushion in milliseconds around aligned target words, clamped inside adjacent words."
+    },
+    "trim_db": {
+      "type": "num",
+      "min": -70.0,
+      "max": -18.0,
+      "default": -42.0,
+      "help": "Silence trim threshold in dB below synthesized peak to strip TTS leading and trailing dead air."
+    }
+  },
+  "primary": "voice.wav",
+  "outputs": {
+    "voice.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "voicefill.json": {
+      "type": "audioinfo",
+      "deliver": true
+    },
+    "replacement.wav": {
+      "type": "audio",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy"
+    ],
+    "commands": [
+      "espeak-ng",
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 4096,
+    "ram_mib": 8192,
+    "disk_mib": 16,
+    "seconds": null,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    }
+  },
+  "checks": {
+    "outside_unchanged": {
+      "structural": true
+    }
+  },
+  "cacheable": false,
+  "example": {
+    "input": "$recording",
+    "find": "channel three",
+    "replace": "channel seven"
+  },
+  "doc": "Only voices whose owner agreed may be cloned: obtain and record explicit speaker consent before running `voicefill` on any human recording.\n`voicefill` locates `find` (a word, phrase or sentence) in `input` using `transcriptalign` (either from a supplied `@align` `alignment.json` or by running `transcriptalign` with faster-whisper word timestamps automatically), snaps coarse Whisper word boundaries into the local 10 ms acoustic stop-closure or inter-word energy valley so adjacent syllables do not bleed, synthesizes `replace` in the speaker's own voice from the recording itself via installed `Qwen3-TTS 0.6B Base` (`models/voice/base`, Apache-2.0), trims TTS leading/trailing silence, matches active RMS loudness and stereo pan balance to the replaced span, and joins both ends with short raised-cosine fades (`fade_ms`) strictly inside the span.\nEvery PCM byte before the replaced span and every PCM byte after the replaced span is copied raw without float round-trip, keeping all audio outside the span bit-exact (`outside_unchanged: true`).\nLimits: background music or heavy room reverb under the recording is not regenerated behind the new words (repair dry dialogue stems before mixing), prosody/intonation jumps can be audible on very short single-syllable punch-ins inside fast emotional speech, and heavily slurred coarticulated words without an acoustic dip can still blend ~20 ms across a boundary.",
+  "review": "Confirm speaker cloning consent is on file, audition voice.wav across both splice boundaries on headphones for natural prosody, loudness match and click-free joins, and verify outside_unchanged is true in voicefill.json.",
+  "tests": [
+    "eval/artpipe/test_capability_voicefill.py"
+  ],
+  "issues": [
+    "Dry dialogue takes only: background ambience or music present in the input recording drops out during the replaced span.",
+    "Prosody and pitch contour come from the full-take clone prompt, so an isolated one-word punch-in inside rapid speech may differ slightly in inflection."
+  ],
+  "results": [
+    "A default CUDA run on a 16 GB card (synthetic af_heart take, seed 42) replaced 'channel three' with 'channel seven' at 0.973 speaker cosine similarity, matched -19.21 dBFS active RMS (-0.55 dB gain), joined at -84.3 and -78.3 dBFS sample steps with 0 bit changes across 427,666 outside PCM bytes, and transcribed cleanly with faster-whisper."
+  ]
+}

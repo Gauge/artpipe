@@ -1,0 +1,5 @@
+{
+  "prompt": "Reproduce the error in input/broken.json and explain why it fails. Fix a copy and run it in Artpipe. I need nine-slice metadata for input/panel.png with 6 px borders on the left and right and 4 px on the top and bottom. Keep the original job and image intact. Use CPU only. Leave ComfyUI untouched, skip downloads and don’t commit.",
+  "broken": {"seed":53,"steps":[{"id":"panel","kind":"uikit","layout_only":true,"input":"input/panel.png","margins":[16,8,16,8]}]},
+  "mock": {"seed":53,"steps":[{"id":"panel","kind":"uikit","layout_only":true,"input":"input/panel.png","margins":[6,4,6,4]}]}
+}

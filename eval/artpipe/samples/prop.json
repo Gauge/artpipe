@@ -1,0 +1,23 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws one object by itself.",
+  "look_for": "One whole object, centred, nothing cut off, as described.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the object"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "prop",
+      "prompt": "{object}. {style}."
+    }
+  ],
+  "samples": 1
+}

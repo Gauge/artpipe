@@ -1,0 +1,57 @@
+{
+ "schema": "artpipe.refstyle.v1",
+ "name": "anime_cel",
+ "summary": "Classic anime cel look: flat colour fills, clean even lineart and at most one hard shadow tone.",
+ "engine": "qwenedit",
+ "steps": 4,
+ "loras": [],
+ "view_lora": {
+  "file": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+  "weight": 1.0,
+  "prompt": "<sks> {azimuth} {elevation} {distance}",
+  "azimuth": {
+   "0": "front view",
+   "45": "front-right quarter view",
+   "90": "right side view",
+   "135": "back-right quarter view",
+   "180": "back view",
+   "225": "back-left quarter view",
+   "270": "left side view",
+   "315": "front-left quarter view"
+  },
+  "elevation": {
+   "0": "eye-level shot",
+   "30": "elevated shot",
+   "60": "high-angle shot",
+   "-30": "low-angle shot",
+   "-60": "low-angle shot"
+  },
+  "distance": {
+   "full_body": "wide shot",
+   "head": "close-up",
+   "foot": "close-up"
+  },
+  "note": "Trigger words of fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA. The abturn trial found 'right side view' gives a figure facing image-left (yaw 90 here)."
+ },
+ "facts": "anime cel animation style: clean uniform black lineart, flat solid colour fills, simplified anime face with large eyes, simplified hair masses and clothing folds",
+ "shading": "flat cel shading: flat base colours with at most one hard-edged shadow tone, no gradients, no soft airbrushing, no texture",
+ "avoid": "photograph, 3D render look, painterly brush strokes, gradients, realistic skin texture, text, labels",
+ "proportions": {
+  "heads": 6.5
+ },
+ "checks": [
+  "Is this image drawn in a flat anime cel style with clean lineart and flat colour fills?",
+  "Is the lighting flat and even, without strong cast shadows?"
+ ],
+ "sheet_lora": {
+  "file": "character_turnaround_sheet_v3_qwen_image_edit_2511_000000400.safetensors",
+  "weight": 1.0,
+  "size": [
+   1536,
+   864
+  ],
+  "prompt": "Character turnaround sheet of the character from image 1: exactly three full-body views side by side on one canvas, left to right a front view, an exact side profile view and a back view, all at the same scale, standing on one ground line in the same symmetrical A-pose with arms angled down, with space between the figures and around the edges.",
+  "note": "tarn59 turnaround LoRA (Apache-2.0). The abturn A/B found it gave the most consistent A-pose front/side/back sheets; its side panel faces either way, so refset assigns it by measured facing."
+ },
+ "convert": "Convert the character from image 1 into a flat anime cel illustration: keep the design and original colours of each garment. Redraw it with clean uniform lineart and flat colour fills, replacing the original rendering style completely."
+}

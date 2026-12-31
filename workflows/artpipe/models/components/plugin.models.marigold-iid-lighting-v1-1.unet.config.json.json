@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.marigold-iid-lighting-v1-1.unet.config.json",
+  "path": "models/marigold-iid-lighting-v1-1/unet/config.json",
+  "sha256": "9073c69ca6dd9868a6f013501bc7ae876ff97c8e4d48c5ce393029f61d95d6b7",
+  "bytes": 1954,
+  "source": {
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/unet/config.json"
+  },
+  "terms": {
+    "id": "marigold"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/light_split/install.lock.json": {
+      "order": 9,
+      "fields": {
+        "group": "marigold",
+        "install_id": "plugin.models.marigold-iid-lighting-v1-1.unet.config.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.marigold-iid-lighting-v1-1.unet.config.json",
+    "terms": "marigold"
+  }
+}

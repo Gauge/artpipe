@@ -1,0 +1,23 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws one figure from head to foot.",
+  "look_for": "One whole adult, head to foot, clean hands and face, as described.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the character"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "character",
+      "prompt": "{style}. {person}."
+    }
+  ],
+  "samples": 1
+}

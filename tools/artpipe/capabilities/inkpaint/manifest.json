@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "inkpaint",
+  "group": "sprites",
+  "job": {"helps": "recolour"},
+  "summary": "Transfer flat colors from a painted key to closed regions under unchanged ink.",
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    },
+    "key_ink": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Supply together with key_paint (required unless extract is set)."
+    },
+    "key_paint": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Supply together with key_ink (required unless extract is set)."
+    }
+  },
+  "options": {
+    "paper": {
+      "type": "list",
+      "default": [
+        255,
+        255,
+        255
+      ],
+      "help": "Exact RGB byte triplet (0..255) for opaque drawings."
+    },
+    "align": {
+      "type": "str",
+      "default": "bounds",
+      "enum": [
+        "bounds",
+        "canvas"
+      ]
+    },
+    "min_overlap": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "Optional minimum fraction of target region covered by assigned key."
+    },
+    "max_holes": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    },
+    "extract": {
+      "type": "object",
+      "default": null,
+      "help": "Required when key_ink/key_paint are omitted. Integer ink_min, optional paper_tolerance (default 0; 0 <= paper_tolerance < ink_min <= 255) and gap_px (0..64, default 0)."
+    }
+  },
+  "primary": "composite.png",
+  "outputs": {
+    "composite.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "ink.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "ids.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "holes.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "paint.json": {
+      "type": "inkpaint",
+      "deliver": true
+    },
+    "layers.ora": {
+      "type": "ora",
+      "deliver": true
+    },
+    "layout.json": {
+      "type": "metadata",
+      "deliver": false
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy"
+    ]
+  },
+  "checks": {
+    "ink_preserved": {
+      "structural": true
+    },
+    "holes": {
+      "op": "<=",
+      "option": "max_holes"
+    }
+  },
+  "example": {
+    "input": "$drawing",
+    "key_ink": "$lines",
+    "key_paint": "$colors"
+  },
+  "doc": "`./art run workflows/artpipe/inkpaint.json` paints a second drawing from a painted key. Repeat per drawing with its nearest approved key and corresponding outlines. Use transparent lines or opaque lines on solid paper. Every nonzero alpha or non-paper pixel is ink. `bounds` registers ink rectangles, `canvas` registers whole frames.\n\nFour-connected regions touching the border stay open. Maximum-overlap assignment transfers the main colour of each key region: the one RGBA most of its pixels have, or the middle one when most lie within 16 levels of it, as in generated and JPEG paint. Split children can share it. Parts without a main colour, transparent keys and weak matches stay empty in the fill layer and white in `holes.png`. `ids.png` gives each closed region a 16-bit ID (zero outside). Each unpainted region has a `hole_reason` in `paint.json`. New regions without a matching key are left for manual fill. Edit by ID with `paint.json` or open `layers.ora`. Inspect gaps and large deformations manually.\nUse `\"extract\":{\"ink_min\":140,\"paper_tolerance\":12,\"gap_px\":2}` with or without a painted key pair. Contrast is the largest channel difference from paper, or alpha on transparent drawings. Intermediate pixels go to tone.png. The ink layer retains original colors. Inspect corrections.png for short bridges along rows, columns or diagonals. Check thin lines and downsampled tone for loss or moiré. Without keys all closed fills remain unresolved.",
+  "review": "Inspect split colors, new holes and ink at native size.",
+  "backend": "python",
+  "models": [],
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "tests": [
+    "eval/artpipe/test_capability_inkpaint.py"
+  ],
+  "cacheable": true,
+  "results": [
+    "5/7 showcase examples marked `works` and 2 marked `limitation` on 2026-12-16 (`output/showcase/inkpaint/showcase.json`).",
+    "“A new open mouth has no painted match and stays transparent.” (`output/showcase/inkpaint/showcase.json`, `inksurprise`)",
+    "“Paint the white area shown in the unresolved mask.” (`output/showcase/inkpaint/showcase.json`, `inksurprise`)"
+  ],
+  "issues": [
+    "“The new circle stays unpainted and appears in white on the holes map.” (`output/showcase/inkpaint/showcase.json`, `sweet`)"
+  ]
+}

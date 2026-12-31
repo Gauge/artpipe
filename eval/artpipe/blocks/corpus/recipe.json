@@ -1,0 +1,43 @@
+{
+  "note": "Generated rows of the shared block bench set. Prompts are generic subjects crossed with the 8 style descriptions; seeds are pinned. Frozen once built: changing a prompt or seed needs a new case id.",
+  "engine": "klein",
+  "styles": {
+    "photoreal": "realistic photograph, natural light, sharp focus",
+    "semi_real": "semi-realistic digital painting, soft rendering",
+    "painterly": "painterly oil painting, visible brush strokes",
+    "cel_anime": "anime cel shading, clean dark outlines, flat two-tone shadows",
+    "flat_vector": "flat vector illustration, solid colour shapes, no gradients, no texture",
+    "line_art": "black ink line art on white paper, no colour, no shading fill",
+    "pixel_art": "pixel art, low resolution sprite style, limited palette, crisp square pixels",
+    "toon_3d": "3D toon render, smooth shading, soft studio lighting"
+  },
+  "subjects": {
+    "object": {
+      "size": [1024, 1024],
+      "cutout": true,
+      "prompt": "{subject}, single object, centred, whole object in view, isolated on a plain light grey background, {style}",
+      "items": {"lantern": "a brass hanging lantern with a glass panel and a ring handle", "fern": "a potted fern with many thin fronds"}
+    },
+    "scene": {
+      "size": [1536, 864],
+      "cutout": false,
+      "prompt": "{subject}, wide establishing view, {style}",
+      "items": {"street": "a riverside village street with houses and a bridge", "clearing": "a forest clearing with tall trees and a stone path"}
+    },
+    "character": {
+      "size": [832, 1216],
+      "cutout": true,
+      "styles": ["pixel_art"],
+      "prompt": "{subject}, full body, standing, front view, whole figure in view, plain light grey background, {style}",
+      "items": {"traveller": "a traveller in a hooded cloak with a walking staff", "mage": "a young mage in long robes holding a small lantern"}
+    },
+    "texture": {
+      "size": [1024, 1024],
+      "cutout": false,
+      "styles": ["photoreal", "painterly", "pixel_art", "flat_vector"],
+      "prompt": "{subject}, seamless top-down surface texture filling the whole frame, {style}",
+      "items": {"stone": "cobblestone ground", "foliage": "dense leaves and grass"}
+    }
+  },
+  "seed": 4101
+}

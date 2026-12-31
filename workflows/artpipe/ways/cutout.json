@@ -1,0 +1,13 @@
+[
+ {"set": {"engine": "feynobg"}, "good": "drawings, also their hair and fur", "weak": "line art (14 of 18); fine strands in photos", "also": "For fine hair, long fur or whiskers in photos, use engine=pixelmatte with first_matte=birefnet_dynamic.", "quality": "171 of 178", "time": {"16": "0.1 s", "8": "0.4 s"}},
+ {"set": {"engine": "birefnet"}, "good": "any subject with a firm edge", "weak": "line art (14 of 18); can keep the backdrop of flat cartoons", "quality": "165 of 178 test cutouts clean", "time": {"16": "0.2 s", "8": "0.6 s"}},
+ {"set": {"engine": "pixelmatte"}, "good": "cleanest of all, also line art (17 of 18); finest strands and whiskers", "weak": "13 GiB of weights in system memory; short fur gains nothing", "quality": "176 of 178", "time": {"16": "5 s, first one 40 to 90 s more"}, "also": "first_matte=feynobg for drawings, first_matte=birefnet_dynamic for photos of hair and fur"},
+ {"set": {"engine": "birefnet_dynamic"}, "good": "quick drafts of hair and fur in photos", "weak": "objects (23 of 57), glass, long anime hair", "quality": "121 of 178; best strands of the plain engines on 5 photos", "time": {"16": "0.2 s"}},
+ {"set": {"engine": "lucida"}, "good": "busy backdrops (20 of 20)", "weak": "glass (6 of 10); 9.7 GiB of GPU memory", "quality": "151 of 178", "time": {"16": "0.4 s"}},
+ {"set": {"engine": "birefnet_matting"}, "good": "hair in photos, equal to birefnet_dynamic", "weak": "objects (21 of 57), glass", "quality": "131 of 178", "time": {"16": "0.4 s"}, "brief": true},
+ {"set": {"engine": "ben2"}, "good": "glass (10 of 10)", "weak": "line art, busy backdrops", "quality": "147 of 178", "time": {"16": "0.1 s", "8": "0.3 s"}},
+ {"set": {"engine": "flat"}, "good": "one plain backdrop colour, sprites and flat art", "weak": "photos and busy backdrops", "quality": "30 of 30 on plain backdrops", "time": {"cpu": "0.1 to 0.4 s"}},
+ {"set": {"engine": "named"}, "good": "several visible named things in one cutout using the source paint", "weak": "smoke and subjects with colors close to the background", "also": "List the parts to keep in things, for example [\"lantern\", \"hanging chain\"]. Use without for touching things that should stay out.", "quality": "not measured"},
+ {"set": {"engine": "backdrop"}, "good": "separating a named subject from busy ground", "weak": "fine strands and missing source paint", "also": "Supply subject or reuse backdrop_drafts. Inspect both drafts before choosing.", "time": {"16": "5–6 s drawing plus alignment and optional source fit"}},
+ {"set": {"engine": "alpha"}, "good": "pictures that already have transparency", "weak": "opaque pictures", "quality": "not a model, keeps what is there"}
+]

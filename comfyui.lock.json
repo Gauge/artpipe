@@ -1,0 +1,72 @@
+{
+  "comfyui": {
+    "url": "https://github.com/comfyanonymous/ComfyUI.git",
+    "commit": "908b255d84823bcd8449ce149bdd1ef3706a6490"
+  },
+  "custom_nodes": {
+    "ComfyUI-Manager": {
+      "url": "https://github.com/Comfy-Org/ComfyUI-Manager.git",
+      "commit": "07b89ca515c29a2ee1f2fb735b96f9402430f76e"
+    },
+    "ComfyUI_IPAdapter_plus": {
+      "url": "https://github.com/cubiq/ComfyUI_IPAdapter_plus.git",
+      "commit": "a0f451a5113cf9becb0847b92884cb10cbdec0ef"
+    },
+    "comfyui_controlnet_aux": {
+      "url": "https://github.com/Fannovel16/comfyui_controlnet_aux.git",
+      "commit": "c2655d2970d810d8a3d71deed204cdf416b66132"
+    }
+  },
+  "python": {
+    "version": "3.12.11",
+    "executable": "data/artpipe/comfy/python/cpython-3.12.11-linux-x86_64-gnu/bin/python3.12"
+  },
+  "pip_freeze_sha256": "741b65fb70a6c3cd987a3494e75cb7560b014fcc17969ac2a41db8a28080243b",
+  "releases": [
+    {
+      "version": "0.49.0",
+      "commit": "d01a94788a03b30ee1772a764e438686dcdc0408",
+      "pip_freeze_sha256": "85fa7d9a07bb2db2fa9a63b743e84ff60b467bd9659251cdd7e9a42b8cc1fdd0"
+    },
+    {
+      "version": "0.50.0",
+      "commit": "908b255d84823bcd8449ce149bdd1ef3706a6490",
+      "pip_freeze_sha256": "6e9d64e4c3c4e14dc36c2cf07c32d14f7694c681d9b6082a4bf54161c30bc377",
+      "torch": "2.11.0+cu128"
+    },
+    {
+      "version": "0.50.0",
+      "commit": "908b255d84823bcd8449ce149bdd1ef3706a6490",
+      "torch": "2.14.1+cu130",
+      "pip_freeze_sha256": "741b65fb70a6c3cd987a3494e75cb7560b014fcc17969ac2a41db8a28080243b"
+    }
+  ],
+  "model_link_style": "none",
+  "extra_model_paths_sha256": null,
+  "model_file_links": {},
+  "local_model_links": {},
+  "licenses": {
+    "comfyui": {
+      "spdx": "GPL-3.0",
+      "class": "copyleft",
+      "origin": "core"
+    },
+    "nodes": {
+      "ComfyUI-Manager": {
+        "spdx": "GPL-3.0",
+        "class": "copyleft",
+        "origin": "core"
+      },
+      "ComfyUI_IPAdapter_plus": {
+        "spdx": "GPL-3.0",
+        "class": "copyleft",
+        "origin": "registry"
+      },
+      "comfyui_controlnet_aux": {
+        "spdx": "Apache-2.0",
+        "class": "permissive",
+        "origin": "registry"
+      }
+    }
+  }
+}

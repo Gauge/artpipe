@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "ppocr-v5.arabic-rec",
+  "path": "models/ppocr-v5-onnx-7b02d0a3/arabic/rec.onnx",
+  "sha256": "7982d371612785238fd99080cff36354deaec84fdc6ff7da9c82af4243fa0c9a",
+  "bytes": 8978664,
+  "source": {
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/arabic/rec.onnx"
+  },
+  "terms": {
+    "id": "ppocr-v5"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2010,
+      "fields": {
+        "group": "ppocr-v5",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "ppocr-v5.arabic-rec",
+    "terms": "ppocr-v5"
+  }
+}

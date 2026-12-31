@@ -1,0 +1,30 @@
+{
+  "category": "check",
+  "for": "Checks a recording for loudness, silence and clear speech.",
+  "lead": [{"file": "line/voice.wav", "say": "the checked recording"}],
+  "look_for": "QA report and spectrogram measure loudness, silence ratio and Whisper transcript intelligibility accurately.",
+  "steps": [
+    {
+      "id": "line",
+      "kind": "voice",
+      "text": "{line}",
+      "voice": {
+        "$pick": [
+          "af_heart",
+          "bm_george"
+        ]
+      }
+    },
+    {
+      "id": "sample",
+      "kind": "audioqa",
+      "input": "@line",
+      "text": "{line}",
+      "language": "en",
+      "spectrogram": true
+    }
+  ],
+  "awkward": [
+    "long_text"
+  ]
+}

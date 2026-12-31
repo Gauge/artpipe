@@ -1,0 +1,29 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "clap-general.merges",
+  "path": "models/audioqa/clap-general/merges.txt",
+  "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+  "bytes": 456318,
+  "source": {
+    "url": "https://huggingface.co/laion/larger_clap_general/resolve/ada0c23a36c4e8582805bb38fec3905903f18b41/merges.txt"
+  },
+  "terms": {
+    "license": "Apache-2.0",
+    "commercial_use": "yes",
+    "commercial_outputs": "yes"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/audioqa.lock.json": {
+      "order": 1,
+      "fields": {
+        "group": "clap-general",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

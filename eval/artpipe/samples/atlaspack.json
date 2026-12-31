@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Packs sprites tightly, to save memory, and still plays them at the right place.",
+  "lead": [{"file": "atlas.png", "say": "tightly packed"}, {"file": "preview.webp", "say": "played from that sheet"}],
+  "look_for": "Every frame is packed without overlap and plays back at the same place as before.",
+  "inputs": {"frames": {"make": "frames", "count": {"$range": [5, 18]}, "size": [{"$range": [60, 260]}, {"$range": [60, 260]}], "of": "any"}},
+  "steps": [{"id": "sample", "kind": "atlaspack", "input": "$frames", "trim": {"$pick": [true, false]}, "padding": {"$range": [0, 6]}, "extrude": {"$range": [0, 2]}, "allow_rotation": {"$pick": [true, false]}, "power_of_two": {"$pick": [true, false]}, "max_size": {"$pick": [1024, 2048]}}],
+  "awkward": [{"name": "tiny frames", "inputs": {"frames": {"size": [9, 13]}}}, "tiny", "large"]
+}

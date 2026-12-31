@@ -1,0 +1,25 @@
+{
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "voice",
+      "id": "take",
+      "text": "The last train leaves at noon."
+    },
+    {
+      "kind": "lipsync",
+      "id": "sync",
+      "input": "@take"
+    },
+    {
+      "kind": "voicefx",
+      "id": "radio",
+      "input": "@take",
+      "mouth": "@sync",
+      "cues": "@take/cues.json",
+      "highpass_hz": 320,
+      "lowpass_hz": 3200,
+      "drive": 3
+    }
+  ]
+}

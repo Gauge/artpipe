@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "clap-general.tokenizer-config",
+  "path": "models/audioqa/clap-general/tokenizer_config.json",
+  "sha256": "e2eb445cfdbf4711de620cbdf10478b0423950799e85652d9f28da47066ab86d",
+  "bytes": 1362,
+  "source": {
+    "url": "https://huggingface.co/laion/larger_clap_general/resolve/ada0c23a36c4e8582805bb38fec3905903f18b41/tokenizer_config.json"
+  },
+  "terms": {
+    "id": "clap-general"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/audioqa.lock.json": {
+      "order": 5,
+      "fields": {
+        "group": "clap-general",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "clap-general.tokenizer-config",
+    "terms": "clap-general"
+  }
+}

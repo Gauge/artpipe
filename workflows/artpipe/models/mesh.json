@@ -1,0 +1,42 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "mesh",
+  "family": "mesh",
+  "files": {
+    "denoiser": {
+      "file": "trellis_2_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "trellis2.int8"
+    },
+    "vision": {
+      "file": "dino_v3_vit_l.safetensors",
+      "precision": "fp32",
+      "component": "dinov3.vit-l"
+    },
+    "vae": {
+      "file": "trellis_2_shape_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.shape-vae"
+    },
+    "texture_vae": {
+      "file": "trellis_2_texture_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.texture-vae"
+    }
+  },
+  "origin": "base",
+  "base_order": 11,
+  "capabilities": {
+    "mesh": 0
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7366,
+        "cold_seconds": 232
+      }
+    ]
+  }
+}

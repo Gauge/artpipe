@@ -1,0 +1,27 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "qwen-image.vae",
+  "path": "comfyui/models/vae/qwen_image_vae_comfyorg.safetensors",
+  "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+  "bytes": 253806246,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors"
+  },
+  "terms": {
+    "id": "qwen-image"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 54,
+      "fields": {
+        "group": "qwenedit",
+        "license": "Apache-2.0",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

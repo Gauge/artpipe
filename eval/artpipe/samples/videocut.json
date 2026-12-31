@@ -1,0 +1,9 @@
+{
+  "category": "video",
+  "for": "Cuts clips, joins them and blends from one to the other.",
+  "lead": [{"file": "in/a.mp4", "say": "first clip"}, {"file": "in/b.mp4", "say": "second clip"}, {"file": "video.mp4", "say": "joined"}],
+  "look_for": "Trimmed and joined clips play at constant frame rate with smooth dissolves, clean speed or reverse edits, and no black flash.",
+  "inputs": {"a": {"make": "film", "seconds": 1.6, "fps": 16, "size": [640, 352]}, "b": {"make": "film", "seconds": 1.6, "fps": 16, "size": [640, 352]}},
+  "steps": [{"id": "sample", "kind": "videocut", "clips": ["$a", "$b"], "cuts": [{"clip": 0, "start": 0.1, "end": 1.2, "speed": {"$pick": [1.0, 1.25]}}, {"clip": 1, "start": 0.0, "end": 1.1, "reverse": {"$pick": [false, true]}}], "crossfade_s": {"$pick": [0.0, 0.2]}, "fps": {"$pick": [16, 24]}}],
+  "awkward": [{"name": "clips with different frame rates and a long blend", "inputs": {"b": {"fps": 25}}, "set": {"crossfade_s": 0.4}}]
+}

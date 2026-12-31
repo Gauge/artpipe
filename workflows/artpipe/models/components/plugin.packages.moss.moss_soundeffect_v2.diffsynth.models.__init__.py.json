@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.moss_soundeffect_v2.diffsynth.models.__init__.py",
+  "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/__init__.py",
+  "sha256": "66d5d9a61e757dd2050518f40b38fd3327730c671de81ab69557c023018248ba",
+  "bytes": 35,
+  "source": {
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/__init__.py"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 21,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.moss_soundeffect_v2.diffsynth.models.__init__.py",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.moss_soundeffect_v2.diffsynth.models.__init__.py",
+    "terms": "moss"
+  }
+}

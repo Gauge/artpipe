@@ -1,0 +1,141 @@
+{
+  "category": "music",
+  "for": "A ready-made chain. Writes calm and tense versions of the same music for a game.",
+  "look_for": "Both repeat without a jump, keep the same beat, and the tense one has more drive.",
+  "lead": [
+    {
+      "file": "calm_master/master.wav",
+      "say": "calm"
+    },
+    {
+      "file": "tense_master/master.wav",
+      "say": "tense"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_music",
+      "overrides": {
+        "tension": {
+          "bpm": {
+            "$as": [
+              "bpm",
+              {
+                "$range": [
+                  96,
+                  144,
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        "calm": {
+          "bpm": {
+            "$as": [
+              "bpm",
+              {
+                "$range": [
+                  96,
+                  144,
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        "tense": {
+          "bpm": {
+            "$as": [
+              "bpm",
+              {
+                "$range": [
+                  96,
+                  144,
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        "calm_review": {
+          "bpm": {
+            "$as": [
+              "bpm",
+              {
+                "$range": [
+                  96,
+                  144,
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        "tense_review": {
+          "bpm": {
+            "$as": [
+              "bpm",
+              {
+                "$range": [
+                  96,
+                  144,
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        "music": {
+          "bpm": {
+            "$as": [
+              "bpm",
+              {
+                "$range": [
+                  96,
+                  144,
+                  4
+                ]
+              }
+            ]
+          },
+          "instruments": {
+            "lead": {
+              "program": {
+                "$pick": [
+                  11,
+                  8,
+                  73,
+                  68
+                ]
+              },
+              "gain": 0.34
+            },
+            "bass": {
+              "program": {
+                "$pick": [
+                  32,
+                  33,
+                  43
+                ]
+              },
+              "gain": 0.24
+            },
+            "chords": {
+              "program": {
+                "$pick": [
+                  46,
+                  0,
+                  24
+                ]
+              },
+              "gain": 0.22
+            }
+          }
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

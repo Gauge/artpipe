@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "chroma.hd",
+  "path": "comfyui/models/diffusion_models/Chroma1-HD-fp8mixed.safetensors",
+  "sha256": "a2928ca6075f308f4d5e2182e2b96120fa8ad270ec6ea9b1b5c724c85c49a575",
+  "bytes": 9193379316,
+  "source": {
+    "url": "https://huggingface.co/silveroxides/Chroma1-HD-fp8-scaled/resolve/fbe39b414a315a02558ec25a3a55b14db1f6599f/Chroma1-HD-fp8mixed.safetensors"
+  },
+  "terms": {
+    "id": "chroma"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2013,
+      "fields": {
+        "group": "chroma",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "chroma.hd",
+    "terms": "chroma",
+    "parents": [
+      "chroma.t5xxl",
+      "zimage.vae"
+    ]
+  }
+}

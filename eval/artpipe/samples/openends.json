@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Opens the closed ends of a cuff, sleeve or boot so that an arm or a leg goes through.",
+  "look_for": "You can look through the cuff from end to end, the wall is thin and the outside is as before.",
+  "lead": [{"file": "in/cuff.glb", "say": "closed"}, {"file": "open.glb", "turn": true, "say": "open"}],
+  "show": ["open.glb"],
+  "inputs": {"cuff": {"make": "closed_cuff"}},
+  "steps": [{"id": "sample", "kind": "openends", "input": "$cuff", "ends": "both"}]
+}

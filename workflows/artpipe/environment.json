@@ -1,0 +1,12 @@
+{
+  "name": "environment",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "scene",
+      "kind": "environment",
+      "elevation": 12,
+      "rotation": 70
+    }
+  ]
+}

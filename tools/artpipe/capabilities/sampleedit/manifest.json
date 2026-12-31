@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "kind": "sampleedit",
+  "summary": "Split takes at onsets, trim noise, preserve attacks and tails, and export one-shots and ambience beds.",
+  "group": "sound",
+  "job": {
+    "helps": "audio"
+  },
+  "inputs": {
+    "components": {
+      "types": [
+        "audio"
+      ],
+      "many": true,
+      "help": "Additional one-shots to align to input, in layer order. Requires layers and mode=oneshot."
+    },
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "help": "16-bit PCM WAV take to split or trim."
+    }
+  },
+  "options": {
+    "layers": {
+      "type": "list",
+      "default": null,
+      "help": "Settings per input then component (requires mode=oneshot, ffmpeg and at least one component). Optional attack_sample (int 0..2^32), offset_ms (-10000..10000), gain_db (-120..24), pitch_cents (-2400..2400), fade_in_ms/fade_out_ms (0..10000)."
+    },
+    "mode": {
+      "type": "str",
+      "default": "oneshot",
+      "enum": [
+        "oneshot",
+        "ambience",
+        "both"
+      ],
+      "help": "Export split one-shots, a trimmed loopable ambience bed, or both."
+    },
+    "names": {
+      "type": "list",
+      "default": null,
+      "help": "Optional nonempty list of unique clip stems ([A-Za-z0-9][A-Za-z0-9_-]{0,62}) for exported one-shots; extra splits get numbered names."
+    },
+    "prefix": {
+      "type": "str",
+      "default": "clip",
+      "help": "Base filename stem when names are omitted or shorter than split count."
+    },
+    "noise_floor_db": {
+      "type": "num",
+      "default": null,
+      "min": -90,
+      "max": -6,
+      "help": "Explicit activity threshold in dBFS; null estimates from quietest frames."
+    },
+    "threshold_margin_db": {
+      "type": "num",
+      "default": 12.0,
+      "min": 1,
+      "max": 48,
+      "help": "dB above estimated noise floor to trigger an onset when noise_floor_db is null."
+    },
+    "onset_flux_ratio": {
+      "type": "num",
+      "default": 2.5,
+      "min": 1.1,
+      "max": 20,
+      "help": "Energy jump ratio for splitting adjacent onsets inside continuous tails."
+    },
+    "min_gap_ms": {
+      "type": "num",
+      "default": 80.0,
+      "min": 5,
+      "max": 5000,
+      "help": "Minimum quiet gap in milliseconds before closing a one-shot."
+    },
+    "min_clip_ms": {
+      "type": "num",
+      "default": 40.0,
+      "min": 10,
+      "max": 60000,
+      "help": "Minimum exported one-shot duration in milliseconds."
+    },
+    "max_clips": {
+      "type": "int",
+      "default": 32,
+      "min": 1,
+      "max": 128,
+      "help": "Maximum one-shots exported from one take."
+    },
+    "attack_pad_ms": {
+      "type": "num",
+      "default": 10.0,
+      "min": 0,
+      "max": 250,
+      "help": "Pre-onset pad in milliseconds to preserve transient attacks."
+    },
+    "tail_pad_ms": {
+      "type": "num",
+      "default": 120.0,
+      "min": 0,
+      "max": 2000,
+      "help": "Post-decay pad in milliseconds to preserve natural tails."
+    },
+    "fade_in_ms": {
+      "type": "num",
+      "default": 2.0,
+      "min": 0,
+      "max": 200,
+      "help": "Click-free fade-in at clip start."
+    },
+    "fade_out_ms": {
+      "type": "num",
+      "default": 15.0,
+      "min": 0,
+      "max": 1000,
+      "help": "Click-free fade-out at clip end."
+    },
+    "bed_name": {
+      "type": "str",
+      "default": "ambience",
+      "help": "Filename stem for exported ambience bed."
+    },
+    "bed_seconds": {
+      "type": "num",
+      "default": null,
+      "min": 0.2,
+      "max": 180,
+      "help": "Target ambience bed duration in seconds; null keeps trimmed full length."
+    },
+    "bed_crossfade_ms": {
+      "type": "num",
+      "default": 250.0,
+      "min": 0,
+      "max": 5000,
+      "help": "Equal-power tail-fold crossfade for seamless ambience loops."
+    },
+    "normalize": {
+      "type": "bool",
+      "default": false,
+      "help": "Normalize exported clips to peak_dbfs; false preserves source dynamics."
+    },
+    "peak_dbfs": {
+      "type": "num",
+      "default": -3.0,
+      "min": -24,
+      "max": -0.5,
+      "help": "Peak ceiling in dBFS when normalize is true."
+    },
+    "min_clips": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "max": 128,
+      "help": "Optional acceptance check: minimum exported one-shot count (oneshot or both mode only)."
+    },
+    "max_clipped": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "max": 100000,
+      "help": "Optional acceptance check: maximum total clipped PCM samples."
+    }
+  },
+  "primary": "sampleedit.json",
+  "outputs": {
+    "sampleedit.json": {
+      "type": "sampleedit",
+      "deliver": true
+    },
+    "exports": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 16,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "exported_nonempty": {
+      "structural": true
+    },
+    "clip_count": {
+      "op": ">=",
+      "option": "min_clips"
+    },
+    "total_clipped_samples": {
+      "op": "<=",
+      "option": "max_clipped"
+    }
+  },
+  "example": {
+    "input": "$audio",
+    "mode": "both"
+  },
+  "review": "Audition split attacks, tail cutoffs, noise trim and ambience loop seam at playback speed.",
+  "doc": "Splits 16-bit PCM WAV takes at detected onsets with hysteresis noise trimming and configurable attack/tail padding. Use mode oneshot, ambience, or both; outputs land under exports/ (oneshots/, beds/, or layers/ with ffmpeg when layers is set) with timing and wavcheck metrics in sampleedit.json.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_sampleedit.py"
+  ],
+  "results": []
+}

@@ -1,0 +1,10 @@
+{
+  "category": "image",
+  "for": "Turns a picture into flat coloured shapes that can be printed at any size.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "out.svg", "say": "as flat shapes (SVG)"}],
+  "look_for": "The major shapes still read at small sizes. Check edges for cracks between colours.",
+  "show": ["out.svg", "preview.png"],
+  "inputs": {"picture": {"make": "picture", "of": "any", "background": "scene", "from": "stock"}},
+  "steps": [{"id": "sample", "kind": "vectorise", "input": "$picture", "colors": {"$pick": [6, 8, 12]}}],
+  "awkward": ["busy", "tiny"]
+}

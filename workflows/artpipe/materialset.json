@@ -1,0 +1,18 @@
+{
+  "name": "materialset",
+  "seed": 42,
+  "description": "Generic procedural tileable PBR map set with stated UV conventions and packed ORM.",
+  "steps": [
+    {
+      "id": "bricks",
+      "kind": "materialset",
+      "mode": "pbr",
+      "size": 512,
+      "pattern": "bricks",
+      "scale": 4,
+      "normal_convention": "opengl",
+      "uv_origin": "bottom-left",
+      "max_seam_delta": 0.05
+    }
+  ]
+}

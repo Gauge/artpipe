@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "siglip-base-patch16-224.1",
+  "path": "models/siglip-base-patch16-224/config.json",
+  "sha256": "cd85b3d28829722820bcb89a2cfbb4160e55fd359249a3044da724166a8d9688",
+  "bytes": 432,
+  "source": {
+    "url": "https://huggingface.co/google/siglip-base-patch16-224/resolve/7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed/config.json"
+  },
+  "terms": {
+    "id": "siglip-base"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/pixelicon/nyx.lock.json": {
+      "order": 1,
+      "fields": {
+        "group": "siglip-base-patch16-224",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "siglip-base-patch16-224.1",
+    "terms": "siglip-base"
+  }
+}

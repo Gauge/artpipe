@@ -1,0 +1,14 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "xinsir-union",
+  "family": "xinsir-union",
+  "files": {
+    "controlnet": {
+      "file": "xinsir-union-sdxl-1.0.safetensors",
+      "component": "xinsir.union"
+    }
+  },
+  "origin": "base",
+  "base_order": 5
+}

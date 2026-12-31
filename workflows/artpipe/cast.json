@@ -1,0 +1,36 @@
+{
+  "name": "cast",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "voice",
+      "id": "sample",
+      "voice": "af_bella",
+      "text": "The ferry leaves at noon. Please have your ticket ready when you board."
+    },
+    {
+      "kind": "cast",
+      "id": "takes",
+      "speaker": "attendant",
+      "anchor": "@sample",
+      "transcript": "The ferry leaves at noon. Please have your ticket ready when you board.",
+      "lines": [
+        {
+          "id": "arrival",
+          "text": "The next ferry arrives at noon.",
+          "language": "English"
+        },
+        {
+          "id": "puerto",
+          "text": "El próximo barco llega al mediodía.",
+          "language": "Spanish"
+        },
+        {
+          "id": "billet",
+          "text": "Gardez votre billet pour le retour.",
+          "language": "French"
+        }
+      ]
+    }
+  ]
+}

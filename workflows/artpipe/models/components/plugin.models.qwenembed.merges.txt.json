@@ -1,0 +1,28 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.qwenembed.merges.txt",
+  "path": "models/qwenembed/merges.txt",
+  "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+  "bytes": 1671853,
+  "source": {
+    "url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B/resolve/9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda/merges.txt"
+  },
+  "terms": {
+    "id": "qwen3-vl-embedding"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/copyreview/install.lock.json": {
+      "order": 5,
+      "fields": {
+        "group": "qwenembed",
+        "install_id": "plugin.models.qwenembed.merges.txt",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

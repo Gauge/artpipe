@@ -1,0 +1,13 @@
+{
+  "category": "3d",
+  "for": "Takes the colour picture out of a model, to paint on it and put it back.",
+  "look_for": "The model wears the painted picture without shifts or gaps. Its shape and gloss are unchanged.",
+  "lead": [
+    {"file": "in/model.glb", "say": "input", "crop": [0.12, 0.0, 0.76, 1.0]},
+    {"file": "in/painted.png", "say": "its colour picture, painted over"},
+    {"file": "model.glb", "crop": [0.12, 0.0, 0.76, 1.0], "say": "with the new picture"}],
+  "show": ["*.glb", "base_color.png"],
+  "inputs": {"model": {"make": "model", "of": ["prop", "furniture", "food"], "is": ["textured", "uv"], "not": ["several-parts"]}, "painted": {"make": "painted", "same": "model"}},
+  "steps": [{"id": "sample", "kind": "glbmaps", "input": "$model", "base_color": "$painted"}],
+  "awkward": [{"name": "only taken out", "set": {"base_color": null}}]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "A flat shadow under a cut-out",
+  "description": "Make the soft contact shadow of a small lantern and lay it under the cut-out on a plain ground.",
+  "seed": 23,
+  "steps": [
+    {"id": "lantern", "kind": "transform", "input": "workflows/artpipe/lantern-views.xpm", "ops": [{"op": "crop", "box": [0, 0, 24, 24]}, {"op": "scale", "factor": 8, "filter": "nearest"}]},
+    {"id": "shadow", "kind": "shadowproxy", "input": "@lantern"},
+    {"id": "flat", "kind": "transform", "input": "@shadow/contact_shadow.png", "ops": [{"op": "scale", "size": [180, 40]}]},
+    {"id": "scene", "kind": "compose", "size": [320, 256], "background": "#c9b79a", "layers": [{"image": "@flat", "x": 70, "y": 186}, {"image": "@lantern", "x": 64, "y": 32}]}
+  ]
+}

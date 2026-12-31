@@ -1,0 +1,35 @@
+{
+  "name": "identity",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "expression",
+      "kind": "edit",
+      "input": "$portrait",
+      "prompt": "Give the subject a slight smile. Preserve identity, clothing, lighting and framing.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "study",
+      "kind": "pose",
+      "model": "sdxl",
+      "steps": 25,
+      "cfg": 5,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras",
+      "pose": "wave",
+      "reference": "$portrait",
+      "prompt": "The subject waving one hand, relaxed stance.",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}

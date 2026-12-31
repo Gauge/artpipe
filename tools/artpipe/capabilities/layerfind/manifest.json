@@ -1,0 +1,238 @@
+{
+ "version": 1,
+ "kind": "layerfind",
+ "summary": "Find layers by words with SAM 3, or propose visible parts of a figure or compound thing with Ming. Use the words finder and rounds for scenes.",
+ "group": "visual",
+ "job": {
+  "helps": "layerise"
+ },
+ "engines": {
+  "sam3": {
+   "vram_mib": 6000,
+   "license": "SAM License",
+   "notes": "One model load per call."
+  },
+  "ming": {
+   "license": "MIT",
+   "notes": "Two outlines per part for review. Fresh runs for six to ten parts on a 24 GiB card took 58–95 s of card time per picture, peaking at 19.6–22.6 GiB on the card. The doctor uses the selected card tier. Revising a saved proposal runs on the processor."
+  }
+ },
+ "inputs": {
+  "input": {
+   "types": [
+    "image"
+   ],
+   "required": true,
+   "help": "Picture to layer (RGB, or RGBA with its own transparency)."
+  },
+  "within": {
+   "types": [
+    "layerelements",
+    "json"
+   ],
+   "required": false,
+   "help": "Earlier elements.json (or the tree.json beside it), or segment parts.json for named parts. apart needs layerfind's proposal."
+  },
+  "takes_from": {
+   "types": [
+    "json"
+   ],
+   "required": false,
+   "help": "Reuse a Ming takes.json and its takes.npz for the exact same source and element specification."
+  },
+  "subject": {
+   "types": [
+    "image"
+   ],
+   "required": false,
+   "help": "Optional source-sized grayscale outline of the whole subject for a fresh Ming proposal."
+  }
+ },
+ "options": {
+  "profile": {
+   "type": "str",
+   "default": null,
+   "enum": [
+    "coarse",
+    "rig"
+   ],
+   "help": "Only for the parts of figures by a fixed schema: coarse (main parts) or rig. Without it the whole picture is proposed; figures are then divided by partsplit or layerise."
+  },
+  "elements": {
+   "type": "list",
+   "default": null,
+   "help": "What you see in the picture and want apart, as names (\"street lamp\") or {\"say\": \"the left lamp\", \"name\": \"lamp_l\", \"role\": \"object\", \"place\": \"left\", \"parent\": \"house\"}. Name each thing with one or two words plus `place` or `at`, not a sentence listing what it carries or touches (good: {\"say\": \"wicker basket\", \"place\": \"front\"}; bad: \"woven wicker basket with red and white checked cloth in the foreground\"). `role` (scene, character, clothing, item, object, shadow, reflection, effect), `place` (left, right, top, bottom, front, middle, centre) or `at` ([x0, y0, x1, y1] in pixels) say which one is meant: such an entry takes one find and its name goes to no other. Two entries with the same words but another name, box or place stay two. `parent` the thing it belongs to, `part` which part it is, `stratum` whether it is front, back or none, `over` the garment that goes on beneath a worn thing (\"shirt\" for a belt), without which it does not come off a person; what you give decides, what you leave out is measured. The fields work in every language; the segmenter understands English best. Your own words matter most; the built-in ones are asked beside them unless `only` is set. What you name and it finds is never dropped for being small (down to 24 pixels) or drawn flat; `words` in tree.json says why one bears no row."
+  },
+  "only": {
+   "type": "bool",
+   "default": false,
+   "help": "Look for your `elements` alone, without the built-in words: quick when you want one or two things. All else of the picture starts as one row, `rest`."
+  },
+  "fallback": {
+   "type": "str",
+   "default": "auto",
+   "enum": [
+    "auto",
+    "off"
+   ],
+   "help": "Only with profile. auto: when the vocabulary finds nothing or leaves a salient foreground largely unexplained, look again with generic phrases (main subject, object), then use the saliency mask; off: vocabulary and caller elements only."
+  },
+  "instances": {
+   "type": "bool",
+   "default": true,
+   "help": "Several things of one word (chairs, cars, people) become one row each. Without profile that is always so, and false is refused; with profile, false joins them. layerise does not use it."
+  },
+  "tiles": {
+   "type": "bool",
+   "default": false,
+   "help": "Look a second time at four overlapping enlarged pieces of the picture, for small and crowded things. Only when true: it asks four times as much again. Without profile, a thing a piece shows as several becomes an offer to split it. With profile it adds extra candidate rows, so review rows with source tile:<source>."
+  },
+  "source_prompt": {
+   "type": "str",
+   "default": null,
+   "help": "The picture's own generation prompt, when known: its nouns (style, view and lighting words left out) are asked for too, as source prompt."
+  },
+  "vision": {
+   "type": "bool",
+   "default": false,
+   "help": "Also ask the configured vision endpoint (./art config --explain roles.vision) for nouns and look for them."
+  },
+  "apart": {
+   "type": "object",
+   "default": null,
+   "help": "Things to take apart, each with the words for its parts as plain single nouns: {\"windmill\": [\"cap\", \"hub\", \"sail\", \"door\"]}; an empty list asks only the built-in part words. Nothing is looked at a second time unasked: `look_again` in find.json proposes things with a reason (small, cut by the edge, perhaps two things in one outline). Each thing is searched alone and enlarged. Parts come as rows `of` the thing, faint ones with an `open` note. Say {\"say\": \"pane\", \"role\": \"effect\", \"stratum\": \"front\"} for what is seen through. With within, an earlier proposal is taken apart without a new search."
+  },
+  "take": {
+   "type": "list",
+   "default": null,
+   "help": "With within: offers of that proposal to follow, by id, like [\"S1\", \"J2\"]. S splits a thing into the pieces shown, J joins two, G makes one layer of small things left with their ground; all stand in `offers` of tree.json and on preview.png. Nothing is split or joined on such a guess unless you say so. Needs no card."
+  },
+  "review_rest": {
+   "type": "bool",
+   "default": false,
+   "help": "With within, prepare a saved proposal for rest review on the CPU. Its numbered crops and sheets appear in questions/rest/."
+  },
+  "name_pieces": {
+   "type": "list",
+   "default": null,
+   "help": "With within, search only the listed rest pieces and words to take apart a piece holding one or more unnamed things (e.g. neck and tie, wrist and cuff): [{piece: 3, words: [neck, tie]}]. Unmatched paint stays in its rest layer."
+  },
+  "give_to": {
+   "type": "list",
+   "default": null,
+   "help": "With within, place numbered rest pieces in one CPU call. Use {piece: 3, to: coat} to merge, {piece: 4, moves_with: wheel} to make a linked layer, or {piece: 5, name: saddle} to make a named layer. L-prefixed layer IDs, points, boxes and masks also select paint to move."
+  },
+  "small_size": {
+   "type": "num",
+   "default": null,
+   "help": "Small loose things, like pebbles on a path: how long one may be, as a share of the picture's longer side. Defaults to 0.06 for a whole-picture search."
+  },
+  "small_count": {
+   "type": "int",
+   "default": null,
+   "help": "From how many small loose things of one word on one ground they stay with that ground instead of a layer each. Defaults to 6 for a whole-picture search. The report names them, and `take` makes one layer of them. Things you name in `elements` always get their own; 0 gives every one its own."
+  },
+  "parts": {
+   "type": "list|object",
+   "default": null,
+   "help": "Part names (or {name: phrase}) to find inside the within elements, on an enlarged crop of each (part_split)."
+  },
+  "element": {
+   "type": "str",
+   "default": null,
+   "help": "Only split this element of within (default: every element)."
+  },
+  "shadows": {
+   "type": "bool",
+   "default": true,
+   "help": "Only with profile. Also look for cast shadows on the ground around figures."
+  },
+  "engine": {
+   "type": "str",
+   "default": "sam3",
+   "enum": [
+    "sam3",
+    "ming"
+   ],
+   "help": "sam3 finds things by words. ming proposes the visible parts of figures and compound things."
+  },
+  "rename": {
+   "type": "object",
+   "default": null,
+   "help": "For a saved Ming proposal, rename parts simultaneously. To swap two names give both directions."
+  },
+  "pick": {
+   "type": "object",
+   "default": null,
+   "help": "For a saved Ming proposal, choose A or B by original part name."
+  }
+ },
+ "primary": "elements.json",
+ "outputs": {
+  "elements.json": {
+   "type": "layerelements",
+   "deliver": true
+  },
+  "tree.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "masks": {
+   "type": "directory",
+   "deliver": true
+  },
+  "find.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "preview.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "depth.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "questions": {
+   "type": "directory",
+   "deliver": true
+  },
+  "offers": {
+   "type": "directory",
+   "deliver": true
+  }
+ },
+ "models": [],
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "PIL",
+   "numpy",
+   "scipy",
+   "cv2"
+  ]
+ },
+ "resources": {
+  "vram_mib": 6000,
+  "ram_mib": 8192,
+  "disk_mib": 16,
+  "seconds": 60,
+  "measured_on": {
+   "vendor": "nvidia",
+   "type": "cuda",
+   "vram_gib": 16,
+   "arch": "sm_120",
+   "shared_memory": false
+  }
+ },
+ "checks": {},
+ "example": {
+  "input": "$picture"
+ },
+ "review": "Compare preview.png with the picture. Each thing you want to move has a number of its own, ground and sky hold nothing you want to move, and one thing is one number. Then answer the questions in tree.json. `not_found` in find.json names your words that got nothing (`words` says why): say those in other words or do without.",
+ "tests": [
+  "eval/artpipe/test_layer_steps.py"
+ ],
+ "doc": "See docs/artpipe/LAYERS.md for the staged workflow. Asks SAM 3 for your words, the nouns of the prompt and about 110 built-in words for things and surfaces, one mask per separate thing (with `only`, for your words alone). Every visible pixel then gets one owner: finds of one thing become one row, a word that only gathers other things goes, overlaps are settled by colour and depth, and what no word found joins the surface that runs on into it or becomes `unnamed` with a question. Pieces of one thing that a nearer thing cuts apart are joined when colour and depth agree. tree.json (artpipe.parttree/1) holds for each thing a sentence for callers that cannot see the picture (`say`), its role, carrier (`parent`), depth and what it lies `over`; `orders` says for every place where two things meet who is in front, by which sign and how surely. A thing in front here and behind there can be divided into NAME_front and NAME_back where those parts meet. `questions` are the doubts, each with a crop in questions/, the choices and what was taken without an answer. `look_again` names things worth a second look (`apart`), `offers` the splits and joins you may `take`. `round` names what nothing covers. Shadows and reflections are rows `of` their thing and take no pixels from the surface they lie on. elements.json carries the masks for layeredge and layerorder. With within and parts, layerfind instead looks for named parts inside elements already found (part_split). With profile it finds the parts of figures by a fixed schema.\n\n## Place unowned paint\n\n`NAME_rest` keeps paint whose part is unknown. In an `only` scene search, foreground outside the named outlines stays on the surface as numbered paint for review. Find numbered sheets and outlined crops in questions/rest/ and find.json. Each numbered piece has up to two placement offers. The report groups tiny flecks by rest layer.\n\nIn one CPU answer with within, pass `give_to` entries such as {\"piece\":3,\"to\":\"coat\"}, {\"piece\":4,\"name\":\"reflector\",\"moves_with\":\"wheel\"}, or {\"piece\":5,\"name\":\"saddle\"}. Integers refer to the rest sheet; an L-prefixed ID selects a whole layer. When one numbered piece holds two or more things (such as neck and tie, or wrist and cuff), take it apart in a separate call with `name_pieces` entries such as {\"piece\":6,\"words\":[\"neck\",\"tie\"]}, then link or merge what remains with `give_to`. Unanswered paint stays with the figure and is marked not looked at.\n\nFor figures and compound things, use engine=ming with front-to-back elements. The last entry gets the whole canvas, so give the background role scene; when no entry has it, one is added, and find.json says so or which of your entries turned out to be it. Set group: true on a parent without pixels. Read preview.png and both take sheets. Keep engine=ming and pass within with rename, pick and give_to to revise the saved proposal on the CPU. Picks refer to names on the earlier sheet, and give_to uses names after renaming. Use a numbered piece alone or limit it with a box or mask. Give a piece its name and an optional parent to create a new part. The words finder can search for a word inside an existing part with within, element and parts on a separate call. Use the words finder and rounds for scenes. Pass the accepted tree.json to the shared layer tools for edges, seams and paint.",
+ "cacheable": true
+}

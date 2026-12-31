@@ -1,0 +1,23 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws a small sign for a button.",
+  "look_for": "One clear shape that still reads when it is small. No words.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the icon"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "icon",
+      "prompt": "{object}. {style}."
+    }
+  ],
+  "samples": 1
+}

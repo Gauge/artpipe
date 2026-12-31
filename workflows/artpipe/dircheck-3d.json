@@ -1,0 +1,116 @@
+{
+  "name": "dircheck",
+  "description": "Bake an 8-direction symmetric lathe turntable and run cross-direction consistency QA.",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "vessel",
+      "kind": "lathe",
+      "height": 0.3,
+      "sides": 32,
+      "body": "#5b7c8d",
+      "metal": "#DBA651",
+      "materials": {
+        "body": {
+          "name": "Burnished blue",
+          "metallic": 0.37,
+          "roughness": 0.25
+        },
+        "metal": {
+          "name": "Brushed brass",
+          "metallic": 0.75,
+          "roughness": 0.26
+        }
+      },
+      "parts": [
+        {
+          "type": "lathe",
+          "name": "Vase",
+          "material": "body",
+          "profile": [
+            [0, 0.151],
+            [0.038, 0.174],
+            [0.086, 0.147],
+            [0.18, 0.198],
+            [0.32, 0.31],
+            [0.45, 0.328],
+            [0.58, 0.271],
+            [0.672, 0.143],
+            [0.756, 0.094],
+            [0.863, 0.09],
+            [0.961, 0.115],
+            [1, 0.145],
+            [1, 0.114],
+            [0.934, 0.079],
+            [0.809, 0.06],
+            [0.72, 0.068],
+            [0.598, 0.18],
+            [0.528, 0.198],
+            [0.48, 0.01]
+          ]
+        },
+        {
+          "type": "band",
+          "z": 0.038,
+          "r": 0.184,
+          "h": 0.015,
+          "material": "metal"
+        },
+        {
+          "type": "band",
+          "z": 0.578,
+          "r": 0.28,
+          "h": 0.011,
+          "material": "metal"
+        },
+        {
+          "type": "band",
+          "z": 0.612,
+          "r": 0.248,
+          "h": 0.009,
+          "material": "metal"
+        },
+        {
+          "type": "band",
+          "z": 0.83,
+          "r": 0.096,
+          "h": 0.007,
+          "material": "metal"
+        },
+        {
+          "type": "lathe",
+          "name": "Rim",
+          "material": "metal",
+          "profile": [
+            [0.971, 0.122],
+            [0.994, 0.147],
+            [1, 0.148],
+            [1, 0.114],
+            [0.987, 0.114]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "views",
+      "kind": "dirsprite",
+      "input": "@vessel",
+      "directions": 8,
+      "size": 256,
+      "columns": 4,
+      "fps": 8,
+      "samples": 8
+    },
+    {
+      "id": "qa",
+      "kind": "dircheck",
+      "input": "@views/atlas.json",
+      "directions": 8,
+      "anchor": "bottom-center",
+      "max_height_drift_ratio": 0.08,
+      "max_pivot_drift_px": 4.0,
+      "min_mirror_iou": 0.8,
+      "max_palette_drift": 0.06
+    }
+  ]
+}

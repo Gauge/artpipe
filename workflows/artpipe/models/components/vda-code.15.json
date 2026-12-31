@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "vda-code.15",
+  "path": "packages/vda/video_depth_anything/motion_module/motion_module.py",
+  "sha256": "73d6a9cee40681532ae2603dd426405e840dc5c592a313005fa367f6fe4c69e8",
+  "bytes": 12744,
+  "source": {
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/motion_module/motion_module.py"
+  },
+  "terms": {
+    "id": "vda"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/videodepth/video.lock.json": {
+      "order": 15,
+      "fields": {
+        "group": "vda-code",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "vda-code.15",
+    "terms": "vda"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux2.dev-fp8mixed",
+  "path": "comfyui/models/diffusion_models/flux2_dev_fp8mixed.safetensors",
+  "sha256": "863a82e4ff950a42a6b0e80bea824828f129eb1a8fbbdbd9e8cb29859127b486",
+  "bytes": 35455599592,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/diffusion_models/flux2_dev_fp8mixed.safetensors"
+  },
+  "terms": {
+    "id": "flux2-nc"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 62,
+      "fields": {
+        "group": "flux2-dev",
+        "vram_mib": 53528,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux2.dev-fp8mixed",
+    "terms": "flux2-nc",
+    "parents": [
+      "flux2.mistral3-small-fp8",
+      "flux2.dev-vae"
+    ]
+  }
+}

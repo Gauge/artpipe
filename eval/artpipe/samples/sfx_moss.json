@@ -1,0 +1,40 @@
+{
+  "category": "sound",
+  "for": "Makes a sound effect from a description, with another model.",
+  "lead": [{"file": "sfx.wav"}],
+  "look_for": "Mono 48 kHz sound effect matching the prompt with natural acoustic detail, clean onset and decay, and no cutoff, static or audible loop seam.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "sfx_moss",
+      "prompt": "{sound}, close clean recording.",
+      "seconds": {
+        "$range": [
+          2.0,
+          4.5
+        ]
+      },
+      "loop": false
+    }
+  ],
+  "awkward": [
+    {
+      "name": "short one-shot",
+      "set": {
+        "seconds": 1.2,
+        "loop": false,
+        "trim_db": -36
+      }
+    },
+    {
+      "name": "continuous ambience loop",
+      "set": {
+        "loop": true,
+        "prompt": "steady wind and rain pattering against {material} {_nc}, continuous ambience, close clean recording."
+      }
+    }
+  ],
+  "where": [
+    "desktop"
+  ]
+}

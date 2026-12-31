@@ -1,0 +1,44 @@
+{
+  "category": "voice",
+  "for": "Replaces a few words of a recording in the same voice.",
+  "lead": [{"file": "take/voice.wav", "say": "before"}, {"file": "voice.wav", "say": "after"}],
+  "look_for": "Replaced phrase sounds like the same speaker at matching loudness with click-free fades, while all surrounding words stay completely unchanged.",
+  "steps": [
+    {
+      "id": "take",
+      "kind": "voice",
+      "voice": {
+        "$pick": [
+          "af_heart",
+          "af_bella",
+          "bm_george",
+          "am_michael"
+        ]
+      },
+      "text": "Access to northern relay opens at dawn. {line}"
+    },
+    {
+      "id": "sample",
+      "kind": "voicefill",
+      "device": "cuda",
+      "input": "@take",
+      "transcript": "Access to northern relay opens at dawn. {line}",
+      "find": "northern relay",
+      "replace": "{_ta} {_tb} station",
+      "fade_ms": {
+        "$range": [
+          10.0,
+          25.0
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    "long_text"
+  ],
+  "samples": 2,
+  "where": [
+    "laptop",
+    "desktop"
+  ]
+}

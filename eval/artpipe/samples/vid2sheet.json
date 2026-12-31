@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Turns a video into animation frames without background.",
+  "lead": [{"file": "in/clip.mp4", "say": "video"}, {"file": "frames/*.png", "play": 12, "say": "frames without the background"}],
+  "look_for": "Frames follow the clip in order, the background is gone where asked, and the subject does not shake.",
+  "inputs": {"clip": {"make": "clip", "size": [{"$pick": [256, 384]}, {"$pick": [256, 320]}], "of": "alive", "ground": "#00FF00"}},
+  "steps": [{"id": "sample", "kind": "vid2sheet", "input": "$clip", "fps": {"$range": [6, 15]}, "alpha": "key", "anchor": {"$pick": ["centroid", "fixed", "bottom-center"]}, "max_frames": {"$range": [10, 40]}}],
+  "awkward": [{"name": "cut out by a model", "set": {"alpha": "matte"}}, {"name": "few frames", "set": {"max_frames": 3}}, "tiny", "large"]
+}

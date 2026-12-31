@@ -1,0 +1,24 @@
+{
+  "name": "prop",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "object",
+      "kind": "prop",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "A small orange ceramic mug with a circular handle.",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "transparent",
+      "kind": "cutout",
+      "input": "@object"
+    }
+  ]
+}

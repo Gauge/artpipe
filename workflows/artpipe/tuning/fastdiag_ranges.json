@@ -1,0 +1,6109 @@
+{
+ "bench_commit": "afcde036",
+ "bench_rule": "Tukey far-out fences k=3 (logit space for fastdiag.BOUNDED shares, lower fence in log space for other all-positive metrics), at least p2..p98, widened by fastdiag.RESOLUTION. The upper input colour-change bound in each denoise band is capped at its observed maximum plus twice the resolution.",
+ "clean_outside": {
+  "all": {
+   "n": 391,
+   "rate": 0.1151,
+   "source": "liked held-out"
+  },
+  "cel_anime": {
+   "n": 22,
+   "rate": 0.2727,
+   "source": "liked held-out"
+  },
+  "chibi": {
+   "n": 39,
+   "rate": 0.5641,
+   "source": "liked held-out"
+  },
+  "cinematic_dark": {
+   "n": 44,
+   "rate": 0.4318,
+   "source": "liked held-out"
+  },
+  "flat": {
+   "n": 71,
+   "rate": 0.2113,
+   "source": "liked held-out"
+  },
+  "flat_vector": {
+   "n": 10,
+   "rate": 0.6,
+   "source": "liked held-out"
+  },
+  "line_art": {
+   "n": 30,
+   "rate": 0.5333,
+   "source": "liked held-out"
+  },
+  "painterly": {
+   "n": 86,
+   "rate": 0.3256,
+   "source": "liked held-out"
+  },
+  "photoreal": {
+   "n": 39,
+   "rate": 0.5641,
+   "source": "liked held-out"
+  },
+  "pixel_art": {
+   "n": 8,
+   "rate": 0.5,
+   "source": "liked held-out"
+  },
+  "rendered": {
+   "n": 186,
+   "rate": 0.1882,
+   "source": "liked held-out"
+  },
+  "semi_real": {
+   "n": 18,
+   "rate": 0.2222
+  },
+  "toon_3d": {
+   "n": 17,
+   "rate": 0.7059,
+   "source": "liked held-out"
+  }
+ },
+ "commit": "afcde03684a1d1337a8cee3ed518c3c53e8bceaa",
+ "measured_on": "2026-12-20T09:23:48Z",
+ "metrics": {
+  "batch.max_pair_corr": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.999872,
+    "lo": 0.000698,
+    "n": 245
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 0.999924,
+    "lo": 0.000503,
+    "n": 22
+   },
+   "chibi": {
+    "clean_outside": 0.2,
+    "hi": 0.994411,
+    "lo": 0.046219,
+    "n": 5
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 0.999879,
+    "lo": 0.000389,
+    "n": 44
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 0.998598,
+    "lo": 0.001236,
+    "n": 17
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.985089,
+    "lo": 0.033012,
+    "n": 36
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 0.999895,
+    "lo": 0.001073,
+    "n": 33
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 0.999786,
+    "lo": 0.000505,
+    "n": 28
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 0.999938,
+    "lo": 0.000948,
+    "n": 68
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 0.999903,
+    "lo": 0.000542,
+    "n": 97
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.999747,
+    "lo": 0.002126,
+    "n": 25
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 0.997967,
+    "lo": 0.008506,
+    "n": 11
+   }
+  },
+  "batch.mean_pair_corr": {
+   "all": {
+    "clean_outside": 0.0041,
+    "hi": 0.999934,
+    "lo": -0.1565,
+    "n": 245
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "hi": 0.999886,
+    "lo": -0.1565,
+    "n": 22
+   },
+   "chibi": {
+    "clean_outside": 0.2,
+    "hi": 0.998019,
+    "lo": -0.0305,
+    "n": 5
+   },
+   "flat": {
+    "clean_outside": 0.0227,
+    "hi": 0.999998,
+    "lo": -0.1565,
+    "n": 44
+   },
+   "flat_vector": {
+    "clean_outside": 0.0588,
+    "hi": 0.999993,
+    "lo": -0.0956,
+    "n": 17
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.989276,
+    "lo": 0.00327,
+    "n": 36
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 0.999948,
+    "lo": 0.000177,
+    "n": 33
+   },
+   "photoreal": {
+    "clean_outside": 0.0357,
+    "hi": 0.999857,
+    "lo": -0.1217,
+    "n": 28
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 0.999954,
+    "lo": -0.0812,
+    "n": 68
+   },
+   "rendered": {
+    "clean_outside": 0.0103,
+    "hi": 0.999946,
+    "lo": -0.1217,
+    "n": 97
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.999962,
+    "lo": 6.1e-05,
+    "n": 25
+   },
+   "toon_3d": {
+    "clean_outside": 0.0909,
+    "hi": 0.989996,
+    "lo": 0.008121,
+    "n": 11
+   }
+  },
+  "body.faces": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 77
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": -0.5,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": -0.5,
+    "n": 28
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": -0.75,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": -0.75,
+    "n": 8
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 6
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 9
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 32
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 3.0,
+    "lo": -2.25,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   }
+  },
+  "body.faces_per_person": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 77
+   },
+   "cel_anime": {
+    "clean_outside": 0.0833,
+    "hi": 1.25,
+    "lo": -0.25,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.25,
+    "lo": -0.25,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 1.25,
+    "lo": -0.25,
+    "n": 28
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.25,
+    "lo": -0.75,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 1.25,
+    "lo": -0.75,
+    "n": 8
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 1.25,
+    "lo": 0.75,
+    "n": 6
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 9
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 32
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 3.0,
+    "lo": -2.25,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   }
+  },
+  "body.people": {
+   "all": {
+    "clean_outside": 0.013,
+    "hi": 2.5,
+    "lo": -0.5,
+    "n": 77
+   },
+   "cel_anime": {
+    "clean_outside": 0.0833,
+    "hi": 2.5,
+    "lo": 0.5,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0357,
+    "hi": 2.5,
+    "lo": 0.5,
+    "n": 28
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 8
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 8
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 6
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 9
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 32
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 8
+   }
+  },
+  "body.unexplained_limb_components": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 74
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 3.5,
+    "lo": -0.5,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 28
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 8
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 6.0,
+    "lo": -4.5,
+    "n": 6
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 6
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 8.0,
+    "lo": -6.0,
+    "n": 32
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 6.25,
+    "lo": -4.25,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.125,
+    "hi": 2.5,
+    "lo": -0.5,
+    "n": 8
+   }
+  },
+  "catastrophic.autocorr": {
+   "all": {
+    "clean_outside": 0.0026,
+    "clean_outside_n": 391,
+    "hi": 1.0094,
+    "liked_n": 1062,
+    "lo": 0.745093,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 1.0048,
+    "liked_n": 86,
+    "lo": 0.8617,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 1.0045,
+    "liked_n": 56,
+    "lo": 0.849213,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0227,
+    "clean_outside_n": 44,
+    "hi": 1.0073,
+    "liked_n": 89,
+    "lo": 0.8599,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 1.0072,
+    "liked_n": 189,
+    "lo": 0.829,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 1.0092,
+    "liked_n": 47,
+    "lo": 0.7967,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 1.0043,
+    "liked_n": 88,
+    "lo": 0.701497,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 1.007944,
+    "liked_n": 211,
+    "lo": 0.794344,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 1.0065,
+    "liked_n": 91,
+    "lo": 0.77252,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 1.002884,
+    "liked_n": 20,
+    "lo": 0.78967,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 1.009482,
+    "liked_n": 429,
+    "lo": 0.774126,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.0043,
+    "lo": 0.553134,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 1.007973,
+    "liked_n": 38,
+    "lo": 0.852,
+    "n": 92
+   }
+  },
+  "catastrophic.black_share": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.67741,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 0.5474,
+    "liked_n": 86,
+    "lo": -0.01,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.3048,
+    "liked_n": 56,
+    "lo": -0.01,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.8378,
+    "liked_n": 89,
+    "lo": -0.01,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0282,
+    "clean_outside_n": 71,
+    "hi": 0.5474,
+    "liked_n": 189,
+    "lo": -0.01,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.581,
+    "liked_n": 47,
+    "lo": -0.01,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.5361,
+    "liked_n": 88,
+    "lo": -0.01,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0233,
+    "clean_outside_n": 86,
+    "hi": 0.3537,
+    "liked_n": 211,
+    "lo": -0.01,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.2875,
+    "liked_n": 91,
+    "lo": -0.01,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.356198,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.806708,
+    "liked_n": 429,
+    "lo": -0.01,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.0205,
+    "lo": -0.0152,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.4735,
+    "liked_n": 38,
+    "lo": -0.01,
+    "n": 92
+   }
+  },
+  "catastrophic.checker": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.3291,
+    "liked_n": 1062,
+    "lo": 0.000911,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.3175,
+    "liked_n": 86,
+    "lo": 0.0801,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.3696,
+    "liked_n": 56,
+    "lo": 0.0781,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0227,
+    "clean_outside_n": 44,
+    "hi": 0.3415,
+    "liked_n": 89,
+    "lo": 0.1173,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.3234,
+    "liked_n": 189,
+    "lo": 0.0781,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.3105,
+    "liked_n": 47,
+    "lo": 0.076606,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.3439,
+    "liked_n": 88,
+    "lo": 0.1005,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 0.3452,
+    "liked_n": 211,
+    "lo": 0.1087,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.3256,
+    "liked_n": 91,
+    "lo": 0.0938,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.317,
+    "liked_n": 20,
+    "lo": -0.003721,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.3399,
+    "liked_n": 429,
+    "lo": 0.075726,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.323325,
+    "lo": 0.0738,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.306,
+    "liked_n": 38,
+    "lo": 0.072593,
+    "n": 92
+   }
+  },
+  "catastrophic.flat_share": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.924524,
+    "liked_n": 1062,
+    "lo": -0.0132,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.893699,
+    "liked_n": 86,
+    "lo": -0.0129,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.7824,
+    "liked_n": 56,
+    "lo": -0.0147,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.8227,
+    "liked_n": 89,
+    "lo": -0.0113,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.882265,
+    "liked_n": 189,
+    "lo": -0.0147,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.83461,
+    "liked_n": 47,
+    "lo": 0.005001,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.9444,
+    "liked_n": 88,
+    "lo": -0.0022,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 0.775344,
+    "liked_n": 211,
+    "lo": -0.0152,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.7757,
+    "liked_n": 91,
+    "lo": -0.0122,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.757845,
+    "liked_n": 20,
+    "lo": -0.0107,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.807884,
+    "liked_n": 429,
+    "lo": -0.0139,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.9051,
+    "lo": -0.0056,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.803853,
+    "liked_n": 38,
+    "lo": -0.0139,
+    "n": 92
+   }
+  },
+  "catastrophic.grid_peak": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 5.43824,
+    "liked_n": 1062,
+    "lo": 0.9814,
+    "n": 1593
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 2.560365,
+    "liked_n": 86,
+    "lo": 0.995,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.1026,
+    "clean_outside_n": 39,
+    "hi": 1.579,
+    "liked_n": 56,
+    "lo": 0.9822,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 2.0902,
+    "liked_n": 89,
+    "lo": 0.9828,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 6.311882,
+    "liked_n": 189,
+    "lo": 0.9896,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 7.006902,
+    "liked_n": 47,
+    "lo": 0.9957,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0333,
+    "clean_outside_n": 30,
+    "hi": 2.078,
+    "liked_n": 88,
+    "lo": 0.9855,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 1.653,
+    "liked_n": 211,
+    "lo": 0.979,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 2.29174,
+    "liked_n": 91,
+    "lo": 0.9814,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 17.0116,
+    "liked_n": 20,
+    "lo": 1.0004,
+    "n": 36
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 2.581984,
+    "liked_n": 429,
+    "lo": 0.9795,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.901925,
+    "lo": 0.711763,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 2.929226,
+    "liked_n": 38,
+    "lo": 1.0012,
+    "n": 92
+   }
+  },
+  "catastrophic.lum_std": {
+   "all": {
+    "clean_outside": 0.0128,
+    "clean_outside_n": 391,
+    "hi": 0.4008,
+    "liked_n": 1062,
+    "lo": 0.058565,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.4426,
+    "liked_n": 86,
+    "lo": 0.050608,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.3477,
+    "liked_n": 56,
+    "lo": 0.0697,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0227,
+    "clean_outside_n": 44,
+    "hi": 0.3427,
+    "liked_n": 89,
+    "lo": 0.0625,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.4302,
+    "liked_n": 189,
+    "lo": 0.050549,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.4177,
+    "liked_n": 47,
+    "lo": 0.0325,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.4536,
+    "liked_n": 88,
+    "lo": 0.073513,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 0.3658,
+    "liked_n": 211,
+    "lo": 0.08034,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 0.3513,
+    "liked_n": 91,
+    "lo": 0.0595,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.35102,
+    "liked_n": 20,
+    "lo": 0.1013,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0161,
+    "clean_outside_n": 186,
+    "hi": 0.3633,
+    "liked_n": 429,
+    "lo": 0.062536,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.563175,
+    "lo": 0.060452,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.1176,
+    "clean_outside_n": 17,
+    "hi": 0.316529,
+    "liked_n": 38,
+    "lo": 0.075526,
+    "n": 92
+   }
+  },
+  "catastrophic.magenta_share": {
+   "all": {
+    "clean_outside": 0.0051,
+    "clean_outside_n": 391,
+    "hi": 0.012409,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.0165,
+    "liked_n": 86,
+    "lo": -0.01,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.01,
+    "liked_n": 56,
+    "lo": -0.01,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.01,
+    "liked_n": 89,
+    "lo": -0.01,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.0111,
+    "liked_n": 189,
+    "lo": -0.01,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.0102,
+    "liked_n": 47,
+    "lo": -0.01,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.0101,
+    "liked_n": 88,
+    "lo": -0.01,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 0.01,
+    "liked_n": 211,
+    "lo": -0.01,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.0101,
+    "liked_n": 91,
+    "lo": -0.01,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.0238,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.01,
+    "liked_n": 429,
+    "lo": -0.01,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.01,
+    "lo": -0.01,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.01,
+    "liked_n": 38,
+    "lo": -0.01,
+    "n": 92
+   }
+  },
+  "catastrophic.seam_count": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 4.5,
+    "liked_n": 1062,
+    "lo": -0.5,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 3.5,
+    "liked_n": 86,
+    "lo": -0.5,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 4.5,
+    "liked_n": 56,
+    "lo": -0.5,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 3.5,
+    "liked_n": 89,
+    "lo": -0.5,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 4.5,
+    "liked_n": 189,
+    "lo": -0.5,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 4.5,
+    "liked_n": 47,
+    "lo": -0.5,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 4.5,
+    "liked_n": 88,
+    "lo": -0.5,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 4.5,
+    "liked_n": 211,
+    "lo": -0.5,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 3.5,
+    "liked_n": 91,
+    "lo": -0.5,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 4.5,
+    "liked_n": 20,
+    "lo": -0.5,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0108,
+    "clean_outside_n": 186,
+    "hi": 3.5,
+    "liked_n": 429,
+    "lo": -0.5,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 4.5,
+    "liked_n": 38,
+    "lo": -0.5,
+    "n": 92
+   }
+  },
+  "catastrophic.seam_peak": {
+   "all": {
+    "clean_outside": 0.0051,
+    "clean_outside_n": 391,
+    "hi": 122.136623,
+    "liked_n": 1062,
+    "lo": 0.948709,
+    "n": 1605
+   },
+   "cel_anime": {
+    "clean_outside": 0.0909,
+    "clean_outside_n": 22,
+    "hi": 10.301799,
+    "liked_n": 86,
+    "lo": 0.921565,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 10.755899,
+    "liked_n": 56,
+    "lo": 1.104738,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 44,
+    "hi": 10.0298,
+    "liked_n": 89,
+    "lo": 1.210198,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 147.0065,
+    "liked_n": 189,
+    "lo": 0.929103,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 227.4398,
+    "liked_n": 47,
+    "lo": 0.942062,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0667,
+    "clean_outside_n": 30,
+    "hi": 128.0119,
+    "liked_n": 88,
+    "lo": 1.187122,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0233,
+    "clean_outside_n": 86,
+    "hi": 25.813,
+    "liked_n": 211,
+    "lo": 1.355328,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.1026,
+    "clean_outside_n": 39,
+    "hi": 9.906099,
+    "liked_n": 91,
+    "lo": 1.4045,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 172.152509,
+    "liked_n": 20,
+    "lo": 1.5449,
+    "n": 48
+   },
+   "rendered": {
+    "clean_outside": 0.0591,
+    "clean_outside_n": 186,
+    "hi": 24.3115,
+    "liked_n": 429,
+    "lo": 0.976756,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 8.0052,
+    "lo": 0.402567,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.2353,
+    "clean_outside_n": 17,
+    "hi": 7.869399,
+    "liked_n": 38,
+    "lo": 0.960437,
+    "n": 92
+   }
+  },
+  "catastrophic.seam_pitch_ratio": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 6.781828,
+    "liked_n": 1062,
+    "lo": 0.9,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 12.885822,
+    "liked_n": 86,
+    "lo": 0.9,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 2.5,
+    "liked_n": 56,
+    "lo": 0.9,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0227,
+    "clean_outside_n": 44,
+    "hi": 1.86,
+    "liked_n": 89,
+    "lo": 0.9,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 28.783975,
+    "liked_n": 189,
+    "lo": 0.9,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 37.726694,
+    "liked_n": 47,
+    "lo": 0.9,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 3.9519,
+    "liked_n": 88,
+    "lo": 0.9,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 2.225,
+    "liked_n": 211,
+    "lo": 0.9,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 1.7667,
+    "liked_n": 91,
+    "lo": 0.9,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 62.954,
+    "liked_n": 20,
+    "lo": 0.9,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0161,
+    "clean_outside_n": 186,
+    "hi": 2.1,
+    "liked_n": 429,
+    "lo": 0.9,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.1,
+    "lo": 0.9,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 2.57,
+    "liked_n": 38,
+    "lo": 0.9,
+    "n": 92
+   }
+  },
+  "framing.area_share": {
+   "all": {
+    "clean_outside": 0.027,
+    "clean_outside_n": 74,
+    "hi": 0.9465,
+    "liked_n": 200,
+    "lo": 0.044897,
+    "n": 622
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 4,
+    "hi": 0.8619,
+    "liked_n": 19,
+    "lo": 0.103054,
+    "n": 67
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.656108,
+    "lo": 0.081663,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0625,
+    "clean_outside_n": 16,
+    "hi": 0.9506,
+    "liked_n": 37,
+    "lo": 0.0517,
+    "n": 132
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 0.980999,
+    "lo": 0.004687,
+    "n": 16
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 5,
+    "hi": 0.96525,
+    "liked_n": 31,
+    "lo": 0.036025,
+    "n": 107
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 14,
+    "hi": 0.9682,
+    "liked_n": 34,
+    "lo": 0.11457,
+    "n": 77
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 0.663377,
+    "lo": 0.06153,
+    "n": 13
+   },
+   "pixel_art": {
+    "clean_outside": 0.0625,
+    "hi": 0.9176,
+    "lo": 0.122628,
+    "n": 17
+   },
+   "rendered": {
+    "clean_outside": 0.0303,
+    "clean_outside_n": 33,
+    "hi": 0.9682,
+    "liked_n": 63,
+    "lo": 0.061392,
+    "n": 237
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.773608,
+    "lo": 0.057859,
+    "n": 15
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 0.826816,
+    "lo": 0.024912,
+    "n": 12
+   }
+  },
+  "framing.figures": {
+   "all": {
+    "clean_outside": 0.027,
+    "clean_outside_n": 74,
+    "hi": 3.5,
+    "liked_n": 200,
+    "lo": 0.5,
+    "n": 622
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 4,
+    "hi": 3.5,
+    "liked_n": 19,
+    "lo": 0.5,
+    "n": 67
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0625,
+    "clean_outside_n": 16,
+    "hi": 4.5,
+    "liked_n": 37,
+    "lo": 0.5,
+    "n": 132
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 16
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 5,
+    "hi": 2.5,
+    "liked_n": 31,
+    "lo": 0.5,
+    "n": 107
+   },
+   "painterly": {
+    "clean_outside": 0.0714,
+    "clean_outside_n": 14,
+    "hi": 3.5,
+    "liked_n": 34,
+    "lo": 0.5,
+    "n": 77
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 13
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 17
+   },
+   "rendered": {
+    "clean_outside": 0.0303,
+    "clean_outside_n": 33,
+    "hi": 3.5,
+    "liked_n": 63,
+    "lo": 0.5,
+    "n": 237
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 15
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 12
+   }
+  },
+  "framing.max_contact": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 74,
+    "hi": 1.02,
+    "liked_n": 200,
+    "lo": -0.02,
+    "n": 622
+   },
+   "cel_anime": {
+    "clean_outside": 0.5,
+    "clean_outside_n": 4,
+    "hi": 0.259999,
+    "liked_n": 19,
+    "lo": -0.02,
+    "n": 67
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.129,
+    "lo": -0.08175,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 16,
+    "hi": 1.02,
+    "liked_n": 37,
+    "lo": -0.02,
+    "n": 132
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 0.336,
+    "lo": -0.252,
+    "n": 16
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 5,
+    "hi": 1.02,
+    "liked_n": 31,
+    "lo": -0.02,
+    "n": 107
+   },
+   "painterly": {
+    "clean_outside": 0.3571,
+    "clean_outside_n": 14,
+    "hi": 0.452999,
+    "liked_n": 34,
+    "lo": -0.02,
+    "n": 77
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 0.194,
+    "lo": -0.02,
+    "n": 13
+   },
+   "pixel_art": {
+    "clean_outside": 0.0625,
+    "hi": 1.02,
+    "lo": -0.02,
+    "n": 17
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 33,
+    "hi": 1.02,
+    "liked_n": 63,
+    "lo": -0.02,
+    "n": 237
+   },
+   "semi_real": {
+    "clean_outside": 0.0714,
+    "hi": 0.251,
+    "lo": -0.156,
+    "n": 15
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 0.02,
+    "lo": -0.02,
+    "n": 12
+   }
+  },
+  "framing.scene_tilt": {
+   "all": {
+    "clean_outside": 0.0714,
+    "hi": 11.8099,
+    "lo": -7.0819,
+    "n": 30
+   },
+   "cel_anime": {
+    "clean_outside": 1.0,
+    "hi": 1.775375,
+    "lo": -3.195675,
+    "n": 2
+   },
+   "flat": {
+    "clean_outside": 0.2,
+    "hi": 9.3297,
+    "lo": -1.9203,
+    "n": 5
+   },
+   "flat_vector": {
+    "clean_outside": 0.3333,
+    "hi": 17.6594,
+    "lo": -13.24455,
+    "n": 3
+   },
+   "painterly": {
+    "clean_outside": 0.25,
+    "hi": 2.053375,
+    "lo": -2.309375,
+    "n": 4
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 6.1362,
+    "lo": -8.1816,
+    "n": 5
+   },
+   "pixel_art": {
+    "clean_outside": 0.1667,
+    "hi": 0.5,
+    "lo": -2.4481,
+    "n": 6
+   },
+   "rendered": {
+    "clean_outside": 0.1176,
+    "hi": 11.8099,
+    "lo": -8.5147,
+    "n": 19
+   },
+   "semi_real": {
+    "clean_outside": 0.25,
+    "hi": 10.4179,
+    "lo": -11.2695,
+    "n": 5
+   },
+   "toon_3d": {
+    "clean_outside": 0.5,
+    "hi": 11.8099,
+    "lo": -3.1556,
+    "n": 5
+   }
+  },
+  "framing.tilt": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 52,
+    "hi": 39.55325,
+    "liked_n": 140,
+    "lo": -32.71075,
+    "n": 412
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 7.37,
+    "lo": -7.42,
+    "n": 13
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 1.99,
+    "lo": -3.45,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 44.501,
+    "liked_n": 24,
+    "lo": -44.70375,
+    "n": 80
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 2.66,
+    "lo": -3.24,
+    "n": 14
+   },
+   "line_art": {
+    "clean_outside": 0.25,
+    "clean_outside_n": 4,
+    "hi": 3.759999,
+    "liked_n": 20,
+    "lo": -7.86,
+    "n": 63
+   },
+   "painterly": {
+    "clean_outside": 0.0909,
+    "clean_outside_n": 11,
+    "hi": 33.35405,
+    "liked_n": 31,
+    "lo": -18.38,
+    "n": 59
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 15.395,
+    "lo": -20.375,
+    "n": 11
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 2.48,
+    "lo": -3.88,
+    "n": 13
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 43.99,
+    "liked_n": 54,
+    "lo": -25.07,
+    "n": 170
+   },
+   "semi_real": {
+    "clean_outside": 0.1,
+    "hi": 11.13,
+    "lo": -13.335,
+    "n": 11
+   },
+   "toon_3d": {
+    "clean_outside": 0.0833,
+    "hi": 3.06,
+    "lo": -10.16,
+    "n": 12
+   }
+  },
+  "guidance.cast": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.193708,
+    "liked_n": 1062,
+    "lo": -0.005,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.210164,
+    "liked_n": 86,
+    "lo": -0.004973,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.183625,
+    "liked_n": 56,
+    "lo": -0.00485,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.093,
+    "liked_n": 89,
+    "lo": -0.0034,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.208022,
+    "liked_n": 189,
+    "lo": -0.005,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.117044,
+    "liked_n": 47,
+    "lo": -0.004982,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.3333,
+    "clean_outside_n": 30,
+    "hi": 0.025499,
+    "liked_n": 88,
+    "lo": -0.00496,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.0906,
+    "liked_n": 211,
+    "lo": -0.0046,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.10896,
+    "liked_n": 91,
+    "lo": -0.00496,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.112225,
+    "liked_n": 20,
+    "lo": -0.004938,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.102602,
+    "liked_n": 429,
+    "lo": -0.0049,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.03625,
+    "lo": -0.0049,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.1169,
+    "liked_n": 38,
+    "lo": -0.0049,
+    "n": 92
+   }
+  },
+  "guidance.chroma_p95": {
+   "all": {
+    "clean_outside": 0.0128,
+    "clean_outside_n": 391,
+    "hi": 0.238527,
+    "liked_n": 1062,
+    "lo": -0.0023,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.219599,
+    "liked_n": 86,
+    "lo": 0.010101,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.217938,
+    "liked_n": 56,
+    "lo": 0.027801,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0682,
+    "clean_outside_n": 44,
+    "hi": 0.2099,
+    "liked_n": 89,
+    "lo": 0.01,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0141,
+    "clean_outside_n": 71,
+    "hi": 0.240136,
+    "liked_n": 189,
+    "lo": 0.0044,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.1,
+    "clean_outside_n": 10,
+    "hi": 0.241634,
+    "liked_n": 47,
+    "lo": 0.0092,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.2562,
+    "liked_n": 88,
+    "lo": -0.00246,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0581,
+    "clean_outside_n": 86,
+    "hi": 0.2249,
+    "liked_n": 211,
+    "lo": 0.0133,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.238,
+    "liked_n": 91,
+    "lo": 0.013201,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.237629,
+    "liked_n": 20,
+    "lo": 0.003995,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0376,
+    "clean_outside_n": 186,
+    "hi": 0.2217,
+    "liked_n": 429,
+    "lo": 0.01,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.19975,
+    "lo": 0.009995,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.201164,
+    "liked_n": 38,
+    "lo": 0.027201,
+    "n": 92
+   }
+  },
+  "guidance.l_spread": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 1.02,
+    "liked_n": 1062,
+    "lo": 0.163024,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 1.016,
+    "liked_n": 86,
+    "lo": 0.373861,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 1.017,
+    "liked_n": 56,
+    "lo": 0.2862,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 44,
+    "hi": 0.9734,
+    "liked_n": 89,
+    "lo": 0.4417,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 1.017,
+    "liked_n": 189,
+    "lo": 0.107148,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.1,
+    "clean_outside_n": 10,
+    "hi": 0.9826,
+    "liked_n": 47,
+    "lo": 0.101438,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 1.02,
+    "liked_n": 88,
+    "lo": 0.324912,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0233,
+    "clean_outside_n": 86,
+    "hi": 0.946899,
+    "liked_n": 211,
+    "lo": 0.309892,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.968099,
+    "liked_n": 91,
+    "lo": 0.30242,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.999999,
+    "liked_n": 20,
+    "lo": 0.366587,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.9941,
+    "liked_n": 429,
+    "lo": 0.276082,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.989953,
+    "lo": 0.098365,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.9452,
+    "liked_n": 38,
+    "lo": 0.264885,
+    "n": 92
+   }
+  },
+  "guidance.sat_clip": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.374975,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.2216,
+    "liked_n": 86,
+    "lo": -0.01,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.109199,
+    "liked_n": 56,
+    "lo": -0.01,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 44,
+    "hi": 0.0702,
+    "liked_n": 89,
+    "lo": -0.01,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.567327,
+    "liked_n": 189,
+    "lo": -0.01,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.38735,
+    "liked_n": 47,
+    "lo": -0.01,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.1,
+    "clean_outside_n": 30,
+    "hi": 0.025899,
+    "liked_n": 88,
+    "lo": -0.01,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.073199,
+    "liked_n": 211,
+    "lo": -0.01,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.052599,
+    "liked_n": 91,
+    "lo": -0.01,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.293216,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.293956,
+    "liked_n": 429,
+    "lo": -0.01,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.0172,
+    "lo": -0.01,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.322021,
+    "liked_n": 38,
+    "lo": -0.01,
+    "n": 92
+   }
+  },
+  "guidance.spiky": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 1.01,
+    "liked_n": 1062,
+    "lo": -0.004727,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.875595,
+    "liked_n": 86,
+    "lo": 0.0001,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.78,
+    "liked_n": 56,
+    "lo": -0.0054,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.625452,
+    "liked_n": 89,
+    "lo": -0.006105,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.88513,
+    "liked_n": 189,
+    "lo": -0.0046,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.889414,
+    "liked_n": 47,
+    "lo": -0.0046,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.2,
+    "clean_outside_n": 30,
+    "hi": 0.927422,
+    "liked_n": 88,
+    "lo": 0.012101,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 0.726036,
+    "liked_n": 211,
+    "lo": -0.00466,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.7706,
+    "liked_n": 91,
+    "lo": -0.00378,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 1.01,
+    "liked_n": 20,
+    "lo": -0.0022,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0054,
+    "clean_outside_n": 186,
+    "hi": 0.739106,
+    "liked_n": 429,
+    "lo": -0.00521,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.03715,
+    "lo": 0.000119,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0588,
+    "clean_outside_n": 17,
+    "hi": 0.723044,
+    "liked_n": 38,
+    "lo": 0.0015,
+    "n": 92
+   }
+  },
+  "hands.hands_found": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 77
+   },
+   "cel_anime": {
+    "clean_outside": 0.0833,
+    "hi": 2.5,
+    "lo": -0.75,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 2.5,
+    "lo": -0.5,
+    "n": 28
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 5.0,
+    "lo": -3.75,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 8
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 8.0,
+    "lo": -6.0,
+    "n": 8
+   },
+   "photoreal": {
+    "clean_outside": 0.1667,
+    "hi": 5.0,
+    "lo": -2.0,
+    "n": 6
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": -0.5,
+    "n": 9
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 8.0,
+    "lo": -6.0,
+    "n": 32
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 5.0,
+    "lo": -3.75,
+    "n": 8
+   }
+  },
+  "hands.hands_not_judgeable": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 77
+   },
+   "cel_anime": {
+    "clean_outside": 0.0833,
+    "hi": 2.5,
+    "lo": -0.75,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 2.5,
+    "lo": -0.5,
+    "n": 28
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 5.0,
+    "lo": -3.75,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 8
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 8.0,
+    "lo": -6.0,
+    "n": 8
+   },
+   "photoreal": {
+    "clean_outside": 0.3333,
+    "hi": 2.5,
+    "lo": -0.5,
+    "n": 6
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 1.5,
+    "lo": -0.5,
+    "n": 9
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 32
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 5.0,
+    "lo": -3.75,
+    "n": 8
+   }
+  },
+  "input.init_corr": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 1.0098,
+    "lo": 0.006296,
+    "n": 80
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 1.0076,
+    "lo": 0.015702,
+    "n": 10
+   },
+   "denoise:0.2": {
+    "clean_outside": 0.0,
+    "hi": 1.0098,
+    "lo": 0.952682,
+    "n": 16
+   },
+   "denoise:0.35": {
+    "clean_outside": 0.0,
+    "hi": 1.0096,
+    "lo": 0.84335,
+    "n": 16
+   },
+   "denoise:0.45": {
+    "clean_outside": 0.0,
+    "hi": 1.0092,
+    "lo": 0.504339,
+    "n": 16
+   },
+   "denoise:0.6": {
+    "clean_outside": 0.0,
+    "hi": 1.0065,
+    "lo": 0.283615,
+    "n": 16
+   },
+   "denoise:0.75": {
+    "clean_outside": 0.0,
+    "hi": 0.992175,
+    "lo": 0.168693,
+    "n": 16
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 1.0098,
+    "lo": 0.026432,
+    "n": 20
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.0098,
+    "lo": 0.022425,
+    "n": 10
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.999967,
+    "lo": 0.001779,
+    "n": 10
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 1.0023,
+    "lo": 0.015162,
+    "n": 10
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 1.0077,
+    "lo": 0.057824,
+    "n": 10
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 1.0074,
+    "lo": 0.010219,
+    "n": 10
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 1.0081,
+    "lo": 0.02073,
+    "n": 40
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.0081,
+    "lo": 0.030483,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 1.0076,
+    "lo": 0.005618,
+    "n": 10
+   }
+  },
+  "input.init_de": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.098225,
+    "lo": -0.0011,
+    "n": 80
+   },
+   "cel_anime": {
+    "clean_outside": 0.1,
+    "hi": 0.1375,
+    "lo": 0.000142,
+    "n": 10
+   },
+   "denoise:0.2": {
+    "clean_outside": 0.0,
+    "hi": 0.02,
+    "lo": -0.0011,
+    "n": 16
+   },
+   "denoise:0.35": {
+    "clean_outside": 0.0,
+    "hi": 0.0358,
+    "lo": -0.0006,
+    "n": 16
+   },
+   "denoise:0.45": {
+    "clean_outside": 0.0,
+    "hi": 0.0483,
+    "lo": -0.0003,
+    "n": 16
+   },
+   "denoise:0.6": {
+    "clean_outside": 0.0625,
+    "hi": 0.0745,
+    "lo": 0.004074,
+    "n": 16
+   },
+   "denoise:0.75": {
+    "clean_outside": 0.0,
+    "hi": 0.0972,
+    "lo": 0.0114,
+    "n": 16
+   },
+   "flat": {
+    "clean_outside": 0.05,
+    "hi": 0.0922,
+    "lo": -0.0011,
+    "n": 20
+   },
+   "flat_vector": {
+    "clean_outside": 0.1,
+    "hi": 0.0368,
+    "lo": -0.0011,
+    "n": 10
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.14615,
+    "lo": 0.000399,
+    "n": 10
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 0.0791,
+    "lo": 0.000592,
+    "n": 10
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 0.081,
+    "lo": 0.001418,
+    "n": 10
+   },
+   "pixel_art": {
+    "clean_outside": 0.1,
+    "hi": 0.067975,
+    "lo": -0.0004,
+    "n": 10
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 0.100325,
+    "lo": 0.00053,
+    "n": 40
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.14635,
+    "lo": 0.000356,
+    "n": 10
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 0.12535,
+    "lo": 0.000272,
+    "n": 10
+   }
+  },
+  "matte.bg_spread": {
+   "all": {
+    "clean_outside": 0.0104,
+    "hi": 0.6236,
+    "lo": -0.338475,
+    "n": 106
+   },
+   "cel_anime": {
+    "clean_outside": 0.0909,
+    "hi": 0.3181,
+    "lo": -0.0165,
+    "n": 12
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.01,
+    "lo": -0.01,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.037,
+    "hi": 0.3298,
+    "lo": -0.0165,
+    "n": 29
+   },
+   "flat_vector": {
+    "clean_outside": 0.0833,
+    "hi": 0.3298,
+    "lo": -0.0288,
+    "n": 13
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.0464,
+    "lo": -0.01,
+    "n": 10
+   },
+   "painterly": {
+    "clean_outside": 0.0833,
+    "hi": 0.6416,
+    "lo": -0.4812,
+    "n": 13
+   },
+   "photoreal": {
+    "clean_outside": 0.0833,
+    "hi": 0.5083,
+    "lo": -0.2659,
+    "n": 14
+   },
+   "pixel_art": {
+    "clean_outside": 0.0714,
+    "hi": 0.6236,
+    "lo": -0.377,
+    "n": 15
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 0.8036,
+    "lo": -0.6027,
+    "n": 52
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.723775,
+    "lo": -0.540425,
+    "n": 14
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 1.3646,
+    "lo": -1.02345,
+    "n": 11
+   }
+  },
+  "matte.edge_alpha_profile": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.305675,
+    "lo": -3.062175,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 2.66875,
+    "lo": -1.39825,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.48105,
+    "lo": -0.184,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 3.2719,
+    "lo": -2.2588,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 3.415775,
+    "lo": -2.51305,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.2,
+    "hi": 5.7544,
+    "lo": -4.3158,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 3.450675,
+    "lo": 0.006229,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.25,
+    "hi": 3.1478,
+    "lo": -0.983775,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 5.9854,
+    "lo": -4.48905,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 4.06845,
+    "lo": -2.589775,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.3333,
+    "hi": 3.176875,
+    "lo": -1.90425,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.1667,
+    "hi": 3.048075,
+    "lo": -1.980375,
+    "n": 6
+   }
+  },
+  "matte.fringe": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.635375,
+    "lo": 0.0,
+    "n": 22
+   },
+   "cel_anime": {
+    "clean_outside": 0.25,
+    "hi": 0.34215,
+    "lo": 0.0,
+    "n": 4
+   },
+   "chibi": {
+    "clean_outside": 0.25,
+    "hi": 0.343775,
+    "lo": 0.008254,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 0.600575,
+    "lo": 0.0,
+    "n": 10
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 0.1924,
+    "lo": 0.1669,
+    "n": 2
+   },
+   "line_art": {
+    "clean_outside": null,
+    "hi": 0.1944,
+    "lo": 0.1744,
+    "n": 1
+   },
+   "painterly": {
+    "clean_outside": 0.25,
+    "hi": 0.3968,
+    "lo": 0.004889,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": null,
+    "hi": 0.0266,
+    "lo": 0.0066,
+    "n": 1
+   },
+   "rendered": {
+    "clean_outside": 0.1,
+    "hi": 0.539525,
+    "lo": 0.00034,
+    "n": 10
+   },
+   "semi_real": {
+    "clean_outside": 0.3333,
+    "hi": 0.40585,
+    "lo": 0.009151,
+    "n": 3
+   },
+   "toon_3d": {
+    "clean_outside": 0.3333,
+    "hi": 0.1159,
+    "lo": 0.005068,
+    "n": 3
+   }
+  },
+  "matte.fringe_contrast": {
+   "all": {
+    "clean_outside": 0.0244,
+    "hi": 1.6866,
+    "lo": 0.0018,
+    "n": 41
+   },
+   "cel_anime": {
+    "clean_outside": 0.1667,
+    "hi": 1.798575,
+    "lo": 0.069403,
+    "n": 6
+   },
+   "chibi": {
+    "clean_outside": 0.25,
+    "hi": 0.6408,
+    "lo": 0.163,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0714,
+    "hi": 1.031125,
+    "lo": 0.098954,
+    "n": 14
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 0.99655,
+    "lo": 0.090234,
+    "n": 4
+   },
+   "line_art": {
+    "clean_outside": 0.3333,
+    "hi": 1.22655,
+    "lo": 0.425291,
+    "n": 3
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 0.6333,
+    "lo": 0.281917,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.3333,
+    "hi": 0.61905,
+    "lo": 0.254312,
+    "n": 3
+   },
+   "pixel_art": {
+    "clean_outside": 0.2,
+    "hi": 1.0574,
+    "lo": 0.0018,
+    "n": 5
+   },
+   "rendered": {
+    "clean_outside": 0.0526,
+    "hi": 0.7681,
+    "lo": 0.171907,
+    "n": 19
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.9792,
+    "lo": 0.113979,
+    "n": 5
+   },
+   "toon_3d": {
+    "clean_outside": 0.2,
+    "hi": 0.7428,
+    "lo": 0.135922,
+    "n": 5
+   }
+  },
+  "matte.halo": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.5053,
+    "lo": -0.341875,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.1429,
+    "hi": 0.57605,
+    "lo": -0.30805,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.25,
+    "hi": 0.325775,
+    "lo": 0.00755,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 0.4924,
+    "lo": -0.3259,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 0.4189,
+    "lo": -0.280225,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.8804,
+    "lo": -0.6603,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 0.206725,
+    "lo": 0.021637,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.25,
+    "hi": 0.201125,
+    "lo": -0.031275,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 0.4462,
+    "lo": -0.33465,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0455,
+    "hi": 0.2503,
+    "lo": -0.0487,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.3333,
+    "hi": 0.411425,
+    "lo": -0.1743,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.3333,
+    "hi": 0.3225,
+    "lo": -0.11255,
+    "n": 6
+   }
+  },
+  "matte.holes": {
+   "all": {
+    "clean_outside": 0.0192,
+    "hi": 103.0,
+    "lo": -15.0,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 45.0,
+    "lo": -32.0,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 15.0,
+    "lo": -11.25,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0588,
+    "hi": 49.0,
+    "lo": -18.0,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.1667,
+    "hi": 49.0,
+    "lo": -6.5,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.2,
+    "hi": 103.0,
+    "lo": -9.0,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 38.0,
+    "lo": -21.5,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.25,
+    "hi": 42.75,
+    "lo": -30.75,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 5.0,
+    "lo": -2.0,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0455,
+    "hi": 40.0,
+    "lo": -28.25,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.1667,
+    "hi": 38.0,
+    "lo": -22.25,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.1667,
+    "hi": 35.25,
+    "lo": -26.0,
+    "n": 6
+   }
+  },
+  "matte.partial_share": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 3.813125,
+    "lo": -2.85385,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.1429,
+    "hi": 1.9201,
+    "lo": -1.41855,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.022225,
+    "lo": -0.0087,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0588,
+    "hi": 0.9753,
+    "lo": -0.1224,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.1667,
+    "hi": 2.824,
+    "lo": -2.11625,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 3.8764,
+    "lo": -2.9073,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 2.9454,
+    "lo": -0.005,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.25,
+    "hi": 1.70855,
+    "lo": -0.025875,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 3.9346,
+    "lo": -2.95095,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 3.827225,
+    "lo": -2.8604,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 2.948625,
+    "lo": -2.199875,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 2.859575,
+    "lo": -2.137375,
+    "n": 6
+   }
+  },
+  "matte.speck_area_share": {
+   "all": {
+    "clean_outside": 0.0192,
+    "hi": 0.001149,
+    "lo": -2e-05,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 2e-05,
+    "lo": -2e-05,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.25,
+    "hi": 5.2e-05,
+    "lo": -2.4e-05,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0588,
+    "hi": 5.2e-05,
+    "lo": -2e-05,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 2e-05,
+    "lo": -2e-05,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.2,
+    "hi": 0.001149,
+    "lo": -2e-05,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 0.00094,
+    "lo": -0.000106,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 2e-05,
+    "lo": -2e-05,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 2e-05,
+    "lo": -2e-05,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0455,
+    "hi": 0.00094,
+    "lo": -2e-05,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 2e-05,
+    "lo": -2e-05,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 2e-05,
+    "lo": -2e-05,
+    "n": 6
+   }
+  },
+  "matte.specks": {
+   "all": {
+    "clean_outside": 0.0192,
+    "hi": 258.0,
+    "lo": -29.25,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.1429,
+    "hi": 10.0,
+    "lo": -2.5,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.25,
+    "hi": 14.0,
+    "lo": -10.5,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0588,
+    "hi": 113.0,
+    "lo": -18.0,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.1667,
+    "hi": 171.0,
+    "lo": -124.75,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.2,
+    "hi": 258.0,
+    "lo": -135.0,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 429.0,
+    "lo": -316.5,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.25,
+    "hi": 13.0,
+    "lo": -9.0,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 1.0,
+    "lo": -1.0,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0455,
+    "hi": 140.0,
+    "lo": -101.25,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.1667,
+    "hi": 169.25,
+    "lo": -126.5,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 99.0,
+    "lo": -74.25,
+    "n": 6
+   }
+  },
+  "matte.stray_holes": {
+   "all": {
+    "clean_outside": 0.0192,
+    "hi": 127.5,
+    "lo": -3.75,
+    "n": 52
+   },
+   "cel_anime": {
+    "clean_outside": 0.1429,
+    "hi": 12.5,
+    "lo": -4.5,
+    "n": 7
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 4
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 12.5,
+    "lo": -0.5,
+    "n": 17
+   },
+   "flat_vector": {
+    "clean_outside": 0.1667,
+    "hi": 12.5,
+    "lo": -0.5,
+    "n": 6
+   },
+   "line_art": {
+    "clean_outside": 0.2,
+    "hi": 127.5,
+    "lo": -0.5,
+    "n": 5
+   },
+   "painterly": {
+    "clean_outside": 0.1667,
+    "hi": 31.5,
+    "lo": -2.25,
+    "n": 6
+   },
+   "photoreal": {
+    "clean_outside": 0.5,
+    "hi": 102.5,
+    "lo": -74.25,
+    "n": 4
+   },
+   "pixel_art": {
+    "clean_outside": 0.125,
+    "hi": 5.5,
+    "lo": -3.0,
+    "n": 8
+   },
+   "rendered": {
+    "clean_outside": 0.0455,
+    "hi": 101.5,
+    "lo": -6.0,
+    "n": 22
+   },
+   "semi_real": {
+    "clean_outside": 0.1667,
+    "hi": 94.5,
+    "lo": -5.25,
+    "n": 6
+   },
+   "toon_3d": {
+    "clean_outside": 0.1667,
+    "hi": 72.5,
+    "lo": -5.25,
+    "n": 6
+   }
+  },
+  "noise.hf_mf": {
+   "all": {
+    "clean_outside": 0.0077,
+    "clean_outside_n": 391,
+    "hi": 2.2025,
+    "liked_n": 1062,
+    "lo": 0.061039,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 1.0736,
+    "liked_n": 86,
+    "lo": 0.0282,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 5.1343,
+    "liked_n": 56,
+    "lo": 0.0768,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.2045,
+    "clean_outside_n": 44,
+    "hi": 2.9471,
+    "liked_n": 89,
+    "lo": 0.1732,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0141,
+    "clean_outside_n": 71,
+    "hi": 1.6247,
+    "liked_n": 189,
+    "lo": 0.0505,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.1,
+    "clean_outside_n": 10,
+    "hi": 1.6247,
+    "liked_n": 47,
+    "lo": 0.0505,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0667,
+    "clean_outside_n": 30,
+    "hi": 1.9016,
+    "liked_n": 88,
+    "lo": 0.1171,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0349,
+    "clean_outside_n": 86,
+    "hi": 2.7568,
+    "liked_n": 211,
+    "lo": 0.1003,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 1.467699,
+    "liked_n": 91,
+    "lo": 0.0506,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 1.354299,
+    "liked_n": 20,
+    "lo": 0.133615,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0054,
+    "clean_outside_n": 186,
+    "hi": 2.6854,
+    "liked_n": 429,
+    "lo": 0.048632,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0556,
+    "hi": 1.238225,
+    "lo": 0.045647,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 1.3946,
+    "liked_n": 38,
+    "lo": 0.0973,
+    "n": 92
+   }
+  },
+  "noise.noise_sigma": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 6.19181,
+    "liked_n": 1062,
+    "lo": -0.1,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 1.050999,
+    "liked_n": 86,
+    "lo": -0.1,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 4.377999,
+    "liked_n": 56,
+    "lo": -0.1,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 3.846,
+    "liked_n": 89,
+    "lo": -0.1,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 4.098,
+    "liked_n": 189,
+    "lo": -0.1,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 3.077,
+    "liked_n": 47,
+    "lo": -0.1,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 4.607,
+    "liked_n": 88,
+    "lo": -0.1,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 6.164,
+    "liked_n": 211,
+    "lo": -0.1,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 8.1244,
+    "liked_n": 91,
+    "lo": -0.1,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 3.812999,
+    "liked_n": 20,
+    "lo": -0.1,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 7.1813,
+    "liked_n": 429,
+    "lo": -0.1,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.914,
+    "lo": -0.6855,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 1.344999,
+    "liked_n": 38,
+    "lo": -0.1,
+    "n": 92
+   }
+  },
+  "quality.niqe": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 32.284625,
+    "lo": 1.46266,
+    "n": 150
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 22.40595,
+    "lo": 6.332523,
+    "n": 19
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 19.348275,
+    "lo": 5.813505,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 23.8122,
+    "lo": 6.241018,
+    "n": 46
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 27.7805,
+    "lo": 6.970322,
+    "n": 19
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 35.3464,
+    "lo": 4.900404,
+    "n": 15
+   },
+   "painterly": {
+    "clean_outside": 0.0556,
+    "hi": 17.2573,
+    "lo": 3.912772,
+    "n": 19
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 20.871,
+    "lo": 1.061366,
+    "n": 18
+   },
+   "pixel_art": {
+    "clean_outside": 0.0714,
+    "hi": 26.0409,
+    "lo": 5.561072,
+    "n": 15
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 18.7553,
+    "lo": 1.902889,
+    "n": 74
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 17.79725,
+    "lo": 2.642541,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 20.8832,
+    "lo": 1.727109,
+    "n": 17
+   }
+  },
+  "resolution.aspect_log": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.9249,
+    "liked_n": 1062,
+    "lo": -0.02,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.9249,
+    "liked_n": 86,
+    "lo": -0.02,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.6379,
+    "liked_n": 56,
+    "lo": -0.02,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.5954,
+    "liked_n": 89,
+    "lo": -0.02,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.9249,
+    "liked_n": 189,
+    "lo": -0.02,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.6102,
+    "liked_n": 47,
+    "lo": -0.02,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.6943,
+    "liked_n": 88,
+    "lo": -0.02,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.6039,
+    "liked_n": 211,
+    "lo": -0.02,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.8109,
+    "liked_n": 91,
+    "lo": -0.02,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.697336,
+    "liked_n": 20,
+    "lo": -0.02,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.93506,
+    "liked_n": 429,
+    "lo": -0.02,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 2.1831,
+    "lo": -1.5682,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.8225,
+    "liked_n": 38,
+    "lo": -0.02,
+    "n": 92
+   }
+  },
+  "resolution.dup_peak": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.621912,
+    "liked_n": 1062,
+    "lo": 0.013265,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 0.449907,
+    "liked_n": 86,
+    "lo": 0.0328,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.3572,
+    "liked_n": 56,
+    "lo": 0.0356,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.413301,
+    "liked_n": 89,
+    "lo": 0.0374,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.515528,
+    "liked_n": 189,
+    "lo": 0.025068,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.521288,
+    "liked_n": 47,
+    "lo": 0.022422,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.4507,
+    "liked_n": 88,
+    "lo": 0.0319,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.386412,
+    "liked_n": 211,
+    "lo": 0.009828,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.5726,
+    "liked_n": 91,
+    "lo": 0.00964,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.668033,
+    "liked_n": 20,
+    "lo": 0.020468,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.563482,
+    "liked_n": 429,
+    "lo": 0.007068,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.700062,
+    "lo": 0.014169,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.473229,
+    "liked_n": 38,
+    "lo": 0.0294,
+    "n": 92
+   }
+  },
+  "resolution.native_ratio": {
+   "all": {
+    "clean_outside": 0.0152,
+    "clean_outside_n": 66,
+    "hi": 15.936,
+    "liked_n": 247,
+    "lo": 0.493197,
+    "n": 708
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 1.87275,
+    "lo": 0.528678,
+    "n": 6
+   },
+   "chibi": {
+    "clean_outside": 0.0833,
+    "clean_outside_n": 12,
+    "hi": 31.618,
+    "liked_n": 19,
+    "lo": 0.588379,
+    "n": 37
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.3333,
+    "clean_outside_n": 3,
+    "hi": 8.633,
+    "liked_n": 17,
+    "lo": 0.493197,
+    "n": 57
+   },
+   "flat": {
+    "clean_outside": 0.0625,
+    "clean_outside_n": 16,
+    "hi": 31.618,
+    "liked_n": 42,
+    "lo": 0.497,
+    "n": 130
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.284,
+    "lo": 0.837393,
+    "n": 8
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 5,
+    "hi": 15.232,
+    "liked_n": 16,
+    "lo": 0.528678,
+    "n": 90
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 13,
+    "hi": 21.865,
+    "liked_n": 45,
+    "lo": 0.837393,
+    "n": 92
+   },
+   "photoreal": {
+    "clean_outside": 0.25,
+    "clean_outside_n": 4,
+    "hi": 4.389,
+    "liked_n": 26,
+    "lo": 0.858,
+    "n": 61
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 1.284,
+    "lo": 0.866187,
+    "n": 10
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 23,
+    "hi": 15.437,
+    "liked_n": 100,
+    "lo": 0.493197,
+    "n": 301
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 2.08525,
+    "lo": 0.475918,
+    "n": 8
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 1.86025,
+    "lo": 0.624025,
+    "n": 6
+   }
+  },
+  "sharpness.lap_var": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 11989.872,
+    "liked_n": 1062,
+    "lo": 2.8052,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 4929.61,
+    "liked_n": 86,
+    "lo": 71.81,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0769,
+    "clean_outside_n": 39,
+    "hi": 5112.59,
+    "liked_n": 56,
+    "lo": 129.54,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 5476.9,
+    "liked_n": 89,
+    "lo": 40.41,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 6086.45,
+    "liked_n": 189,
+    "lo": 10.37545,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 9061.78,
+    "liked_n": 47,
+    "lo": 8.11,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 17974.96785,
+    "liked_n": 88,
+    "lo": 122.64,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 7093.06,
+    "liked_n": 211,
+    "lo": 24.8516,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 10274.684,
+    "liked_n": 91,
+    "lo": 22.224,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 12006.88625,
+    "liked_n": 20,
+    "lo": 130.0,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 7420.33,
+    "liked_n": 429,
+    "lo": 2.2364,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 4593.5875,
+    "lo": 2.270493,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 7420.33,
+    "liked_n": 38,
+    "lo": 14.9638,
+    "n": 92
+   }
+  },
+  "sharpness.octave": {
+   "all": {
+    "clean_outside": 0.0077,
+    "clean_outside_n": 391,
+    "hi": 1.16308,
+    "liked_n": 1062,
+    "lo": 0.32312,
+    "n": 1603
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.853097,
+    "liked_n": 86,
+    "lo": 0.2489,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.7857,
+    "liked_n": 56,
+    "lo": 0.2577,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.2273,
+    "clean_outside_n": 44,
+    "hi": 0.727,
+    "liked_n": 89,
+    "lo": 0.4462,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.886292,
+    "liked_n": 189,
+    "lo": 0.2577,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.1,
+    "clean_outside_n": 10,
+    "hi": 0.8975,
+    "liked_n": 47,
+    "lo": 0.451601,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.826388,
+    "liked_n": 88,
+    "lo": 0.3662,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0233,
+    "clean_outside_n": 86,
+    "hi": 0.7696,
+    "liked_n": 211,
+    "lo": 0.368101,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.74726,
+    "liked_n": 91,
+    "lo": 0.2973,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 1.4234,
+    "liked_n": 20,
+    "lo": 0.4431,
+    "n": 46
+   },
+   "rendered": {
+    "clean_outside": 0.0054,
+    "clean_outside_n": 186,
+    "hi": 0.79899,
+    "liked_n": 429,
+    "lo": 0.279782,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.97965,
+    "lo": 0.386271,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.793498,
+    "liked_n": 38,
+    "lo": 0.439501,
+    "n": 92
+   }
+  },
+  "sharpness.subject_bg": {
+   "all": {
+    "clean_outside": 0.0137,
+    "clean_outside_n": 73,
+    "hi": 4.239305,
+    "liked_n": 200,
+    "lo": 0.193,
+    "n": 620
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 4,
+    "hi": 3.801475,
+    "liked_n": 19,
+    "lo": 0.657,
+    "n": 67
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 4.03075,
+    "lo": 2.283449,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 15,
+    "hi": 3.79795,
+    "liked_n": 37,
+    "lo": -0.072,
+    "n": 132
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 5.553,
+    "lo": 0.629791,
+    "n": 16
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 5,
+    "hi": 4.28082,
+    "liked_n": 31,
+    "lo": 0.133,
+    "n": 106
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 14,
+    "hi": 3.22717,
+    "liked_n": 34,
+    "lo": 0.248,
+    "n": 77
+   },
+   "photoreal": {
+    "clean_outside": 0.0909,
+    "hi": 4.344,
+    "lo": 0.857,
+    "n": 13
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 4.637,
+    "lo": 1.371838,
+    "n": 16
+   },
+   "rendered": {
+    "clean_outside": 0.0303,
+    "clean_outside_n": 33,
+    "hi": 3.538935,
+    "liked_n": 63,
+    "lo": 0.193,
+    "n": 237
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 5.452,
+    "lo": 1.096837,
+    "n": 15
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 4.43375,
+    "lo": 1.431139,
+    "n": 12
+   }
+  },
+  "sheet.baseline_share": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.01,
+    "lo": -0.01,
+    "n": 32
+   }
+  },
+  "sheet.baseline_spread": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 1.0,
+    "lo": -1.0,
+    "n": 32
+   }
+  },
+  "sheet.bleeding_cells": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 32
+   }
+  },
+  "sheet.centre_spread": {
+   "all": {
+    "clean_outside": 0.0312,
+    "hi": 0.1266,
+    "lo": -0.0098,
+    "n": 32
+   }
+  },
+  "sheet.empty_cells": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.5,
+    "lo": -0.5,
+    "n": 32
+   }
+  },
+  "sheet.scale_spread": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.02,
+    "lo": -0.02,
+    "n": 32
+   }
+  },
+  "style.aa_share": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.3544,
+    "lo": -0.2658,
+    "n": 23
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 0.3544,
+    "lo": -0.2658,
+    "n": 23
+   }
+  },
+  "style.colours_95": {
+   "all": {
+    "clean_outside": 0.0077,
+    "clean_outside_n": 391,
+    "hi": 6292,
+    "liked_n": 1062,
+    "lo": 1.73,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 5932,
+    "liked_n": 86,
+    "lo": 2.54,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0769,
+    "clean_outside_n": 39,
+    "hi": 4583,
+    "liked_n": 56,
+    "lo": 9.75,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 4900,
+    "liked_n": 89,
+    "lo": 15,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0423,
+    "clean_outside_n": 71,
+    "hi": 5413,
+    "liked_n": 189,
+    "lo": 3.17,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.2,
+    "clean_outside_n": 10,
+    "hi": 5260,
+    "liked_n": 47,
+    "lo": 5.18,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0333,
+    "clean_outside_n": 30,
+    "hi": 6292,
+    "liked_n": 88,
+    "lo": 0,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0465,
+    "clean_outside_n": 86,
+    "hi": 4684,
+    "liked_n": 211,
+    "lo": 80,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 3709,
+    "liked_n": 91,
+    "lo": 47,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 7780,
+    "liked_n": 20,
+    "lo": 2.155,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0108,
+    "clean_outside_n": 186,
+    "hi": 4684,
+    "liked_n": 429,
+    "lo": 14.18,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1828.0,
+    "lo": 4.725628,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.1765,
+    "clean_outside_n": 17,
+    "hi": 2579,
+    "liked_n": 38,
+    "lo": 11.06,
+    "n": 92
+   }
+  },
+  "style.gradient_share": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.902356,
+    "liked_n": 1062,
+    "lo": -0.02,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 0.809797,
+    "liked_n": 86,
+    "lo": -0.0165,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.7475,
+    "liked_n": 56,
+    "lo": -0.02,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.8346,
+    "liked_n": 89,
+    "lo": -0.02,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0141,
+    "clean_outside_n": 71,
+    "hi": 0.795406,
+    "liked_n": 189,
+    "lo": -0.019,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.76174,
+    "liked_n": 47,
+    "lo": -0.019,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.903266,
+    "liked_n": 88,
+    "lo": -0.02,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 86,
+    "hi": 0.6435,
+    "liked_n": 211,
+    "lo": -0.02,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.81358,
+    "liked_n": 91,
+    "lo": -0.02,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.5675,
+    "liked_n": 20,
+    "lo": -0.02,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.833412,
+    "liked_n": 429,
+    "lo": -0.02,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.995461,
+    "lo": 0.000152,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.875618,
+    "liked_n": 38,
+    "lo": -0.0184,
+    "n": 92
+   }
+  },
+  "style.grey_fill_share": {
+   "all": {
+    "clean_outside": 0.0714,
+    "hi": 0.2265,
+    "lo": 0.003008,
+    "n": 15
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.544071,
+    "liked_n": 88,
+    "lo": 0.0065,
+    "n": 170
+   }
+  },
+  "style.grid_strength": {
+   "all": {
+    "clean_outside": 0.0051,
+    "clean_outside_n": 391,
+    "hi": 0.965429,
+    "liked_n": 1062,
+    "lo": -0.02,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 0.703,
+    "liked_n": 86,
+    "lo": 0.101802,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.1026,
+    "clean_outside_n": 39,
+    "hi": 0.677,
+    "liked_n": 56,
+    "lo": 0.1955,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 44,
+    "hi": 0.7504,
+    "liked_n": 89,
+    "lo": 0.1727,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0563,
+    "clean_outside_n": 71,
+    "hi": 0.707275,
+    "liked_n": 189,
+    "lo": 0.064,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.692672,
+    "liked_n": 47,
+    "lo": 0.0281,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.76941,
+    "liked_n": 88,
+    "lo": 0.0614,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.7213,
+    "liked_n": 211,
+    "lo": 0.179008,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0256,
+    "clean_outside_n": 39,
+    "hi": 0.7312,
+    "liked_n": 91,
+    "lo": 0.1834,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.985274,
+    "liked_n": 20,
+    "lo": -0.02,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0161,
+    "clean_outside_n": 186,
+    "hi": 0.7344,
+    "liked_n": 429,
+    "lo": 0.09566,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.986775,
+    "lo": 0.169125,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.6837,
+    "liked_n": 38,
+    "lo": 0.080748,
+    "n": 92
+   }
+  },
+  "style.mid_share": {
+   "all": {
+    "clean_outside": 0.0051,
+    "clean_outside_n": 391,
+    "hi": 0.71518,
+    "liked_n": 1062,
+    "lo": -0.008408,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 22,
+    "hi": 0.6677,
+    "liked_n": 86,
+    "lo": -0.004697,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0256,
+    "clean_outside_n": 39,
+    "hi": 0.7487,
+    "liked_n": 56,
+    "lo": 0.0131,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0227,
+    "clean_outside_n": 44,
+    "hi": 0.5875,
+    "liked_n": 89,
+    "lo": -0.005581,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0141,
+    "clean_outside_n": 71,
+    "hi": 0.7487,
+    "liked_n": 189,
+    "lo": -0.00359,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.708612,
+    "liked_n": 47,
+    "lo": -0.0187,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0333,
+    "clean_outside_n": 30,
+    "hi": 0.6858,
+    "liked_n": 88,
+    "lo": -0.010723,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0233,
+    "clean_outside_n": 86,
+    "hi": 0.71698,
+    "liked_n": 211,
+    "lo": 0.0477,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0256,
+    "clean_outside_n": 39,
+    "hi": 0.6946,
+    "liked_n": 91,
+    "lo": 0.0406,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.717463,
+    "liked_n": 20,
+    "lo": 0.002708,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.713794,
+    "liked_n": 429,
+    "lo": -0.004438,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.940517,
+    "lo": 0.004,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.687531,
+    "liked_n": 38,
+    "lo": 0.0358,
+    "n": 92
+   }
+  },
+  "style.off_grid": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.5166,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1601
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.4992,
+    "liked_n": 86,
+    "lo": 0.00157,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.4031,
+    "liked_n": 56,
+    "lo": 0.0076,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.4392,
+    "liked_n": 89,
+    "lo": 0.0053,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.4992,
+    "liked_n": 189,
+    "lo": -0.002556,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.5708,
+    "liked_n": 47,
+    "lo": -0.007,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.5336,
+    "liked_n": 88,
+    "lo": 0.0045,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.5166,
+    "liked_n": 211,
+    "lo": 0.013752,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 0.63004,
+    "liked_n": 91,
+    "lo": 0.02156,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.25,
+    "clean_outside_n": 8,
+    "hi": 0.280899,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 44
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.569948,
+    "liked_n": 429,
+    "lo": -0.005174,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.20535,
+    "lo": 0.013326,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.4038,
+    "liked_n": 38,
+    "lo": -0.005115,
+    "n": 92
+   }
+  },
+  "style.palette_cells": {
+   "all": {
+    "clean_outside": 0.0455,
+    "hi": 744.0,
+    "lo": 0.001434,
+    "n": 23
+   },
+   "pixel_art": {
+    "clean_outside": 0.0455,
+    "hi": 744.0,
+    "lo": 0.001434,
+    "n": 23
+   }
+  },
+  "style.paper_purity": {
+   "all": {
+    "clean_outside": 0.0714,
+    "hi": 1.30325,
+    "lo": 0.2435,
+    "n": 15
+   },
+   "line_art": {
+    "clean_outside": 0.0714,
+    "hi": 1.30325,
+    "lo": 0.2435,
+    "n": 15
+   }
+  },
+  "style.rare_share": {
+   "all": {
+    "clean_outside": 0.0102,
+    "clean_outside_n": 391,
+    "hi": 0.736,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.7411,
+    "liked_n": 86,
+    "lo": 0.009253,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.7115,
+    "liked_n": 56,
+    "lo": 0.020987,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.6246,
+    "liked_n": 89,
+    "lo": 0.0116,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.7411,
+    "liked_n": 189,
+    "lo": 0.00266,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.7757,
+    "liked_n": 47,
+    "lo": -0.0061,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.6165,
+    "liked_n": 88,
+    "lo": 0.003705,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0349,
+    "clean_outside_n": 86,
+    "hi": 0.7765,
+    "liked_n": 211,
+    "lo": 0.0272,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0769,
+    "clean_outside_n": 39,
+    "hi": 0.6448,
+    "liked_n": 91,
+    "lo": 0.0064,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.7391,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0215,
+    "clean_outside_n": 186,
+    "hi": 0.736,
+    "liked_n": 429,
+    "lo": 0.008966,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.525425,
+    "lo": 0.011196,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.5498,
+    "liked_n": 38,
+    "lo": 0.001905,
+    "n": 92
+   }
+  },
+  "style.scale_mix": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.9074,
+    "lo": -0.68055,
+    "n": 23
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 0.9074,
+    "lo": -0.68055,
+    "n": 23
+   }
+  },
+  "style.stray_marks": {
+   "all": {
+    "clean_outside": 0.0714,
+    "hi": 348.0,
+    "lo": -58.0,
+    "n": 15
+   },
+   "line_art": {
+    "clean_outside": 0.0714,
+    "hi": 348.0,
+    "lo": -58.0,
+    "n": 15
+   }
+  },
+  "style.stroke_width_cv": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 1.2519,
+    "lo": 0.05315,
+    "n": 15
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 1.2519,
+    "lo": 0.05315,
+    "n": 15
+   }
+  },
+  "style.stroke_width_px": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 7.3594,
+    "lo": 1.5,
+    "n": 15
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 7.3594,
+    "lo": 1.5,
+    "n": 15
+   }
+  },
+  "style.wrap_seam": {
+   "all": {
+    "clean_outside": 0.0179,
+    "clean_outside_n": 391,
+    "hi": 39.0208,
+    "liked_n": 1062,
+    "lo": -0.012964,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0909,
+    "clean_outside_n": 22,
+    "hi": 27.1799,
+    "liked_n": 86,
+    "lo": 0.0835,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.1026,
+    "clean_outside_n": 39,
+    "hi": 21.244,
+    "liked_n": 56,
+    "lo": 0.086663,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0455,
+    "clean_outside_n": 44,
+    "hi": 48.2582,
+    "liked_n": 89,
+    "lo": 0.107562,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0141,
+    "clean_outside_n": 71,
+    "hi": 33.8554,
+    "liked_n": 189,
+    "lo": 0.0835,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 40.0846,
+    "liked_n": 47,
+    "lo": 0.0447,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 37.1111,
+    "liked_n": 88,
+    "lo": -0.031995,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 28.4832,
+    "liked_n": 211,
+    "lo": 0.067684,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0513,
+    "clean_outside_n": 39,
+    "hi": 34.2604,
+    "liked_n": 91,
+    "lo": 0.15918,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.125,
+    "clean_outside_n": 8,
+    "hi": 27.917799,
+    "liked_n": 20,
+    "lo": 0.011607,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0161,
+    "clean_outside_n": 186,
+    "hi": 39.641862,
+    "liked_n": 429,
+    "lo": 0.08796,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 32.2761,
+    "lo": 8.9e-05,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0588,
+    "clean_outside_n": 17,
+    "hi": 37.9628,
+    "liked_n": 38,
+    "lo": 0.189161,
+    "n": 92
+   }
+  },
+  "text.corner_mark": {
+   "all": {
+    "clean_outside": 0.0068,
+    "hi": 143.0571,
+    "lo": -1.830075,
+    "n": 148
+   },
+   "cel_anime": {
+    "clean_outside": 0.0556,
+    "hi": 2.2988,
+    "lo": -0.49545,
+    "n": 18
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.3438,
+    "lo": -0.229425,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0227,
+    "hi": 2.2988,
+    "lo": -0.394125,
+    "n": 44
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 1.2549,
+    "lo": -0.2103,
+    "n": 18
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 2.3675,
+    "lo": -1.775625,
+    "n": 14
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 2.92235,
+    "lo": -2.19115,
+    "n": 18
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 1.2719,
+    "lo": -0.76935,
+    "n": 16
+   },
+   "pixel_art": {
+    "clean_outside": 0.0455,
+    "hi": 143.0571,
+    "lo": -4.451475,
+    "n": 22
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 1.8221,
+    "lo": -1.366575,
+    "n": 68
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.4077,
+    "lo": -1.020675,
+    "n": 18
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 1.3817,
+    "lo": -0.7938,
+    "n": 16
+   }
+  },
+  "text.gibberish": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 4
+   },
+   "painterly": {
+    "clean_outside": null,
+    "hi": 1.1,
+    "lo": 0.9,
+    "n": 1
+   },
+   "photoreal": {
+    "clean_outside": null,
+    "hi": 1.1,
+    "lo": 0.9,
+    "n": 1
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 4.0,
+    "lo": -3.0,
+    "n": 4
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.1,
+    "lo": -0.1,
+    "n": 2
+   }
+  },
+  "text.ocr_confidence": {
+   "all": {
+    "clean_outside": 0.25,
+    "hi": 1.0094,
+    "lo": 0.345737,
+    "n": 4
+   },
+   "painterly": {
+    "clean_outside": null,
+    "hi": 0.5603,
+    "lo": 0.4603,
+    "n": 1
+   },
+   "photoreal": {
+    "clean_outside": null,
+    "hi": 1.0094,
+    "lo": 0.9094,
+    "n": 1
+   },
+   "rendered": {
+    "clean_outside": 0.25,
+    "hi": 1.0094,
+    "lo": 0.345737,
+    "n": 4
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.6209,
+    "lo": 0.5209,
+    "n": 2
+   }
+  },
+  "text.text_area_share": {
+   "all": {
+    "clean_outside": 0.0068,
+    "hi": 0.7478,
+    "lo": -0.16125,
+    "n": 148
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 0.1782,
+    "lo": -0.13365,
+    "n": 18
+   },
+   "chibi": {
+    "clean_outside": 0.125,
+    "hi": 0.166825,
+    "lo": -0.110725,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0227,
+    "hi": 0.7478,
+    "lo": -0.14835,
+    "n": 44
+   },
+   "flat_vector": {
+    "clean_outside": 0.0556,
+    "hi": 0.7478,
+    "lo": -0.20895,
+    "n": 18
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.1949,
+    "lo": -0.141275,
+    "n": 14
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 0.45185,
+    "lo": -0.331625,
+    "n": 18
+   },
+   "photoreal": {
+    "clean_outside": 0.0625,
+    "hi": 0.411,
+    "lo": -0.153675,
+    "n": 16
+   },
+   "pixel_art": {
+    "clean_outside": 0.0455,
+    "hi": 0.6872,
+    "lo": -0.1869,
+    "n": 22
+   },
+   "rendered": {
+    "clean_outside": 0.0147,
+    "hi": 0.411,
+    "lo": -0.14725,
+    "n": 68
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.117475,
+    "lo": -0.080625,
+    "n": 18
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 0.175875,
+    "lo": -0.104825,
+    "n": 16
+   }
+  },
+  "text.text_components": {
+   "all": {
+    "clean_outside": 0.0068,
+    "hi": 57.5,
+    "lo": -12.0,
+    "n": 148
+   },
+   "cel_anime": {
+    "clean_outside": 0.0556,
+    "hi": 11.5,
+    "lo": -8.25,
+    "n": 18
+   },
+   "chibi": {
+    "clean_outside": 0.125,
+    "hi": 6.75,
+    "lo": -2.0,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "hi": 16.5,
+    "lo": -9.0,
+    "n": 44
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "hi": 18.0,
+    "lo": -13.5,
+    "n": 18
+   },
+   "line_art": {
+    "clean_outside": 0.0714,
+    "hi": 13.5,
+    "lo": -7.25,
+    "n": 14
+   },
+   "painterly": {
+    "clean_outside": 0.0556,
+    "hi": 24.5,
+    "lo": -11.0,
+    "n": 18
+   },
+   "photoreal": {
+    "clean_outside": 0.0625,
+    "hi": 43.5,
+    "lo": -14.25,
+    "n": 16
+   },
+   "pixel_art": {
+    "clean_outside": 0.0455,
+    "hi": 57.5,
+    "lo": -6.0,
+    "n": 22
+   },
+   "rendered": {
+    "clean_outside": 0.0147,
+    "hi": 43.5,
+    "lo": -8.75,
+    "n": 68
+   },
+   "semi_real": {
+    "clean_outside": 0.0556,
+    "hi": 12.0,
+    "lo": -7.25,
+    "n": 18
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 10.5,
+    "lo": -2.75,
+    "n": 16
+   }
+  },
+  "text.tile_watermark": {
+   "all": {
+    "clean_outside": 0.0,
+    "hi": 0.4688,
+    "lo": -0.0067,
+    "n": 148
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "hi": 0.1445,
+    "lo": 0.0051,
+    "n": 18
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "hi": 0.0692,
+    "lo": 0.0161,
+    "n": 8
+   },
+   "flat": {
+    "clean_outside": 0.0227,
+    "hi": 0.407,
+    "lo": -0.0028,
+    "n": 44
+   },
+   "flat_vector": {
+    "clean_outside": 0.0556,
+    "hi": 0.521725,
+    "lo": -0.0028,
+    "n": 18
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "hi": 0.1787,
+    "lo": 0.01,
+    "n": 14
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "hi": 0.25275,
+    "lo": -0.0049,
+    "n": 18
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "hi": 0.2122,
+    "lo": -0.0067,
+    "n": 16
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "hi": 0.7316,
+    "lo": 0.003743,
+    "n": 22
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "hi": 0.2918,
+    "lo": -0.0067,
+    "n": 68
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.236,
+    "lo": 0.0041,
+    "n": 18
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "hi": 0.2918,
+    "lo": 0.0101,
+    "n": 16
+   }
+  },
+  "tone.band_step": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 366,
+    "hi": 7.185895,
+    "liked_n": 956,
+    "lo": 0.901505,
+    "n": 1458
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 2.1,
+    "liked_n": 84,
+    "lo": 0.900265,
+    "n": 138
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 1.635,
+    "liked_n": 49,
+    "lo": 0.926125,
+    "n": 75
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 40,
+    "hi": 1.631,
+    "liked_n": 81,
+    "lo": 0.92947,
+    "n": 120
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 2.1383,
+    "liked_n": 176,
+    "lo": 0.90058,
+    "n": 293
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 2.1643,
+    "liked_n": 43,
+    "lo": 0.90236,
+    "n": 80
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 25,
+    "hi": 1.751,
+    "liked_n": 75,
+    "lo": 0.90073,
+    "n": 149
+   },
+   "painterly": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 74,
+    "hi": 1.66128,
+    "liked_n": 168,
+    "lo": 0.957,
+    "n": 203
+   },
+   "photoreal": {
+    "clean_outside": 0.027,
+    "clean_outside_n": 37,
+    "hi": 1.68,
+    "liked_n": 80,
+    "lo": 0.94308,
+    "n": 117
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 7,
+    "hi": 2.699999,
+    "liked_n": 19,
+    "lo": 0.91,
+    "n": 42
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 168,
+    "hi": 1.70029,
+    "liked_n": 366,
+    "lo": 0.927045,
+    "n": 576
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.768,
+    "lo": 0.757693,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 1.707145,
+    "liked_n": 37,
+    "lo": 0.924325,
+    "n": 91
+   }
+  },
+  "tone.blockiness": {
+   "all": {
+    "clean_outside": 0.0205,
+    "clean_outside_n": 391,
+    "hi": 1.5142,
+    "liked_n": 1062,
+    "lo": 0.885775,
+    "n": 1594
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 1.3653,
+    "liked_n": 86,
+    "lo": 0.9017,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.1282,
+    "clean_outside_n": 39,
+    "hi": 1.4064,
+    "liked_n": 56,
+    "lo": 0.9199,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 1.5316,
+    "liked_n": 89,
+    "lo": 0.9341,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0704,
+    "clean_outside_n": 71,
+    "hi": 1.4064,
+    "liked_n": 189,
+    "lo": 0.9017,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 2.3036,
+    "liked_n": 47,
+    "lo": 0.900386,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 1.3552,
+    "liked_n": 88,
+    "lo": 0.901491,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 1.5203,
+    "liked_n": 211,
+    "lo": 0.916364,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.1795,
+    "clean_outside_n": 39,
+    "hi": 1.2734,
+    "liked_n": 91,
+    "lo": 0.90472,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 13.2667,
+    "liked_n": 20,
+    "lo": 0.819,
+    "n": 37
+   },
+   "rendered": {
+    "clean_outside": 0.0161,
+    "clean_outside_n": 186,
+    "hi": 1.4967,
+    "liked_n": 429,
+    "lo": 0.88803,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 1.078125,
+    "lo": 0.920548,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.1176,
+    "clean_outside_n": 17,
+    "hi": 1.259,
+    "liked_n": 38,
+    "lo": 0.832919,
+    "n": 92
+   }
+  },
+  "tone.clip_black": {
+   "all": {
+    "clean_outside": 0.0026,
+    "clean_outside_n": 391,
+    "hi": 0.37657,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.4569,
+    "liked_n": 86,
+    "lo": -0.01,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.1577,
+    "liked_n": 56,
+    "lo": -0.01,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.609659,
+    "liked_n": 89,
+    "lo": -0.01,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.3354,
+    "liked_n": 189,
+    "lo": -0.01,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.3,
+    "clean_outside_n": 10,
+    "hi": 0.014399,
+    "liked_n": 47,
+    "lo": -0.01,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.428,
+    "liked_n": 88,
+    "lo": -0.01,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.1387,
+    "liked_n": 211,
+    "lo": -0.01,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.111199,
+    "liked_n": 91,
+    "lo": -0.01,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.353268,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.556066,
+    "liked_n": 429,
+    "lo": -0.01,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0,
+    "hi": 0.0148,
+    "lo": -0.01,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.0676,
+    "liked_n": 38,
+    "lo": -0.01,
+    "n": 92
+   }
+  },
+  "tone.clip_white": {
+   "all": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 391,
+    "hi": 0.793161,
+    "liked_n": 1062,
+    "lo": -0.01,
+    "n": 1609
+   },
+   "cel_anime": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 22,
+    "hi": 0.7812,
+    "liked_n": 86,
+    "lo": -0.01,
+    "n": 141
+   },
+   "chibi": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 39,
+    "hi": 0.766887,
+    "liked_n": 56,
+    "lo": -0.01,
+    "n": 82
+   },
+   "cinematic_dark": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 44,
+    "hi": 0.0298,
+    "liked_n": 89,
+    "lo": -0.01,
+    "n": 129
+   },
+   "flat": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 71,
+    "hi": 0.781763,
+    "liked_n": 189,
+    "lo": -0.01,
+    "n": 307
+   },
+   "flat_vector": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 10,
+    "hi": 0.5866,
+    "liked_n": 47,
+    "lo": -0.01,
+    "n": 84
+   },
+   "line_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 30,
+    "hi": 0.9056,
+    "liked_n": 88,
+    "lo": -0.01,
+    "n": 170
+   },
+   "painterly": {
+    "clean_outside": 0.0116,
+    "clean_outside_n": 86,
+    "hi": 0.476912,
+    "liked_n": 211,
+    "lo": -0.01,
+    "n": 268
+   },
+   "photoreal": {
+    "clean_outside": 0.0769,
+    "clean_outside_n": 39,
+    "hi": 0.0292,
+    "liked_n": 91,
+    "lo": -0.01,
+    "n": 132
+   },
+   "pixel_art": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 8,
+    "hi": 0.125299,
+    "liked_n": 20,
+    "lo": -0.01,
+    "n": 52
+   },
+   "rendered": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 186,
+    "hi": 0.696964,
+    "liked_n": 429,
+    "lo": -0.01,
+    "n": 666
+   },
+   "semi_real": {
+    "clean_outside": 0.0556,
+    "hi": 0.7033,
+    "lo": -0.012825,
+    "n": 20
+   },
+   "toon_3d": {
+    "clean_outside": 0.0,
+    "clean_outside_n": 17,
+    "hi": 0.721387,
+    "liked_n": 38,
+    "lo": -0.01,
+    "n": 92
+   }
+  }
+ },
+ "rule": "Source-weighted p1 to p99, at least secondary p0.5 to p99.5, plus resolution. The corruption bench guards catches and supplies unsupported bounds.",
+ "schema": "artpipe.fastdiag_ranges/1",
+ "source": "Safe liked Civitai tuning split, with generate t20 and corruption bench references."
+}

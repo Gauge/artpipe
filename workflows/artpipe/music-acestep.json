@@ -1,0 +1,22 @@
+{
+  "name": "Instrumental cue and optional layers",
+  "description": "A short instrumental for a scene with two independently playable accompaniment tracks.",
+  "seed": 60417,
+  "steps": [
+    {
+      "id": "cue", "kind": "music", "engine": "acestep",
+      "tags": "Instrumental, electric piano chords, simple melodic motif, steady pulse, no drums",
+      "seconds": 24, "bpm": 100, "key": "D minor"
+    },
+    {"id": "check_cue", "kind": "wavcheck", "input": "@cue", "bpm": 100},
+    {
+      "id": "layers", "kind": "music", "engine": "acestep",
+      "mode": "stems", "input": "@cue", "stems": ["bass", "drums"], "seed": 60418,
+      "style": "Sparse accompaniment following the piano rhythm",
+      "bpm": 100, "key": "D minor"
+    },
+    {"id": "check_mix", "kind": "wavcheck", "input": "@layers", "bpm": 100},
+    {"id": "check_bass", "kind": "wavcheck", "input": "@layers/stem_bass.wav", "bpm": 100},
+    {"id": "check_drums", "kind": "wavcheck", "input": "@layers/stem_drums.wav", "bpm": 100}
+  ]
+}

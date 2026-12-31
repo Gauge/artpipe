@@ -1,0 +1,10 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Lights a picture from a new direction.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "relit.png", "say": "after, lit from the new side"}],
+  "look_for": "Light follows the chosen direction without changing the silhouettes. Look for baked shadows and halos.",
+  "inputs": {"picture": {"make": "picture", "of": "object", "prompt": "{object} on a wooden table in a bright room, soft even light, large in the picture, sharp and easy to see. {style}."}},
+  "steps": [{"id": "sample", "kind": "relight", "input": "$picture", "lights": [{"direction": [{"$range": [-0.8, -0.3]}, 0.4, 0.75], "intensity": 0.8}], "ambient": [0.15, 0.18, 0.3]}],
+  "awkward": ["busy", "dark"]
+}

@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Makes small effects such as sparks, snow or smoke.",
+  "lead": [{"file": "preview.webp", "on": "dark"}],
+  "look_for": "The effect reads as what it is called, stays inside the frame, and loops without a jump when asked.",
+  "show": ["preview.webp", "atlas.png"],
+  "steps": [{"id": "sample", "kind": "particles", "size": [{"$range": [160, 256, 8]}, {"$range": [160, 256, 8]}], "count": {"$range": [12, 24]}, "fps": {"$range": [8, 24]}, "amount": {"$range": [30, 90]}, "effect": {"$pick": ["embers", "burst", "frost", "motes"]}, "palette": {"$pick": [[{"$colour": "fire"}, {"$colour": "fire"}, {"$colour": "fire"}], [{"$colour": "magic"}, {"$colour": "magic"}, {"$colour": "magic"}]]}, "intensity": {"$range": [0.9, 1.6]}, "radius": {"$range": [1.6, 3.2]}, "loop": {"$pick": [true, false]}}],
+  "awkward": [{"name": "tiny frame", "set": {"size": [24, 24]}}, {"name": "crowded", "set": {"amount": 300}}, {"name": "wide frame", "set": {"size": [480, 64]}}]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "qwenedit-lightning8",
+  "family": "qwenedit",
+  "files": {
+    "denoiser": {
+      "file": "qwen_image_edit_2511_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "qwen-image.edit-2511"
+    },
+    "encoder": {
+      "file": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "precision": "fp8_scaled",
+      "component": "qwen-image.qwen25vl"
+    },
+    "vae": {
+      "file": "qwen_image_vae_comfyorg.safetensors",
+      "precision": "bf16",
+      "component": "qwen-image.vae"
+    },
+    "distill": {
+      "file": "qwenedit-lightning-8step/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+      "pin": {
+        "sha256": "a9e81a58a78f260f67b337a6f615e8fa4cd3bc79847c77b7d61a581b789b1ba8",
+        "bytes": 849608296
+      }
+    }
+  },
+  "terms": {
+    "license": "apache-2.0"
+  },
+  "origin": "shipped",
+  "variant_of": "qwenedit",
+  "sampling": {
+    "distilled": true,
+    "steps": 8,
+    "cfg": 1.0
+  },
+  "source": {
+    "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning (rev 107d238d68b8387e32843d0b4a2e24ceb0d3ad86)"
+  },
+  "links": {
+    "civitai_family": "qwen_edit"
+  },
+  "pins_declared": true
+}

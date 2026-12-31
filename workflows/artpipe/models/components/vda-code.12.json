@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "vda-code.12",
+  "path": "packages/vda/video_depth_anything/dpt.py",
+  "sha256": "4751fac16206892889d74fd7f564f275e0efa3a903172c9350a1b55ed850c7d8",
+  "bytes": 5467,
+  "source": {
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dpt.py"
+  },
+  "terms": {
+    "id": "vda"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/videodepth/video.lock.json": {
+      "order": 12,
+      "fields": {
+        "group": "vda-code",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "vda-code.12",
+    "terms": "vda"
+  }
+}

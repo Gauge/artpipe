@@ -1,0 +1,9 @@
+{
+  "category": "sound",
+  "for": "Brings back the bright tones that a dull recording lost.",
+  "lead": [{"file": "in/speech.wav", "say": "before: muffled"}, {"file": "upscaled.wav", "say": "after"}],
+  "look_for": "Restored high-frequency sibilance and air above 4–8 kHz from muffled narrowband speech, with intact baseband phase, zero metallic lisp and no clipping.",
+  "inputs": {"speech": {"make": "muffled_speech", "text": "{line}", "rate": {"$pick": [8000, 12000]}}},
+  "steps": [{"id": "sample", "kind": "audioupscale", "input": "$speech", "sample_rate": {"$pick": [48000, 44100]}, "band_merge": {"$pick": [true, true, false]}, "high_gain_db": {"$range": [0.0, 3.0]}}],
+  "awkward": [{"name": "quiet", "inputs": {"speech": {"awkward": "quiet"}}}, "long_text"]
+}

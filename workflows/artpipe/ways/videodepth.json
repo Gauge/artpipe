@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "vda_small"}, "good": "steady over time in photos, cartoons and paintings; keeps thin twigs and feathers", "weak": "looks at 32 frames at a time, so a short clip takes as long as 22 frames; without a card about one minute for each 22 frames", "quality": "median flicker 0.3 % of the depth range on 8 clips; better than da3 on 6 of 8", "time": {"24": "6 to 9 s for 12 frames", "cpu": "41 to 59 s for 12 frames, 87 s on one thread"}},
+ {"set": {"engine": "da3"}, "good": "indoor and close views with a plain backdrop, when ComfyUI is running anyway", "weak": "depth of sky, white paper and blurred backdrops changes from frame to frame; a cartoon fox fell behind the trees, a drawn penguin faded out", "quality": "median flicker 2.4 % of the depth range on 8 clips; as good as vda_small on 2 of 8", "time": {"16": "9 to 11 s for 12 frames"}}
+]

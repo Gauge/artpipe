@@ -1,0 +1,26 @@
+[
+  {
+    "group": "symbolic-soundfont",
+    "license": "mit",
+    "url": "https://raw.githubusercontent.com/musescore/MuseScore/1a4bd0feb9378cd145418dbcb40246980ca1013d/share/sound/FluidR3Mono_GM.sf3",
+    "path": "packages/symbolic/FluidR3Mono_GM.sf3",
+    "sha256": "2aacd036d7058d40a371846ef2f5dc5f130d648ab3837fe2626591ba49a71254",
+    "bytes": 23712790
+  },
+  {
+    "group": "symbolic-soundfont",
+    "license": "mit",
+    "url": "https://raw.githubusercontent.com/musescore/MuseScore/f40e076428f6d549a05bb20cba7ac155c449a057/share/sound/FluidR3Mono_License.md",
+    "path": "packages/symbolic/FluidR3Mono_License.md",
+    "sha256": "0fa7d85b3114adb91cebd42fe955e22df6b19917e9c8e19c401080c075975636",
+    "bytes": 3263
+  },
+  {
+    "group": "symbolic-soundfont",
+    "license": "mit",
+    "url": "https://files.pythonhosted.org/packages/57/d3/9308fbf4445395ffa3d3cd4fb8c83a85f3b7aa93fa1d9ed1f003e7facdf9/tinysoundfont-0.3.7-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "path": "packages/symbolic/tinysoundfont-0.3.7-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "sha256": "c48a614fbc0287f16ad4bef857c79e80ba9e413474fbe47f460d2dd1ec449d4b",
+    "bytes": 192372
+  }
+]

@@ -1,0 +1,74 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "zimage",
+  "family": "zimage",
+  "files": {
+    "denoiser": {
+      "file": "z_image_turbo_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "zimage.turbo"
+    },
+    "encoder": {
+      "file": "qwen_3_4b_fp8_mixed.safetensors",
+      "precision": "fp8_mixed",
+      "component": "klein.qwen3"
+    },
+    "vae": {
+      "file": "ae.safetensors",
+      "precision": "fp32",
+      "component": "zimage.vae"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 10250,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ],
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7260,
+        "cold_seconds": 51
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Natural-language sentences; 8-step AuraFlow shift 3.0 at default CFG 1.0 (negative has no effect unless cfg > 1). Fast text-to-image plus Fun ControlNet masked inpaint, img2img and repaint; no references, regions, pose, or outpaint/pad. Licence: Apache-2.0."
+  },
+  "links": {
+    "civitai_family": "zimage_turbo"
+  },
+  "base_order": 0,
+  "capabilities": {
+    "image": 3,
+    "background": 3,
+    "character": 3,
+    "portrait": 3,
+    "icon": 3,
+    "prop": 3,
+    "texture": 3,
+    "illustration": 3,
+    "repair": 2,
+    "inpaint": 2,
+    "outpaint": 2,
+    "img2img": 2
+  },
+  "graph_defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "shift": 3.0
+  }
+}

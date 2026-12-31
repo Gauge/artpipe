@@ -1,0 +1,87 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "klein",
+  "family": "klein",
+  "files": {
+    "denoiser": {
+      "file": "flux-2-klein-4b-fp8.safetensors",
+      "precision": "fp8",
+      "component": "flux.klein4b"
+    },
+    "encoder": {
+      "file": "qwen_3_4b_fp8_mixed.safetensors",
+      "precision": "fp8_mixed",
+      "component": "klein.qwen3"
+    },
+    "vae": {
+      "file": "klein-4b-vae.safetensors",
+      "precision": "fp32",
+      "component": "klein.vae"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 11622,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ],
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7600,
+        "cold_seconds": 24
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Plain natural-language sentences (no tag lists); distilled 4-step CFG 1.0, rejects negative and cfg. Strong prompt adherence, input/references conditioning, and masked regions; regenerates full canvas unless masked on edit. Licence: Apache-2.0.",
+    "canary": {
+      "kind": "character",
+      "width": 832,
+      "height": 1216,
+      "seed": 42,
+      "prompt": "2D anime character illustration of an adventurer in a navy coat with brass buttons and a leather satchel standing full-body on a plain neutral grey backdrop, crisp painted strands."
+    }
+  },
+  "links": {
+    "civitai_family": "klein_4b",
+    "tasks": [
+      "base_image",
+      "crop_repair",
+      "hand_repair",
+      "turn_step"
+    ]
+  },
+  "base_order": 2,
+  "capabilities": {
+    "image": 0,
+    "background": 0,
+    "character": 0,
+    "portrait": 0,
+    "icon": 0,
+    "prop": 0,
+    "texture": 0,
+    "illustration": 0,
+    "edit": 0,
+    "repair": 3,
+    "inpaint": 3,
+    "outpaint": 3
+  },
+  "graph_defaults": {
+    "steps": 4,
+    "cfg": 1.0,
+    "base_steps": 28,
+    "base_cfg": 4.0,
+    "scheduler": "flux2"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "kind": "videocut",
+  "group": "visual",
+  "job": {"video clips": {"videocut": "trim, join, retime or reverse clips"}},
+  "summary": "Trim, join, crossfade, speed-change or reverse video clips and PNG frame sequences.",
+  "inputs": {
+    "clips": {
+      "types": [
+        "video",
+        "sequence",
+        "directory"
+      ],
+      "required": true,
+      "many": true,
+      "help": "Nonempty ordered MP4/WebM clips, frames.json sequences or PNG frame directories."
+    }
+  },
+  "options": {
+    "cuts": {
+      "type": "list",
+      "default": null,
+      "help": "Optional nonempty ordered [{clip?, start?, end?, speed?, reverse?}] segments in seconds."
+    },
+    "start": {
+      "type": "num",
+      "min": 0,
+      "default": 0,
+      "help": "Start time in seconds when cuts is omitted.",
+      "unit": "s"
+    },
+    "end": {
+      "type": "num",
+      "min": 0,
+      "default": null,
+      "help": "End time in seconds when cuts is omitted; must be greater than start when set.",
+      "unit": "s"
+    },
+    "speed": {
+      "type": "num",
+      "min": 0.1,
+      "max": 10.0,
+      "default": 1.0,
+      "help": "Playback speed multiplier (>1 faster, <1 slower)."
+    },
+    "reverse": {
+      "type": "bool",
+      "default": false
+    },
+    "crossfade_s": {
+      "type": "num",
+      "min": 0,
+      "max": 10.0,
+      "default": 0.0,
+      "help": "Dissolve duration in seconds between consecutive joined segments.",
+      "unit": "s"
+    },
+    "fps": {
+      "type": "num",
+      "min": 1,
+      "max": 240,
+      "default": null,
+      "help": "Output frame rate; defaults to first clip fps (or 24 for raw PNG directories)."
+    },
+    "width": {
+      "type": "int",
+      "min": 16,
+      "max": 8192,
+      "default": null,
+      "help": "Must be an even integer for YUV420p encoding."
+    },
+    "height": {
+      "type": "int",
+      "min": 16,
+      "max": 8192,
+      "default": null,
+      "help": "Must be an even integer for YUV420p encoding."
+    },
+    "keep_audio": {
+      "type": "bool",
+      "default": true,
+      "help": "Preserve, trim, speed-adjust and crossfade embedded clip audio when present."
+    },
+    "loop": {
+      "type": "bool",
+      "default": false
+    },
+    "background": {
+      "type": "str",
+      "default": "#000000",
+      "help": "#rrggbb behind transparent frames in video.mp4. The PNG frames stay transparent."
+    }
+  },
+  "primary": "video.mp4",
+  "outputs": {
+    "video.mp4": {
+      "type": "video",
+      "deliver": true
+    },
+    "frames.json": {
+      "type": "sequence",
+      "deliver": true
+    },
+    "frames": {
+      "type": "directory",
+      "deliver": true
+    },
+    "videocut.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ],
+    "commands": [
+      "ffmpeg",
+      "ffprobe"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 16,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "nonempty_clip": {
+      "structural": true
+    }
+  },
+  "example": {
+    "clips": [
+      "$clip_a",
+      "$clip_b"
+    ],
+    "crossfade_s": 0.25
+  },
+  "doc": "Trim a single clip or join several MP4/WebM clips, `frames.json` sequences (`@guidedvideo`, `@interpolate`) and PNG frame directories into one coherent timeline.\nOmit `cuts` to apply `start`, `end`, `speed` and `reverse` across every entry in `clips` in order. Supply `cuts` as `[{clip, start, end, speed, reverse}]` (zero-based `clip` index into `clips`) for multi-cut edits and re-ordering.\nInput of another size is fitted onto the output canvas: shapes within 5% fill it and lose a little at two sides, others get black bars (even dimensions for YUV420p compatibility). `crossfade_s` blends overlapping tail/head frames and cosine-crossfades embedded audio.\nWrites `video.mp4`, lossless `frames/` PNGs, `frames.json` (`artpipe.frames.v1`) and `videocut.json` (plus `audio.wav` when embedded audio is present and `keep_audio` is true). Limits: speed changes resample discrete frames without optical-flow synthesis (chain `interpolate` for slow-motion smoothness), and YUV420p MP4 has no alpha: transparent frames stand on `background` there, while `frames/` retains RGBA.",
+  "review": "Watch video.mp4 at target fps across every cut and dissolve; check frame pacing, aspect framing and audio continuity.",
+  "tests": [
+    "eval/artpipe/test_capability_videocut.py"
+  ],
+  "cacheable": false
+}

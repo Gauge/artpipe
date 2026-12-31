@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.kimodo.tokenizer.json",
+  "path": "models/kimodo/tokenizer.json",
+  "sha256": "52b583ee1699c6ca4468f70885bd5f96dd1f7517292362a67581038afc04f4d8",
+  "bytes": 9085671,
+  "source": {
+    "url": "https://huggingface.co/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp/resolve/31474e395ada192e8ed1586db6be79fb3b70c9c0/tokenizer.json"
+  },
+  "terms": {
+    "id": "kimodo-llama3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/textmotion/install.lock.json": {
+      "order": 11,
+      "fields": {
+        "group": "kimodo",
+        "install_id": "plugin.models.kimodo.tokenizer.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.kimodo.tokenizer.json",
+    "terms": "kimodo-llama3"
+  }
+}

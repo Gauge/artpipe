@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "depth-v2-small.preprocessor-config",
+  "path": "models/depth-anything-v2-small-abstract/preprocessor_config.json",
+  "sha256": "d41175c0d889477ca8fc67191e540faef14baf6275157b3fdecf78469e6bbf84",
+  "bytes": 775,
+  "source": {
+    "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/5426e4f0f36572d16453bbda7a8389317b1bef99/preprocessor_config.json"
+  },
+  "terms": {
+    "id": "depth-v2-small"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/layers.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "depth-v2-small",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "depth-v2-small.preprocessor-config",
+    "terms": "depth-v2-small"
+  }
+}

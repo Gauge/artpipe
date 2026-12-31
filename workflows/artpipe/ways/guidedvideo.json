@@ -1,0 +1,6 @@
+[
+ {"set": {"engine": "ti2v"}, "good": "first and last picture, short moves", "weak": "camera moves; small sizes break into blocks", "quality": "3 clips looked at", "time": {"8": "about 340 s"}},
+ {"set": {"engine": "a14b"}, "good": "camera moves, two key pictures", "weak": "no tracks; mask only after generating", "quality": "not measured"},
+ {"set": {"engine": "vace"}, "good": "tracks, references and masks, smallest model file", "weak": "less fine detail", "quality": "not measured", "time": {"16": "128 to 173 s for 49 frames"}},
+ {"set": {"engine": "vace14"}, "good": "tracks, references and masks in finer detail", "weak": "heavy", "quality": "not measured"}
+]

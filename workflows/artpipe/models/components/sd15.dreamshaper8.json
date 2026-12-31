@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "sd15.dreamshaper8",
+  "path": "comfyui/models/checkpoints/freshset-dreamshaper-8/DreamShaper8_pruned.safetensors",
+  "sha256": "879db523c30d3b9017143d56705015e15a2cb5628762c11d086fed9538abd7fd",
+  "bytes": 2132625894,
+  "source": {
+    "url": "https://huggingface.co/Lykon/DreamShaper/resolve/228d79cb20811466f5c5710aa91f05dabd0b8a14/DreamShaper_8_pruned.safetensors"
+  },
+  "terms": {
+    "id": "sd15-openrail"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2015,
+      "fields": {
+        "group": "sd15",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "sd15.dreamshaper8",
+    "terms": "sd15-openrail"
+  }
+}

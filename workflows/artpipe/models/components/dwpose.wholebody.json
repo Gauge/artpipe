@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "dwpose.wholebody",
+  "path": "models/detail/dw-ll_ucoco_384.onnx",
+  "sha256": "724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843",
+  "bytes": 134399116,
+  "source": {
+    "url": "https://huggingface.co/yzd-v/DWPose/resolve/1a7144101628d69ee7a3768d1ee3a094070dc388/dw-ll_ucoco_384.onnx"
+  },
+  "terms": {
+    "id": "dwpose"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 102,
+      "fields": {
+        "group": "dwpose",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "dwpose.wholebody",
+    "terms": "dwpose"
+  }
+}

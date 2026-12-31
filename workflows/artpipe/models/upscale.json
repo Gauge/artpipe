@@ -1,0 +1,18 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "upscale",
+  "family": "upscale",
+  "files": {
+    "upscaler": {
+      "file": "RealESRGAN_x4plus.safetensors",
+      "precision": "fp32",
+      "component": "realesrgan-x4plus"
+    }
+  },
+  "origin": "base",
+  "base_order": 14,
+  "capabilities": {
+    "upscale": 0
+  }
+}

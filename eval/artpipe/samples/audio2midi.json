@@ -1,0 +1,10 @@
+{
+  "category": "music",
+  "for": "Writes down the notes of a recorded melody.",
+  "lead": [{"file": "in/melody.wav", "say": "the melody whose notes it wrote down"}],
+  "look_for": "Transcribed MIDI notes follow the melody pitches and onsets without dense false-note clusters.",
+  "say": "{#notes} notes found.",
+  "inputs": {"melody": {"make": "tone", "seconds": {"$range": [2.2, 4.0]}, "of": "melody"}},
+  "steps": [{"id": "sample", "kind": "audio2midi", "input": "$melody", "bpm": {"$pick": [100, 120, 140]}, "min_ms": {"$range": [50, 110]}}],
+  "awkward": ["quiet"]
+}

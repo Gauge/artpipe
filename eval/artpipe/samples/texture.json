@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Draws a surface from a description, to put on walls, floors and objects.",
+  "lead": [{"file": "pass-01.png", "say": "the drawn surface"}, {"file": "pass-01.png", "material": true, "say": "on a ball and a wall"}],
+  "look_for": "A flat surface seen straight on with even light. No objects, horizon or perspective. No edge shows where it repeats on the wall.",
+  "where": ["desktop", "laptop"],
+  "steps": [{"id": "sample", "kind": "texture", "prompt": "{material} surface with a hint of {colour}, {_marks}", "tileable": true}],
+  "awkward": [{"name": "a regular pattern", "set": {"prompt": "{_pa} with {_pb} and a hint of {colour}"}}, {"name": "a nearly even surface", "set": {"prompt": "smooth even {material} in {colour}, almost without marks"}}]
+}

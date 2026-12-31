@@ -1,0 +1,22 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "xinsir-union-promax",
+  "family": "xinsir-union",
+  "files": {
+    "controlnet": {
+      "file": "xinsir-union-promax/diffusion_pytorch_model_promax.safetensors",
+      "component": "xinsir.union-promax",
+      "pin_from_component": true
+    }
+  },
+  "origin": "shipped",
+  "terms": {
+    "license": "Apache-2.0"
+  },
+  "variant_of": "xinsir-union",
+  "source": {
+    "url": "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/801a4a3fa3d4c936f4feea95b98607bc6726f80c/diffusion_pytorch_model_promax.safetensors"
+  },
+  "pins_declared": true
+}

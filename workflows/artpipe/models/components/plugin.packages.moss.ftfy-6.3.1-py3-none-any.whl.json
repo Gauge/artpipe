@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.ftfy-6.3.1-py3-none-any.whl",
+  "path": "packages/moss/ftfy-6.3.1-py3-none-any.whl",
+  "sha256": "7c70eb532015cd2f9adb53f101fb6c7945988d023a085d127d1573dc49dd0083",
+  "bytes": 44821,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/ab/6e/81d47999aebc1b155f81eca4477a616a70f238a2549848c38983f3c22a82/ftfy-6.3.1-py3-none-any.whl"
+  },
+  "terms": {
+    "id": "ftfy"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 18,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.ftfy-6.3.1-py3-none-any.whl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.ftfy-6.3.1-py3-none-any.whl",
+    "terms": "ftfy"
+  }
+}

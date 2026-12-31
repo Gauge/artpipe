@@ -1,0 +1,882 @@
+{
+  "version": 1,
+  "tools": {
+    "Blender": {
+      "license": "GPL-3.0-or-later",
+      "commercial_use": "yes"
+    },
+    "ffmpeg": {
+      "license": "LGPL-2.1+ or GPL-2+",
+      "commercial_use": "yes"
+    },
+    "ffprobe": {
+      "license": "LGPL-2.1+ or GPL-2+",
+      "commercial_use": "yes"
+    },
+    "comfyui": {
+      "license": "GPL-3.0",
+      "commercial_use": "yes"
+    },
+    "PIL": {
+      "license": "MIT-CMU",
+      "commercial_use": "yes"
+    },
+    "numpy": {
+      "license": "BSD-3-Clause",
+      "commercial_use": "yes"
+    },
+    "cv2": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes"
+    },
+    "qwen_tts": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes"
+    }
+  },
+  "terms": {
+    "kimodo-soma": {
+      "license": "NVIDIA Open Model License",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2/blob/0e3c89024d896064b6851201373f7834784a386b/LICENSE",
+      "notes": "Pass the licence on with the weights. NVIDIA claims no rights in outputs."
+    },
+    "kimodo-llama3": {
+      "license": "Meta Llama 3 Community License",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://huggingface.co/LocalAI-io/Llama-3-Kimodo-GGML/blob/f583f3ee2b093f6d9ec524463b4152622abf11a6/LICENSE-META-LLAMA-3.txt",
+      "notes": "Show \"Built with Meta Llama 3\", keep the notice and follow the acceptable use policy. Above 700 million monthly users a separate licence is needed. Outputs may not improve other language models.",
+      "condition": "yes, say 'Built with Meta Llama 3'"
+    },
+    "dwpose": {
+      "license": "Apache-2.0",
+      "commercial_use": "unknown",
+      "commercial_outputs": "unknown",
+      "reference": "https://huggingface.co/yzd-v/DWPose/tree/1a7144101628d69ee7a3768d1ee3a094070dc388",
+      "notes": "Commercial use is unsettled because COCO-WholeBody and UBody training data are research-only."
+    },
+    "mvadapter": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/huanngzh/mv-adapter/tree/6de4033df6b53366f3c009d22f5ec434bb55e59f",
+      "notes": "Retain the Apache-2.0 notice. Inherits SDXL Open RAIL++-M restrictions."
+    },
+    "acestep": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/tree/371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+      "source": "https://github.com/ACE-Music/ACE-Step-1.5/blob/main/LICENSE",
+      "notes": "Retain the upstream MIT and Comfy-Org Apache-2.0 notices."
+    },
+    "mediapipe-pose": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/opencv/pose_estimation_mediapipe/tree/8cd55743af63a8578effaf144a68cb58f6450fe9",
+      "notes": "Retain Apache-2.0 license and notices for code and ONNX model."
+    },
+    "siglip-so400m": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/google/siglip-so400m-patch14-384",
+      "notes": "SigLIP so400m image encoder for the tune reference-match and same-subject set measures. Retain Apache-2.0 notice."
+    },
+    "smolvlm": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct",
+      "notes": "SmolVLM-256M-Instruct. Retain Apache-2.0 notice."
+    },
+    "mpfb2": {
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/makehumancommunity/mpfb2/blob/232321450cb8f1090efb30dd70465c6749dc94d6/LICENSE.md#c-the-license-for-the-bundled-assets",
+      "notes": "Source archive at commit 2323214. Only the CC0 assets under src/mpfb/data are read. The GPL-3.0 add-on code is never imported or run."
+    },
+    "htdemucs": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/facebookresearch/demucs/blob/main/LICENSE",
+      "source": "https://huggingface.co/smank/htdemucs-onnx/blob/fb1fd25aa6260c253d86bbb4aa26b73aebc79f10/README.md",
+      "notes": "smank ONNX export states MIT for Meta HTDemucs code and weights and Mixxx conversion. Retain notices and check source mix rights."
+    },
+    "novasr": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/drbaph/NovaSR",
+      "notes": "NovaSR Copyright 2025-2026 Yatharth Sharma. Retain the Apache-2.0 notice."
+    },
+    "gtcrn": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/Xiaobin-Rong/gtcrn/blob/502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73/LICENSE",
+      "notes": "Bundled DNS3 speech model under repository MIT notice (Rong Xiaobin 2024)."
+    },
+    "wan21": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Wan-2.1",
+      "source": "https://github.com/Wan-Video/Wan2.1#license-agreement",
+      "notes": "Retain the Apache-2.0 notice."
+    },
+    "wan22": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Wan-2.2",
+      "source": "https://github.com/Wan-Video/Wan2.2#license-agreement",
+      "notes": "Retain the Apache-2.0 notice."
+    },
+    "wan": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Wan-2.2",
+      "source": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B",
+      "notes": "Retain the Apache-2.0 notice."
+    },
+    "birefnet": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/ZhengPeng7/BiRefNet",
+      "notes": "Retain the license notice."
+    },
+    "lucida": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/egeorcun/lucida",
+      "source": "https://huggingface.co/Comfy-Org/BiRefNet",
+      "notes": "BiRefNet_HR fine-tune for transparency and camouflage. Retain the MIT notice."
+    },
+    "ben2": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/PramaLLC/BEN2",
+      "notes": "Background Erase Network 2. Retain the MIT notice."
+    },
+    "feynobg": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/feyninc/FeyNobg",
+      "notes": "Retain the Apache-2.0 notice."
+    },
+    "pixelmatte": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/WhiteYC/PixelMatte",
+      "notes": "Fine-tuned from Photoroom/prxpixel-t2i (Apache-2.0). Retain the Apache-2.0 notice. The code in tools/artpipe/pixelmatte.py comes from WhiteYC/PixelMatte @ c36d2dc on GitHub (Apache-2.0)."
+    },
+    "esrgan": {
+      "license": "bsd-3-clause",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE",
+      "notes": "Retain the license notice."
+    },
+    "hfa2k-plksr": {
+      "license": "cc-by-4.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Phips/4xHFA2k_ludvae_realplksr_dysample/tree/96c2a2e13fee3f9926a13c8d80c6923fcc9d15bc",
+      "notes": "4x anime restoration upscaler (RealPLKSR with DySample), trained on HFA2k_LUDVAE. Credit the author (Philip Hofmann)."
+    },
+    "animesharp": {
+      "license": "cc-by-nc-sa-4.0",
+      "commercial_use": "no",
+      "commercial_outputs": "unknown",
+      "reference": "https://huggingface.co/Kim2091/2x-AnimeSharpV4/tree/39b79d7c70e87ba919b5ec80d17c0f71fa0920ab",
+      "notes": "2x anime upscaler (RCAN). Weights are non-commercial and share-alike; the card does not say whether outputs are covered. Credit Kim2091."
+    },
+    "da3": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/depth-anything/DA3-BASE",
+      "notes": "Retain the license notice."
+    },
+    "zimage-fun-control": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1",
+      "notes": "Z-Image Turbo Fun ControlNet Union 2.1 (2602, 8-step). Retain Apache-2.0 notices."
+    },
+    "zimage": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/z_image_turbo",
+      "notes": "Z-Image Turbo INT8 and AE. Retain Apache-2.0 notices."
+    },
+    "qwen-image": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Qwen-Image",
+      "notes": "Qwen-Image-Edit-2511 INT8, Qwen2.5-VL encoder and VAE from Comfy-Org, and the lightx2v 4-step Lightning LoRA. The VAE has the same bytes as the Anima copy but was obtained here and is kept under its own filename. Retain Apache-2.0 notices."
+    },
+    "animagine": {
+      "license": "CreativeML Open RAIL++-M",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/cagliostrolab/animagine-xl-4.0/tree/2b7c1b397761bf5bd3cc42e5b39ec99314a75a96",
+      "notes": "SDXL fine-tune. Use restrictions apply to model, derivatives and users. See style trials above.",
+      "condition": "yes, use rules apply"
+    },
+    "anima": {
+      "license": "circlestone-labs-non-commercial-license",
+      "commercial_use": "no",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md",
+      "notes": "CircleStone Labs NC v1.2. Keep Notice on distribution. Applies to the locked Anima distribution."
+    },
+    "stable-audio": {
+      "license": "stable-audio-community",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "notes": "Stability Community (July 2024). Commercial registration and “Powered by Stability AI”. T5Gemma terms also apply.",
+      "threshold": "<$1M annual revenue with affiliates",
+      "region": "Trade",
+      "condition": "under $1M revenue a year, registration"
+    },
+    "t5gemma": {
+      "license": "Gemma Terms of Use",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://ai.google.dev/gemma/terms",
+      "notes": "Gemma prohibited use policy and distribution notice.",
+      "condition": "yes, use rules apply"
+    },
+    "klein": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+      "notes": "Retain the license notice."
+    },
+    "qwen3": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/z_image_turbo",
+      "notes": "Retain the license notice."
+    },
+    "dinov3": {
+      "license": "DINOv3 License (Aug 2025)",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md",
+      "notes": "Allows use, changes and redistribution, with no non-commercial limit. Pass on a copy of the license with the weights or derivatives. No military, ITAR, nuclear, espionage or weapons use, no use by sanctioned parties and no reverse engineering. Acknowledge DINOv3 in published research.",
+      "region": "Trade/ITAR",
+      "condition": "yes, no military use"
+    },
+    "trellis": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE",
+      "notes": "Keep the MIT notice. The vision component has separate terms."
+    },
+    "kokoro": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX",
+      "notes": "Retain the license notice. Voice rights are separate."
+    },
+    "qwen-tts": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/QwenLM/Qwen3-TTS/blob/main/LICENSE",
+      "notes": "Retain the license notice. Voice rights and consent are separate."
+    },
+    "sdxl": {
+      "license": "CreativeML Open RAIL++-M",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md",
+      "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+      "notes": "July 2023. Use restrictions extend to derivatives and users.",
+      "condition": "yes, use rules apply"
+    },
+    "openposexl2": {
+      "license": "CMU OpenPose (non-commercial research only)",
+      "commercial_use": "no",
+      "commercial_outputs": "no",
+      "reference": "https://github.com/CMU-Perceptual-Computing-Lab/openpose/blob/master/LICENSE",
+      "notes": "The OpenPoseXL2 model card refers to the CMU license.",
+      "source": "https://huggingface.co/thibaud/controlnet-openpose-sdxl-1.0"
+    },
+    "ipadapter": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/h94/IP-Adapter",
+      "notes": "Weights only. Inherits SDXL restrictions when used with SDXL."
+    },
+    "xinsir": {
+      "license": "Apache-2.0",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0",
+      "notes": "Inherits SDXL restrictions.",
+      "condition": "yes, use rules apply"
+    },
+    "minimax-h3": {
+      "license": "MiniMax-H3-Image Community License Agreement",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE",
+      "source": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/tree/bacff39403ac8e4a4cb6e34d5a130455b3da3bf2",
+      "region": "Excludes US, EU, UK, KR",
+      "notes": "Excluded Territories (USA, EU, UK, South Korea) require a separate license from MiniMax (Nanonoble Pte. Ltd.). Retain Agreement and NOTICE; no rival model training.",
+      "condition": "not in US, EU, UK or South Korea without a licence"
+    },
+    "flux2-nc": {
+      "license": "FLUX Non-Commercial License v2.1",
+      "commercial_use": "no",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/black-forest-labs/flux2/blob/main/model_licenses/LICENSE-FLUX-NON-COMMERICAL",
+      "notes": "Weights non-commercial; lawfully generated outputs may be used commercially except for rival AI training."
+    },
+    "flux3-kommunity": {
+      "license": "FLUX Kommunity License v1.0",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://huggingface.co/ml-resources/flux-3-image-klein-comfy/blob/3ba0f7064cbb1666a71e2820d3cc5c2273bb6cd0/LICENSE.md",
+      "threshold": "<$5M annual revenue with affiliates",
+      "notes": "Non-commercial, or production output generation by Qualifying Users (<$5M gross annual revenue with affiliates) with content filters and provenance metadata. No commercial distribution of weights or rival AI training.",
+      "condition": "under $5M revenue a year"
+    },
+    "qwen-research": {
+      "license": "Qwen Research License (Sep 2026)",
+      "commercial_use": "no",
+      "commercial_outputs": "no",
+      "reference": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE",
+      "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/tree/aacf31a6d48e707f352ecba714cee0680da3479b",
+      "notes": "Non-commercial research and evaluation only; commercial use requires a separate Qwen license."
+    },
+    "fibo2-nc": {
+      "license": "CC-BY-NC-4.0",
+      "commercial_use": "no",
+      "commercial_outputs": "no",
+      "reference": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "source": "https://huggingface.co/Comfy-Org/Fibo-2.0/tree/4742d4bec410034142c8e65559e5f00c6f29eccb",
+      "notes": "BRIA AI Fibo 2.0 weights are non-commercial only; commercial use requires a separate BRIA agreement."
+    },
+    "qwen3vl": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct",
+      "notes": "Retain the Apache-2.0 license notice."
+    },
+    "hidream-o1": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/HiDream-ai/HiDream-O1-Image",
+      "source": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/tree/7b75f4cd7e757d55d9bd1d30fb40375fb446f38c",
+      "notes": "HiDream-O1-Image 8B pixel-space unified transformer. Retain the MIT notice."
+    },
+    "wan22-360rotation": {
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/artificialguybr/360Rotation-Redmond-WAN2-I2V-14B/tree/f89d5e868c483364279cd62e282c33eb8c6b6a1b",
+      "source": "https://civitai.com/models/2216277",
+      "notes": "[WAN2.2] 360 Rotation - Redmond v1.0 (Civitai versions 2495172 high / 2495169 low; official HF release states CC0-1.0). Inherits Apache-2.0 Wan 2.2 I2V A14B notice."
+    },
+    "wan22-lightning": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/lightx2v/Wan2.2-Lightning/tree/18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+      "notes": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1. Retain Apache-2.0 notices."
+    },
+    "florence-2-large-ft": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/florence-community/Florence-2-large-ft",
+      "notes": "Microsoft Florence-2-large-ft, florence-community conversion. Retain the MIT notice."
+    },
+    "sam3": {
+      "license": "SAM License (2025-11-19)",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://github.com/facebookresearch/sam3/blob/a922b94a49a24e442a452361d1cc661bd969d2f4/LICENSE",
+      "source": "https://huggingface.co/AEmotionStudio/sam3",
+      "notes": "Pinned unofficial weight mirror. Not for trade-control targets or military, ITAR, weapons or nuclear use; no reverse engineering; acknowledge SAM in publications; ship the licence with any redistribution.",
+      "condition": "yes, no military use"
+    },
+    "fastdiag-tinyclip": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX/tree/9463a9c508a344c837ffefe9d724f3827bf2dc79",
+      "notes": "Retain upstream copyright and license notices."
+    },
+    "fastdiag-safety": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/tree/7b38a3b35c797361399bcabbea95aa6f4ca87908",
+      "notes": "Retain upstream copyright and license notices."
+    },
+    "fastdiag-hand": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/opencv/handpose_estimation_mediapipe/tree/4b2a0b446e5cf2f11fb6b2c7251091c035d2c1f7",
+      "notes": "Retain upstream copyright and license notices."
+    },
+    "fastdiag-palm": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/opencv/palm_detection_mediapipe/tree/233e619dcea1759bf6de707b9b904fe30881ea55",
+      "notes": "Retain upstream copyright and license notices."
+    },
+    "fastdiag-face": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/opencv/face_detection_yunet/tree/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310",
+      "notes": "Retain upstream copyright and license notices."
+    },
+    "fastdiag-ocr": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/webnn/PP-OCRv4-ONNX/tree/9b098707824ebc488d13371b9cb27c52c9364bcb",
+      "notes": "Retain upstream copyright and license notices."
+    },
+    "ming-image-0.2-design-layer": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Ming-Image/tree/6d403d8d73dcad7de33d60c856ceeb1e6a90e591",
+      "source": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer/tree/8cee63bf56703672f8a3a3b0a92fb34b9424d1ec",
+      "notes": "Ming-Image-0.2-Design-Layer (original upstream inclusionAI/Ming-Image-0.2-Design-Layer rev 8cee63bf56703672f8a3a3b0a92fb34b9424d1ec, MIT) and Comfy-Org packed INT8 DiT, W4A8 Ling-Mini-2.0 text encoder, and BF16 4-channel RGBA VAE (Comfy-Org/Ming-Image rev 6d403d8d73dcad7de33d60c856ceeb1e6a90e591, MIT). Used by layer_splitter. Retain MIT notice."
+    },
+    "triposplat": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/VAST-AI/TripoSplat",
+      "notes": "Retain the license notice."
+    },
+    "vda": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/DepthAnything/Video-Depth-Anything/blob/4f5ae23172ba60fd7bc11ef671cca678842c7072/LICENSE",
+      "source": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small/tree/256875362cff76724b920335dfb4b29dd611f66e",
+      "notes": "Video-Depth-Anything-Small (ViT-S) temporal video depth model and inference code. Retain Apache-2.0 notice."
+    },
+    "easydict": {
+      "license": "LGPL-3.0-only",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/makinacorpus/easydict/blob/master/LICENSE",
+      "notes": "Pure-Python dictionary attribute wrapper wheel loaded dynamically by vda_small; retain LGPL-3.0 notice on redistribution."
+    },
+    "fluidr3mono-gm": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://raw.githubusercontent.com/musescore/MuseScore/1a4bd0feb9378cd145418dbcb40246980ca1013d/share/sound/FluidR3Mono_License.md",
+      "source": "https://github.com/musescore/MuseScore/tree/1a4bd0feb9378cd145418dbcb40246980ca1013d/share/sound",
+      "notes": "Fluid (R3) Mono General MIDI SoundFont (Frank Wen 2000-2008, Michael Cowgill 2014-2017, Ethan Winer, Michael Schorsch). Retain the MIT notice."
+    },
+    "tinysoundfont": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/tinysoundfont/0.3.7/",
+      "notes": "tinysoundfont-pybind 0.3.7 (Nathan Whitehead, MIT), TinySoundFont (Bernhard Schelling and Steve Folta, MIT) and stb_vorbis (Sean Barrett, MIT). Retain MIT notices."
+    },
+    "direct3d-v3": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Direct3D-v3",
+      "notes": "Retain the license notice."
+    },
+    "anime-face-detection": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/deepghs/anime_face_detection",
+      "notes": "Boxes of drawn faces (YOLOv8-s, ONNX), used by lipsync and portraitset. The author publishes the weights as MIT; the detector was trained with Ultralytics YOLOv8, whose own code is AGPL-3.0 and is not used here. Retain the license notice."
+    },
+    "anime-face-points": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/hysts/anime-face-detector-hrnetv2",
+      "notes": "28 points of a face (HRNetV2-W18), used by lipsync and portraitset. The author does not name the training pictures. Retain the license notice."
+    },
+    "vitmatte": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/hustvl/vitmatte-base-distinctions-646",
+      "notes": "Retain the license notice."
+    },
+    "marigold": {
+      "license": "CreativeML Open RAIL++-M",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1",
+      "notes": "The licence forbids the uses it lists, and that condition passes on to anyone who gets the outputs."
+    },
+    "rtmpose-ap10k": {
+      "license": "Apache-2.0",
+      "commercial_use": "unknown",
+      "commercial_outputs": "unknown",
+      "reference": "https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose",
+      "notes": "Commercial use is unsettled because the training data includes AP-10K (CC BY 4.0), AI Challenger and COCO."
+    },
+    "mediapipe-figure": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker#models",
+      "notes": "Retain the license notice. Finds the points of a face and the joints of a body, for basemesh."
+    },
+    "mediapipe-hand": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker#models",
+      "notes": "Retain the license notice. Finds the joints of a hand, for hand_repair."
+    },
+    "pixal3d": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Comfy-Org/Pixal3D",
+      "notes": "Keep the MIT notice. The vision component has separate terms."
+    },
+    "deepfilternet3": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/Rikorose/DeepFilterNet/blob/v0.5.6/LICENSE-MIT",
+      "source": "https://huggingface.co/soniqo/DeepFilterNet3-ONNX/blob/63d8ba442ba900143c468b798e94a04009b2f0c9/README.md",
+      "notes": "soniqo ONNX export of DeepFilterNet3 (Hendrik Schröter), offered as MIT or Apache-2.0. Retain the notice."
+    },
+    "mini-bs-roformer": {
+      "license": "mit",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/HiDolen/Mini-BS-RoFormer-18M/blob/d3ff400db0c72c236775ecc82e038f3117e52bf8/README.md",
+      "notes": "The model card states MIT for the weights. Network code follows lucidrains/BS-RoFormer, MIT. Retain the notices and check source mix rights."
+    },
+    "ppocr-v5": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/monkt/paddleocr-onnx/blob/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/README.md",
+      "notes": "ONNX export of PaddleOCR PP-OCRv5 (PaddlePaddle, Apache-2.0). Retain upstream copyright and license notices."
+    },
+    "lama-onnx": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Carve/LaMa-ONNX/blob/c3c0c9e468934d62e79c329e35d82dd09ff8c444/README.md",
+      "notes": "ONNX export of big-LaMa (Samsung AI Center, Apache-2.0). Retain upstream copyright and license notices."
+    },
+    "flux1-dev-nc": {
+      "license": "FLUX.1 [dev] Non-Commercial License v1.1.1",
+      "commercial_use": "no",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/black-forest-labs/FLUX.1-dev/blob/main/LICENSE.md",
+      "notes": "The model may only be run for non-commercial purposes: no payment, revenue or production use (section 2b, 4a). Its pictures may be used for any purpose, also commercially (section 2d), but not to train a competing model. Filter or review for unlawful content and say that pictures are AI-made where the law asks (section 2e). Running it for commercial work needs a licence from Black Forest Labs."
+    },
+    "krea2-community": {
+      "license": "Krea 2 Community License v1",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://cdn.jsdelivr.net/gh/krea-ai/krea-2@db3984fbc6e13b34c0064990fc2d95ac64d00058/assets/hf_samples/LICENSE.pdf",
+      "notes": "Commercial use of the model, fine-tunes and pictures only while the whole company earned under $1,000,000 in the last twelve months (section 2.3), else a licence from Krea. Use a content filter or human review (4.2), say that pictures are AI-made where the law asks (4.3) and follow the acceptable use policy. Fine-tunes you pass on start their name with Krea and carry the notice.",
+      "source": "https://huggingface.co/Comfy-Org/Krea-2",
+      "threshold": "<$1M annual revenue with affiliates",
+      "condition": "under $1M revenue a year, content filter"
+    },
+    "chroma": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/lodestones/Chroma1-HD",
+      "notes": "Chroma1-HD and fp8mixed quantization under Apache-2.0. Retain the Apache-2.0 notice."
+    },
+    "t5xxl": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/comfyanonymous/flux_text_encoders",
+      "notes": "Google T5-v1.1-XXL text encoder packaged in fp8 under Apache-2.0. Retain the Apache-2.0 notice."
+    },
+    "sd15-openrail": {
+      "license": "CreativeML OpenRAIL-M",
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/spaces/CompVis/stable-diffusion-license",
+      "notes": "SD 1.5 checkpoint DreamShaper 8. Its page allows selling pictures and hosting (Image, Rent, RentCivit), without credit. The OpenRAIL-M use rules pass on to users.",
+      "condition": "yes, use rules apply"
+    },
+    "wai-illustrious": {
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "license": "Civitai creator terms (Image, RentCivit)",
+      "reference": "https://civitai.com/models/827184?modelVersionId=1761560",
+      "notes": "The page allows selling pictures and running it on Civitai, no other hosting. Illustrious XL fine-tune, the terms of that base also apply.",
+      "condition": "yes for pictures, no hosting of the model"
+    },
+    "juggernaut-xl": {
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "license": "CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)",
+      "reference": "https://civitai.com/models/133005",
+      "source": "https://huggingface.co/RunDiffusion/Juggernaut-XL-Lightning",
+      "notes": "The page allows selling pictures with credit to the creator. The publisher forbids paid API services without a licence of its own.",
+      "condition": "yes for pictures with credit, no paid API service"
+    },
+    "pony-v6": {
+      "commercial_use": "conditional",
+      "commercial_outputs": "yes",
+      "license": "Civitai creator terms (Image, RentCivit)",
+      "reference": "https://civitai.com/models/257749?modelVersionId=290640",
+      "notes": "The page allows selling pictures with credit to the creator and running it on Civitai, no other hosting.",
+      "condition": "yes for pictures with credit, no hosting of the model"
+    },
+    "wildcardx-xl": {
+      "commercial_use": "no",
+      "commercial_outputs": "no",
+      "license": "Civitai creator terms (RentCivit)",
+      "reference": "https://civitai.com/models/267728?modelVersionId=345685",
+      "notes": "The page does not allow selling pictures, asks for credit and allows no derivatives."
+    },
+    "noobai-xl": {
+      "commercial_use": "no",
+      "commercial_outputs": "no",
+      "license": "fair-ai-public-license-1.0-sd with a ban on commercial use",
+      "reference": "https://huggingface.co/Laxhar/noobai-XL-1.1/blob/814a274af2b8097c0828819d561ec74c7d0c6cea/README.md",
+      "notes": "The publisher forbids any commercial use of the model, derivatives and generated pictures."
+    },
+    "wav2arkit": {
+      "license": "apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/myned-ai/wav2arkit_cpu",
+      "notes": "Speech to 52 ARKit face shapes on CPU (ONNX), used by faceanim. Fused from LAM_audio2exp and wav2vec2-base-960h. Retain the license notice."
+    },
+    "nobg": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/nobg/0.3.2/",
+      "notes": "FeynInc nobg Python wheel (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "pymatting": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/PyMatting/1.1.16/",
+      "notes": "PyMatting alpha matting library (MIT). Retain the MIT notice."
+    },
+    "numba": {
+      "license": "BSD-2-Clause",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/numba/0.68.1/",
+      "notes": "Numba JIT compiler wheel (BSD-2-Clause). Retain the BSD-2-Clause notice."
+    },
+    "llvmlite": {
+      "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/llvmlite/0.50.0/",
+      "notes": "llvmlite wheel (BSD-2-Clause with LLVM Apache-2.0 exception). Retain bundled notices."
+    },
+    "basic-pitch": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://github.com/spotify/basic-pitch/blob/main/LICENSE",
+      "source": "https://pypi.org/project/basic-pitch/0.4.0/",
+      "notes": "Spotify Basic Pitch 0.4.0 (Apache-2.0). Retain notices; clear input audio rights separately."
+    },
+    "diffusers": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/diffusers/0.43.0/",
+      "notes": "Hugging Face diffusers wheel (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "ftfy": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/ftfy/6.3.1/",
+      "notes": "ftfy text repair wheel (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "descript-audiotools": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/descript-audiotools/0.7.2/",
+      "notes": "Descript audiotools wheel (MIT). Retain the MIT notice."
+    },
+    "wcwidth": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/wcwidth/0.9.6/",
+      "notes": "wcwidth Python wheel (MIT). Retain the MIT notice."
+    },
+    "moss": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "source": "https://github.com/OpenMOSS/MOSS-TTS",
+      "notes": "MOSS-SoundEffect v2.0 weights, VAE repack and MOSS-TTS inference code (Apache-2.0). Retain Apache-2.0 notices."
+    },
+    "nyx-image-36m": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Bhoidy/nyx-image-36m",
+      "notes": "nyx-image-36m ONNX model (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "sam3d-body": {
+      "license": "SAM License",
+      "commercial_use": "conditional",
+      "commercial_outputs": "conditional",
+      "reference": "https://github.com/facebookresearch/sam-3d-body/blob/main/LICENSE",
+      "source": "https://huggingface.co/Comfy-Org/sam-3d-body",
+      "condition": "yes, no military use",
+      "notes": "Meta SAM 3D Body weights (Comfy-Org INT8 repack) under the SAM License. No trade-control, military, ITAR, weapons or nuclear use; no reverse engineering; credit SAM in publications and include the licence on redistribution."
+    },
+    "qwen3-vl-4b": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct",
+      "notes": "Qwen3-VL-4B-Instruct (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "qwen3-vl-embedding": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B",
+      "notes": "Qwen3-VL-Embedding-2B (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "depth-v2-small": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf",
+      "notes": "Depth Anything V2 Small Hugging Face weights (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "sam2.1": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/facebook/sam2.1-hiera-small",
+      "notes": "Meta SAM 2.1 Hiera Small and Tiny weights (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "qwenedit-angles": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+      "notes": "Qwen-Image-Edit-2511 Multiple Angles LoRA (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "qwenedit-turnaround": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/tarn59/character_turnaround_sheet_qwen_edit_2511",
+      "notes": "Qwen-Image-Edit-2511 character turnaround LoRA (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "siglip-base": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/google/siglip-base-patch16-224",
+      "notes": "Google SigLIP Base patch16-224 (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "clap-general": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/laion/larger_clap_general",
+      "notes": "LAION larger_clap_general audio embedding model (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "faster-whisper-turbo": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+      "notes": "CTranslate2 conversion of Whisper large-v3-turbo (MIT). Retain the MIT notice."
+    },
+    "ctranslate2": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/ctranslate2/4.9.4/",
+      "notes": "CTranslate2 inference library wheel (MIT). Retain the MIT notice."
+    },
+    "faster-whisper": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://pypi.org/project/faster-whisper/1.2.1/",
+      "notes": "faster-whisper transcription library wheel (MIT). Retain the MIT notice."
+    },
+    "zimage-control-v1": {
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union",
+      "notes": "Z-Image-Turbo-Fun-Controlnet-Union (Apache-2.0). Retain the Apache-2.0 notice."
+    },
+    "unirig": {
+      "license": "MIT",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://huggingface.co/VAST-AI/UniRig",
+      "notes": "VAST-AI UniRig skeleton weights (MIT). Retain the MIT notice."
+    },
+    "kaykit-motions": {
+      "license": "CC0-1.0",
+      "commercial_use": "yes",
+      "commercial_outputs": "yes",
+      "reference": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
+      "notes": "KayKit Character Pack Adventures 1.0 motion rig (Kay Lousberg, CC0-1.0)."
+    }
+  }
+}

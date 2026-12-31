@@ -1,0 +1,41 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Divides a figure into head, arms, hands and legs, for example to animate it.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "masks/*figure_*.png", "all": 12, "over": "in/picture.png", "say": "each colour is one part of the body"}],
+  "look_for": "Arms, hands, legs and head belong to the right figure. Check occlusions and missing joins.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "kind": "segment",
+      "id": "person",
+      "input": "$picture",
+      "parts": {
+        "subject": "person"
+      }
+    },
+    {
+      "id": "sample",
+      "kind": "partsplit",
+      "input": "$picture",
+      "mask": "@person/masks/subject",
+      "parts": [
+        "head",
+        "arm",
+        "leg",
+        "hand",
+        "hair",
+        "foot"
+      ]
+    }
+  ],
+  "awkward": [
+    "busy"
+  ]
+}

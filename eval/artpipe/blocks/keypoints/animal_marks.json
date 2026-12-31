@@ -1,0 +1,120 @@
+{
+ "licence": "generated here with FLUX.2 klein; marked by hand",
+ "pictures": {
+  "photoreal_dog": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "photo",
+   "points": {
+    "l_eye": [206, 173, 1],
+    "nose": [126, 213, 1],
+    "tail_root": [750, 268, 1],
+    "l_front_paw": [180, 668, 1],
+    "r_front_paw": [290, 665, 1],
+    "l_back_paw": [765, 685, 1]
+   }
+  },
+  "photoreal_horse": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "photo",
+   "points": {
+    "r_eye": [817, 173, 1],
+    "nose": [888, 273, 1],
+    "tail_root": [262, 258, 1],
+    "r_front_paw": [803, 697, 1],
+    "l_front_paw": [586, 708, 1],
+    "r_back_paw": [175, 688, 1],
+    "l_back_paw": [393, 702, 1]
+   }
+  },
+  "cel_anime_cat": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "flat",
+   "points": {
+    "r_eye": [834, 238, 1],
+    "nose": [878, 268, 1],
+    "tail_root": [245, 362, 1],
+    "r_front_paw": [630, 695, 1],
+    "l_front_paw": [855, 675, 1],
+    "r_back_paw": [205, 675, 1],
+    "l_back_paw": [437, 655, 1]
+   }
+  },
+  "cel_anime_wolf": {
+   "recipe": "klein 1024x768 three-quarter view",
+   "backdrop": "flat",
+   "points": {
+    "r_eye": [723, 174, 1],
+    "l_eye": [772, 170, 1],
+    "nose": [808, 218, 1],
+    "tail_root": [245, 310, 1],
+    "r_front_paw": [520, 725, 1],
+    "l_front_paw": [645, 703, 1],
+    "r_back_paw": [290, 685, 1],
+    "l_back_paw": [437, 662, 1]
+   }
+  },
+  "painterly_deer": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "painted",
+   "points": {
+    "r_eye": [750, 218, 1],
+    "nose": [821, 266, 1],
+    "tail_root": [298, 335, 1],
+    "r_front_paw": [755, 695, 1],
+    "l_front_paw": [680, 682, 1],
+    "r_back_paw": [260, 685, 1],
+    "l_back_paw": [430, 688, 1]
+   }
+  },
+  "painterly_cow": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "painted",
+   "points": {
+    "r_eye": [832, 188, 1],
+    "nose": [925, 278, 1],
+    "tail_root": [200, 180, 1],
+    "r_front_paw": [655, 678, 1],
+    "l_front_paw": [688, 675, 1],
+    "r_back_paw": [198, 688, 1],
+    "l_back_paw": [325, 660, 1]
+   }
+  },
+  "flat_vector_fox": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "flat",
+   "points": {
+    "l_eye": [155, 262, 1],
+    "nose": [75, 317, 1],
+    "tail_root": [705, 335, 1],
+    "l_back_paw": [720, 680, 1],
+    "r_back_paw": [635, 675, 1]
+   }
+  },
+  "pixel_art_dog": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "flat",
+   "points": {
+    "l_eye": [206, 165, 1],
+    "nose": [112, 205, 1],
+    "tail_root": [800, 300, 1],
+    "l_front_paw": [320, 690, 1],
+    "r_front_paw": [255, 662, 1],
+    "l_back_paw": [785, 690, 1],
+    "r_back_paw": [735, 650, 1]
+   }
+  },
+  "pixel_art_horse": {
+   "recipe": "klein 1024x768 side view",
+   "backdrop": "flat",
+   "points": {
+    "l_eye": [174, 156, 1],
+    "nose": [112, 245, 1],
+    "tail_root": [785, 285, 1],
+    "l_front_paw": [347, 715, 1],
+    "r_front_paw": [310, 692, 1],
+    "l_back_paw": [760, 713, 1],
+    "r_back_paw": [685, 690, 1]
+   }
+  }
+ }
+}

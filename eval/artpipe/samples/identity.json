@@ -1,0 +1,42 @@
+{
+  "category": "edit",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Changes one thing in a portrait and keeps the person.",
+  "look_for": "The same person in the same frame and clothes. Only the expression differs.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "pass-01.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "plain",
+      "prompt": "Head and shoulders of {person}, looking at the viewer, calm face, plain {colour} background. {style}."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "identity",
+      "input": "$picture",
+      "prompt": {
+        "$pick": [
+          "Slight smile. Preserve identity, framing and the {colour} background.",
+          "Surprised look with raised brows. Preserve identity, framing and the {colour} background.",
+          "Eyes closed, calm face. Preserve identity, framing and the {colour} background."
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

@@ -1,0 +1,10 @@
+{
+  "category": "voice",
+  "for": "Makes a voice sound like a radio, a robot or a large hall.",
+  "lead": [{"file": "dry.wav", "say": "before"}, {"file": "voice.wav", "say": "with the effect"}],
+  "look_for": "Every word is still understood and the effect is clearly heard. No clicks, no cut-off end, no clipping.",
+  "show": ["voice.wav", "dry.wav"],
+  "inputs": {"speech": {"make": "speech", "text": "{line}"}},
+  "steps": [{"id": "sample", "kind": "voicefx", "input": "$speech", "highpass_hz": {"$range": [80, 500]}, "lowpass_hz": {"$range": [2400, 9000]}, "drive": {"$range": [0.0, 4.0]}, "ring_hz": {"$pick": [0, 0, {"$range": [25, 90]}]}, "wet": {"$range": [0.5, 1.0]}}],
+  "awkward": ["quiet", "clipped", "long_text"]
+}

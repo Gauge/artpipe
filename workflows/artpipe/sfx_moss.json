@@ -1,0 +1,6 @@
+{
+  "steps": [
+    {"id": "pebbles", "kind": "sfx", "engine": "moss", "seed": 17,
+     "prompt": "Pebbles tumbling into a hollow wooden box", "seconds": 2, "device": "cpu", "steps": 8}
+  ]
+}

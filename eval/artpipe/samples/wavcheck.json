@@ -1,0 +1,10 @@
+{
+  "category": "check",
+  "for": "Checks the technical quality of a recording.",
+  "lead": [{"file": "in/audio.wav", "say": "loudness {integrated_lufs} LUFS, peak {peak_dbfs} dB, clipped samples: {clipped_samples}"}],
+  "look_for": "Accurate PCM and EBU R128 loudness report flagging silence, clipping or DC offset truthfully.",
+  "say": "Verdict ok: {ok}. {seconds} seconds, loudness {integrated_lufs} LUFS, peak {peak_dbfs} dB, clipped samples: {clipped_samples}, warnings: {warnings}.",
+  "inputs": {"audio": {"make": "tone", "seconds": {"$range": [2.0, 4.0]}, "of": "melody"}},
+  "steps": [{"id": "sample", "kind": "wavcheck", "input": "$audio"}],
+  "awkward": ["quiet"]
+}

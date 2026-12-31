@@ -1,0 +1,40 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "anima-base-v1",
+  "family": "anime",
+  "files": {
+    "denoiser": {
+      "file": "freshset-anima-base-v1-0/anima-base-v1.0.safetensors",
+      "precision": "fp16",
+      "component": "anima-base-v1.weights",
+      "pin_from_component": true
+    },
+    "encoder": {
+      "file": "qwen_3_06b_base.safetensors",
+      "precision": "bf16",
+      "component": "anima.qwen3"
+    },
+    "vae": {
+      "file": "qwen_image_vae.safetensors",
+      "precision": "bf16",
+      "component": "anima.vae"
+    }
+  },
+  "terms": {
+    "license": "circlestone-labs-non-commercial-license"
+  },
+  "origin": "shipped",
+  "variant_of": "anime",
+  "source": {
+    "url": "https://civitai.com/api/download/models/2945208?fileId=2824391"
+  },
+  "prompt": {
+    "facts": "Tags or short phrases; supports negative words and cfg. Licence: circlestone-labs-non-commercial-license."
+  },
+  "links": {
+    "civitai_family": "anima"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

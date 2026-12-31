@@ -1,0 +1,10 @@
+{
+  "category": "image",
+  "for": "Turns a drawn icon into clean curves that stay sharp at every size.",
+  "lead": [{"file": "in/icon.png", "say": "picture"}, {"file": "vector.svg", "say": "the same as smooth curves (SVG)"}],
+  "look_for": "The outline follows the shape at every size: smooth curves, sharp corners, holes kept.",
+  "show": ["vector.svg", "preview.png"],
+  "inputs": {"icon": {"make": "subject", "size": [{"$range": [200, 640]}, {"$range": [200, 640]}], "of": "prop"}},
+  "steps": [{"id": "sample", "kind": "trace", "input": "$icon", "clustering": "color-cluster", "mode": {"$pick": ["spline", "polygon"]}, "preview_sizes": [32, 64, 128, 256]}],
+  "awkward": ["tiny", "odd_size", "large", "dark"]
+}

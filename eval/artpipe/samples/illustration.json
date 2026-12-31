@@ -1,0 +1,23 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws a finished picture for a page.",
+  "look_for": "The scene as described, a clear composition, clean hands and faces, no stray words.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the illustration"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "illustration",
+      "prompt": "{style}. {person}, {action}, {setting}, {light}."
+    }
+  ],
+  "samples": 1
+}

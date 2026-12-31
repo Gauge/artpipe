@@ -1,0 +1,98 @@
+{
+  "name": "modsprite",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "modsprite",
+      "id": "asset",
+      "images": [
+        "$body",
+        "$arm",
+        "$glove"
+      ],
+      "masks": [
+        "$arm_mask"
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "sockets": {
+        "root": [
+          100,
+          150
+        ],
+        "shoulder": [
+          147,
+          110
+        ]
+      },
+      "order": [
+        "body",
+        "sleeve",
+        "cover"
+      ],
+      "items": {
+        "base": {
+          "image": 0,
+          "slot": "body",
+          "socket": "root",
+          "anchor": [
+            100,
+            150
+          ]
+        },
+        "plain": {
+          "image": 1,
+          "slot": "sleeve",
+          "socket": "shoulder",
+          "anchor": [
+            147,
+            110
+          ],
+          "mask": 0
+        },
+        "padded": {
+          "image": 2,
+          "slot": "cover",
+          "socket": "shoulder",
+          "anchor": [
+            147,
+            110
+          ]
+        }
+      },
+      "palettes": {
+        "blue": [
+          "#246fad"
+        ],
+        "green": [
+          "#4b9582"
+        ]
+      },
+      "looks": {
+        "day": {
+          "items": [
+            "base",
+            "plain"
+          ],
+          "palette": "blue"
+        },
+        "night": {
+          "items": [
+            "base",
+            "plain"
+          ],
+          "palette": "green"
+        },
+        "covered": {
+          "items": [
+            "base",
+            "plain",
+            "padded"
+          ]
+        }
+      }
+    }
+  ]
+}

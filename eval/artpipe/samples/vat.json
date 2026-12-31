@@ -1,0 +1,17 @@
+{
+  "category": "rig",
+  "for": "Packs the movement of a model into two pictures, so that a game can play it on hundreds of copies.",
+  "look_for": "The poses are one walk, and the check says that all of them can be read back.",
+  "lead": [{"file": "in/p*.glb", "all": 4, "yaw": 70, "say": "poses of a walk"}, {"file": "position.png", "say": "the movement as a picture"}],
+  "show": ["*.glb"],
+  "inputs": {
+    "p0": {"make": "pose", "at": 0.0},
+    "p1": {"make": "pose", "at": 0.125, "same": "p0"},
+    "p2": {"make": "pose", "at": 0.25, "same": "p0"},
+    "p3": {"make": "pose", "at": 0.375, "same": "p0"},
+    "p4": {"make": "pose", "at": 0.5, "same": "p0"},
+    "p5": {"make": "pose", "at": 0.625, "same": "p0"},
+    "p6": {"make": "pose", "at": 0.75, "same": "p0"},
+    "p7": {"make": "pose", "at": 0.875, "same": "p0"}},
+  "steps": [{"id": "sample", "kind": "vat", "meshes": ["$p0", "$p1", "$p2", "$p3", "$p4", "$p5", "$p6", "$p7"], "fps": {"$range": [6, 12]}}]
+}

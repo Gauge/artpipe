@@ -1,0 +1,12 @@
+{
+  "category": "check",
+  "for": "Checks that pictures of one thing from several sides really show the right sides.",
+  "look_for": "The verdict fits the sheet: a clean turn passes, and named faults are visible in it.",
+  "lead": [{"file": "views/atlas.png", "say": "four sides to check"}],
+  "say": "Verdict ok: {ok}. Failed checks: {summary.failed_checks}. Warnings: {summary.warning_count}.",
+  "inputs": {"model": {"make": "model", "of": ["animal", "person", "vehicle", "furniture"]}},
+  "steps": [
+    {"id": "views", "kind": "dirsprite", "input": "$model", "directions": 4, "frames": 1, "size": {"$pick": [64, 96, 128]}},
+    {"id": "sample", "kind": "dircheck", "input": "@views/atlas.json", "directions": 4}],
+  "awkward": ["thin"]
+}

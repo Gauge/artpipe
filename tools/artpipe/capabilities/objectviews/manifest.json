@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "kind": "objectviews",
+ "group": "spatial",
+ "summary": "Crop pictures of one object from two to four sides to one shared scale for a mesh, and record the way back.",
+ "job": {
+  "helps": "mesh"
+ },
+ "inputs": {
+  "front": {
+   "types": [
+    "image"
+   ],
+   "required": true,
+   "help": "The object alone on transparency, seen from the front."
+  },
+  "left": {
+   "types": [
+    "image"
+   ],
+   "help": "The figure's own left side: it looks to the left edge."
+  },
+  "back": {
+   "types": [
+    "image"
+   ],
+   "help": "Seen from behind."
+  },
+  "right": {
+   "types": [
+    "image"
+   ],
+   "help": "The figure's own right side: it looks to the right edge."
+  }
+ },
+ "options": {
+  "pair": {
+   "type": "bool",
+   "default": false,
+   "help": "The pictures show two mirrored things, such as boots. Take the figure's own left one."
+  },
+  "tolerance": {
+   "type": "num",
+   "min": 0,
+   "max": 30,
+   "default": 8,
+   "help": "Largest difference in height between the views, in percent."
+  },
+  "straight": {
+   "type": "bool",
+   "default": false,
+   "help": "The object stands in its own straight position, turned by exactly 90 degrees each time. Opposite views must then mirror each other."
+  },
+  "lift": {
+   "type": "bool",
+   "default": false,
+   "help": "Also write light_*.png with lifted shadows, for the shape only. Take colours from the plain crops."
+  }
+ },
+ "primary": "front.png",
+ "outputs": {
+  "front.png": {
+   "type": "image",
+   "deliver": false
+  },
+  "views.json": {
+   "type": "json",
+   "deliver": true
+  }
+ },
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "scipy",
+   "PIL"
+  ]
+ },
+ "models": [],
+ "cacheable": false,
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 400,
+  "disk_mib": 10,
+  "seconds": 2,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
+ "checks": {},
+ "tests": [
+  "eval/artpipe/test_capability_objectviews.py"
+ ],
+ "example": {
+  "front": "$front",
+  "left": "$left",
+  "back": "$back",
+  "right": "$right",
+  "pair": true
+ },
+ "doc": "Use it before mesh with front, left, back and right. All pictures must come from one camera distance, or from one enlargement.",
+ "review": "Look at the four crops: same object, same height, nothing cut off, only one of a pair."
+}

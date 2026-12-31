@@ -1,0 +1,30 @@
+{
+  "name": "billboardfx",
+  "description": "Bake six directional transmission maps, optical flow and soft depth for a particle atlas.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "fx",
+      "kind": "particles",
+      "size": [
+        96,
+        96
+      ],
+      "count": 8,
+      "amount": 16,
+      "fps": 12,
+      "effect": "embers",
+      "palette": [
+        "#da2844",
+        "#ff790e",
+        "#ffe589"
+      ]
+    },
+    {
+      "id": "lit",
+      "kind": "billboardfx",
+      "input": "@fx/atlas.json",
+      "sheet": "@fx"
+    }
+  ]
+}

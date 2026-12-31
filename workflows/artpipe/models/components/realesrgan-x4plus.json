@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "realesrgan-x4plus",
+  "path": "comfyui/models/upscale_models/RealESRGAN_x4plus.safetensors",
+  "sha256": "37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+  "bytes": 66857836,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/5fd49b7b278836f48af63ecd314d0f98ab336105/RealESRGAN_x4plus.safetensors"
+  },
+  "terms": {
+    "id": "esrgan"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 14,
+      "fields": {
+        "group": "upscale",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "realesrgan-x4plus",
+    "terms": "esrgan"
+  }
+}

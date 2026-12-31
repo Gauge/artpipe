@@ -1,0 +1,11 @@
+{
+  "name": "Worn and broken tile",
+  "description": "Light a small wall tile, then stamp a chip on it as worn and broken.",
+  "seed": 17,
+  "steps": [
+    {"id": "wall", "kind": "transform", "input": "workflows/artpipe/tile3d.xpm", "ops": [{"op": "crop", "box": [0, 0, 16, 16]}]},
+    {"id": "chip", "kind": "transform", "input": "workflows/artpipe/chip.xpm", "ops": [{"op": "crop", "box": [0, 0, 8, 8]}]},
+    {"id": "lit", "kind": "litsprite", "input": "@wall", "method": "bevel"},
+    {"id": "wear", "kind": "damage", "images": ["@lit/albedo.png", "@lit/roughness.png"], "roles": ["albedo", "roughness"], "decals": ["@chip"], "pivots": [[0.5, 0.5]], "stamps": [{"state": "worn", "uv": [0.1, 0.1, 0.55, 0.55], "paint": {"albedo": 0, "roughness": 0}}, {"state": "broken", "uv": [0.4, 0.4, 0.6, 0.6], "erase": 0}]}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "category": "sprites",
+  "for": "Follows a point on a moving character, for example a hand that holds a tool.",
+  "lead": [{"file": "sheet.png", "play": 6, "by": "animmeta.json", "say": "the red ring stays on the marked point"}, {"file": "sheet.png", "say": "the frames"}],
+  "look_for": "The marked point follows the same spot on the moving shape through all frames.",
+  "inputs": {"frames": {"make": "frames", "count": {"$range": [5, 10]}, "size": [{"$range": [96, 240]}, {"$range": [96, 240]}], "of": "character"}},
+  "steps": [{"id": "sheet", "kind": "atlas", "input": "$frames", "columns": {"$range": [3, 6]}}, {"id": "sample", "kind": "sockettrack", "input": "@sheet/atlas.json", "anchors": {"center": [{"frame": 0, "x": {"$range": [0.46, 0.54]}, "y": {"$range": [0.45, 0.7]}}]}, "fb_px": {"$pick": [1, 2]}}],
+  "awkward": ["tiny", "large"]
+}

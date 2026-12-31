@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "sdxl.inpaint-01",
+  "path": "comfyui/models/diffusion_models/sdxl-inpaint-01/diffusion_pytorch_model.fp16.safetensors",
+  "sha256": "6470840731e98cc16713ddf3ac7ee458c9fdbcb881a98c6727cd4a938f227d3f",
+  "bytes": 5135178560,
+  "source": {
+    "url": "https://huggingface.co/diffusers/stable-diffusion-xl-1.0-inpainting-0.1/resolve/115134f363124c53c7d878647567d04daf26e41e/unet/diffusion_pytorch_model.fp16.safetensors"
+  },
+  "terms": {
+    "id": "sdxl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/sdxl.lock.json": {
+      "order": 7,
+      "fields": {
+        "group": "sdxl-inpaint",
+        "install_id": "sdxl.inpaint-01",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "sdxl.inpaint-01",
+    "terms": "sdxl"
+  }
+}

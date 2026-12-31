@@ -1,0 +1,199 @@
+{
+  "name": "chain_game_pack",
+  "description": "Make one small scene's prop sprite, sound effect, ambience and music in a single run.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "prop",
+      "kind": "prop",
+      "engine": "klein",
+      "prompt": "One small brass post box, original cozy game prop, front isometric, centered alone on white.",
+      "size": [
+        512,
+        512
+      ],
+      "cutout": true
+    },
+    {
+      "id": "sprite",
+      "kind": "webimage",
+      "input": "@prop",
+      "formats": [
+        "webp"
+      ]
+    },
+    {
+      "id": "effect",
+      "kind": "sfx",
+      "prompt": "One short post box flap clack, a single dry sound.",
+      "seconds": 1
+    },
+    {
+      "id": "score",
+      "kind": "symbolic",
+      "bpm": 120,
+      "meter": [
+        4,
+        4
+      ],
+      "instruments": {
+        "chime": {
+          "program": 11,
+          "gain": 0.34
+        },
+        "bass": {
+          "program": 32,
+          "gain": 0.24
+        },
+        "chords": {
+          "program": 46,
+          "gain": 0.22
+        }
+      },
+      "sections": [
+        {
+          "name": "C",
+          "bars": 1,
+          "notes": {
+            "chime": [
+              [0, 1.2, 64, 88],
+              [1.5, 1.2, 67, 84],
+              [3, 0.9, 72, 90]
+            ],
+            "bass": [
+              [0, 1.9, 48, 82],
+              [2, 1.9, 55, 76]
+            ],
+            "chords": [
+              [0, 0.95, 60, 70],
+              [1, 0.95, 64, 66],
+              [2, 0.95, 67, 72],
+              [3, 0.95, 64, 64]
+            ]
+          }
+        },
+        {
+          "name": "F",
+          "bars": 1,
+          "notes": {
+            "chime": [
+              [0, 1.2, 69, 88],
+              [1.5, 1.2, 65, 84],
+              [3, 0.9, 67, 86]
+            ],
+            "bass": [
+              [0, 1.9, 41, 82],
+              [2, 1.9, 48, 76]
+            ],
+            "chords": [
+              [0, 0.95, 53, 70],
+              [1, 0.95, 57, 66],
+              [2, 0.95, 60, 72],
+              [3, 0.95, 57, 66]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "kind": "audiopack",
+      "input": "@score/mix.wav",
+      "target_lufs": -21.0,
+      "true_peak_dbtp": -2.0,
+      "formats": [
+        "wav"
+      ]
+    },
+    {
+      "id": "bed",
+      "kind": "sfx",
+      "prompt": "Steady quiet breeze through garden leaves, no distinct events or speech.",
+      "seconds": 42,
+      "batch_size": 4
+    },
+    {
+      "id": "loop1",
+      "kind": "audioloop",
+      "input": "@bed",
+      "mode": "ambience",
+      "seconds": 24,
+      "crossfade_ms": 2000,
+      "overlap": true,
+      "highpass_hz": "auto",
+      "target_lufs": -26.0
+    },
+    {
+      "id": "loop2",
+      "kind": "audioloop",
+      "input": "@bed/batch/0002/sfx.wav",
+      "mode": "ambience",
+      "seconds": 24,
+      "crossfade_ms": 2000,
+      "overlap": true,
+      "highpass_hz": "auto",
+      "target_lufs": -26.0
+    },
+    {
+      "id": "loop3",
+      "kind": "audioloop",
+      "input": "@bed/batch/0003/sfx.wav",
+      "mode": "ambience",
+      "seconds": 24,
+      "crossfade_ms": 2000,
+      "overlap": true,
+      "highpass_hz": "auto",
+      "target_lufs": -26.0
+    },
+    {
+      "id": "loop4",
+      "kind": "audioloop",
+      "input": "@bed/batch/0004/sfx.wav",
+      "mode": "ambience",
+      "seconds": 24,
+      "crossfade_ms": 2000,
+      "overlap": true,
+      "highpass_hz": "auto",
+      "target_lufs": -26.0
+    },
+    {
+      "id": "ambience",
+      "kind": "soundpick",
+      "takes": [
+        "@loop1",
+        "@loop2",
+        "@loop3",
+        "@loop4"
+      ],
+      "prompt": "Steady quiet breeze through garden leaves, no distinct events or speech.",
+      "second_engine": "moss"
+    },
+    {
+      "id": "mix_raw",
+      "kind": "mixpreview",
+      "music": [
+        "@ambience",
+        "@music/master.wav"
+      ],
+      "effects": [
+        "@effect"
+      ],
+      "bus_gains_db": {
+        "music": -3.0,
+        "effects": 0.0
+      },
+      "limiter": true,
+      "ceiling_dbfs": -1.5
+    },
+    {
+      "id": "mix",
+      "kind": "audiopack",
+      "input": "@mix_raw",
+      "target_lufs": -22.5,
+      "true_peak_dbtp": -1.5,
+      "formats": [
+        "wav"
+      ]
+    }
+  ]
+}

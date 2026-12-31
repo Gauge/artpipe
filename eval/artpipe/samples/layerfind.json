@@ -1,0 +1,30 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Finds the things in a picture and marks each of them separately.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "masks/*.png", "all": 12, "over": "in/picture.png", "say": "each colour is one thing it found"}],
+  "look_for": "Main elements get separate named masks. Check for duplicate instances and missing small objects.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "layerfind",
+      "input": "$picture"
+    }
+  ],
+  "awkward": [
+    "busy",
+    {
+      "name": "instances in tiles",
+      "set": {
+        "tiles": true
+      }
+    }
+  ]
+}

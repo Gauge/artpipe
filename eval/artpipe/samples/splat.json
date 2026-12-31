@@ -1,0 +1,10 @@
+{
+  "category": "3d",
+  "for": "Shows a photo scan made of coloured points and moves the camera around it.",
+  "look_for": "The object is whole and turns smoothly. No streaks or missing halves.",
+  "lead": [{"file": "preview.webp", "say": "the camera moves around it"}],
+  "show": ["preview.webp", "frames/*"],
+  "inputs": {"scan": {"make": "scan", "is": ["real-material", "uv", "matte", "solid"]}},
+  "steps": [{"id": "sample", "kind": "splat", "input": "$scan", "arc": {"$range": [40, 120]}, "frames": {"$range": [8, 16]}, "size": 384}],
+  "awkward": [{"name": "sparse", "inputs": {"scan": {"count": 4000}}}]
+}

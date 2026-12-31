@@ -1,0 +1,1370 @@
+[
+  {
+    "group": "zimage",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+    "sha256": "be517ebd47c912a5626a588e1aeea43e6be4a43c0cdcd2b48a2a780d9f358635",
+    "bytes": 6201001296
+  },
+  {
+    "group": "zimage",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/vae/ae.safetensors",
+    "path": "comfyui/models/vae/ae.safetensors",
+    "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+    "bytes": 335304388
+  },
+  {
+    "group": "mediapipe-pose",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/opencv/pose_estimation_mediapipe/resolve/8cd55743af63a8578effaf144a68cb58f6450fe9/pose_estimation_mediapipe_2023mar.onnx",
+    "path": "models/mocap/pose_estimation_mediapipe_2023mar.onnx",
+    "sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+    "bytes": 5557238
+  },
+  {
+    "group": "wan",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+    "sha256": "456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e",
+    "bytes": 9999658848
+  },
+  {
+    "group": "wan",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "path": "comfyui/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+    "bytes": 6735906897
+  },
+  {
+    "group": "wan",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors",
+    "path": "comfyui/models/vae/wan2.2_vae.safetensors",
+    "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+    "bytes": 1409400960
+  },
+  {
+    "group": "vace",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files/diffusion_models/wan2.1_vace_1.3B_fp16.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.1_vace_1.3B_fp16.safetensors",
+    "sha256": "640ccc0577e6a5d4bb15cd91b11b699ef914fc55f126c5a1c544e152130784f2",
+    "bytes": 4309519800
+  },
+  {
+    "group": "vace14",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files/diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.1_vace_14B_fp16.safetensors",
+    "sha256": "f202a5c59b8a91ada1862c46a038214f1f7f216c61ec8350d25f69b919da4307",
+    "bytes": 34675323640
+  },
+  {
+    "group": "a14b-i2v",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+    "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42",
+    "bytes": 14294742832
+  },
+  {
+    "group": "a14b-i2v",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+    "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e",
+    "bytes": 14294742832
+  },
+  {
+    "group": "a14b-t2v",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
+    "sha256": "cad711ae211c8b23455ec68cd6a190a33a3d874234a77eb57266d73f8f0e6c9f",
+    "bytes": 14293923632
+  },
+  {
+    "group": "a14b-t2v",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
+    "path": "comfyui/models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
+    "sha256": "e71b96d7c82e638694c5e7fb98fac4bfb0e4ddc5fbbb4b1df40da8f0f1278a97",
+    "bytes": 14293923632
+  },
+  {
+    "group": "wan21-vae",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files/vae/wan_2.1_vae.safetensors",
+    "path": "comfyui/models/vae/wan_2.1_vae.safetensors",
+    "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+    "bytes": 253815318
+  },
+  {
+    "group": "cutout",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/884af709e9b795d89dafbf97f29c8d6a2386f5c6/background_removal/birefnet.safetensors",
+    "path": "comfyui/models/background_removal/birefnet.safetensors",
+    "sha256": "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154",
+    "bytes": 444473596
+  },
+  {
+    "group": "upscale",
+    "license": "bsd-3-clause",
+    "url": "https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/5fd49b7b278836f48af63ecd314d0f98ab336105/RealESRGAN_x4plus.safetensors",
+    "path": "comfyui/models/upscale_models/RealESRGAN_x4plus.safetensors",
+    "sha256": "37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+    "bytes": 66857836
+  },
+  {
+    "group": "depth",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/8265be070134dc7459217308cdc03109bde199b0/geometry_estimation/depth_anything_3_base.safetensors",
+    "path": "comfyui/models/geometry_estimation/depth_anything_3_base.safetensors",
+    "sha256": "418c0d2ea857e2d1215fa51baa46833f499a62eb2400ec63d337aa20d326414f",
+    "bytes": 541524124
+  },
+  {
+    "group": "anime",
+    "license": "circlestone-labs-non-commercial-license",
+    "url": "https://huggingface.co/circlestone-labs/Anima/resolve/1bb9a04f43992ebb2ad28bcdb79bf14fc6ddf101/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors",
+    "path": "comfyui/models/diffusion_models/anima-aesthetic-v1.1.safetensors",
+    "sha256": "3c1868387a3a1ff504bbb87c33678321965ead381fcf87afbd0264daa600c082",
+    "bytes": 4182230656
+  },
+  {
+    "group": "anime",
+    "license": "circlestone-labs-non-commercial-license",
+    "url": "https://huggingface.co/circlestone-labs/Anima/resolve/1bb9a04f43992ebb2ad28bcdb79bf14fc6ddf101/split_files/text_encoders/qwen_3_06b_base.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_3_06b_base.safetensors",
+    "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+    "bytes": 1192135096
+  },
+  {
+    "group": "anime",
+    "license": "circlestone-labs-non-commercial-license",
+    "url": "https://huggingface.co/circlestone-labs/Anima/resolve/1bb9a04f43992ebb2ad28bcdb79bf14fc6ddf101/split_files/vae/qwen_image_vae.safetensors",
+    "path": "comfyui/models/vae/qwen_image_vae.safetensors",
+    "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+    "bytes": 253806246
+  },
+  {
+    "group": "audio",
+    "license": "stable-audio-community",
+    "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/75aad8836271cb5a5123fb58304fae5d3bb4b0f9/checkpoints/stable_audio_3_small_sfx.safetensors",
+    "path": "comfyui/models/checkpoints/stable_audio_3_small_sfx.safetensors",
+    "sha256": "ed9cf1b6172f1a8c2921a9560c21109ff3239524563ced9dce6dcdef41e2f515",
+    "bytes": 2270384940
+  },
+  {
+    "group": "audio",
+    "license": "Gemma Terms of Use",
+    "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/75aad8836271cb5a5123fb58304fae5d3bb4b0f9/text_encoders/t5gemma_b_b_ul2.safetensors",
+    "path": "comfyui/models/text_encoders/t5gemma_b_b_ul2.safetensors",
+    "sha256": "1e1eba25be8872edb0d3c6335c6658fd6388e7b14b60da6e454e404cfcd8150e",
+    "bytes": 1187264003
+  },
+  {
+    "group": "audio",
+    "license": "stable-audio-community",
+    "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/75aad8836271cb5a5123fb58304fae5d3bb4b0f9/checkpoints/stable_audio_3_small_music.safetensors",
+    "path": "comfyui/models/checkpoints/stable_audio_3_small_music.safetensors",
+    "sha256": "da85866b11b01d0694d990785f6abbd79c8064df1b0e6f8aea52935e0ef84b64",
+    "bytes": 2270384940
+  },
+  {
+    "group": "acestep",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/checkpoints/ace_step_1.5_turbo_aio.safetensors",
+    "path": "comfyui/models/checkpoints/ace_step_1.5_turbo_aio.safetensors",
+    "sha256": "67b0f43aa5c51c840bd0228e6a935d8ff416ec87e5df2fc0637da17a561252bc",
+    "bytes": 10025478736
+  },
+  {
+    "group": "acestep",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/diffusion_models/acestep_v1.5_base.safetensors",
+    "path": "comfyui/models/checkpoints/acestep_v1.5_base.safetensors",
+    "sha256": "4177f600501a6d4bd81cadaa0abac557ffd15c54e5c8cb52053cdb24a0844d6b",
+    "bytes": 4787825604
+  },
+  {
+    "group": "edit",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-4b-fp8.safetensors",
+    "sha256": "97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6",
+    "bytes": 4070624520
+  },
+  {
+    "group": "edit",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+    "sha256": "72450b19758172c5a7273cf7de729d1c17e7f434a104a00167624cba94f68f15",
+    "bytes": 5631994051
+  },
+  {
+    "group": "edit",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors",
+    "path": "comfyui/models/vae/klein-4b-vae.safetensors",
+    "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+    "bytes": 336211292
+  },
+  {
+    "group": "mesh",
+    "license": "DINOv3 License (Aug 2025)",
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/clip_vision/dino_v3_vit_l.safetensors",
+    "path": "comfyui/models/clip_vision/dino_v3_vit_l.safetensors",
+    "sha256": "5cb785e458de7c460579082418af81f5c62380c181599344bdc60898c63468ee",
+    "bytes": 1212559776
+  },
+  {
+    "group": "mesh",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/diffusion_models/trellis_2_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/trellis_2_int8_convrot.safetensors",
+    "sha256": "d01952ad137213f6a868f86b6b877026276f84af5eec23069217475a0bad3a31",
+    "bytes": 5253048192
+  },
+  {
+    "group": "mesh",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/vae/trellis_2_shape_vae_bf16.safetensors",
+    "path": "comfyui/models/vae/trellis_2_shape_vae_bf16.safetensors",
+    "sha256": "de0cb4949a76c59ee5c091a995a69bcc8c51d5aeda939f0c641a50d2a72341f4",
+    "bytes": 1095844024
+  },
+  {
+    "group": "mesh",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/vae/trellis_2_texture_vae_bf16.safetensors",
+    "path": "comfyui/models/vae/trellis_2_texture_vae_bf16.safetensors",
+    "sha256": "714e5ebf094a610e12a8e3b5175c18a62f37f6ea4218acb6073644456b73ab0e",
+    "bytes": 948461364
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx",
+    "path": "models/voice/kokoro/model.onnx",
+    "sha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb",
+    "bytes": 325532232
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+    "path": "models/voice/kokoro/af_heart.bin",
+    "sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_bella.bin",
+    "path": "models/voice/kokoro/af_bella.bin",
+    "sha256": "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_sarah.bin",
+    "path": "models/voice/kokoro/af_sarah.bin",
+    "sha256": "4409fbc125afabacc615d94db5398d847006a737b0247d6892b7a9a0007a2f0a",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_michael.bin",
+    "path": "models/voice/kokoro/am_michael.bin",
+    "sha256": "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_fenrir.bin",
+    "path": "models/voice/kokoro/am_fenrir.bin",
+    "sha256": "c27989f741f7ee34d273a39d8a595cc0837d35f5ced9a29b7cc162614616df43",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_emma.bin",
+    "path": "models/voice/kokoro/bf_emma.bin",
+    "sha256": "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_george.bin",
+    "path": "models/voice/kokoro/bm_george.bin",
+    "sha256": "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_fable.bin",
+    "path": "models/voice/kokoro/bm_fable.bin",
+    "sha256": "f889083196807b4adb15e9204252165f503b8d33d3982e681c52443c49d798f1",
+    "bytes": 522240
+  },
+  {
+    "group": "voice",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json",
+    "path": "models/voice/kokoro/tokenizer.json",
+    "sha256": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+    "bytes": 3497
+  },
+  {
+    "group": "gtcrn",
+    "license": "mit",
+    "url": "https://raw.githubusercontent.com/Xiaobin-Rong/gtcrn/502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73/stream/onnx_models/gtcrn_simple.onnx",
+    "path": "models/gtcrn/gtcrn_simple.onnx",
+    "sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+    "bytes": 535190
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/chat_template.json",
+    "path": "models/smolvlm/chat_template.json",
+    "sha256": "12462caec000542ca1bb73cd0ba25aaf320d90335fc46731fa6a8355ea34bd26",
+    "bytes": 516
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/config.json",
+    "path": "models/smolvlm/config.json",
+    "sha256": "b70fb4bfde88df9eeebc9d8ff523733b8bf70d6c9b06c610325960e06ae9db52",
+    "bytes": 7353
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/generation_config.json",
+    "path": "models/smolvlm/generation_config.json",
+    "sha256": "067a2a54e5f87162ecac6e0e911cc4665fc8f7f3324794ecbac0f76badb56636",
+    "bytes": 136
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/model.safetensors",
+    "path": "models/smolvlm/model.safetensors",
+    "sha256": "74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e",
+    "bytes": 513028808
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/preprocessor_config.json",
+    "path": "models/smolvlm/preprocessor_config.json",
+    "sha256": "6cb6e36d6fcb88ca1502c4a26750715dc3e7dedddc9a8f17b27d8d167d1457e7",
+    "bytes": 486
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/processor_config.json",
+    "path": "models/smolvlm/processor_config.json",
+    "sha256": "e7bff42da73ae9eec9042ef20e066e11f1ee20f025358ff79131e3c0fb549b46",
+    "bytes": 68
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/special_tokens_map.json",
+    "path": "models/smolvlm/special_tokens_map.json",
+    "sha256": "aa0ff906077086dfa9734a7f97f68c825877a48f9468807be65504495cdeef09",
+    "bytes": 1069
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer.json",
+    "path": "models/smolvlm/tokenizer.json",
+    "sha256": "5ece781dc8d2b2f3e2f289ca0ae50b17cfc27dd27bfe7971bb8241e0b964331a",
+    "bytes": 3548256
+  },
+  {
+    "group": "smolvlm",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer_config.json",
+    "path": "models/smolvlm/tokenizer_config.json",
+    "sha256": "8a68fb58021bc3df79d70f3d5fa79d2e709083872be1f6965cc9bcd12f3ba66a",
+    "bytes": 28336
+  },
+  {
+    "group": "qwenedit",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit/resolve/f68ace85e60b4a02a323e394253731947657b7d2/split_files/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/qwen_image_edit_2511_int8_convrot.safetensors",
+    "sha256": "11b5af5ac601821d73930c84846c9a158e67177356daf927ce1c8d10f3963829",
+    "bytes": 20499083824
+  },
+  {
+    "group": "qwenedit",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "sha256": "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4",
+    "bytes": 9384670680
+  },
+  {
+    "group": "qwenedit",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/107d238d68b8387e32843d0b4a2e24ceb0d3ad86/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+    "path": "comfyui/models/loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+    "sha256": "22226e8d05d354bb356627d428809f5afd7819399b077238a2b70a82883a904f",
+    "bytes": 849608296
+  },
+  {
+    "group": "qwenedit",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors",
+    "path": "comfyui/models/vae/qwen_image_vae_comfyorg.safetensors",
+    "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+    "bytes": 253806246
+  },
+  {
+    "group": "qwenedit-views",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/e3066224ab74263f4a5b6179cd1a3b0a15577e44/qwen-image-edit-2511-multiple-angles-lora.safetensors",
+    "path": "comfyui/models/loras/qwen-image-edit-2511-multiple-angles-lora.safetensors",
+    "sha256": "42426ded4e25fd22879d9e198b857556445ef4ca56e8da3246d0345155bb6765",
+    "bytes": 295140688
+  },
+  {
+    "group": "qwenedit-views",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/tarn59/character_turnaround_sheet_qwen_edit_2511/resolve/8e7ff1701a251020fa95825ac92b1e9a154a15f1/character_turnaround_sheet_v3_qwen_image_edit_2511_000000400.safetensors",
+    "path": "comfyui/models/loras/character_turnaround_sheet_v3_qwen_image_edit_2511_000000400.safetensors",
+    "sha256": "8f8b2a6f0d416d8a871806ce4a398f55b24a24f11c42f4e69d88b472f4478705",
+    "bytes": 295146344
+  },
+  {
+    "group": "zimage-control",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union/resolve/01c794d57ff16844b24d0580471fa9d686e7a465/Z-Image-Turbo-Fun-Controlnet-Union.safetensors",
+    "path": "comfyui/models/model_patches/Z-Image-Turbo-Fun-Controlnet-Union.safetensors",
+    "sha256": "86c085c0d7853f12ce5183499934b54d08371c60f549c5a6b20615cd23989388",
+    "bytes": 3101572408
+  },
+  {
+    "group": "zimage-control",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1/resolve/5155fc56d17821007d6f62ac192c09e0f0e72016/Z-Image-Turbo-Fun-Controlnet-Union-2.1-2602-8steps.safetensors",
+    "path": "comfyui/models/model_patches/Z-Image-Turbo-Fun-Controlnet-Union-2.1-2602-8steps.safetensors",
+    "sha256": "d1251cc7bc3486bc61d25c3be498ef394c31c85ddf4ee9137d2e933411f4a689",
+    "bytes": 6712485600
+  },
+  {
+    "group": "minimax-h3",
+    "vram_mib": 45738,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "MiniMax-H3-Image Community License Agreement",
+    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/bacff39403ac8e4a4cb6e34d5a130455b3da3bf2/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+    "sha256": "83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622",
+    "bytes": 20979314802
+  },
+  {
+    "group": "minimax-h3",
+    "license": "MiniMax-H3-Image Community License Agreement",
+    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/bacff39403ac8e4a4cb6e34d5a130455b3da3bf2/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "path": "comfyui/models/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "sha256": "bc2ced0fbea64757fa9acddccfc0b3f4819d1dcf1da6c124d690d368be283923",
+    "bytes": 27141342152
+  },
+  {
+    "group": "minimax-h3",
+    "license": "MiniMax-H3-Image Community License Agreement",
+    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/bacff39403ac8e4a4cb6e34d5a130455b3da3bf2/vae/minimax_h3_image_vae_fp16.safetensors",
+    "path": "comfyui/models/vae/minimax_h3_image_vae_fp16.safetensors",
+    "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af",
+    "bytes": 1168505312
+  },
+  {
+    "group": "flux2-dev",
+    "vram_mib": 53528,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "FLUX Non-Commercial License v2.1",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/diffusion_models/flux2_dev_fp8mixed.safetensors",
+    "path": "comfyui/models/diffusion_models/flux2_dev_fp8mixed.safetensors",
+    "sha256": "863a82e4ff950a42a6b0e80bea824828f129eb1a8fbbdbd9e8cb29859127b486",
+    "bytes": 35455599592
+  },
+  {
+    "group": "flux2-dev",
+    "license": "FLUX Non-Commercial License v2.1",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/text_encoders/mistral_3_small_flux2_fp8.safetensors",
+    "path": "comfyui/models/text_encoders/mistral_3_small_flux2_fp8.safetensors",
+    "sha256": "e3467b7d912a234fb929cdf215dc08efdb011810b44bc21081c4234cc75b370e",
+    "bytes": 18034640095
+  },
+  {
+    "group": "flux2-dev",
+    "license": "FLUX Non-Commercial License v2.1",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors",
+    "path": "comfyui/models/vae/flux2_dev_vae.safetensors",
+    "sha256": "d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+    "bytes": 336213556
+  },
+  {
+    "group": "flux2-klein-9b",
+    "vram_mib": 26948,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "FLUX Non-Commercial License v2.1",
+    "url": "https://huggingface.co/unsloth/FLUX.2-klein-9B/resolve/455f1273c2f08f1fc93d725c2e6f1d7fc681cd94/flux-2-klein-9b.safetensors",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-9b.safetensors",
+    "sha256": "0975d6b77b5f510b99547d6724a208e36527df654e8f6134f59ece3f9f30da58",
+    "bytes": 18157185168
+  },
+  {
+    "group": "flux2-klein-9b",
+    "license": "FLUX Non-Commercial License v2.1",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/resolve/1138ce884c8e977cdacacbe779784fec4426bb3f/split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+    "sha256": "abad16806e0cbabc54e0325d6565847443fe396d5f0be38bb3cd3fe75a1201d6",
+    "bytes": 8664848742
+  },
+  {
+    "group": "flux3-klein",
+    "vram_mib": 18508,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "FLUX Kommunity License v1.0",
+    "url": "https://huggingface.co/ml-resources/flux-3-image-klein-comfy/resolve/3ba0f7064cbb1666a71e2820d3cc5c2273bb6cd0/diffusion_models/flux3-image-klein-bf16.safetensors",
+    "path": "comfyui/models/diffusion_models/flux3-image-klein-bf16.safetensors",
+    "sha256": "c3e9813cdd049c831c836b2e9db61150e49a93fc1a4c63b256494642fee0bd7c",
+    "bytes": 11097404512
+  },
+  {
+    "group": "qwen-image-2.1",
+    "license": "Qwen Research License",
+    "vram_mib": 27074,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_bf16.safetensors",
+    "path": "comfyui/models/diffusion_models/qwen_image_2.1_bf16.safetensors",
+    "sha256": "89f4158d066cc33906a199fca85634f766892dd78f49b6698dabf187ac86c4bc",
+    "bytes": 14230280616
+  },
+  {
+    "group": "qwen-image-2.1",
+    "license": "Qwen Research License",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+    "path": "comfyui/models/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+    "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+    "bytes": 9350798360
+  },
+  {
+    "group": "qwen-image-2.1",
+    "license": "Qwen Research License",
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "path": "comfyui/models/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+    "bytes": 675509688
+  },
+  {
+    "group": "fibo-2.0",
+    "vram_mib": 24723,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/4742d4bec410034142c8e65559e5f00c6f29eccb/diffusion_models/fibo2_dev_bf16.safetensors",
+    "path": "comfyui/models/diffusion_models/fibo2_dev_bf16.safetensors",
+    "sha256": "2a09866ff073cae9114f5fd93c0f530f84d41f74dc06e3d0c1372587bb3e9984",
+    "bytes": 16452934194
+  },
+  {
+    "group": "fibo-2.0",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/4742d4bec410034142c8e65559e5f00c6f29eccb/text_encoders/qwen3vl_4b_bf16.safetensors",
+    "path": "comfyui/models/text_encoders/qwen3vl_4b_bf16.safetensors",
+    "sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+    "bytes": 8875719384
+  },
+  {
+    "group": "fibo-2.0",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/4742d4bec410034142c8e65559e5f00c6f29eccb/vae/flux2-vae.safetensors",
+    "path": "comfyui/models/vae/flux2-vae.safetensors",
+    "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+    "bytes": 336211292
+  },
+  {
+    "group": "hidream-o1",
+    "vram_mib": 15583,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "MIT",
+    "url": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/resolve/7b75f4cd7e757d55d9bd1d30fb40375fb446f38c/checkpoints/hidream_o1_image_bf16.safetensors",
+    "path": "comfyui/models/checkpoints/hidream_o1_image_bf16.safetensors",
+    "sha256": "0520134a47e5b2bacea25804b2a6021413eb95945344b5a953aa14170edff1aa",
+    "bytes": 16365209824
+  },
+  {
+    "group": "mesh-bf16",
+    "vram_mib": 27900,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/diffusion_models/trellis_2_bf16.safetensors",
+    "path": "comfyui/models/diffusion_models/trellis_2_bf16.safetensors",
+    "sha256": "bf8ebe29f2d73722ca8a17b7aa65ef07650eb26d04799ae600482058f96921b5",
+    "bytes": 10338297616
+  },
+  {
+    "group": "wan22-360rotation",
+    "vram_mib": 43024,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "hip",
+      "vram_gib": 118,
+      "arch": "gfx1151",
+      "shared_memory": true
+    },
+    "license": "CC0-1.0",
+    "url": "https://huggingface.co/artificialguybr/360Rotation-Redmond-WAN2-I2V-14B/resolve/f89d5e868c483364279cd62e282c33eb8c6b6a1b/%5BWAN2.2%5D360Rotation_Redmond_high_noise.safetensors",
+    "path": "comfyui/models/loras/wan2.2_360rotation_redmond_high_noise.safetensors",
+    "sha256": "1dc6acbb1fd3b64646739ee559039c4bc8a8bb1b3ce5e94a29577846871686a4",
+    "bytes": 153453616
+  },
+  {
+    "group": "wan22-360rotation",
+    "license": "CC0-1.0",
+    "url": "https://huggingface.co/artificialguybr/360Rotation-Redmond-WAN2-I2V-14B/resolve/f89d5e868c483364279cd62e282c33eb8c6b6a1b/%5BWAN2.2%5D360Rotation_Redmond_low_noise.safetensors",
+    "path": "comfyui/models/loras/wan2.2_360rotation_redmond_low_noise.safetensors",
+    "sha256": "258af1a39cad4a4f4d2e027d752ce07b03623e1a07849b5b0994ff17c169530b",
+    "bytes": 153453616
+  },
+  {
+    "group": "wan22-lightning",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning/resolve/18bccf8884ec0a078eed79785eb4ef13ea16ce1e/Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/high_noise_model.safetensors",
+    "path": "comfyui/models/loras/wan2.2_i2v_a14b_lightning_4steps_seko_v1_high_noise.safetensors",
+    "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e",
+    "bytes": 1226977424
+  },
+  {
+    "group": "wan22-lightning",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning/resolve/18bccf8884ec0a078eed79785eb4ef13ea16ce1e/Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/low_noise_model.safetensors",
+    "path": "comfyui/models/loras/wan2.2_i2v_a14b_lightning_4steps_seko_v1_low_noise.safetensors",
+    "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+    "bytes": 1226977424
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/model.safetensors",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/model.safetensors",
+    "sha256": "ea2abad2b7f8a9c1aa5e49a244d5d57ffa71c56f720c94bc5d240ef4d6e1d94a",
+    "bytes": 3511950624
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/config.json",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/config.json",
+    "sha256": "adc04928d8fd19a61822584fe0cf2e813e5ebac17f3e49fb1ea096860ae6457b",
+    "bytes": 576
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/preprocessor_config.json",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/preprocessor_config.json",
+    "sha256": "f59da2f87c3cd079bd4f8f3037e81b277c60c498e279a8020331f67a5a3157e8",
+    "bytes": 368
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/special_tokens_map.json",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/special_tokens_map.json",
+    "sha256": "2b6a1ff67a27e0df9ac0c7d93250fc0d87431c7b366b3d5669217104f9088a26",
+    "bytes": 409
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/spiece.model",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/spiece.model",
+    "sha256": "1e5036bed065526c3c212dfbe288752391797c4bb1a284aa18c9a0b23fcaf8ec",
+    "bytes": 798330
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/tokenizer_config.json",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/tokenizer_config.json",
+    "sha256": "d6423dae508cc3a129d22ea443841c111832a1a73125b8f25ea8736951698bcb",
+    "bytes": 711
+  },
+  {
+    "group": "siglip-so400m",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/tokenizer.json",
+    "path": "models/siglip-so400m-patch14-384-9fdffc5/tokenizer.json",
+    "sha256": "c6e405cb7c670d56636a9402c81023a55bc6c3c53d89cf02b92f5c5005bfe920",
+    "bytes": 2399357
+  },
+  {
+    "group": "hfa2k-plksr",
+    "license": "cc-by-4.0",
+    "url": "https://huggingface.co/Phips/4xHFA2k_ludvae_realplksr_dysample/resolve/96c2a2e13fee3f9926a13c8d80c6923fcc9d15bc/4xHFA2k_ludvae_realplksr_dysample.safetensors",
+    "path": "comfyui/models/upscale_models/4xHFA2k_ludvae_realplksr_dysample.safetensors",
+    "sha256": "392c1e812c1092ec3947a45d04c62f5a1b07c2e5c317b7796cd8d6f095e5a03b",
+    "bytes": 29641748
+  },
+  {
+    "group": "animesharp-rcan",
+    "license": "cc-by-nc-sa-4.0",
+    "url": "https://huggingface.co/Kim2091/2x-AnimeSharpV4/resolve/39b79d7c70e87ba919b5ec80d17c0f71fa0920ab/2x-AnimeSharpV4_RCAN.safetensors",
+    "path": "comfyui/models/upscale_models/2x-AnimeSharpV4_RCAN.safetensors",
+    "sha256": "6470bb91d6622d6acdff81132c1a8615b961b919ce2b9a01ce993378500cfbe1",
+    "bytes": 31053198
+  },
+  {
+    "group": "fastdiag-tinyclip",
+    "license": "MIT",
+    "url": "https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX/resolve/9463a9c508a344c837ffefe9d724f3827bf2dc79/onnx/model_quantized.onnx",
+    "path": "models/fastdiag-tinyclip/model_quantized.onnx",
+    "sha256": "10921310ddef06557ec1598d1260470a0a4db53f70ffe0deb60b946dcad6d27a",
+    "bytes": 24281512
+  },
+  {
+    "group": "fastdiag-tinyclip",
+    "license": "MIT",
+    "url": "https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX/resolve/9463a9c508a344c837ffefe9d724f3827bf2dc79/tokenizer.json",
+    "path": "models/fastdiag-tinyclip/tokenizer.json",
+    "sha256": "6d9109cc838977f3ca94a379eec36aecc7c807e1785cd729660ca2fc0171fb35",
+    "bytes": 3642073
+  },
+  {
+    "group": "fastdiag-tinyclip",
+    "license": "MIT",
+    "url": "https://huggingface.co/onnx-community/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M-ONNX/resolve/9463a9c508a344c837ffefe9d724f3827bf2dc79/preprocessor_config.json",
+    "path": "models/fastdiag-tinyclip/preprocessor_config.json",
+    "sha256": "5df7e578c37e907a431daf47fd592fc49fa50d23ed4c41285a0a34a58a9d2e06",
+    "bytes": 468
+  },
+  {
+    "group": "fastdiag-safety",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/resolve/7b38a3b35c797361399bcabbea95aa6f4ca87908/nsfw_classifier/model.onnx",
+    "path": "models/fastdiag-safety/model.onnx",
+    "sha256": "971a219a105edea0f219bcf471d5d14452022d621e0f59e160ef6c9cf2358f1d",
+    "bytes": 86939557
+  },
+  {
+    "group": "fastdiag-safety",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/resolve/7b38a3b35c797361399bcabbea95aa6f4ca87908/config.json",
+    "path": "models/fastdiag-safety/config.json",
+    "sha256": "cd8c0a19566f199b5c64da402f1d6a9daf80d094fe6536befb060a2cc59449c2",
+    "bytes": 724
+  },
+  {
+    "group": "fastdiag-safety",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/resolve/7b38a3b35c797361399bcabbea95aa6f4ca87908/preprocessor_config.json",
+    "path": "models/fastdiag-safety/preprocessor_config.json",
+    "sha256": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d",
+    "bytes": 325
+  },
+  {
+    "group": "fastdiag-hands",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/opencv/handpose_estimation_mediapipe/resolve/4b2a0b446e5cf2f11fb6b2c7251091c035d2c1f7/handpose_estimation_mediapipe_2023feb.onnx",
+    "path": "models/fastdiag-hands/handpose_estimation_mediapipe_2023feb.onnx",
+    "sha256": "db0898ae717b76b075d9bf563af315b29562e11f8df5027a1ef07b02bef6d81c",
+    "bytes": 4099621
+  },
+  {
+    "group": "fastdiag-hands",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/opencv/palm_detection_mediapipe/resolve/233e619dcea1759bf6de707b9b904fe30881ea55/palm_detection_mediapipe_2023feb.onnx",
+    "path": "models/fastdiag-hands/palm_detection_mediapipe_2023feb.onnx",
+    "sha256": "78ff51c38496b7fc8b8ebdb6cc8c1abb02fa6c38427c6848254cdaba57fcce7c",
+    "bytes": 3905734
+  },
+  {
+    "group": "fastdiag-face",
+    "license": "MIT",
+    "url": "https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx",
+    "path": "models/fastdiag-face/face_detection_yunet_2023mar.onnx",
+    "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "bytes": 232589
+  },
+  {
+    "group": "fastdiag-ocr",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/webnn/PP-OCRv4-ONNX/resolve/9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCR_keys_v1.txt",
+    "path": "models/ppocr-v4-onnx-9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCR_keys_v1.txt",
+    "sha256": "28b2362ad4ab2dc38769aa72feb535e3a9ddb3fd2a7585a05920e6393b1dc7f7",
+    "bytes": 26249
+  },
+  {
+    "group": "fastdiag-ocr",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/webnn/PP-OCRv4-ONNX/resolve/9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCRv4_det.onnx",
+    "path": "models/ppocr-v4-onnx-9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCRv4_det.onnx",
+    "sha256": "30a86f5731181461d08021402766601e4302a9b9b9666be8aff402696339cdff",
+    "bytes": 4745517
+  },
+  {
+    "group": "fastdiag-ocr",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/webnn/PP-OCRv4-ONNX/resolve/9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCRv4_rec.onnx",
+    "path": "models/ppocr-v4-onnx-9b098707824ebc488d13371b9cb27c52c9364bcb/ch_PP-OCRv4_rec.onnx",
+    "sha256": "06b3e6af6c59a1ba5d53790ed8c2e4b2de389870b6cf5a97f349f3412cb269c0",
+    "bytes": 10822323
+  },
+  {
+    "group": "dwpose",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/yzd-v/DWPose/resolve/1a7144101628d69ee7a3768d1ee3a094070dc388/yolox_l.onnx",
+    "path": "models/detail/yolox_l.onnx",
+    "sha256": "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411",
+    "bytes": 216746733
+  },
+  {
+    "group": "dwpose",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/yzd-v/DWPose/resolve/1a7144101628d69ee7a3768d1ee3a094070dc388/dw-ll_ucoco_384.onnx",
+    "path": "models/detail/dw-ll_ucoco_384.onnx",
+    "sha256": "724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843",
+    "bytes": 134399116
+  },
+  {
+    "group": "splatgen",
+    "license": "mit",
+    "url": "https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/diffusion_models/triposplat_fp16.safetensors",
+    "path": "comfyui/models/diffusion_models/triposplat_fp16.safetensors",
+    "sha256": "c870b97ac1d6bc9177608a5ec625e19ef9f3c5019aa68f64b0fb7803abcd6d20",
+    "bytes": 741106994
+  },
+  {
+    "group": "splatgen",
+    "license": "mit",
+    "url": "https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/vae/triposplat_vae_decoder_fp16.safetensors",
+    "path": "comfyui/models/vae/triposplat_vae_decoder_fp16.safetensors",
+    "sha256": "ed0d0c3d43b599e326845d0ec70f3cf77be9a55e2d97627ac3b34d2830763cc8",
+    "bytes": 576148442
+  },
+  {
+    "group": "splatgen",
+    "license": "DINOv3 License",
+    "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/d6b7eb5bc6ca5909b14d58597931144b80558d91/clip_vision/dino_v3_vit_h_bf16.safetensors",
+    "path": "comfyui/models/clip_vision/dino_v3_vit_h_bf16.safetensors",
+    "sha256": "a29ef35101a16966972a0d50732a6f3a608ff7cfffb2afa9bbe9007cb842cc53",
+    "bytes": 1681247696
+  },
+  {
+    "group": "meshdetail",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/d6b7eb5bc6ca5909b14d58597931144b80558d91/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors",
+    "sha256": "97cd9133a051fe0b0d1035afac370ffaf572f5ec421a7f4a25c1c2fa2fa86f1f",
+    "bytes": 1581910690
+  },
+  {
+    "group": "klein-bf16",
+    "vram_mib": 15576,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/diffusion_models/flux-2-klein-4b.safetensors",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-4b.safetensors",
+    "sha256": "ec3d4e733a771f61c052fb4856c48b336c55eaf2c65487c2a1faeb9bbda7a343",
+    "bytes": 7751105712
+  },
+  {
+    "group": "meshdetail",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/d6b7eb5bc6ca5909b14d58597931144b80558d91/diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors",
+    "sha256": "036d920e714c7c55ccaa5a7562db935e2c312ee7f48babaf8f9061a1834a8c67",
+    "bytes": 1581910690
+  },
+  {
+    "group": "klein-bf16",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_3_4b.safetensors",
+    "sha256": "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a",
+    "bytes": 8044982048
+  },
+  {
+    "group": "klein-base-4b",
+    "vram_mib": 11214,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4b-fp8/resolve/103db268c10d4d3921101b46057671f9ac460da6/flux-2-klein-base-4b-fp8.safetensors",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-base-4b-fp8.safetensors",
+    "sha256": "44bab3a86fe98b85d21dd2a4729ebdc3ae51fb8a39f76e457e18c724219e6840",
+    "bytes": 4089498488
+  },
+  {
+    "group": "klein-fp4-encoder",
+    "vram_mib": 9418,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_3_4b_fp4_flux2.safetensors",
+    "sha256": "3eab03a77adb0ee5304a4e677d5c10ac22f9049c1d7c894adca4f8bb39206ca8",
+    "bytes": 3848213998
+  },
+  {
+    "group": "klein-nvfp4",
+    "vram_mib": 10260,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-nvfp4/resolve/1db2b2f776c24b76f1122e5f69ab1949fc620068/flux-2-klein-4b-nvfp4.safetensors",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-4b-nvfp4.safetensors",
+    "sha256": "d8c5007b6a3bbbdfd38538bbcef5101a55dfde81894f58d2e3c8701cdef3542b",
+    "bytes": 2460413488
+  },
+  {
+    "group": "klein-q4",
+    "vram_mib": 9955,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/resolve/a09d5bb51ac4000ccd9643d10e9db3ed14200508/flux-2-klein-4b-Q4_0.gguf",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-4b-Q4_0.gguf",
+    "sha256": "d7d4c306c1ad9568a26d33cfd32a35aefdb180ca134e76e40d7acdf04b7e62f5",
+    "bytes": 2460394048
+  },
+  {
+    "group": "klein-q4-encoder",
+    "vram_mib": 8739,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q4_0.gguf",
+    "path": "comfyui/models/text_encoders/Qwen3-4B-Q4_0.gguf",
+    "sha256": "92f4a83cdfe691b216a949f915e47f35f0ed85b833aa03490c719160ac5cdf7a",
+    "bytes": 2375773472
+  },
+  {
+    "group": "klein-q8",
+    "vram_mib": 11711,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    },
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/resolve/a09d5bb51ac4000ccd9643d10e9db3ed14200508/flux-2-klein-4b-Q8_0.gguf",
+    "path": "comfyui/models/diffusion_models/flux-2-klein-4b-Q8_0.gguf",
+    "sha256": "24a812e8f9b640e21c784164ea48571d8017ca22873696f4badeeabb006d509c",
+    "bytes": 4300644928
+  },
+  {
+    "group": "face-points",
+    "license": "mit",
+    "url": "https://huggingface.co/deepghs/anime_face_detection/resolve/784dc4c0bb692351ddcdbe6131a050b17d3025d5/face_detect_v1.4_s/model.onnx",
+    "path": "models/face-points/anime_face_detect_v1.4_s.onnx",
+    "sha256": "403b5bc93b6ff789b7d183418df4a1364049bac00c24acd927604a7ff6891483",
+    "bytes": 44583229
+  },
+  {
+    "group": "face-points",
+    "license": "mit",
+    "url": "https://huggingface.co/hysts/anime-face-detector-hrnetv2/resolve/9b3435248b26aeb82e2a8578fe9d86d5d57158af/model.safetensors",
+    "path": "models/face-points/anime_face_hrnetv2.safetensors",
+    "sha256": "e71271376406a743c01528a0460637fcc06e72aeeea583f85007cc72dc8b7a4a",
+    "bytes": 38917560
+  },
+  {
+    "group": "acestep_xl",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors",
+    "path": "comfyui/models/diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors",
+    "sha256": "86a1afb0a1f711f0e3304ff65d874df3ae6783db683dcf982513fb9b6d14ae71",
+    "bytes": 9974719892
+  },
+  {
+    "group": "acestep_xl",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/text_encoders/qwen_0.6b_ace15.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_0.6b_ace15.safetensors",
+    "sha256": "fd4590c82153b8ddb67e15a2e7aaa8afa8b83a858c8a9b82a4831063156aa7a7",
+    "bytes": 1191588248
+  },
+  {
+    "group": "acestep_xl",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/text_encoders/qwen_4b_ace15.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_4b_ace15.safetensors",
+    "sha256": "ffe5ffb855086c2ab55e467e9859fb01894781020a0376484dd19de166b79873",
+    "bytes": 8379154232
+  },
+  {
+    "group": "acestep_xl",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/vae/ace_1.5_vae.safetensors",
+    "path": "comfyui/models/vae/ace_1.5_vae.safetensors",
+    "sha256": "6de92e3a862acd287e08b024ac90f0783a8635451b728721a33ff03565bcb2bb",
+    "bytes": 337431732
+  },
+  {
+    "group": "depth-mono",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/8265be070134dc7459217308cdc03109bde199b0/geometry_estimation/depth_anything_3_mono_large.safetensors",
+    "path": "comfyui/models/geometry_estimation/depth_anything_3_mono_large.safetensors",
+    "sha256": "9b44eda5bedba5b4e125686fdb79d1db309c1b9785277576eb930f885b008f96",
+    "bytes": 1336748056
+  },
+  {
+    "group": "acestep_language",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/text_encoders/qwen_1.7b_ace15.safetensors",
+    "path": "comfyui/models/text_encoders/qwen_1.7b_ace15.safetensors",
+    "sha256": "ed63e9247d1f55f3ace04fa11e95b085fc82d459c82c5626f0b2e37b91ebd710",
+    "bytes": 3708523360
+  },
+  {
+    "group": "mesh",
+    "license": "DINOv3 License (Aug 2025)",
+    "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/18e1dedea2294d98e81a74897e6e760fb268ac07/clip_vision/dino_v3_L_naf_fp32.safetensors",
+    "path": "comfyui/models/clip_vision/dino_v3_L_naf_fp32.safetensors",
+    "sha256": "4ad2ec4e0879a5b5b04cd97325cc37da954a7b6edca5170b86510f17f2b2290f",
+    "bytes": 1215214176
+  },
+  {
+    "group": "mesh",
+    "license": "mit",
+    "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/18e1dedea2294d98e81a74897e6e760fb268ac07/diffusion_models/pixal3d_multiview_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/pixal3d_multiview_int8_convrot.safetensors",
+    "sha256": "6b1eb3328930d921d3b57508d9c46cceec1c174dcedeebc14f176ab67d49f477",
+    "bytes": 5584555824
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/latin/rec.onnx",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/latin/rec.onnx",
+    "sha256": "614ffc2d6d3902d360fad7f1b0dd455ee45e877069d14c4e51a99dc4ef144409",
+    "bytes": 7862832
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/latin/dict.txt",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/latin/dict.txt",
+    "sha256": "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff",
+    "bytes": 1634
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/chinese/rec.onnx",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/chinese/rec.onnx",
+    "sha256": "26fa4f47060f58e25962b9af6beaee05c8182b90e026c4ecc6db165d9dfdc38a",
+    "bytes": 84468836
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/chinese/dict.txt",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/chinese/dict.txt",
+    "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
+    "bytes": 74012
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/korean/rec.onnx",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/korean/rec.onnx",
+    "sha256": "322f140154c820fcb83c3d24cfe42c9ec70dd1a1834163306a7338136e4f1eaa",
+    "bytes": 13401252
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/korean/dict.txt",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/korean/dict.txt",
+    "sha256": "a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7",
+    "bytes": 47451
+  },
+  {
+    "group": "flux1",
+    "license": "FLUX.1 [dev] Non-Commercial License v1.1.1",
+    "url": "https://civitai.com/api/download/models/691639?fileId=639902",
+    "path": "comfyui/models/checkpoints/flux1-dev-fp8-aio/flux.1_dev_8x8_e4m3fn-marduk191.safetensors",
+    "sha256": "2eda627c8aee140edc77e28ed8dd3c662928ae60f0f960f36824f8862dcbb713",
+    "bytes": 17078891958
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/arabic/rec.onnx",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/arabic/rec.onnx",
+    "sha256": "7982d371612785238fd99080cff36354deaec84fdc6ff7da9c82af4243fa0c9a",
+    "bytes": 8978664
+  },
+  {
+    "group": "krea2",
+    "license": "Krea 2 Community License v1",
+    "url": "https://huggingface.co/Comfy-Org/Krea2/resolve/588feaf955b08b9ac4723eeb751752ab045dba71/diffusion_models/krea2_turbo_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/freshset-krea-2-turbo-official-comfy-org-checkpoints-krea2-/krea2_turbo_int8_convrot.safetensors",
+    "sha256": "8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1",
+    "bytes": 13492686496
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/arabic/dict.txt",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/arabic/dict.txt",
+    "sha256": "637c27c88512c22089bef927b34ada08f748dc132ac70facd68d8202384c2726",
+    "bytes": 405
+  },
+  {
+    "group": "krea2",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Krea2/resolve/588feaf955b08b9ac4723eeb751752ab045dba71/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+    "path": "comfyui/models/text_encoders/freshset-qwen3vl-4b/qwen3vl_4b_fp8_scaled.safetensors",
+    "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+    "bytes": 5242467968
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/eslav/rec.onnx",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/eslav/rec.onnx",
+    "sha256": "dc6bf0e855247decce214ba6dae5bc135fa0ad725a5918a7fcfb59fad6c9cdee",
+    "bytes": 7870092
+  },
+  {
+    "group": "chroma",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/silveroxides/Chroma1-HD-fp8-scaled/resolve/fbe39b414a315a02558ec25a3a55b14db1f6599f/Chroma1-HD-fp8mixed.safetensors",
+    "path": "comfyui/models/diffusion_models/Chroma1-HD-fp8mixed.safetensors",
+    "sha256": "a2928ca6075f308f4d5e2182e2b96120fa8ad270ec6ea9b1b5c724c85c49a575",
+    "bytes": 9193379316
+  },
+  {
+    "group": "ppocr-v5",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65/languages/eslav/dict.txt",
+    "path": "models/ppocr-v5-onnx-7b02d0a3/eslav/dict.txt",
+    "sha256": "3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb",
+    "bytes": 1663
+  },
+  {
+    "group": "chroma",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5/t5xxl_fp8_e4m3fn_scaled.safetensors",
+    "path": "comfyui/models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors",
+    "sha256": "a498f0485dc9536735258018417c3fd7758dc3bccc0a645feaa472b34955557a",
+    "bytes": 5157348688
+  },
+  {
+    "group": "lama-onnx",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/Carve/LaMa-ONNX/resolve/c3c0c9e468934d62e79c329e35d82dd09ff8c444/lama_fp32.onnx",
+    "path": "models/lama-onnx-c3c0c9e4/lama_fp32.onnx",
+    "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6",
+    "bytes": 208044816
+  },
+  {
+    "group": "sd15",
+    "license": "CreativeML OpenRAIL-M",
+    "url": "https://huggingface.co/Lykon/DreamShaper/resolve/228d79cb20811466f5c5710aa91f05dabd0b8a14/DreamShaper_8_pruned.safetensors",
+    "path": "comfyui/models/checkpoints/freshset-dreamshaper-8/DreamShaper8_pruned.safetensors",
+    "sha256": "879db523c30d3b9017143d56705015e15a2cb5628762c11d086fed9538abd7fd",
+    "bytes": 2132625894
+  },
+  {
+    "group": "wai-illustrious-v14",
+    "license": "Civitai creator terms (Image, RentCivit)",
+    "url": "https://civitai.com/api/download/models/1761560?fileId=1662547",
+    "path": "comfyui/models/checkpoints/freshset-wai-illustrious-sdxl-v14-0/WAI-Nsfw-Illustrious-14.safetensors",
+    "sha256": "bdb59bac77d94ae7a55ff893170f9554c3f349e48a1b73c0c17c0b7c6f4d41a2",
+    "bytes": 6938040682
+  },
+  {
+    "group": "wildcardx-xl-fusion",
+    "license": "Civitai creator terms (RentCivit)",
+    "url": "https://civitai.com/api/download/models/345685?fileId=275016",
+    "path": "comfyui/models/checkpoints/freshset-wildcardx-xl-fusion-fusion-og/WildCardX-XL-Fusion OG.safetensors",
+    "sha256": "22ebc61141bb5afbe0520ceb498cbdfea747096b88438e13837485466ce9b972",
+    "bytes": 7105370872
+  },
+  {
+    "group": "juggernaut-xl-v9-lightning",
+    "license": "CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)",
+    "url": "https://huggingface.co/RunDiffusion/Juggernaut-XL-Lightning/resolve/9c35e7ca1112b7e567ae7b24400b83935909916d/Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors",
+    "path": "comfyui/models/checkpoints/freshset-juggernaut-xl-v9-rdphoto2-lightning-4s/Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors",
+    "sha256": "c8df560d2992ac04299412be6a36fa53a4e7a1b74f27b94867ad3f84f4b425a5",
+    "bytes": 7105348284
+  },
+  {
+    "group": "juggernaut-xl-ragnarok",
+    "license": "CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)",
+    "url": "https://huggingface.co/modelzpalace/juggernautXL_ragnarok/resolve/5cd6341b309ae684e194600a7d82b17f3ca4c5be/juggernautXL_ragnarokBy.safetensors",
+    "path": "comfyui/models/checkpoints/juggernaut-xl-ragnarok/juggernautXL_ragnarokBy.safetensors",
+    "sha256": "dd08fa32f98d05a2443ca1419e46df1575a0811f6e3b246d9dd47ff20f5eb66a",
+    "bytes": 7105350162
+  },
+  {
+    "group": "pony-diffusion-v6-xl",
+    "license": "Civitai creator terms (Image, RentCivit)",
+    "url": "https://civitai.com/api/download/models/290640?fileId=228616",
+    "path": "comfyui/models/checkpoints/pony-diffusion-v6-xl/v6.safetensors",
+    "sha256": "67ab2fd8ec439a89b3fedb15cc65f54336af163c7eb5e4f2acc98f090a29b0b3",
+    "bytes": 6938041050
+  },
+  {
+    "group": "noobai-xl-v11",
+    "license": "fair-ai-public-license-1.0-sd with a ban on commercial use",
+    "url": "https://huggingface.co/Laxhar/noobai-XL-1.1/resolve/814a274af2b8097c0828819d561ec74c7d0c6cea/NoobAI-XL-v1.1.safetensors",
+    "path": "comfyui/models/checkpoints/noobai-xl-v11/NoobAI-XL-v1.1.safetensors",
+    "sha256": "6681e8e4b134c81f16533acedb0d406d7e5e366e1624b4105178c64d00b05d51",
+    "bytes": 7105349958
+  },
+  {
+    "group": "anima-base-v1",
+    "license": "circlestone-labs-non-commercial-license",
+    "url": "https://civitai.com/api/download/models/2945208?fileId=2824391",
+    "path": "comfyui/models/diffusion_models/freshset-anima-base-v1-0/anima-base-v1.0.safetensors",
+    "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+    "bytes": 4182218328
+  },
+  {
+    "group": "minglayer",
+    "license": "MIT",
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/diffusion_models/ming_image_0.2_design_layer_int8_convrot.safetensors",
+    "path": "comfyui/models/diffusion_models/ming-image-0.2-design-layer/ming_image_0.2_design_layer_int8_convrot.safetensors",
+    "sha256": "b5fab38660e0350634a199a04f39b019ec5fe0d134b60934a3541bf28dd5b86f",
+    "bytes": 6175255481
+  },
+  {
+    "group": "wav2arkit",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/myned-ai/wav2arkit_cpu/resolve/48b7d27a147d4dfcce4c8225b11209ce4cd76e05/wav2arkit_cpu.onnx",
+    "path": "models/wav2arkit/wav2arkit_cpu.onnx",
+    "sha256": "cdecbfad3915dd20b2f0718942d0b8894b2ee11edcc5a9a9da45d29a46af2ed9",
+    "bytes": 1862753
+  },
+  {
+    "group": "minglayer",
+    "license": "MIT",
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/text_encoders/ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors",
+    "path": "comfyui/models/text_encoders/ming-image-0.2-design-layer/ming_image_0.2_ling_mini_2.0_layer_w4a8.safetensors",
+    "sha256": "9a150919e3066f65d6612a46c501980c7c248e80f1c08859030fec9092e436f6",
+    "bytes": 12813574339
+  },
+  {
+    "group": "wav2arkit",
+    "license": "apache-2.0",
+    "url": "https://huggingface.co/myned-ai/wav2arkit_cpu/resolve/48b7d27a147d4dfcce4c8225b11209ce4cd76e05/wav2arkit_cpu.onnx.data",
+    "path": "models/wav2arkit/wav2arkit_cpu.onnx.data",
+    "sha256": "c0f0364673c6e50be126b193e2b56809c16ac6bee4805aea9b8251ce53429bf8",
+    "bytes": 402063360
+  },
+  {
+    "group": "minglayer",
+    "license": "MIT",
+    "url": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/vae/ming_image_vae_bf16.safetensors",
+    "path": "comfyui/models/vae/ming-image-0.2-design-layer/ming_image_vae_bf16.safetensors",
+    "sha256": "7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+    "bytes": 253816696
+  }
+]

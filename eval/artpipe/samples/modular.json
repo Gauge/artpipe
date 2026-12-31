@@ -1,0 +1,17 @@
+{
+  "category": "3d",
+  "for": "Builds straight parts such as walls, doors, windows, stairs and roofs in exact sizes, which fit together.",
+  "look_for": "The pieces meet without gaps or overlaps. Door, window, walls and roof are in proportion.",
+  "lead": [{"file": "module.glb", "yaw": 20, "say": "one piece: a window"}, {"file": "house/scene.glb", "yaw": 38, "pitch": 16, "say": "eight kinds of pieces make a house"}],
+  "steps": [
+    {"id": "wall", "kind": "modular", "part": "wall", "width": 1.1, "height": 2.4, "depth": 0.2, "bays": 1, "materials": {"post": {"id": "timber", "color": "#5B4030"}, "panel": {"id": "plaster", "color": "#E6DCC6"}}},
+    {"id": "low", "kind": "modular", "part": "wall", "width": 1.9, "height": 0.9, "depth": 0.2, "bays": 2, "materials": {"post": {"id": "timber", "color": "#5B4030"}, "panel": {"id": "plaster", "color": "#E6DCC6"}}},
+    {"id": "top", "kind": "modular", "part": "wall", "width": 1.9, "height": 0.4, "depth": 0.2, "bays": 1, "materials": {"post": {"id": "timber", "color": "#5B4030"}, "panel": {"id": "plaster", "color": "#E6DCC6"}}},
+    {"id": "side", "kind": "modular", "part": "wall", "width": 3.2, "height": 2.4, "depth": 0.2, "bays": 3, "materials": {"post": {"id": "timber", "color": "#5B4030"}, "panel": {"id": "plaster", "color": "#E6DCC6"}}},
+    {"id": "back", "kind": "modular", "part": "wall", "width": 4.0, "height": 2.4, "depth": 0.2, "bays": 4, "materials": {"post": {"id": "timber", "color": "#5B4030"}, "panel": {"id": "plaster", "color": "#E6DCC6"}}},
+    {"id": "door", "kind": "modular", "part": "door", "width": 1.0, "height": 2.4, "depth": 0.2, "bays": 1, "materials": {"left": {"id": "timber", "color": "#5B4030"}, "right": {"id": "timber", "color": "#5B4030"}, "header": {"id": "timber", "color": "#5B4030"}, "leaf0": {"id": "door", "color": {"$colour": "brick"}}}, "profile": {"thickness": 0.1}},
+    {"id": "gable", "kind": "modular", "part": "gable", "width": 4.0, "height": 1.3, "depth": 0.2, "bays": 1, "materials": {"gable": {"id": "plaster", "color": "#E6DCC6"}}},
+    {"id": "roof", "kind": "modular", "part": "roof", "width": 4.8, "height": 1.7, "depth": 4.4, "bays": 4, "materials": {"slope": {"id": "tiles", "color": {"$pick": [{"$colour": "brick"}, {"$colour": "stone"}, {"$colour": "water"}]}}}, "profile": {"thickness": 0.14}},
+    {"id": "sample", "kind": "modular", "part": "window", "width": 1.9, "height": 1.1, "depth": 0.2, "bays": {"$range": [2, 4]}, "materials": {"post": {"id": "timber", "color": "#5B4030"}, "sill": {"id": "timber", "color": "#5B4030"}, "header": {"id": "timber", "color": "#5B4030"}, "pane": {"id": "glass", "color": "#9CC4D4", "opacity": 0.45}}, "profile": {"thickness": 0.08, "inset": 0.08}},
+    {"id": "house", "kind": "scene3d", "models": ["@wall", "@door", "@low", "@sample", "@top", "@side", "@back", "@gable", "@roof"], "place": [{"model": 0, "at": [-1.45, 1.7]}, {"model": 1, "at": [-0.4, 1.7]}, {"model": 2, "at": [1.05, 1.7]}, {"model": 3, "at": [1.05, 0.9, 1.7]}, {"model": 4, "at": [1.05, 2.0, 1.7]}, {"model": 5, "at": [-1.9, 0], "turn": 90}, {"model": 5, "at": [1.9, 0], "turn": 90}, {"model": 6, "at": [0, -1.7]}, {"model": 7, "at": [0, 2.4, 1.7]}, {"model": 7, "at": [0, 2.4, -1.7]}, {"model": 8, "at": [0, 2.14, 0]}], "ground": 6.4, "ground_color": {"$colour": "sand"}}]
+}

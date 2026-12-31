@@ -1,0 +1,173 @@
+{
+ "id": "6d1d3a52-6f0e-4a56-9d7c-a2f0c1a70003",
+ "revision": 0,
+ "last_node_id": 3,
+ "last_link_id": 2,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "LoadImage",
+   "title": "Picture",
+   "pos": [
+    60,
+    80
+   ],
+   "size": [
+    360,
+    420
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "COMBO",
+     "label": "Picture",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "widgets_values": [
+    "example.png",
+    "image"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "ArtpipeCutOut",
+   "title": "Cut out",
+   "pos": [
+    480,
+    80
+   ],
+   "size": [
+    360,
+    160
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "picture",
+     "type": "IMAGE",
+     "link": 1
+    },
+    {
+     "name": "what",
+     "type": "STRING",
+     "label": "What to cut out (may stay empty)",
+     "widget": {
+      "name": "what"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cutout",
+     "type": "ARTPIPE_PAGE",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArtpipeCutOut"
+   },
+   "widgets_values": [
+    ""
+   ]
+  },
+  {
+   "id": 3,
+   "type": "ArtpipeResult",
+   "title": "Result",
+   "pos": [
+    900,
+    80
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "from_artpipe",
+     "type": "ARTPIPE_PAGE",
+     "link": 2
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ArtpipeResult"
+   },
+   "widgets_values": []
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   2,
+   0,
+   3,
+   0,
+   "ARTPIPE_PAGE"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "linearData": {
+   "inputs": [
+    [
+     1,
+     "image"
+    ],
+    [
+     2,
+     "what",
+     {
+      "height": 80
+     }
+    ]
+   ],
+   "outputs": [
+    3
+   ]
+  },
+  "linearMode": true
+ },
+ "version": 0.4
+}

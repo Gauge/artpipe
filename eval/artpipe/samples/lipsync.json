@@ -1,0 +1,29 @@
+{
+  "category": "voice",
+  "for": "Moves a mouth in time with speech.",
+  "lead": [{"file": "preview.webm", "say": "the mouth speaks along with the voice"}, {"file": "line/voice.wav", "say": "the voice"}],
+  "look_for": "Mouth viseme cues open on vowels, close on bilabials, and return to X on pauses over the exact audio duration.",
+  "steps": [
+    {
+      "id": "line",
+      "kind": "voice",
+      "text": "{line}",
+      "voice": {
+        "$pick": [
+          "af_heart",
+          "am_michael"
+        ]
+      }
+    },
+    {
+      "id": "sample",
+      "kind": "lipsync",
+      "input": "@line",
+      "cues": "@line/cues.json",
+      "preview": true
+    }
+  ],
+  "awkward": [
+    "long_text"
+  ]
+}

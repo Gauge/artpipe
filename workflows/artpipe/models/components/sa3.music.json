@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "sa3.music",
+  "path": "comfyui/models/checkpoints/stable_audio_3_small_music.safetensors",
+  "sha256": "da85866b11b01d0694d990785f6abbd79c8064df1b0e6f8aea52935e0ef84b64",
+  "bytes": 2270384940,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/75aad8836271cb5a5123fb58304fae5d3bb4b0f9/checkpoints/stable_audio_3_small_music.safetensors"
+  },
+  "terms": {
+    "id": "stable-audio"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 21,
+      "fields": {
+        "group": "audio",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "sa3.music",
+    "terms": "stable-audio",
+    "parents": [
+      "t5gemma"
+    ]
+  }
+}

@@ -1,0 +1,514 @@
+{
+ "schema": "artpipe.shipset_collected/1",
+ "note": "Third-party images the shippable set fetches from their origin by URL and sha256; never committed. Selection used only source metadata (department, classification, medium, title words, excluded words: nude, bath, battle, death, crucifix, martyr, execution, skull, blood). Styles come from the medium: oil paintings are painterly, etchings and engravings are line_art.",
+ "cases": [
+  {
+   "id": "painterly_met435581",
+   "set": "chars",
+   "style": "painterly",
+   "subject": "character",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "portrait"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Antonello da Messina (Antonello di Giovanni d'Antonio), Portrait of a Young Man (ca. 1470). The Metropolitan Museum of Art, Bequest of Benjamin Altman, 1913. Open Access (CC0).",
+   "prompt": "Portrait of a Young Man, painterly oil painting, visible brush strokes",
+   "prompt_tags": "portrait, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP120669.jpg",
+    "file": "DP120669.jpg",
+    "sha256": "52ce143b00180c3ca9f6a98bf2b5fc6487aad5d48c386100f638a5a732305733",
+    "page": "https://www.metmuseum.org/art/collection/search/435581",
+    "author": "Antonello da Messina (Antonello di Giovanni d'Antonio)",
+    "title": "Portrait of a Young Man",
+    "date": "ca. 1470",
+    "medium": "Oil on wood",
+    "classification": "Paintings",
+    "selected_by": "Met API v1.1 search q='portrait' departmentId=11 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     2881,
+     3799
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "painterly_met435615",
+   "set": "chars",
+   "style": "painterly",
+   "subject": "character",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "portrait"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Fra Bartolomeo (Bartolomeo di Paolo del Fattorino), Portrait of a Man (shortly after 1497). The Metropolitan Museum of Art, The Jack and Belle Linsky Collection, 1982. Open Access (CC0).",
+   "prompt": "Portrait of a Man, painterly oil painting, visible brush strokes",
+   "prompt_tags": "portrait, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DT8842.jpg",
+    "file": "DT8842.jpg",
+    "sha256": "c2f57462fea42afa372039c1712f497fdca109e4c99b06c615cbf834990ddd93",
+    "page": "https://www.metmuseum.org/art/collection/search/435615",
+    "author": "Fra Bartolomeo (Bartolomeo di Paolo del Fattorino)",
+    "title": "Portrait of a Man",
+    "date": "shortly after 1497",
+    "medium": "Oil on wood",
+    "classification": "Paintings",
+    "selected_by": "Met API v1.1 search q='portrait' departmentId=11 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     2887,
+     3722
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "painterly_met435881",
+   "set": "objects",
+   "style": "painterly",
+   "subject": "object",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "still_life"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Paul C\u00e9zanne, Still Life with a Ginger Jar and Eggplants (1893\u201394). The Metropolitan Museum of Art, Bequest of Stephen C. Clark, 1960. Open Access (CC0).",
+   "prompt": "Still Life with a Ginger Jar and Eggplants, painterly oil painting, visible brush strokes",
+   "prompt_tags": "still life, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-20100-001.jpg",
+    "file": "DP-20100-001.jpg",
+    "sha256": "96934ff22bdea04fd3b1a78686172a8af567846c0aa939216da57dfa707867b7",
+    "page": "https://www.metmuseum.org/art/collection/search/435881",
+    "author": "Paul C\u00e9zanne",
+    "title": "Still Life with a Ginger Jar and Eggplants",
+    "date": "1893\u201394",
+    "medium": "Oil on canvas",
+    "classification": "Paintings",
+    "selected_by": "Met API v1.1 search q='still life' departmentId=11 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     4000,
+     3179
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "painterly_met435882",
+   "set": "objects",
+   "style": "painterly",
+   "subject": "object",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "still_life"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Paul C\u00e9zanne, Still Life with Apples and a Pot of Primroses (ca. 1890). The Metropolitan Museum of Art, Bequest of Sam A. Lewisohn, 1951. Open Access (CC0).",
+   "prompt": "Still Life with Apples and a Pot of Primroses, painterly oil painting, visible brush strokes",
+   "prompt_tags": "still life, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DT47.jpg",
+    "file": "DT47.jpg",
+    "sha256": "8336c5eab1aa753a7a6c7ad2f713d1e19802236833943b22a8cc4d9fddd404bc",
+    "page": "https://www.metmuseum.org/art/collection/search/435882",
+    "author": "Paul C\u00e9zanne",
+    "title": "Still Life with Apples and a Pot of Primroses",
+    "date": "ca. 1890",
+    "medium": "Oil on canvas",
+    "classification": "Paintings",
+    "selected_by": "Met API v1.1 search q='still life' departmentId=11 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     3807,
+     3021
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "painterly_met435684",
+   "set": "scenes",
+   "style": "painterly",
+   "subject": "scene",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "landscape"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Arnold B\u00f6cklin, Roman Landscape (ca. 1850\u201352). The Metropolitan Museum of Art, Gift of Fearon Galleries Inc., 1926. Open Access (CC0).",
+   "prompt": "Roman Landscape, painterly oil painting, visible brush strokes",
+   "prompt_tags": "landscape, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-23285-001.jpg",
+    "file": "DP-23285-001.jpg",
+    "sha256": "d4754454e707b71479c641b46f32101b591fc082809887f0d4307cacaff42d26",
+    "page": "https://www.metmuseum.org/art/collection/search/435684",
+    "author": "Arnold B\u00f6cklin",
+    "title": "Roman Landscape",
+    "date": "ca. 1850\u201352",
+    "medium": "Oil on canvas, several pieces joined",
+    "classification": "Paintings",
+    "selected_by": "Met API v1.1 search q='landscape' departmentId=11 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     4000,
+     3144
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "painterly_met435737",
+   "set": "scenes",
+   "style": "painterly",
+   "subject": "scene",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "landscape"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Fran\u00e7ois Boucher, Imaginary Landscape with the Palatine Hill from Campo Vaccino (early 1730s). The Metropolitan Museum of Art, The Jack and Belle Linsky Collection, 1982. Open Access (CC0).",
+   "prompt": "Imaginary Landscape with the Palatine Hill from Campo Vaccino, painterly oil painting, visible brush strokes",
+   "prompt_tags": "landscape, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-409-001.jpg",
+    "file": "DP-409-001.jpg",
+    "sha256": "921ea48ad4007152abc9114ebd858d44e46ee8d0cb1088795e905ff094677f3d",
+    "page": "https://www.metmuseum.org/art/collection/search/435737",
+    "author": "Fran\u00e7ois Boucher",
+    "title": "Imaginary Landscape with the Palatine Hill from Campo Vaccino",
+    "date": "early 1730s",
+    "medium": "Oil on canvas",
+    "classification": "Paintings",
+    "selected_by": "Met API v1.1 search q='landscape' departmentId=11 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     4000,
+     3127
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "line_art_met337062",
+   "set": "chars",
+   "style": "line_art",
+   "subject": "character",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "portrait"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Anthony van Dyck, Self-Portrait, from \"The Iconography\" (ca. 1640). The Metropolitan Museum of Art, Bequest of Mary Stillman Harkness, 1950. Open Access (CC0).",
+   "prompt": "Self-Portrait, from \"The Iconography\", black ink line art on white paper, no colour, no shading fill",
+   "prompt_tags": "portrait, monochrome, lineart, ink drawing, clean lines",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP802956.jpg",
+    "file": "DP802956.jpg",
+    "sha256": "7815e034b9cea5a78a7ffb6c1cd5359e760d8c72e885a5e2ee0b7dc5a12982ef",
+    "page": "https://www.metmuseum.org/art/collection/search/337062",
+    "author": "Anthony van Dyck",
+    "title": "Self-Portrait, from \"The Iconography\"",
+    "date": "ca. 1640",
+    "medium": "Etching; first state of seven",
+    "classification": "Prints",
+    "selected_by": "Met API v1.1 search q='portrait' departmentId=9 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     2432,
+     3746
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "line_art_met340285",
+   "set": "chars",
+   "style": "line_art",
+   "subject": "character",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "portrait"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Justus Chevillet, Self-Portrait (after 1771). The Metropolitan Museum of Art, Harris Brisbane Dick Fund, 1953. Open Access (CC0).",
+   "prompt": "Self-Portrait, black ink line art on white paper, no colour, no shading fill",
+   "prompt_tags": "portrait, monochrome, lineart, ink drawing, clean lines",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP889044.jpg",
+    "file": "DP889044.jpg",
+    "sha256": "ec5fd3f712459f925e9f4c9b1652ebd9dc5a2850f50519c97e2aad92bfd0301b",
+    "page": "https://www.metmuseum.org/art/collection/search/340285",
+    "author": "Justus Chevillet",
+    "title": "Self-Portrait",
+    "date": "after 1771",
+    "medium": "Engraving",
+    "classification": "Prints",
+    "selected_by": "Met API v1.1 search q='portrait' departmentId=9 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     2515,
+     3655
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "line_art_met336742",
+   "set": "objects",
+   "style": "line_art",
+   "subject": "object",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "vase"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Antonio Fantuzzi, Vase (1543). The Metropolitan Museum of Art, Harris Brisbane Dick Fund, 1943. Open Access (CC0).",
+   "prompt": "Vase, black ink line art on white paper, no colour, no shading fill",
+   "prompt_tags": "vase, monochrome, lineart, ink drawing, clean lines",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP855096.jpg",
+    "file": "DP855096.jpg",
+    "sha256": "b7565d86cd9590732b43c287cedac3392d05d21d267af71d87f13b31a592d0d4",
+    "page": "https://www.metmuseum.org/art/collection/search/336742",
+    "author": "Antonio Fantuzzi",
+    "title": "Vase",
+    "date": "1543",
+    "medium": "Etching",
+    "classification": "Prints",
+    "selected_by": "Met API v1.1 search q='vase' departmentId=9 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     1948,
+     3664
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "line_art_met336743",
+   "set": "objects",
+   "style": "line_art",
+   "subject": "object",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "vase"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Antonio Fantuzzi, Vase (1543). The Metropolitan Museum of Art, The Elisha Whittelsey Collection, The Elisha Whittelsey Fund, 1949. Open Access (CC0).",
+   "prompt": "Vase, black ink line art on white paper, no colour, no shading fill",
+   "prompt_tags": "vase, monochrome, lineart, ink drawing, clean lines",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP855097.jpg",
+    "file": "DP855097.jpg",
+    "sha256": "89bc8a7509596a2058f4a94d9a71f22b7f006d2a7719b433969100f169609461",
+    "page": "https://www.metmuseum.org/art/collection/search/336743",
+    "author": "Antonio Fantuzzi",
+    "title": "Vase",
+    "date": "1543",
+    "medium": "Etching",
+    "classification": "Prints",
+    "selected_by": "Met API v1.1 search q='vase' departmentId=9 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     1943,
+     3638
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "line_art_met348461",
+   "set": "scenes",
+   "style": "line_art",
+   "subject": "scene",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "landscape"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Lucas Gassel, Mountain Landscape (ca. 1560\u201370). The Metropolitan Museum of Art, Purchase, Howard A. Fox Gift, Chester Dale Bequest, by exchange; A. Hyatt Mayor Purchase Fund, Marjorie Phelps Starr Bequest, 1999. Open Access (CC0).",
+   "prompt": "Mountain Landscape, black ink line art on white paper, no colour, no shading fill",
+   "prompt_tags": "landscape, monochrome, lineart, ink drawing, clean lines",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP875191.jpg",
+    "file": "DP875191.jpg",
+    "sha256": "1ed90a57f863c6cde3c9f3b0a60f3d9930888458e9f28aed0342918e3c7ea899",
+    "page": "https://www.metmuseum.org/art/collection/search/348461",
+    "author": "Lucas Gassel",
+    "title": "Mountain Landscape",
+    "date": "ca. 1560\u201370",
+    "medium": "Etching and engraving",
+    "classification": "Prints",
+    "selected_by": "Met API v1.1 search q='landscape' departmentId=9 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     3015,
+     2277
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "line_art_met368204",
+   "set": "scenes",
+   "style": "line_art",
+   "subject": "scene",
+   "tags": [
+    "collected",
+    "met_open_access",
+    "landscape"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Johann Christoph Erhard, Winter Landscape (1818). The Metropolitan Museum of Art, The Elisha Whittelsey Collection, The Elisha Whittelsey Fund, 1949. Open Access (CC0).",
+   "prompt": "Winter Landscape, black ink line art on white paper, no colour, no shading fill",
+   "prompt_tags": "landscape, monochrome, lineart, ink drawing, clean lines",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP824236.jpg",
+    "file": "DP824236.jpg",
+    "sha256": "8896ddf431324f3d5307913da2ec25972a1bd67ef375bc497f8668fa73727fa6",
+    "page": "https://www.metmuseum.org/art/collection/search/368204",
+    "author": "Johann Christoph Erhard",
+    "title": "Winter Landscape",
+    "date": "1818",
+    "medium": "Etching; second state",
+    "classification": "Prints",
+    "selected_by": "Met API v1.1 search q='landscape' departmentId=9 isPublicDomain hasImages; lowest objectIDs whose title holds the query word, classification and medium match, and title/tags hold none of the excluded words (eval/artpipe/shipset/collected.json note)",
+    "size": [
+     3205,
+     2866
+    ],
+    "prepare": {
+     "max_side": 1216
+    }
+   }
+  },
+  {
+   "id": "cel_anime_licensed_gwen",
+   "set": "chars",
+   "style": "cel_anime",
+   "subject": "character",
+   "tags": [
+    "collected",
+    "model_sheet_crop"
+   ],
+   "licence": "CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)",
+   "rights_basis": "cc_by",
+   "attribution": "\"Updated Gwen sheet!!\" by BenSadfleck (https://www.newgrounds.com/art/view/bensadfleck/updated-gwen-sheet), via Wikimedia Commons, CC BY 3.0; cropped to one front view.",
+   "prompt": "Full-body front-view character illustration of a young woman in a casual outfit, standing upright on a plain light background, anime cel shading, clean dark outlines, flat two-tone shadows",
+   "prompt_tags": "solo, 1girl, standing, full body, front view, simple background, anime style, cel shading, clean lineart",
+   "source": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Updated_Gwen_sheet%21%21_by_BenSadfleck.png",
+    "file": "Updated_Gwen_sheet_by_BenSadfleck.png",
+    "sha256": "be3e2f06c844a580af545312461b17f971790a7b025e0b74e2e55502b0a8d78d",
+    "page": "https://commons.wikimedia.org/wiki/File:Updated_Gwen_sheet!!_by_BenSadfleck.png",
+    "author": "BenSadfleck",
+    "commons_description": "Example of an original character not based on any existing franchise.",
+    "size": [
+     6044,
+     4644
+    ],
+    "prepare": {
+     "crop": [
+      204,
+      88,
+      1696,
+      4568
+     ],
+     "resize": [
+      533,
+      1600
+     ],
+     "pad": [
+      96,
+      96,
+      96,
+      96
+     ],
+     "pad_rgb": [
+      247,
+      246,
+      246
+     ]
+    },
+    "crop_match_mae": 3.641,
+    "dev_case": "chars/cel_anime_licensed_gwen",
+    "cutout_alpha": "store/chars/cel_anime_licensed_gwen.alpha.png"
+   }
+  },
+  {
+   "id": "painterly_licensed_plate1800",
+   "set": "chars",
+   "style": "painterly",
+   "subject": "character",
+   "tags": [
+    "collected",
+    "met_open_access"
+   ],
+   "licence": "CC0-1.0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "rights_basis": "cc0",
+   "attribution": "Nicolaus Heideloff, Fashion plate (1800). The Metropolitan Museum of Art, 1971.212.20. Open Access (CC0).",
+   "prompt": "Full-body front-view figure in an 1800 period gown with gloves, standing upright on a plain light background, painterly oil painting, visible brush strokes",
+   "prompt_tags": "solo, period gown, gloves, standing, full body, simple background, painterly, traditional media, brushstroke texture",
+   "source": {
+    "url": "https://images.metmuseum.org/CRDImages/ci/original/1971.212.20.jpg",
+    "file": "1971.212.20.jpg",
+    "sha256": "ed278a0cb8e1b91f9e626566ad42dc56500695c30365b30978ea38757e07fad2",
+    "page": "https://www.metmuseum.org/art/collection/search/137699",
+    "author": "Nicolaus Heideloff",
+    "size": [
+     2728,
+     3309
+    ],
+    "prepare": {
+     "resize": [
+      1319,
+      1600
+     ]
+    },
+    "resize_mae_vs_dev": 0.0,
+    "dev_case": "chars/painterly_licensed_plate1800",
+    "cutout_alpha": "store/chars/painterly_licensed_plate1800.alpha.png"
+   }
+  }
+ ]
+}

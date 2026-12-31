@@ -1,0 +1,10 @@
+{
+  "category": "rig",
+  "for": "Adds small movements, such as breathing or a turned head, on top of a walk.",
+  "look_for": "The chest and head move as added and the legs still walk.",
+  "lead": [{"file": "animated.glb", "clip": "Breath", "yaw": 20, "say": "the added movement"}],
+  "inputs": {"figure": {"make": "figure", "rigged": true}},
+  "steps": [
+    {"id": "move", "kind": "retarget", "input": "$figure", "library": {"$pick": ["walk", "run", "idle", "cheer"]}},
+    {"id": "sample", "kind": "motionlayer", "input": "@move", "layers": [{"name": "Breath", "rotations": {"Chest": [[0, 0, 0, 0], [1.0, {"$range": [-8.0, 8.0]}, 0, 0], [2.0, 0, 0, 0]], "Head": [[0, 0, 0, 0], [1.0, 0, {"$range": [-35.0, 35.0]}, 0], [2.0, 0, 0, 0]]}}]}]
+}

@@ -1,0 +1,26 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Takes the cast shadow out of a picture and puts it on a layer of its own.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "clean.png", "say": "without the shadow"}, {"file": "layers/*shadow*.png", "say": "the shadow alone", "maybe": true}],
+  "look_for": "A cast shadow appears on a separate Multiply layer. Check that markings stay with the receiver.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "from": "new",
+      "of": "person",
+      "background": "scene",
+      "prompt": "{person} {setting}, strong {light}, with one clear cast shadow across the ground."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "layershadow",
+      "input": "$picture"
+    }
+  ],
+  "awkward": [
+    "busy"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "mixpreview",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "speech",
+      "kind": "voice",
+      "text": "The preview mix is online. Check ducking and headroom."
+    },
+    {
+      "id": "effect",
+      "kind": "sfx",
+      "prompt": "A single crisp wooden switch click, close dry recording.",
+      "seconds": 1.5
+    },
+    {
+      "id": "score",
+      "kind": "music",
+      "prompt": "Instrumental warm electric piano loop, steady 80 BPM.",
+      "seconds": 6.0,
+      "loop": true
+    },
+    {
+      "id": "preview",
+      "kind": "mixpreview",
+      "dialogue": ["@speech"],
+      "effects": ["@effect"],
+      "music": ["@score"],
+      "bus_gains_db": {
+        "dialogue": 0.0,
+        "effects": -4.0,
+        "music": -6.0
+      },
+      "ducking": {
+        "enabled": true,
+        "source": "dialogue",
+        "targets": ["music"],
+        "threshold_db": -36.0,
+        "reduction_db": 8.0,
+        "attack_ms": 25.0,
+        "hold_ms": 100.0,
+        "release_ms": 250.0
+      },
+      "placements": [
+        {"bus": "music", "clip": 0, "start_s": 0.0, "loop": true, "fade_in_ms": 50.0, "fade_out_ms": 200.0},
+        {"bus": "effects", "clip": 0, "start_s": 0.25, "pan": -0.25, "gain_db": -2.0},
+        {"bus": "dialogue", "clip": 0, "start_s": 0.75, "pan": 0.0}
+      ],
+      "limiter": true,
+      "ceiling_dbfs": -1.5,
+      "max_peak_dbfs": -1.0,
+      "min_duck_db": 4.0
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "dress_stack",
+  "group": "spatial",
+  "job": {
+    "helps": "basemesh"
+  },
+  "summary": "Fit a layered outfit to a rig and inspect the dressed poses.",
+  "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+  "inputs": {
+    "labels": {
+      "types": ["directory"],
+      "required": false,
+      "help": "Registered dressed label folder with ANGLE/ID.png masks in sheet coordinates."
+    },
+    "drawings": {
+      "types": ["directory"],
+      "required": false,
+      "help": "Replacement 2-layers folder with complete registered views and optional dressed labels."
+    },
+    "character": {
+      "types": [
+        "json"
+      ],
+      "required": true,
+      "help": "Staged character with the sheet, layers, model, rig and available raw shapes."
+    }
+  },
+  "options": {
+    "work": {
+      "type": "str",
+      "required": true,
+      "help": "Persistent cache under output/."
+    }
+  },
+  "primary": "report.json",
+  "outputs": {
+    "report.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "objects": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy",
+      "PIL",
+      "cv2",
+      "trimesh",
+      "skimage"
+    ]
+  },
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 14000,
+    "disk_mib": 5000,
+    "seconds": 5400,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_dress_stack.py"
+  ],
+  "example": {
+    "character": "$character",
+    "work": "output/six/example/_dress"
+  },
+  "doc": "Step 6 of the character command. The input is read only. A failed piece is listed in step.json and the remaining pieces continue. Finished support fits are cached under work.",
+  "review": "Compare the turn and the checked poses against the sheet. Inspect open layers before accepting."
+}

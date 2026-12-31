@@ -1,0 +1,51 @@
+{
+  "category": "edit",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Replaces what lies under a mask.",
+  "look_for": "The new thing stands in the mask, whole, in the style and light of the picture. Nothing of the old shape shows through, and no edge of the mask shows.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "in/mask.png",
+      "over": "in/picture.png",
+      "say": "the part to paint"
+    },
+    {
+      "file": "retouched.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        1024,
+        1024
+      ],
+      "prompt": "One {_ob} alone in the middle of the picture {setting}, whole with every foot and shadow well inside the central area, {light}. {style}."
+    },
+    "mask": {
+      "make": "middle",
+      "on": "picture",
+      "share": [0.76, 0.88]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "inpaint",
+      "input": "$picture",
+      "mask": "$mask",
+      "prompt": "One {_ob} {setting}. {style}."
+    }
+  ],
+  "samples": 2
+}

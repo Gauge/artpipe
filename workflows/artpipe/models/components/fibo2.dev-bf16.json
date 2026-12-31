@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "fibo2.dev-bf16",
+  "path": "comfyui/models/diffusion_models/fibo2_dev_bf16.safetensors",
+  "sha256": "2a09866ff073cae9114f5fd93c0f530f84d41f74dc06e3d0c1372587bb3e9984",
+  "bytes": 16452934194,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/4742d4bec410034142c8e65559e5f00c6f29eccb/diffusion_models/fibo2_dev_bf16.safetensors"
+  },
+  "terms": {
+    "id": "fibo2-nc"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 71,
+      "fields": {
+        "group": "fibo-2.0",
+        "vram_mib": 24723,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "fibo2.dev-bf16",
+    "terms": "fibo2-nc",
+    "parents": [
+      "qwen3vl.4b-bf16",
+      "flux2.vae"
+    ]
+  }
+}

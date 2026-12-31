@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "kind": "dialoguebank",
+  "summary": "Render speaker, locale and direction-bound dialogue banks with acoustic and placeholder QA.",
+  "group": "sound",
+  "job": {
+    "helps": "voice"
+  },
+  "engines": {
+    "qwen": {
+      "same_as": "voice"
+    }
+  },
+  "inputs": {
+    "script": {
+      "types": [
+        "dialogue_script",
+        "json"
+      ],
+      "required": false,
+      "help": "JSON file with speakers and lines. Mutually exclusive with inline lines."
+    }
+  },
+  "options": {
+    "speakers": {
+      "type": "object",
+      "default": null,
+      "help": "Map of speaker IDs to voice, engine, speed, instruction and locale overrides."
+    },
+    "lines": {
+      "type": "list",
+      "default": null,
+      "help": "Line objects require id and nonempty text; speaker, locale, direction and placeholders are optional."
+    },
+    "locale": {
+      "type": "str",
+      "default": null,
+      "help": "Locale tag for lines and speakers without one. Unset: the script's locale, else en-US."
+    },
+    "engine": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "kokoro",
+        "qwen"
+      ],
+      "help": "Default voice engine when speaker and line omit engine."
+    },
+    "device": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "auto",
+        "cpu",
+        "cuda"
+      ],
+      "help": "Compute device for Qwen lines."
+    },
+    "placeholder_values": {
+      "type": "object",
+      "default": null,
+      "help": "Default placeholder substitution map for synthesis."
+    },
+    "subtitle_format": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "vtt",
+        "srt"
+      ],
+      "help": "Optional per-line subtitle format written beside each WAV."
+    },
+    "silence_threshold_dbfs": {
+      "type": "num",
+      "default": -45.0,
+      "min": -90,
+      "max": -5,
+      "help": "RMS threshold in dBFS used to detect speech onset and ending tail."
+    },
+    "max_placeholder_errors": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Fail if malformed, unresolved or cross-locale placeholder errors exceed this count."
+    },
+    "max_cold_start_ms": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Fail if any line leading silence exceeds this duration in ms."
+    },
+    "max_clipped_endings": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Fail if lines with clipped endings exceed this count."
+    },
+    "max_cue_drift_ms": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Fail if cue-to-WAV duration drift exceeds this limit in ms."
+    }
+  },
+  "primary": "bank.json",
+  "outputs": {
+    "bank.json": {
+      "type": "dialoguebank",
+      "deliver": true
+    },
+    "cues.json": {
+      "type": "cues",
+      "deliver": true
+    },
+    "lines": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "models": [
+    "voice",
+    "qwen-voice"
+  ],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ],
+    "commands": [
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 8,
+    "seconds": 3,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "valid_cues": {
+      "structural": true
+    },
+    "placeholder_errors": {
+      "op": "<=",
+      "option": "max_placeholder_errors"
+    },
+    "cold_start_ms": {
+      "op": "<=",
+      "option": "max_cold_start_ms"
+    },
+    "clipped_endings": {
+      "op": "<=",
+      "option": "max_clipped_endings"
+    },
+    "cue_drift_ms": {
+      "op": "<=",
+      "option": "max_cue_drift_ms"
+    }
+  },
+  "example": {
+    "speakers": {
+      "guide": {}
+    },
+    "lines": [
+      {
+        "id": "ready_01",
+        "speaker": "guide",
+        "locale": "en-US",
+        "text": "The recording is ready."
+      }
+    ]
+  },
+  "review": "Audition rendered lines at 1x speed and inspect bank.json for placeholder, cold-start, tail and cue flags.",
+  "doc": "Bind speaker profiles, locales and optional direction notes to line IDs via inline options or a script JSON file. Each line renders through the existing `voice` step (Kokoro CPU for neutral English; Qwen for directed or multilingual takes) into `lines/<locale>/<id>.wav`, indexed by `bank.json` and `cues.json`. Speakers without a voice get one each. For Kokoro set voice and speed per speaker. For Qwen use qwen_voice and describe pace in instruction. The plan and `bank.json` name it. Placeholder syntax, cross-locale parity, cold starts, clipped endings and cue timing are always measured and optionally gated via explicit thresholds. Provide either a script or inline lines, not both; the lines list must be nonempty (inline or in the script), and each line requires id and nonempty text. For Kokoro, the planner additionally requires the onnxruntime package and espeak-ng command.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_dialoguebank.py"
+  ],
+  "results": []
+}

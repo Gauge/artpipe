@@ -1,0 +1,43 @@
+{
+  "name": "vat",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "low",
+      "kind": "modular",
+      "part": "table",
+      "width": 1.2,
+      "height": 0.5,
+      "depth": 0.6
+    },
+    {
+      "id": "mid",
+      "kind": "modular",
+      "part": "table",
+      "width": 1.2,
+      "height": 0.72,
+      "depth": 0.6
+    },
+    {
+      "id": "high",
+      "kind": "modular",
+      "part": "table",
+      "width": 1.2,
+      "height": 1,
+      "depth": 0.6
+    },
+    {
+      "id": "lift",
+      "kind": "vat",
+      "meshes": [
+        "@low",
+        "@mid",
+        "@high",
+        "@mid",
+        "@low"
+      ],
+      "width": 64,
+      "fps": 5
+    }
+  ]
+}

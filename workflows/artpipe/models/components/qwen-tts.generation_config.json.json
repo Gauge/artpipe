@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "qwen-tts.generation_config.json",
+  "path": "models/voice/qwen/generation_config.json",
+  "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa",
+  "bytes": 245,
+  "source": {
+    "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice/resolve/0c0e3051f131929182e2c023b9537f8b1c68adfe/generation_config.json"
+  },
+  "terms": {
+    "id": "qwen-tts"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/voice.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "qwen-voice",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "qwen-tts.generation_config.json",
+    "terms": "qwen-tts"
+  }
+}

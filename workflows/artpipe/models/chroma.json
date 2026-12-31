@@ -1,0 +1,63 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "chroma",
+  "family": "chroma",
+  "files": {
+    "denoiser": {
+      "file": "Chroma1-HD-fp8mixed.safetensors",
+      "precision": "fp8_mixed",
+      "component": "chroma.hd"
+    },
+    "encoder": {
+      "file": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+      "precision": "fp8",
+      "component": "chroma.t5xxl"
+    },
+    "vae": {
+      "file": "ae.safetensors",
+      "precision": "fp32",
+      "component": "zimage.vae"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 15800,
+        "method": "estimated",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Natural-language sentences; takes a negative, cfg and LoRAs. Licence: Apache-2.0."
+  },
+  "links": {
+    "civitai_family": "chroma"
+  },
+  "base_order": 17,
+  "capabilities": {
+    "image": 6,
+    "background": 6,
+    "character": 6,
+    "portrait": 6,
+    "icon": 6,
+    "prop": 6,
+    "texture": 6,
+    "illustration": 6
+  },
+  "graph_defaults": {
+    "steps": 26,
+    "cfg": 3.5,
+    "shift": 1.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "sgm_uniform"
+  }
+}

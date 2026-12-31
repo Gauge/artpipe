@@ -1,0 +1,30 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "wai-illustrious-v14",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "freshset-wai-illustrious-sdxl-v14-0/WAI-Nsfw-Illustrious-14.safetensors",
+      "precision": "fp16",
+      "component": "wai-illustrious-v14.weights",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "Civitai creator terms (Image, RentCivit)"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://civitai.com/api/download/models/1761560?fileId=1662547"
+  },
+  "prompt": {
+    "facts": "Comma-separated tags; supports negative words, cfg, regions and control pictures like sdxl. Liked pictures start with masterpiece, best quality, amazing quality. Licence: Civitai creator terms (Image, RentCivit)."
+  },
+  "links": {
+    "civitai_family": "illustrious"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

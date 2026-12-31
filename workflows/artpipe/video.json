@@ -1,0 +1,18 @@
+{
+  "goal": "video",
+  "id": "pennant",
+  "seed": 17,
+  "prompt": "A small cloth pennant ripples once in a breeze. The camera stays still.",
+  "picture": {
+    "engine": "klein",
+    "steps": 12,
+    "sampler": "euler",
+    "scheduler": "normal"
+  },
+  "negative": "camera movement",
+  "width": 672,
+  "height": 448,
+  "frames": 25,
+  "fps": 24,
+  "steps": 20
+}

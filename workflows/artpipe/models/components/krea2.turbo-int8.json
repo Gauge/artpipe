@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "krea2.turbo-int8",
+  "path": "comfyui/models/diffusion_models/freshset-krea-2-turbo-official-comfy-org-checkpoints-krea2-/krea2_turbo_int8_convrot.safetensors",
+  "sha256": "8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1",
+  "bytes": 13492686496,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Krea2/resolve/588feaf955b08b9ac4723eeb751752ab045dba71/diffusion_models/krea2_turbo_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "krea2-community"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2011,
+      "fields": {
+        "group": "krea2",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "krea2.turbo-int8",
+    "terms": "krea2-community",
+    "parents": [
+      "krea2.qwen3vl-fp8",
+      "qwen-image.vae"
+    ]
+  }
+}

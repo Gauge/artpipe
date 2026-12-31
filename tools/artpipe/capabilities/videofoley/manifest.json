@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "kind": "videofoley",
+  "group": "sound",
+  "job": {
+    "sound effects": {
+      "videofoley": "sounds placed on the contacts in a clip"
+    }
+  },
+  "backend": "python",
+  "models": [],
+  "cacheable": false,
+  "needs": {
+    "packages": [
+      "cv2",
+      "scipy",
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_videofoley.py"
+  ],
+  "summary": "Spot region contacts against a clean first frame and place approved WAVs.",
+  "inputs": {
+    "video": {
+      "types": [
+        "video"
+      ],
+      "required": true
+    },
+    "samples": {
+      "types": [
+        "audio"
+      ],
+      "many": true,
+      "required": true
+    }
+  },
+  "options": {
+    "zones": {
+      "type": "list",
+      "required": true,
+      "help": "Nonempty list of {rect, clips}. Each rect is [x,y,w,h] in [0,1] (w,h > 0 inside frame) and clips is a nonempty list of zero-based sample indices."
+    },
+    "motion": {
+      "type": "bool",
+      "default": true
+    },
+    "threshold": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": 0.06,
+      "help": "Mean absolute luma change as a fraction of full scale."
+    },
+    "cooldown_ms": {
+      "type": "num",
+      "min": 0,
+      "default": 0
+    },
+    "relative": {
+      "type": "bool",
+      "default": true,
+      "help": "Subtract the mean change outside every zone, and ignore frames where that change alone passes threshold, so cuts, flicker and whole-frame noise are not contacts."
+    }
+  },
+  "primary": "foley.wav",
+  "outputs": {
+    "foley.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "cues.json": {
+      "type": "foleycues",
+      "deliver": true
+    }
+  },
+  "example": {
+    "video": "$video",
+    "samples": [
+      "$tap"
+    ],
+    "zones": [
+      {
+        "rect": [
+          0.42,
+          0.75,
+          0.16,
+          0.12
+        ],
+        "clips": [
+          0
+        ]
+      }
+    ]
+  },
+  "review": "Compare first contact frames, extra hits, leading silence and truncated tails.",
+  "doc": "Use constant-rate MP4/WebM and trimmed PCM16 samples. Regions follow first-frame coordinates under translation. Disable motion for blank backgrounds.\nA rising change across the threshold cues one sample. Cuts, occlusion and changing lighting can trigger false contacts. When no contacts meet threshold (or placed samples are silent), the step succeeds with a silent `foley.wav` and emits a caller warning in `warnings` and `cues.json`.\nDeclare zero-based sample indices in clips.\nEdit the placements in cues.json for mixpreview with the same ordered effects inputs. Preview ends with video, attenuating only to avoid clipping.\nPlan with `./art plan workflows/artpipe/videofoley.json --inputs '{\"video\":\"input/clip.mp4\",\"tap\":\"input/tap.wav\"}'`.",
+  "results": [],
+  "issues": [
+    "Contact detection can miss a step or place a cue a frame early when motion enters a region border; review placements in cues.json."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "cutout",
+  "family": "cutout",
+  "files": {
+    "matte": {
+      "file": "birefnet.safetensors",
+      "precision": "fp16",
+      "component": "birefnet"
+    }
+  },
+  "origin": "base",
+  "base_order": 12
+}

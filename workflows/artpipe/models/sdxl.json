@@ -1,0 +1,73 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "sdxl",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "sd_xl_base_1.0.safetensors",
+      "precision": "fp16",
+      "component": "sdxl.base"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 8665,
+        "method": "measured",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ],
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7506,
+        "cold_seconds": 42
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Short descriptive phrases or comma-separated attributes; supports negative, cfg (default 6.0), sampler/scheduler, ControlNet pose/depth/canny, IP-Adapter references, and box or mask regions. Text-only unless guided by pose/regions/repair; watch small faces and hands without regional focus. Licence: CreativeML Open RAIL++-M.",
+    "canary": {
+      "kind": "character",
+      "width": 832,
+      "height": 1216,
+      "seed": 42,
+      "prompt": "masterpiece, best quality, 1girl, solo, adventurer, navy coat, leather satchel, standing, full body, simple flat grey background, clean anime illustration",
+      "negative": "lowres, bad anatomy, bad hands, text, watermark, blurry, noisy"
+    }
+  },
+  "links": {
+    "civitai_family": "sdxl_base"
+  },
+  "base_order": 4,
+  "capabilities": {
+    "image": 1,
+    "background": 1,
+    "character": 1,
+    "portrait": 1,
+    "icon": 1,
+    "prop": 1,
+    "texture": 1,
+    "illustration": 1,
+    "repair": 0,
+    "inpaint": 0,
+    "outpaint": 0,
+    "img2img": 0,
+    "pose": 0,
+    "multiview": 0
+  },
+  "graph_defaults": {
+    "steps": 28,
+    "cfg": 6.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras"
+  }
+}

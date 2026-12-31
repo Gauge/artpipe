@@ -1,0 +1,42 @@
+{
+  "name": "sfxvar",
+  "description": "Generate a procedural UI sound kit, build a seeded SFX variation bank, and inspect outputs with wavcheck.",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "ui",
+      "kind": "uisound",
+      "cues": [
+        "hover",
+        "click",
+        "confirm",
+        "cancel",
+        "error",
+        "toggle"
+      ],
+      "style": "hybrid",
+      "key": "C5",
+      "scale": "major"
+    },
+    {
+      "id": "bank",
+      "kind": "sfxvar",
+      "input": "@ui/cues/click.wav",
+      "count": 6,
+      "pitch_cents": 150,
+      "stretch": 0.1,
+      "eq_tilt_db": 3,
+      "no_repeat": 2
+    },
+    {
+      "id": "check_ui",
+      "kind": "wavcheck",
+      "input": "@ui/cues/confirm.wav"
+    },
+    {
+      "id": "check_var",
+      "kind": "wavcheck",
+      "input": "@bank/variations/var_01.wav"
+    }
+  ]
+}

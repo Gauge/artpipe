@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "kind": "copyreview",
+  "group": "review",
+  "job": {"tool": "check"},
+  "backend": "python",
+  "cacheable": false,
+  "models": [],
+  "primary": "copyreview.json",
+  "outputs": {
+    "copyreview.json": {
+      "type": "copyreview",
+      "deliver": true
+    }
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 1,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "tests": [
+    "eval/artpipe/test_capability_copyreview.py"
+  ],
+  "summary": "Screen images against supplied local collections using perceptual hashes and OpenCV templates.",
+  "inputs": {
+    "takes": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": true
+    },
+    "works": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": false,
+      "help": "Requires max_distance. Supply at least one of works, signatures, logos or wordmarks."
+    },
+    "signatures": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": false,
+      "help": "Requires min_match."
+    },
+    "logos": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": false,
+      "help": "Requires min_match."
+    },
+    "wordmarks": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": false,
+      "help": "Requires min_match."
+    }
+  },
+  "options": {
+    "max_distance": {
+      "type": "int",
+      "min": 0,
+      "max": 63,
+      "default": null,
+      "help": "Required with works."
+    },
+    "min_match": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": null,
+      "help": "Required with signatures, logos or wordmarks."
+    },
+    "scales": {
+      "type": "list",
+      "default": [
+        1
+      ],
+      "help": "Nonempty list of positive finite scale factors."
+    },
+    "max_flags": {
+      "type": "int",
+      "min": 0,
+      "default": null
+    },
+    "shortlist": {
+      "type": "int",
+      "min": 1,
+      "default": null,
+      "help": "Requires works. Rank references per take by Qwen3-VL-Embedding-2B cosine similarity before detailed checks (needs torch, torchvision, transformers and qwenembed weights; 5300 MiB VRAM on cuda)."
+    },
+    "device": {
+      "type": "str",
+      "enum": [
+        "cpu",
+        "cuda"
+      ],
+      "default": "cpu"
+    },
+    "max_edge": {
+      "type": "int",
+      "min": 32,
+      "default": 1024
+    },
+    "embed_prompt": {
+      "type": "str",
+      "default": "Represent the user's input."
+    }
+  },
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL",
+      "cv2"
+    ]
+  },
+  "checks": {
+    "flags": {
+      "op": "<=",
+      "option": "max_flags"
+    }
+  },
+  "example": {
+    "takes": [
+      "$image"
+    ],
+    "works": [
+      "$reference"
+    ],
+    "max_distance": 6
+  },
+  "review": "Review flagged pairs and rectangles at native size. A local comparison cannot establish rights.",
+  "doc": "Run `./art run workflows/artpipe/copyreview.json`. Supply only authorized image lists.\nFor whole works, max_distance flags up to that many different bits in a 63-bit grayscale DCT hash. 10 suits most pictures, unrelated ones start at about 12. The smallest distance over the whole picture, its mirror image and its parts down to 70 percent counts, and `match` says which.\nFor signatures, logos and wordmarks, min_match flags the strongest normalized edge correlation per cropped template.\nScales multiply template dimensions. Rectangles are [x,y,width,height] in candidate pixels. Alpha is composited over gray.\nSet each applicable threshold explicitly. max_flags gates the total. Copies turned by more than a few degrees, crops below 70 percent and re-lettering can escape detection.\nSimilar layouts can trigger false positives. Use tightly cropped references with visible edges.\nOptional shortlist selects the top K works per take. Ties follow input order. Marks are always checked exhaustively.\nSearch can miss matches. Set device and max_edge for embedding inference. See workflows/artpipe/shortlist.json.",
+  "engines": {
+    "shortlist": {
+      "model": "Qwen3-VL-Embedding-2B",
+      "GB": 4.27,
+      "license": "Apache-2.0",
+      "cuda_mib_est": 5300,
+      "memory_notes": "4214.8 MiB allocated and 4286 MiB reserved on a 16 GB GPU for one image per inference with max_edge 1024. The 1085.2 MiB margin covers reserve, CUDA context and variation in input tokens.",
+      "cpu_s_cold_6_images_384px": 53,
+      "measured_on": [{"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false}, {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "category": "sprites",
+  "for": "Written as a goal, the way a caller does. Makes a small effect as a moving picture.",
+  "look_for": "The effect reads as what it is called and stays inside the frame.",
+  "lead": [
+    {
+      "file": "preview.webp",
+      "say": "the effect",
+      "on": "dark"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "fx",
+      "effect": {
+        "$pick": [
+          "embers",
+          "burst",
+          "frost",
+          "motes"
+        ]
+      },
+      "palette": [
+        {
+          "$colour": "fire"
+        },
+        {
+          "$colour": "magic"
+        },
+        {
+          "$colour": "fire"
+        }
+      ],
+      "count": {
+        "$range": [
+          12,
+          24
+        ]
+      },
+      "amount": {
+        "$range": [
+          30,
+          90
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

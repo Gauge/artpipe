@@ -1,0 +1,10 @@
+{
+  "category": "3d",
+  "for": "Makes a landscape with hills and valleys worn by water.",
+  "look_for": "Believable hills with valleys. No spikes, steps or stretched colour.",
+  "lead": [{"file": "terrain.glb", "pitch": 35, "say": "the land"}, {"file": "biome.png", "say": "where grass, rock and snow lie"}],
+  "show": ["*.glb", "preview.png", "biome.png"],
+  "steps": [
+    {"id": "sample", "kind": "terrain", "size": {"$pick": [96, 128, 192]}, "world_size": {"$range": [50.0, 400.0]}, "height_scale": {"$range": [8.0, 60.0]}, "ridge": {"$range": [0.0, 0.8]}, "hydraulic_iterations": {"$range": [1000, 5000, 500]}, "thermal_iterations": {"$range": [5, 20]}}],
+  "awkward": [{"name": "repeating ground", "set": {"tileable": true, "size": 128}}, {"name": "nearly flat", "set": {"height_scale": {"$range": [1.0, 3.0]}}}]
+}

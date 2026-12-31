@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "numba.5",
+  "path": "packages/altvisual/numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "sha256": "8b33fee239194b9b6cb9b176f3c2563b94e5882fd846748ad0cf960daeee5406",
+  "bytes": 3890001,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/43/23/0813ab091f60403c33cb741392ae77db13324587748df6f52167bf3a2404/numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  "terms": {
+    "id": "numba"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 5,
+      "fields": {
+        "group": "numba",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "numba.5",
+    "terms": "numba"
+  }
+}

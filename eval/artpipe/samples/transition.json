@@ -1,0 +1,16 @@
+{
+  "category": "sprites",
+  "for": "Finds the best frames to switch from one movement to another.",
+  "lead": [{"file": "in/one/*.png", "play": 10, "say": "first movement"}, {"file": "in/two/*.png", "play": 10, "say": "second movement"}, {"file": "bridges.png", "say": "the bridge between them"}],
+  "look_for": "One clip turns into the other without a visible jump, at the most similar frames.",
+  "inputs": {
+    "one": {"make": "frames", "count": {"$range": [8, 12]}, "size": [128, 128], "of": "character", "move": "sway", "flip": false},
+    "two": {"make": "frames", "count": {"$range": [8, 12]}, "size": [128, 128], "of": "character", "move": {"$pick": ["hop", "breathe"]}, "flip": false, "as": "one"}},
+  "steps": [
+    {"id": "first", "kind": "atlas", "input": "$one", "columns": {"$range": [3, 6]}},
+    {"id": "second", "kind": "atlas", "input": "$two", "columns": {"$range": [3, 6]}},
+    {"id": "sample", "kind": "transition", "clips": ["@first/atlas.json", "@second/atlas.json"], "window": {"$range": [2, 4]}, "count": {"$range": [1, 4]}}],
+  "awkward": [
+    {"name": "only the last and first frame", "set": {"window": 1}},
+    {"name": "very small", "inputs": {"one": {"size": [48, 48]}, "two": {"size": [48, 48]}}}]
+}

@@ -1,0 +1,38 @@
+{
+ "steps": [
+  {
+   "id": "list",
+   "kind": "wardrobe",
+   "character": "{root}/character.json",
+   "sheet": "{root}/1-sheet",
+   "work": "{root}/_wardrobe"
+  },
+  {
+   "id": "body",
+   "unless_there": "{root}/_body",
+   "kind": "greybody",
+   "character": "@list/character.json",
+   "sheet": "{root}/1-sheet",
+   "work": "{root}/_greybody"
+  },
+  {
+   "id": "off",
+   "kind": "undress",
+   "character": "@list/character.json",
+   "sheet": "{root}/1-sheet",
+   "body": "{body}",
+   "work": "{root}/_undress"
+  }
+ ],
+ "deliver": [
+  {
+   "from": "@off/layers",
+   "to": "."
+  },
+  {
+   "unless_there": "{root}/_body",
+   "from": "@body/.",
+   "to": "_body"
+  }
+ ]
+}

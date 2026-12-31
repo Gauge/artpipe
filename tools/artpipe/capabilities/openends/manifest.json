@@ -1,0 +1,106 @@
+{
+ "version": 1,
+ "kind": "openends",
+ "group": "spatial",
+ "summary": "Open the closed ends of a cuff, sleeve, boot or trouser leg, so that a limb goes through a thin wall.",
+ "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+ "job": {
+  "helps": "mesh"
+ },
+ "inputs": {
+  "input": {
+   "types": [
+    "glb"
+   ],
+   "required": true,
+   "help": "One closed model in its own straight position: the limb runs up and down."
+  }
+ },
+ "options": {
+  "ends": {
+   "type": "str",
+   "enum": [
+    "both",
+    "top",
+    "bottom"
+   ],
+   "default": "both",
+   "help": "Where the limb goes in or out."
+  },
+  "height": {
+   "type": "num",
+   "min": 0,
+   "max": 3000,
+   "default": 0,
+   "help": "Real height of the object in millimetres. 0: the model is in metres."
+  },
+  "wall": {
+   "type": "num",
+   "min": 0.5,
+   "max": 30,
+   "default": 3,
+   "help": "Wall in millimetres where the model is solid. A model that is hollow already keeps its own wall."
+  },
+  "neckline": {
+   "type": "object",
+   "default": {},
+   "help": "Optional opening in a hollow garment. Set ends=top and give rows and depth from the drawing."
+  }
+ },
+ "primary": "open.glb",
+ "outputs": {
+  "open.glb": {
+   "type": "glb",
+   "deliver": true
+  },
+  "surface.glb": {
+   "type": "glb",
+   "deliver": true
+  },
+  "openends.json": {
+   "type": "json",
+   "deliver": true
+  }
+ },
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "scipy",
+   "trimesh",
+   "PIL",
+   "skimage"
+  ],
+  "solid": true
+ },
+ "models": [],
+ "cacheable": false,
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 2500,
+  "disk_mib": 20,
+  "seconds": 40,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
+ "checks": {
+  "open": {
+   "structural": true
+  }
+ },
+ "tests": [
+  "eval/artpipe/test_capability_openends.py"
+ ],
+ "example": {
+  "input": "$glb",
+  "ends": "both",
+  "height": 270
+ },
+ "doc": "Install with `./art setup --tools fracture` (Linux x86-64). The outside keeps its shape and colours; only what lies in the way of the limb is cut out. The new inner wall gets the darkened mean colour. Ends that are open already stay as they are, also when the wall is thicker. A cut that would tear other holes is refused.\nFor a sealed neck give neckline with rows [[0,0.3,0.7],[0.25,0.5,0.5]] and depth 0.65, measured on the actual drawings. Rows give distance down, left edge and right edge as fractions of the tight front box. Depth is the fraction from the front to the back edge of the neck in profile. The cut must open one new passage.",
+ "review": "Look into both ends: the way is free, the rim is even, the wall is thin and has no holes."
+}

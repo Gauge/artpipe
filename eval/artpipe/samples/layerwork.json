@@ -1,0 +1,41 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Works on one layer of a finished picture set and leaves the others as they are. Here it lifts the person's shadow off the ground.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "look.png", "say": "the layer before and after"}],
+  "look_for": "Only the named layer and what it touches changed, and the picture put together again is the same.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "from": "new",
+      "of": "person",
+      "background": "scene",
+      "prompt": "{person} {setting}, strong {light}, with one clear cast shadow across the ground."
+    }
+  },
+  "steps": [
+    {
+      "kind": "layerfind",
+      "id": "find",
+      "input": "$picture",
+      "elements": ["person"]
+    },
+    {
+      "kind": "layerorder",
+      "id": "order",
+      "input": "$picture",
+      "elements": "@find/elements"
+    },
+    {
+      "id": "sample",
+      "kind": "layerwork",
+      "layerset": "@order/layerset",
+      "input": "$picture",
+      "do": "shadow",
+      "layer": "person"
+    }
+  ],
+  "awkward": [
+    "busy"
+  ]
+}

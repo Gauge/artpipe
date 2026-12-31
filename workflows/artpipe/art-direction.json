@@ -1,0 +1,42 @@
+{
+  "name": "art-direction",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "subject",
+      "kind": "character",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "A bicycle courier in a reflective jacket and helmet, standing at ease.",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "silhouette",
+      "kind": "cutout",
+      "input": "@subject"
+    },
+    {
+      "id": "environment",
+      "kind": "background",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "A public plaza with a paved cycle path, trees and a glass shelter.",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "distance",
+      "kind": "depth",
+      "input": "@environment"
+    }
+  ]
+}

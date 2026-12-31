@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "kind": "environment",
+  "group": "spatial",
+  "job": {
+    "helps": "skybox"
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "hdr",
+        "image"
+      ],
+      "required": false
+    },
+    "brackets": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Opaque sRGB frames grouped by direction, in exposure order."
+    }
+  },
+  "models": [],
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 16,
+    "seconds": 5,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_environment.py"
+  ],
+  "summary": "Bake a physical sky, panorama or bracketed exposures into linear EXR lighting maps and a cubemap.",
+  "options": {
+    "width": {
+      "type": "int",
+      "default": 512,
+      "min": 16,
+      "help": "2:1 output width, divisible by four. Faces use width/4."
+    },
+    "elevation": {
+      "type": "num",
+      "default": 30,
+      "min": -90,
+      "max": 90
+    },
+    "rotation": {
+      "type": "num",
+      "default": 0
+    },
+    "samples": {
+      "type": "int",
+      "default": 8,
+      "min": 1
+    },
+    "ground": {
+      "type": "num",
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "help": "How much light the plain ground below the horizon sends back. 0 leaves it black."
+    },
+    "strength": {
+      "type": "num",
+      "default": 1,
+      "min": 0
+    },
+    "filter_width": {
+      "type": "int",
+      "default": 32,
+      "min": 4
+    },
+    "ktx2": {
+      "type": "bool",
+      "default": false
+    },
+    "exposures": {
+      "type": "list",
+      "default": null,
+      "help": "Distinct relative EVs repeated for each stack. +1 doubles the exposure."
+    },
+    "directions": {
+      "type": "list",
+      "default": null,
+      "help": "One [yaw, pitch, roll, horizontal FOV] in degrees per perspective stack. Omit for a single 2:1 stack."
+    },
+    "heading": {
+      "type": "num",
+      "default": null,
+      "help": "Compass bearing of panorama center in degrees clockwise from north, recorded without rotating the image."
+    }
+  },
+  "primary": "environment.exr",
+  "outputs": {
+    "environment.exr": {
+      "type": "hdr",
+      "deliver": true
+    },
+    "diffuse.exr": {
+      "type": "hdr",
+      "deliver": true
+    },
+    "cube": {
+      "type": "directory",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "lighting.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "references.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "example": {
+    "elevation": 12,
+    "rotation": 70
+  },
+  "review": "Check horizon, sun energy and face orientation. Compare the diffuse response to the source.",
+  "doc": "Omit input and brackets for a Blender physical sky with sun elevation and rotation in degrees. Below the horizon it has a plain ground, lit by that sky. Supply a 2:1 EXR, Radiance HDR or sRGB raster to resample instead.\nEXRs are linear Rec.709. Diffuse lighting stores cosine-weighted irradiance divided by π. Preview uses Reinhard compression.\nCube order is +X, −X, +Y, −Y, +Z, −Z with +Y up and −Z at panorama center. Set ktx2 for a float cube using KTX Tools.\n\nFor brackets use `{\"goal\":\"environment\",\"brackets\":[\"input/dark.png\",\"input/mid.png\",\"input/light.png\"],\"exposures\":[-2,0,2],\"heading\":45}`.\nUse same-size, undistorted opaque 8/16-bit sRGB frames with fixed white balance and aperture. EV 0 sets the relative linear scale. Disable tone curves.\nOmit directions for registered 2:1 panoramas. For perspective shots repeat the EV sequence at each tripod orientation. Provide enough overlap to cover the sphere including the poles.\nIn degrees, yaw goes right from −Z, pitch up from the horizon, roll clockwise looking through the camera. Use a centred pinhole with square pixels.\nEach stack aligns translations up to 48 whole pixels (or 1/6 of the shorter edge) against the middle EV, lower middle for even counts. Keep this shot aligned to the supplied angles. Orientation errors, parallax and rotation between exposures can leave seams.\nlighting.json records shifts, match scores (null for ambiguous flat shots), orientation and pixel counts. Check the 2:1 masks before use.\nghost.png marks inconsistent exposures or overlaps. Motion can survive selection of one exposure. In clipped.png, red means a channel lacks highlight detail, blue means lost shadows. An unclipped overlap takes priority.\n\nFor matched art and lighting, use `{\"goal\":\"environment\",\"input\":\"input/panorama.png\",\"width\":1024}` with a skybox of the same width. Keep the original sky for display. The PNG cannot recover clipped HDR intensity. Compare `references.json` sky and diffuse RGB at each cube axis. The brightest luminance sample gives a pixel (top-left origin) and a direction toward it, which may be a cloud, reflection or clipped patch.\nreferences.json bands lists the solid-angle mean linear sky RGB for elevations −90..−10, −10..0, 0..10, 10..30 and 30..90 degrees. Use 0..10 as a measured haze or fog color and the peak direction as a key light candidate. Density and distance stay project choices.",
+  "issues": [
+    "Extreme sun cores and bright highlights can still clip even across bracketed exposures.",
+    "Low horizons can bow slightly on side views and poles can pinch after resampling."
+  ],
+  "results": []
+}

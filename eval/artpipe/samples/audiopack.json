@@ -1,0 +1,47 @@
+{
+  "category": "delivery",
+  "for": "Brings a recording to the right loudness and saves it in the formats needed.",
+  "lead": [{"file": "in/take.wav", "say": "before"}, {"file": "master.wav", "say": "after"}],
+  "look_for": "Loudness-normalized master and encoded delivery files match target LUFS and true-peak ceiling without distortion.",
+  "inputs": {
+    "take": {
+      "make": "speech",
+      "text": "{line}"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "audiopack",
+      "input": "$take",
+      "formats": {
+        "$pick": [
+          [
+            "wav",
+            "ogg"
+          ],
+          [
+            "wav",
+            "opus"
+          ],
+          [
+            "wav",
+            "flac"
+          ]
+        ]
+      },
+      "target_lufs": {
+        "$pick": [
+          -18.0,
+          -16.0,
+          -14.0
+        ]
+      },
+      "true_peak_dbtp": -1.5
+    }
+  ],
+  "awkward": [
+    "quiet",
+    "clipped"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "krea2",
+  "family": "krea2",
+  "files": {
+    "denoiser": {
+      "file": "freshset-krea-2-turbo-official-comfy-org-checkpoints-krea2-/krea2_turbo_int8_convrot.safetensors",
+      "precision": "int8_convrot",
+      "component": "krea2.turbo-int8"
+    },
+    "encoder": {
+      "file": "freshset-qwen3vl-4b/qwen3vl_4b_fp8_scaled.safetensors",
+      "precision": "fp8",
+      "component": "krea2.qwen3vl-fp8"
+    },
+    "vae": {
+      "file": "qwen_image_vae_comfyorg.safetensors",
+      "precision": "bf16",
+      "component": "qwen-image.vae"
+    }
+  },
+  "origin": "base",
+  "requires": {
+    "vram_mib": [
+      {
+        "value": 16200,
+        "method": "estimated",
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        }
+      }
+    ]
+  },
+  "prompt": {
+    "facts": "Natural-language sentences; distilled for 8 steps at cfg 1, where a negative has no effect; LoRAs supported. Licence: Krea 2 Community License v1: model and pictures commercially only while the company earns under $1M a year and with a content filter."
+  },
+  "links": {
+    "civitai_family": "krea2_turbo"
+  },
+  "base_order": 16,
+  "capabilities": {
+    "image": 5,
+    "background": 5,
+    "character": 5,
+    "portrait": 5,
+    "icon": 5,
+    "prop": 5,
+    "texture": 5,
+    "illustration": 5
+  },
+  "graph_defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "normal"
+  }
+}

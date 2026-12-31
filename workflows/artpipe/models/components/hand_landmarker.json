@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "hand_landmarker",
+  "path": "models/mediapipe/hand_landmarker.task",
+  "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+  "bytes": 7819105,
+  "source": {
+    "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+  },
+  "terms": {
+    "id": "mediapipe-hand"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/hands.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "hand_landmarker",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "hand_landmarker",
+    "terms": "mediapipe-hand"
+  }
+}

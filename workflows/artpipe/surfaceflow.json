@@ -1,0 +1,74 @@
+{
+  "name": "Guided surface loop",
+  "seed": 172,
+  "steps": [
+    {
+      "id": "marks",
+      "kind": "particles",
+      "size": [
+        128,
+        96
+      ],
+      "count": 1,
+      "amount": 240,
+      "radius": 3,
+      "palette": [
+        "#1e698f",
+        "#4d9dba",
+        "#b1e4ed"
+      ],
+      "padding": 0
+    },
+    {
+      "id": "crop",
+      "kind": "animate",
+      "count": 1,
+      "padding": 0,
+      "size": [
+        96,
+        64
+      ],
+      "parts": [
+        {
+          "name": "tile",
+          "input": "@marks",
+          "at": [
+            48,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "kind": "tile",
+      "input": "@crop"
+    },
+    {
+      "id": "current",
+      "kind": "surfaceflow",
+      "input": "@base",
+      "arrows": [
+        [
+          26,
+          20,
+          18,
+          4
+        ],
+        [
+          80,
+          48,
+          10,
+          -6
+        ]
+      ],
+      "count": 16,
+      "fps": 16
+    },
+    {
+      "id": "uv",
+      "kind": "flipbook",
+      "input": "@current/atlas.json"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Makes a figure move as a sentence says.",
+  "look_for": "Every action of the sentence is there, in its order, at a natural speed. Feet stay on the floor and do not slide, arms do not pass through the body.",
+  "lead": [{"file": "preview.webp", "say": "the movement"}],
+  "steps": [{"id": "sample", "kind": "textmotion", "prompt": "A person {_ma} {_mb} and then {_mc}", "seconds": 8}],
+  "awkward": [{"name": "very short", "set": {"seconds": {"$range": [1.0, 1.5]}, "prompt": "A person {_ma} {_mb}"}}, {"name": "longest", "set": {"seconds": 10, "prompt": "A person {_ma} {_mb}, turns around and then {_mc}"}}],
+  "where": ["laptop", "desktop"]
+}

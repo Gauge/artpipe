@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "group": "sprites",
+  "job": {"helps": "pixelize"},
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ]
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 6144,
+    "disk_mib": 2,
+    "seconds": 4,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {},
+  "cacheable": false,
+  "kind": "pixelicon",
+  "summary": "Produce 32×32 RGBA icons from an image or text.",
+  "options": {
+    "engine": {
+      "type": "str",
+      "default": "pixelize",
+      "enum": [
+        "pixelize",
+        "nyx"
+      ],
+      "help": "Nyx ONNX 147 MB with SigLIP 813 MB, Apache-2.0. CPU, 0 VRAM, 2.8–3.5 s per warm icon at 30 iterations."
+    },
+    "prompt": {
+      "type": "str",
+      "default": null
+    },
+    "prompt_prefix": {"type": "str", "default": "pixel art icon of ", "help": "Prefix added for Nyx prompts; set empty string to pass the prompt verbatim."},
+    "iterations": {
+      "type": "int",
+      "default": 30,
+      "min": 1
+    },
+    "cfg": {
+      "type": "num",
+      "default": 4,
+      "min": 0
+    }
+  },
+  "primary": "pixel.png",
+  "outputs": {
+    "pixel.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "example": {
+    "engine": "nyx",
+    "prompt": "pixel art icon of a ceramic teapot"
+  },
+  "tests": [
+    "eval/artpipe/test_pixelicon.py"
+  ],
+  "review": "Inspect at 1x for recognizable shape, missing details, duplicates and opaque background.",
+  "doc": "Supply input for pixelize or a prompt with engine=nyx. Pixelize uses source transparency or removes a flat border backdrop before reducing the icon. For a textured or uneven background, run `cutout` first and pass the transparent image to pixelicon. Name one object and its colours; the block opens the prompt with \"pixel art icon of\", without which Nyx generates noise.\nNyx uses the publisher ONNX graph, local SigLIP, Heun integration and binary alpha. See nyx.lock.json for files.\nNo locked palette for Nyx. Training data provenance and output rights need separate review."
+}

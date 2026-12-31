@@ -1,0 +1,202 @@
+[
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/unet/diffusion_pytorch_model.fp16.safetensors",
+    "path": "models/marigold-iid-lighting-v1-1/unet/diffusion_pytorch_model.fp16.safetensors",
+    "sha256": "8c2e8da73793181f87c9c7a752a939d6f6834104e9854bf1c53c6b37de3594d9",
+    "bytes": 1732019968
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/model_index.json",
+    "path": "models/marigold-iid-lighting-v1-1/model_index.json",
+    "sha256": "f23f8eeb8fd4a6cd70cfc3d62dee4375d38dac0220e13ceff26f5f976c6f0d41",
+    "bytes": 857
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/scheduler/scheduler_config.json",
+    "path": "models/marigold-iid-lighting-v1-1/scheduler/scheduler_config.json",
+    "sha256": "506414f187b3d1e96d8b3e121bca0e35158ece49b76b34d22dd756ca6332bd76",
+    "bytes": 533
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/text_encoder/config.json",
+    "path": "models/marigold-iid-lighting-v1-1/text_encoder/config.json",
+    "sha256": "6b34b0bf6cff02e2afe88145740ef5e0316caf7add8307c8ec0b021a7923cc42",
+    "bytes": 633
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/text_encoder/model.fp16.safetensors",
+    "path": "models/marigold-iid-lighting-v1-1/text_encoder/model.fp16.safetensors",
+    "sha256": "bc1827c465450322616f06dea41596eac7d493f4e95904dcb51f0fc745c4e13f",
+    "bytes": 680820392
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/tokenizer/merges.txt",
+    "path": "models/marigold-iid-lighting-v1-1/tokenizer/merges.txt",
+    "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "bytes": 524619
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/tokenizer/special_tokens_map.json",
+    "path": "models/marigold-iid-lighting-v1-1/tokenizer/special_tokens_map.json",
+    "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+    "bytes": 460
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/tokenizer/tokenizer_config.json",
+    "path": "models/marigold-iid-lighting-v1-1/tokenizer/tokenizer_config.json",
+    "sha256": "516314ccab66918d7cb647480ac27abd3520d14e1e5825aac99f50c851c16071",
+    "bytes": 855
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/tokenizer/vocab.json",
+    "path": "models/marigold-iid-lighting-v1-1/tokenizer/vocab.json",
+    "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+    "bytes": 1059962
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/unet/config.json",
+    "path": "models/marigold-iid-lighting-v1-1/unet/config.json",
+    "sha256": "9073c69ca6dd9868a6f013501bc7ae876ff97c8e4d48c5ce393029f61d95d6b7",
+    "bytes": 1954
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/vae/config.json",
+    "path": "models/marigold-iid-lighting-v1-1/vae/config.json",
+    "sha256": "52dbd493c4a9bd8d46867790f61f0bc4bc441d509ada5e07ce6c1c81c3c89da5",
+    "bytes": 711
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1/resolve/08c3930bb641abf786ba44ce92547507ebefbc16/vae/diffusion_pytorch_model.fp16.safetensors",
+    "path": "models/marigold-iid-lighting-v1-1/vae/diffusion_pytorch_model.fp16.safetensors",
+    "sha256": "3e4c08995484ee61270175e9e7a072b66a6e4eeb5f0c266667fe1f45b90daf9a",
+    "bytes": 167335342
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/model_index.json",
+    "path": "models/marigold-normals-v1-1/model_index.json",
+    "sha256": "2a9df1f02d91e9b8da08dea89768368dadb647d52f07e207f1f6fce88507877e",
+    "bytes": 512
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/scheduler/scheduler_config.json",
+    "path": "models/marigold-normals-v1-1/scheduler/scheduler_config.json",
+    "sha256": "506414f187b3d1e96d8b3e121bca0e35158ece49b76b34d22dd756ca6332bd76",
+    "bytes": 533
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/text_encoder/config.json",
+    "path": "models/marigold-normals-v1-1/text_encoder/config.json",
+    "sha256": "6b34b0bf6cff02e2afe88145740ef5e0316caf7add8307c8ec0b021a7923cc42",
+    "bytes": 633
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/text_encoder/model.fp16.safetensors",
+    "path": "models/marigold-normals-v1-1/text_encoder/model.fp16.safetensors",
+    "sha256": "bc1827c465450322616f06dea41596eac7d493f4e95904dcb51f0fc745c4e13f",
+    "bytes": 680820392
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/tokenizer/merges.txt",
+    "path": "models/marigold-normals-v1-1/tokenizer/merges.txt",
+    "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "bytes": 524619
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/tokenizer/special_tokens_map.json",
+    "path": "models/marigold-normals-v1-1/tokenizer/special_tokens_map.json",
+    "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+    "bytes": 460
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/tokenizer/tokenizer_config.json",
+    "path": "models/marigold-normals-v1-1/tokenizer/tokenizer_config.json",
+    "sha256": "516314ccab66918d7cb647480ac27abd3520d14e1e5825aac99f50c851c16071",
+    "bytes": 855
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/tokenizer/vocab.json",
+    "path": "models/marigold-normals-v1-1/tokenizer/vocab.json",
+    "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+    "bytes": 1059962
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/unet/config.json",
+    "path": "models/marigold-normals-v1-1/unet/config.json",
+    "sha256": "33797898bbc3da990e861614bb8d132cd950f3fcfabcf2f95feb722a52598e8a",
+    "bytes": 1813
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/unet/diffusion_pytorch_model.fp16.safetensors",
+    "path": "models/marigold-normals-v1-1/unet/diffusion_pytorch_model.fp16.safetensors",
+    "sha256": "e90ff52ea6b56275a633cab0138ef8448fb5cffc9c1f283fb13520233b46d947",
+    "bytes": 1731927776
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/vae/config.json",
+    "path": "models/marigold-normals-v1-1/vae/config.json",
+    "sha256": "52dbd493c4a9bd8d46867790f61f0bc4bc441d509ada5e07ce6c1c81c3c89da5",
+    "bytes": 711
+  },
+  {
+    "group": "marigold",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/prs-eth/marigold-normals-v1-1/resolve/09cfdd258cb281fa006cf1afcd2284376d16687d/vae/diffusion_pytorch_model.fp16.safetensors",
+    "path": "models/marigold-normals-v1-1/vae/diffusion_pytorch_model.fp16.safetensors",
+    "sha256": "3e4c08995484ee61270175e9e7a072b66a6e4eeb5f0c266667fe1f45b90daf9a",
+    "bytes": 167335342
+  },
+  {
+    "group": "marigold",
+    "license": "Apache-2.0",
+    "url": "https://files.pythonhosted.org/packages/6f/11/c07b85f2de44a3b554531e8f6d227082faf4cbd2715b0d35fbe64ae202be/diffusers-0.43.0-py3-none-any.whl",
+    "path": "packages/moss/diffusers-0.43.0-py3-none-any.whl",
+    "sha256": "8afb8ff1b09d693854de0412d8bdc94fc9e6e6e4efefb2386c616f64a4dc9ac6",
+    "bytes": 6518637
+  }
+]

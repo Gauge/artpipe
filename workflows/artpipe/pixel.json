@@ -1,0 +1,34 @@
+{
+  "name": "pixel",
+  "seed": 42,
+  "description": "Generate a prop, cut out alpha, and snap to a palette-locked pixel grid.",
+  "steps": [
+    {
+      "id": "object",
+      "kind": "prop",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "A small brass lantern with a glass globe and ring handle.",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "transparent",
+      "kind": "cutout",
+      "input": "@object"
+    },
+    {
+      "id": "pixel",
+      "kind": "pixelize",
+      "input": "@transparent",
+      "size": 32,
+      "colors": 16,
+      "outline": "#141013",
+      "upscale": 4
+    }
+  ]
+}

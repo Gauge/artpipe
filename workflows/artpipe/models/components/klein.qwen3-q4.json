@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "klein.qwen3-q4",
+  "path": "comfyui/models/text_encoders/Qwen3-4B-Q4_0.gguf",
+  "sha256": "92f4a83cdfe691b216a949f915e47f35f0ed85b833aa03490c719160ac5cdf7a",
+  "bytes": 2375773472,
+  "source": {
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q4_0.gguf"
+  },
+  "terms": {
+    "id": "qwen3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 114,
+      "fields": {
+        "group": "klein-q4-encoder",
+        "vram_mib": 8739,
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "klein.qwen3-q4",
+    "terms": "qwen3",
+    "parents": [
+      "flux.klein4b",
+      "klein.vae"
+    ]
+  }
+}

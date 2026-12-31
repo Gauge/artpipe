@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "noobai-xl-v11.weights",
+  "path": "comfyui/models/checkpoints/noobai-xl-v11/NoobAI-XL-v1.1.safetensors",
+  "sha256": "6681e8e4b134c81f16533acedb0d406d7e5e366e1624b4105178c64d00b05d51",
+  "bytes": 7105349958,
+  "source": {
+    "url": "https://huggingface.co/Laxhar/noobai-XL-1.1/resolve/814a274af2b8097c0828819d561ec74c7d0c6cea/NoobAI-XL-v1.1.safetensors"
+  },
+  "terms": {
+    "id": "noobai-xl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2021,
+      "fields": {
+        "group": "noobai-xl-v11",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "noobai-xl-v11.weights",
+    "terms": "noobai-xl"
+  }
+}

@@ -1,0 +1,64 @@
+* {box-sizing:border-box}
+:root {font:15px/1.5 system-ui,sans-serif;color:#202928;background:#f5f6f3;--green:#116348;--red:#a3312b;--amber:#8a5a00;--line:#d8dfda;--muted:#60706d}
+body {margin:0;padding:12px clamp(8px,2vw,32px) 60px}
+button,select,input,textarea {font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+button {cursor:pointer}
+a {color:var(--green)}
+header {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1 {margin:0;font-size:22px}
+h2 {margin:26px 0 2px;font-size:19px}
+.grow {flex:1}
+nav {display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:#f5f6f3;padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+nav a {padding:5px 12px;border:1px solid var(--line);border-radius:16px;background:white;text-decoration:none;color:inherit}
+nav a.on {background:#202928;color:white}
+nav b {color:var(--red)}
+nav a.on b {color:#ffb3ad}
+.look {margin:0 0 8px;color:var(--muted);max-width:90ch}
+.item {background:white;border-radius:10px;padding:12px;margin:12px 0;border-left:5px solid var(--line)}
+.item.problem,.item.finding {border-left-color:var(--red)}
+.item.limits {border-left-color:#d9a13b}
+.item.good {border-left-color:#429174}
+.top {display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.top span {color:var(--muted);font-size:13px}
+.found {margin:6px 0;padding:6px 10px;background:#fbecea;color:var(--red);border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}
+.pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin:8px 0}
+.pair.solo {grid-template-columns:minmax(0,1fr)}
+.side h3 {margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+.media {display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+figure {margin:0;max-width:100%}
+figure img,figure video,.views img {display:block;max-width:100%;height:400px;object-fit:contain;border-radius:6px;cursor:zoom-in;
+ background:repeating-conic-gradient(#e3e7e4 0 25%,#fff 0 50%) 0 0/18px 18px}
+figure.small img {height:220px}
+.pixels {image-rendering:pixelated}
+.for {margin:0;font-size:17px;max-width:80ch}
+.lead {margin:8px 0;position:relative;width:fit-content;max-width:100%}
+.lead img {display:block;max-width:100%;height:auto;border-radius:6px;cursor:zoom-in}
+.lead .play {position:absolute;min-height:40px;padding:4px 14px;font-size:16px}
+.top .hard {background:#fdf1d8;color:var(--amber);border-radius:6px;padding:0 8px;font-weight:600}
+.views {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;cursor:zoom-in;min-height:120px}
+.views img {width:100%;height:auto;background:#e9edea}
+figcaption {font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+audio {width:min(340px,78vw)}
+.words {background:#f1f4f1;border-radius:6px;padding:8px 10px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+pre {background:#f1f4f1;border-radius:6px;padding:8px;overflow:auto;font-size:12px;max-height:340px;white-space:pre-wrap;overflow-wrap:anywhere}
+.controls {display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.controls .on[data-m=good] {background:#dff3e8;border-color:#429174;color:var(--green)}
+.controls .on[data-m=limits] {background:#fdf1d8;border-color:#d9a13b;color:var(--amber)}
+.controls .on[data-m=problem] {background:#f8e1df;border-color:var(--red);color:var(--red)}
+.controls input {flex:1;min-width:180px}
+.others {font-size:13px;color:var(--muted)}
+table {border-collapse:collapse;width:100%;background:white;border-radius:8px}
+td,th {text-align:left;padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.s-problem,.s-finding {color:var(--red);font-weight:600}
+.s-limits {color:var(--amber);font-weight:600}
+.s-good {color:var(--green);font-weight:600}
+dialog {border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#1b2021}
+#stage {width:100%;height:100%;overflow:auto;display:flex}
+#stage img {margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}
+#stage.full img {max-width:none;max-height:none;cursor:zoom-out}
+#stage canvas {width:100%;height:100%}
+#close {position:fixed;top:10px;right:10px;background:#222d;color:white;border-color:#555}
+@media (max-width:760px) {.pair {grid-template-columns:minmax(0,1fr)} .views {grid-template-columns:1fr 1fr}}
+.said {margin:0 0 8px;font-weight:600}
+#main table {display:block;overflow-x:auto;max-width:100%}
+.views .strip {width:100%;max-width:1200px;height:auto;aspect-ratio:auto}

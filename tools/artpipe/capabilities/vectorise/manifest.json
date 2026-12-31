@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "kind": "vectorise",
+  "summary": "Convert raster artwork into silhouette, layered (N-colour) or lineart SVGs with target-scale previews and vector geometry facts.",
+  "group": "visual",
+  "job": {"2d pictures": {"vectorise": "picture or logo to SVG"}},
+  "inputs": {
+    "input": {
+      "types": [
+        "image",
+        "contours"
+      ],
+      "required": true,
+      "help": "Input raster image (icon, logo with lettering, line-art page, flat character, pixel sprite or cel graphic) or polygon JSON when contours is set."
+    },
+    "optical_inputs": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true,
+      "help": "Optional ordered foreground overrides, backgrounds or masks for optical_sizes export (requires nonempty optical_sizes)."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "layered",
+      "enum": [
+        "layered",
+        "silhouette",
+        "lineart"
+      ],
+      "help": "Vectorisation mode: layered (N colours or explicit palette), silhouette (monochrome foreground) or lineart (ink strokes)."
+    },
+    "colors": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "max": 256,
+      "help": "Target colour count N for layered mode (without it and palette, 8 to 32, as many as keep the picture's colours; must be 1 or omitted in silhouette/lineart; cannot be combined with palette)."
+    },
+    "palette": {
+      "type": "list",
+      "default": null,
+      "help": "Explicit list of 1..256 #RRGGBB target swatches for layered mode only (cannot be combined with colors)."
+    },
+    "space": {
+      "type": "str",
+      "default": "oklab",
+      "enum": [
+        "oklab",
+        "lab",
+        "srgb"
+      ],
+      "help": "Perceptual colour space for palette fitting and locking in layered mode."
+    },
+    "smoothing": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 64,
+      "help": "Curve fit tolerance in native pixels. Default 0.35, capped at 0.08 x the typical stroke or region width so thin strokes keep their shape; vector.json records the value used and the node count it produced."
+    },
+    "corner_threshold": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 180,
+      "help": "Interior corner angle in degrees (0..180): anchors at or below it stay sharp joints (default 135)."
+    },
+    "min_area": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "max": 4096,
+      "help": "Minimum 8-connected shape or enclosed counter area in pixels (defaults to 4 for layered/silhouette, 2 for lineart)."
+    },
+    "layering": {
+      "type": "str",
+      "default": "stacked",
+      "enum": [
+        "stacked",
+        "cutout"
+      ],
+      "help": "Layer topology: stacked back-to-front overlapping fills (0 shared-edge gaps) or non-overlapping cutout mosaic."
+    },
+    "curve_mode": {
+      "type": "str",
+      "default": "spline",
+      "enum": [
+        "spline",
+        "polygon",
+        "pixel"
+      ],
+      "help": "Path geometry fitting mode: cubic Bezier spline, polygon lines or exact pixel-grid edges."
+    },
+    "subpixel": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "max": 4,
+      "help": "Subpixel contour sampling scale factor (1..4) before curve fitting, rescaled back to native viewBox."
+    },
+    "input_source": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "alpha",
+        "luma",
+        "luma_inv"
+      ],
+      "help": "Foreground extraction channel for silhouette and lineart modes."
+    },
+    "threshold": {
+      "type": "int",
+      "default": 128,
+      "min": 1,
+      "max": 255,
+      "help": "Alpha or luminance binarisation threshold (1..255)."
+    },
+    "adaptive": {
+      "type": "bool",
+      "default": false,
+      "help": "Use local Bradley-Roth integral-image adaptive thresholding for uneven-paper line art."
+    },
+    "adaptive_window": {
+      "type": "int",
+      "default": 31,
+      "min": 3,
+      "max": 255,
+      "help": "Local mean window diameter in pixels when adaptive=true."
+    },
+    "defringe": {
+      "type": "bool",
+      "default": true,
+      "help": "Strip background matte colour fringe from semi-transparent boundary pixels in Oklab."
+    },
+    "defringe_aa": {
+      "type": "bool",
+      "default": true,
+      "help": "Unmix 1-2 px anti-aliased linear-blend pixels at sharp interior region edges so AA ramps do not trace as extra shapes."
+    },
+    "denoise": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 9,
+      "help": "Optional edge-preserving bilateral filter diameter (0=off, 3..9 px) before palette fitting."
+    },
+    "fill_color": {
+      "type": "str",
+      "default": null,
+      "help": "Optional #RRGGBB fill override for silhouette, lineart or contours mode (rejected in plain layered mode)."
+    },
+    "paper": {
+      "type": "list",
+      "default": null,
+      "help": "Optional [R, G, B] integer byte triplet (0..255) for opaque lineart extraction (defaults to [255, 255, 255])."
+    },
+    "path_precision": {
+      "type": "int",
+      "default": 2,
+      "min": 0,
+      "max": 8,
+      "help": "Decimal places in SVG path coordinates."
+    },
+    "preview_sizes": {
+      "type": "list",
+      "default": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "help": "Unique integer pixel sizes in 8..2048 for rasterised SVG previews (empty list falls back to [32, 64, 128, 256])."
+    },
+    "optical_sizes": {
+      "type": "list",
+      "default": null,
+      "help": "Optional nonempty list of unique square pixel sizes in 4..2048 or {size,inset?,offset?:[x,y],foreground?,background?,mask?} specs for optical/ export."
+    },
+    "contours": {
+      "type": "object",
+      "default": null,
+      "help": "Optional Manifold boolean contour processing {offset_px|offset_mm+dpi (dpi > 0), stroke_px? (>=0), fill_rule? (nonzero|evenodd)} in silhouette mode. Writes contours.json."
+    },
+    "max_paths": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Optional gate: fail when SVG path count exceeds this limit."
+    },
+    "max_nodes": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Optional gate: fail when total SVG anchor node count exceeds this limit."
+    }
+  },
+  "primary": "out.svg",
+  "outputs": {
+    "out.svg": {
+      "type": "svg",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "previews": {
+      "type": "directory",
+      "deliver": true
+    },
+    "vector.json": {
+      "type": "metadata",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 2,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "valid_svg": {
+      "structural": true
+    },
+    "previews_rendered": {
+      "structural": true
+    },
+    "path_count": {
+      "op": "<=",
+      "option": "max_paths"
+    },
+    "node_count": {
+      "op": "<=",
+      "option": "max_nodes"
+    }
+  },
+  "example": {
+    "input": "$icon",
+    "mode": "layered",
+    "colors": 6,
+    "layering": "stacked",
+    "curve_mode": "spline",
+    "preview_sizes": [
+      32,
+      64,
+      128,
+      256
+    ]
+  },
+  "review": "Inspect editable paths, corners, letter counters and shared boundaries in out.svg, and verify target-scale legibility on dark and light checkerboards in preview.png.",
+  "doc": "Flat artwork and hard-edged pixel art are the best candidates. Fine engraved lines and photographic textures can become broken or misleading shapes.\n\nUnified CPU vectorisation block supporting three modes:\n- `layered`: quantises or locks foreground pixels to `colors` (or an explicit `palette`) in Oklab (`recolour`), unmixes anti-aliased boundary pixels (`defringe_aa=true`) so AA transitions do not spawn extra fringe shapes, absorbs 8-connected speckles smaller than `min_area`, and traces `stacked` (gap-free overlapping) or `cutout` (disjoint mosaic) SVG layers.\n- `silhouette`: extracts monochrome closed foreground paths from alpha or luminance (`input_source`, `threshold`, `adaptive`), or performs exact Manifold boolean polygon offsets and stroke bands when `contours` is set. Without transparency it takes only what is dark (`luma`) or bright (`luma_inv`): cut a thing out of its picture first.\n- `lineart`: extracts dark ink strokes from transparent or paper-backed line art (`paper`, `threshold`, `adaptive=true`), preserving thin strokes and enclosed letter counters.\n\nOutputs `out.svg` with native `viewBox=\"0 0 W H\"`, rasterises target-scale PNGs under `previews/` via pinned `resvg-py` (0.5.0 / `resvg` 0.48.1), composes a dark/light checkerboard comparison sheet in `preview.png` via `compose` and `transform`, and writes `vector.json` with path/node/hole/colour counts, rasterised per-colour IoU, shared-edge gap counts and input gradient/suitability facts (`gradient_status: \"none\" | \"banded\" | \"unsupported\"`).",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_vectorise.py"
+  ]
+}

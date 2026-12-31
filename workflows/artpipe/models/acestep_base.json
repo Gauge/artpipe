@@ -1,0 +1,33 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "acestep_base",
+  "origin": "catalog",
+  "engine_family": "acestep",
+  "prompt": {
+    "facts": "Default music engine (50-step CFG 6.0 undistilled 2B DiT with Qwen3-2B/0.6B conditioning). Supply one of prompt, comma-separated tags, or style, plus optional structured lyrics (default '[Instrumental]'); inline BPM, key and meter in prompt are parsed when omitted. Full songs and vocal cues up to 180 s (1.4 % median tempo error) plus WAV repaint, extend, and 12-track stems; music only. Licence: Apache-2.0."
+  },
+  "graph_components": {
+    "checkpoint": "acestep.turbo",
+    "denoiser": "acestep.base",
+    "encoder": "acestep_xl.qwen06b",
+    "language": "acestep_base.qwen17b",
+    "vae": "acestep_xl.vae"
+  },
+  "graph_defaults": {
+    "steps": 50,
+    "cfg": 6.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "shift": 3.0
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7256,
+        "cold_seconds": 56
+      }
+    ]
+  }
+}

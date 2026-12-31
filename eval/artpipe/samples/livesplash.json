@@ -1,0 +1,17 @@
+{
+  "category": "layers",
+  "for": "Makes a still scene come alive in a browser with its own moving parts.",
+  "lead": [
+    {"file": "splash/still.png", "say": "The scene at rest"},
+    {"file": "splash/parts/*.png", "all": 5, "trim": true, "say": "The local picture layers"}
+  ],
+  "look_for": "Open the page offline. The banner bends, the cloud drifts, the lantern glows and the keeper breathes while the shoreline stays still.",
+  "inputs": {"stack": {"make": "splash_layers"}},
+  "steps": [{
+    "id": "sample",
+    "kind": "livesplash",
+    "layerset": "$stack",
+    "motions": {"cloud": "drift", "banner": "wave", "lantern": "glow", "keeper": "breathe"}
+  }],
+  "show": ["splash/index.html", "splash/still.png"]
+}

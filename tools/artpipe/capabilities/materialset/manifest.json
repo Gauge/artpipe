@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "kind": "materialset",
+  "summary": "Generate procedural tileable PBR maps, architectural trim sheets or decal atlases with stated UV conventions, reusing tile and normalmap.",
+  "group": "visual",
+  "job": {
+    "surface textures": {
+      "materialset": "brick, plank or trim material maps"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional source albedo image; tiled via visual.tile in pbr mode or sampled into strips/decals."
+    },
+    "views": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Registered diffuse images after input."
+    },
+    "parallel": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Matching parallel-polarized exposures including the first."
+    },
+    "kit": {
+      "types": [
+        "materialset"
+      ],
+      "help": "Prior materialset.json supplying texels_per_meter and any exact palette. Cannot be combined with palette, texels_per_meter or lights."
+    },
+    "sources": {
+      "types": [
+        "image",
+        "directory"
+      ],
+      "many": true,
+      "help": "Images for parts or layers, or a prior parts/ID directory for reuse. Requires parts or layers; every entry must be referenced by zero-based index."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "pbr",
+      "enum": [
+        "pbr",
+        "trim",
+        "decal"
+      ],
+      "help": "Sheet layout: tileable PBR texture, horizontal trim sheet, or alpha-masked decal atlas."
+    },
+    "size": {
+      "type": "int",
+      "default": 512,
+      "min": 64,
+      "max": 2048,
+      "help": "Square output texture width and height in pixels."
+    },
+    "pattern": {
+      "type": "str",
+      "default": "bricks",
+      "enum": [
+        "noise",
+        "bricks",
+        "tiles",
+        "planks",
+        "hex",
+        "voronoi",
+        "stripes"
+      ],
+      "help": "Procedural surface for pbr mode without input, field or layers. trim and decal have their own strips and shapes; use parts for your own."
+    },
+    "scale": {
+      "type": "int",
+      "default": 4,
+      "min": 1,
+      "max": 32,
+      "help": "Integer repeat frequency across the tile."
+    },
+    "base_color": {
+      "type": "str",
+      "default": "#8c857b",
+      "help": "Primary sRGB #rrggbb surface color."
+    },
+    "accent_color": {
+      "type": "str",
+      "default": "#4a4642",
+      "help": "Secondary sRGB #rrggbb mortar, bevel or decal color."
+    },
+    "roughness_range": {
+      "type": "list",
+      "default": [
+        0.45,
+        0.85
+      ],
+      "help": "Linear [min, max] roughness range in [0, 1] with min <= max across surface relief."
+    },
+    "metallic": {
+      "type": "num",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Base linear metallic factor."
+    },
+    "normal_strength": {
+      "type": "num",
+      "default": 2.5,
+      "min": 0.0,
+      "max": 16.0,
+      "help": "Relief strength passed to normalmap.height_to_normals."
+    },
+    "normal_convention": {
+      "type": "str",
+      "default": "opengl",
+      "enum": [
+        "opengl",
+        "directx"
+      ],
+      "help": "Tangent-space normal map Y axis convention."
+    },
+    "uv_origin": {
+      "type": "str",
+      "default": "bottom-left",
+      "enum": [
+        "bottom-left",
+        "top-left"
+      ],
+      "help": "UV origin for uv_layout.json (bottom-left for glTF/OpenGL, top-left for DirectX/image space)."
+    },
+    "texels_per_meter": {
+      "type": "num",
+      "default": 512.0,
+      "min": 16.0,
+      "max": 8192.0,
+      "help": "Declared texel density in pixels per metre."
+    },
+    "tileable": {
+      "type": "bool",
+      "default": true,
+      "help": "Apply visual.tile periodic boundary correction in pbr mode and wrap normal/AO kernels."
+    },
+    "strip_count": {
+      "type": "int",
+      "default": 4,
+      "min": 2,
+      "max": 16,
+      "help": "Number of horizontal strips in trim mode."
+    },
+    "decal_count": {
+      "type": "int",
+      "default": 6,
+      "min": 1,
+      "max": 36,
+      "help": "Number of packed decals in decal mode."
+    },
+    "padding": {
+      "type": "int",
+      "default": 8,
+      "min": 0,
+      "max": 64,
+      "help": "Bleed/padding margin in pixels around trim strips or decal cells."
+    },
+    "max_seam_delta": {
+      "type": "num",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Optional acceptance threshold for the mean seam jump over the wrapped border in [0, 1]. In a generated pattern only what exceeds its own largest step counts."
+    },
+    "lights": {
+      "type": "list",
+      "default": null,
+      "help": "At least three nonzero [x,y,z] directions (one per diffuse shot, including input) in pbr mode without field, kit or palette."
+    },
+    "holdout": {
+      "type": "int",
+      "default": null,
+      "help": "Excluded relighting index from zero (requires at least four views). Writes relit.png and residual.png.",
+      "min": 0
+    },
+    "field": {
+      "type": "object",
+      "default": null,
+      "help": "Exact layers with shape, repeat, offset, amount, radius, op and optional gradient stops (pbr mode only). See docs/artpipe/kinds/tile.md#periodic-fields."
+    },
+    "pack": {
+      "type": "list",
+      "default": null,
+      "help": "Three or four RGB/RGBA channel selectors or constants 0..1. Writes packed.png."
+    },
+    "pack_space": {
+      "type": "str",
+      "default": "linear",
+      "help": "Interpretation of copied channels.",
+      "enum": [
+        "linear",
+        "srgb"
+      ]
+    },
+    "parts": {
+      "type": "list",
+      "default": null,
+      "help": "Named trim or decal rectangles (at least 3x3, non-overlapping with padding), with independent maps, optional soft mask or reuse index. Cannot be combined with input, field, layers, strip_count or decal_count."
+    },
+    "layers": {
+      "type": "list",
+      "default": null,
+      "help": "Named pbr tiles under full-size masks. Index sources by albedo, mask and optional normal, height, orm. Cannot be combined with input, field or parts."
+    },
+    "palette": {
+      "type": "list",
+      "default": null,
+      "help": "Snap albedo RGB to the nearest of 1..256 #rrggbb colors in Oklab, preserving alpha and data maps. Cannot be combined with kit or lights."
+    }
+  },
+  "primary": "materialset.json",
+  "outputs": {
+    "materialset.json": {
+      "type": "materialset",
+      "deliver": true
+    },
+    "albedo.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "normal.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "height.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "roughness.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "metallic.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "ao.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "orm.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "uv_layout.json": {
+      "type": "uv_layout",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL",
+      "cv2"
+    ],
+    "solid": false
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "maps_aligned": {
+      "structural": true
+    },
+    "uv_valid": {
+      "structural": true
+    },
+    "seam_delta": {
+      "op": "<=",
+      "option": "max_seam_delta"
+    }
+  },
+  "example": {
+    "mode": "pbr",
+    "size": 512,
+    "pattern": "bricks",
+    "scale": 4,
+    "normal_convention": "opengl",
+    "uv_origin": "bottom-left"
+  },
+  "review": "Inspect preview.png for 2x2 repeat seams (pbr), horizontal wrap and strip bevel alignment (trim), or alpha halo and padding clearance (decal), plus normal/ORM consistency.",
+  "doc": "Inspect the assembled material in a repeating grid under the intended lighting.\n\nSynthesizes coherent PBR map sets (`albedo`, `normal`, `height`, `roughness`, `metallic`, `ao`, and glTF packed `orm` with R=AO, G=Roughness, B=Metallic) on CPU using NumPy, reusing `visual.tile` for periodic boundary correction and `normalmap` for tangent-space normal derivation.\n\nSupports full tileable `pbr` surfaces (procedural or from an optional `input` image), U-tileable horizontal `trim` sheets, and straight-RGBA `decal` atlases with edge color bleed. `uv_layout.json` states explicit `uv_origin`, wrap axes, normal Y convention, color spaces and per-region pixel/UV bounds.\n\nFor registered photometric capture, supply the first diffuse image as `input`, the remaining images in `views` and one direction toward each light in `lights` (+X right, +Y up, +Z toward camera). Use opaque, equal-power sRGB shots with identical exposure and camera. Use crossed shots as diffuse and optionally matching `parallel` shots for the peak positive linear difference in specular.png. This measures sampled highlights, not a BRDF or roughness. A zero-based `holdout` excludes one direction and saves its diffuse prediction and absolute linear residual as sRGB plus linear MAE. known.png excludes black, clipped and invalid training pixels. confidence.png measures fit, not calibration accuracy. Shadows, motion and interreflection bias the solve.\n\nUse pbr mode. Measurements are resized to size and preserved without seam correction. Use tileable=false for non-repeating subjects. Height is relative integrated relief, AO and roughness are artistic derivatives.\n\nUse `field` in pbr mode to drive both color and relief directly. See [field syntax](../../../../docs/artpipe/kinds/tile.md#periodic-fields).\n\nUse `pack` to copy raw channels in output RGB(A) order, e.g. `[\"orm.b\",\"!orm.g\",\"normal.r\",1]`. Prefix ! to invert (including normal.g for opposite Y), or use a constant 0..1. `pack_space` declares interpretation only. Use 8-bit sources. packed.png accepts albedo, normal, height, roughness, metallic, ao, orm and available capture outputs.\n\n## Named sheet parts and layers\n\nUse zero-based indices into `sources` (8-bit images). Lowercase IDs start with a letter. Share `texels_per_meter` across a kit for matching scale and optionally `palette` for exact final albedo colors. Pass `kit` as `@tileSet` or `@RUN:tileSet` to inherit both settings from a materialset instead of repeating them. UV regions record their size in metres.\n\n- In trim or decal mode, `parts` replaces automatic layout. Each top-left [x,y,w,h] leaves room outside for padding. Trim spans full width with padding only above and below. Supply horizontally repeating artwork. Images scale to the rectangle with nearest sampling. Use straight RGBA decals. Optional normal and ORM are raw bytes in the declared convention. Otherwise use height for normals, AO = 1 and constant roughness (default range midpoint).\n- For example, `{\"mode\":\"trim\",\"size\":128,\"padding\":4,\"sources\":[\"@band\"],\"parts\":[{\"id\":\"edge\",\"rect\":[0,4,128,24],\"albedo\":0,\"height\":{\"layers\":[{\"shape\":\"wave\",\"repeat\":[8,1]}]}}]}`. Recolor by using `\"sources\":[\"@sheet/parts/edge\"]` and replacing the row with `{\"id\":\"edge\",\"rect\":[0,4,128,24],\"reuse\":0,\"albedo\":\"#165040\"}`. Keep size and normal convention. Omit albedo to retain all maps. Add a row in unused space without moving other UVs.\n- For a soft card use `{\"mode\":\"decal\",\"parts\":[{\"id\":\"beam\",\"rect\":[8,8,240,496],\"albedo\":\"#fff5bf\",\"bounds\":[0.5,0.7,0,0.8],\"feather\":[0.1,0.4],\"mask\":{\"layers\":[{\"shape\":\"noise\",\"repeat\":[10,2]}]}}]}`. Read straight RGBA at `@sheet/parts/beam/albedo`, coverage at `@sheet/parts/beam/alpha`. A mask multiplies albedo alpha. Set mask levels [black,white] (reverse to invert), normalized bounds [left,right] at top then bottom, and inward feather fractions [x,y]. Signed relief −1..1 displaces height around 0.5 by half the value times coverage. Mask and height accept grayscale indices or [scalar fields](../../../../docs/artpipe/kinds/tile.md#periodic-fields) without stops or input.\n- For terrain use `{\"sources\":[\"@land/masks/base\",\"@soil/albedo\",\"@land/masks/ledge\",\"@stone/albedo\"],\"layers\":[{\"id\":\"base\",\"mask\":0,\"albedo\":1},{\"id\":\"ledge\",\"mask\":2,\"albedo\":3}]}` in pbr mode. Each opaque tile repeats at one input pixel per output texel. Supply matching normal, height and ORM indices for relief. Omitted maps use flat defaults. Masks must match each other and cover the output. They resize bilinearly and normalize before linear-light color, normalized vector and linear data blending. Set tileable=false for non-periodic masks or partial repeats.\n- `layers/ID/` retains each source tile and mask as PNG. For a swap, reference the prior run's masks and unchanged tiles plus one new source in a fresh blend. No erosion or tile generation runs during a blend.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_materialset.py"
+  ],
+  "issues": [
+    "Procedural surfaces are calculated without a model and can look synthetic; inspect preview.png before use.",
+    "Clipped bright areas in photometric capture stay unknown and must be masked out."
+  ],
+  "results": []
+}

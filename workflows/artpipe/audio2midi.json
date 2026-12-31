@@ -1,0 +1,5 @@
+{
+  "goal": "audio2midi",
+  "seed": 17,
+  "input": "$stem"
+}

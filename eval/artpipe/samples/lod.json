@@ -1,0 +1,12 @@
+{
+  "category": "3d",
+  "for": "Makes lighter copies of a model for when it is far away.",
+  "look_for": "The outline and the colours stay. Fewer triangles at each step, no holes.",
+  "lead": [
+    {"file": "lod0.glb", "wire": true, "crop": [0.15, 0.0, 0.7, 1.0], "say": "near: {levels.0.triangles} triangles"},
+    {"file": "lod1.glb", "wire": true, "crop": [0.15, 0.0, 0.7, 1.0], "say": "middle: {levels.1.triangles} triangles"},
+    {"file": "lod2.glb", "wire": true, "crop": [0.15, 0.0, 0.7, 1.0], "say": "far: {levels.2.triangles} triangles"}],
+  "inputs": {"model": {"make": "model", "of": ["prop", "furniture", "tool", "vehicle", "food"], "is": ["textured"], "not": ["dirty"], "min_triangles": 2500, "max_triangles": 14000}},
+  "steps": [{"id": "sample", "kind": "lod", "input": "$model", "levels": [[{"$range": [0.22, 0.32]}, {"$range": [5, 10]}], [{"$range": [0.05, 0.08]}, {"$range": [20, 40]}]]}],
+  "awkward": [{"name": "dense scan", "inputs": {"model": {"is": ["scan"], "of": ["prop", "plant"], "max_triangles": 100000}}}]
+}

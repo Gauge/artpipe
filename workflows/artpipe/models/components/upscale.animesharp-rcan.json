@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "upscale.animesharp-rcan",
+  "path": "comfyui/models/upscale_models/2x-AnimeSharpV4_RCAN.safetensors",
+  "sha256": "6470bb91d6622d6acdff81132c1a8615b961b919ce2b9a01ce993378500cfbe1",
+  "bytes": 31053198,
+  "source": {
+    "url": "https://huggingface.co/Kim2091/2x-AnimeSharpV4/resolve/39b79d7c70e87ba919b5ec80d17c0f71fa0920ab/2x-AnimeSharpV4_RCAN.safetensors"
+  },
+  "terms": {
+    "id": "animesharp"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 88,
+      "fields": {
+        "group": "animesharp-rcan",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "upscale.animesharp-rcan",
+    "terms": "animesharp"
+  }
+}

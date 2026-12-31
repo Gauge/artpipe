@@ -1,0 +1,11 @@
+{
+  "category": "3d",
+  "for": "Gives a flat picture a hidden shape, so that it casts a believable shadow in 3D.",
+  "look_for": "The simple solid has the outline of the sprite, and the ground shadow sits under it.",
+  "lead": [{"file": "in/sprite.png", "say": "the picture"}, {"file": "card.glb", "say": "picture and shadow shape"}],
+  "show": ["card.glb", "proxy.glb", "contact_shadow.png"],
+  "inputs": {"sprite": {"make": "subject", "size": [384, 512], "background": "none", "of": "character"}},
+  "steps": [
+    {"id": "sample", "kind": "shadowproxy", "input": "$sprite", "proxy": {"$pick": ["hull", "crossed", "capsule"]}, "height": {"$range": [0.4, 2.0]}, "thickness": {"$range": [0.1, 0.5]}, "decal_mode": {"$pick": ["radial", "alpha"]}}],
+  "awkward": ["odd_size", "tiny", "large", "dark"]
+}

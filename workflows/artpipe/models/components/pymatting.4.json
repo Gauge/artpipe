@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "pymatting.4",
+  "path": "packages/altvisual/pymatting-1.1.16-py3-none-any.whl",
+  "sha256": "6ad3f787f90d7720b60e9734c33588cb30f98a66abf7bd772fa499d3a32b466a",
+  "bytes": 56257,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/47/8e/2c00f3615fc906c01f5168d2caedf61811db6259b8d0c9a1b14d7c9af61a/pymatting-1.1.16-py3-none-any.whl"
+  },
+  "terms": {
+    "id": "pymatting"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 4,
+      "fields": {
+        "group": "pymatting",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "pymatting.4",
+    "terms": "pymatting"
+  }
+}

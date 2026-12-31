@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "dinov3.vit-l",
+  "path": "comfyui/models/clip_vision/dino_v3_vit_l.safetensors",
+  "sha256": "5cb785e458de7c460579082418af81f5c62380c181599344bdc60898c63468ee",
+  "bytes": 1212559776,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/clip_vision/dino_v3_vit_l.safetensors"
+  },
+  "terms": {
+    "id": "dinov3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 27,
+      "fields": {
+        "group": "mesh",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "dinov3.vit-l",
+    "terms": "dinov3"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "pixal3d.dinov3.naf",
+  "path": "comfyui/models/clip_vision/dino_v3_L_naf_fp32.safetensors",
+  "sha256": "4ad2ec4e0879a5b5b04cd97325cc37da954a7b6edca5170b86510f17f2b2290f",
+  "bytes": 1215214176,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/18e1dedea2294d98e81a74897e6e760fb268ac07/clip_vision/dino_v3_L_naf_fp32.safetensors"
+  },
+  "terms": {
+    "id": "dinov3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2001,
+      "fields": {
+        "group": "mesh",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "pixal3d.dinov3.naf",
+    "terms": "dinov3"
+  }
+}

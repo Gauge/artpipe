@@ -1,0 +1,522 @@
+{
+  "pony": [
+    {
+      "id": "moth-warden",
+      "seed": 642137,
+      "background": "an empty fern-lined woodland path with flat amber soil across the lower third",
+      "subject": "a large teal moth-like woodland creature with fuzzy antennae, folded wings and four sturdy visible legs",
+      "foreground": "a single mossy brown fallen log with fern fronds",
+      "lighting": "soft warm forest light from the upper left",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.51,
+          0.83,
+          0.65
+        ],
+        "foreground": [
+          0.34,
+          0.94,
+          0.29
+        ]
+      }
+    },
+    {
+      "id": "ram-courier",
+      "seed": 644508,
+      "background": "an empty cobbled village lane with timber buildings and low steps against the far walls",
+      "subject": "a clearly forty-year-old ram-headed courier, thick curled horns, long navy coat and trousers, boots, arms crossed over the chest",
+      "foreground": "a knee-high stone mile marker with a broad base",
+      "lighting": "late morning light from the left",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.52,
+          0.86,
+          0.68
+        ],
+        "foreground": [
+          0.66,
+          0.96,
+          0.37
+        ]
+      }
+    },
+    {
+      "id": "otter",
+      "seed": 646879,
+      "background": "an empty pebbly shore, lake and distant reeds, open smooth gravel in the lower third",
+      "subject": "a large brown river otter standing alert on all four paws, pale whiskers and long swept tail",
+      "foreground": "a single clump of tall olive-green reeds",
+      "lighting": "diffuse morning light from the left",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.54,
+          0.83,
+          0.53
+        ],
+        "foreground": [
+          0.35,
+          0.93,
+          0.37
+        ]
+      }
+    }
+  ],
+  "illustrious": [
+    {
+      "id": "bellmaker",
+      "seed": 649250,
+      "background": "an empty stone bell tower landing, beams above, unbroken planked floor in the lower third",
+      "subject": "a forty-five-year-old bellmaker with long silver hair, an ochre work coat, navy trousers and work boots, holding a small bronze bell close to the chest",
+      "foreground": "a single squat wooden stool with one visible crossbar",
+      "lighting": "soft morning light from high camera left",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.5,
+          0.87,
+          0.7
+        ],
+        "foreground": [
+          0.68,
+          0.95,
+          0.3
+        ]
+      }
+    },
+    {
+      "id": "deer",
+      "seed": 651621,
+      "background": "an empty winter forest glade with a flat snow-covered clearing",
+      "subject": "a large russet stag facing three quarters left, elaborate branching antlers and four visible sturdy legs",
+      "foreground": "a rough snow-topped stump with two roots",
+      "lighting": "pale blue overcast winter light",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.54,
+          0.85,
+          0.68
+        ],
+        "foreground": [
+          0.38,
+          0.96,
+          0.3
+        ]
+      }
+    },
+    {
+      "id": "survey-mecha",
+      "seed": 653992,
+      "background": "an empty upland observing station, distant antennas, broad concrete floor and painted yellow side lines",
+      "subject": "a squat cream survey robot with a blue sensor head, two claw arms crossed over its chest, wide mechanical feet, full body",
+      "foreground": "a dark knee-high roadside survey beacon with one amber lamp",
+      "lighting": "cool daylight with soft left rim light",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.52,
+          0.86,
+          0.64
+        ],
+        "foreground": [
+          0.66,
+          0.94,
+          0.35
+        ]
+      }
+    }
+  ],
+  "noobai": [
+    {
+      "id": "hare",
+      "seed": 656363,
+      "background": "quiet moonlit meadow, empty short grass, low hills and distant firs, grassy clearing in foreground",
+      "subject": "solo adult mountain hare, gray-brown shaggy fur, long ears, white chin, sitting on hind legs, full body",
+      "foreground": "one tall clump of bronze meadow grass",
+      "lighting": "dim violet moonlight from left",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.53,
+          0.85,
+          0.58
+        ],
+        "foreground": [
+          0.34,
+          0.95,
+          0.37
+        ]
+      }
+    },
+    {
+      "id": "mechanic",
+      "seed": 658734,
+      "background": "empty outdoor rail platform, distant corrugated sheds, rails behind a broad concrete platform",
+      "subject": "one clearly middle-aged mechanic, cropped salt-and-pepper hair, buttoned blue work jacket, brown full-length trousers, heavy boots, folded arms, full body",
+      "foreground": "a free-standing red track signal with black pedestal",
+      "lighting": "soft cool afternoon light",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.51,
+          0.87,
+          0.7
+        ],
+        "foreground": [
+          0.68,
+          0.96,
+          0.42
+        ]
+      }
+    },
+    {
+      "id": "lichen-drake",
+      "seed": 661105,
+      "background": "empty rocky coastal clearing, flat dry gray foreground rock, ocean and low cliffs far away",
+      "subject": "solo four-legged lichen-covered drake, narrow ram horns, long tail curled forward, matte olive scales, full body",
+      "foreground": "a smooth dark basalt pillar with yellow lichen",
+      "lighting": "pale soft overcast blue light",
+      "key": "light gray",
+      "layout": {
+        "subject": [
+          0.52,
+          0.85,
+          0.6
+        ],
+        "foreground": [
+          0.35,
+          0.94,
+          0.38
+        ]
+      }
+    }
+  ],
+  "sdxl": [
+    {
+      "id": "crane",
+      "seed": 663476,
+      "background": "an empty shallow marsh bank with a dry flat mud shelf across the foreground and reeds in the far distance",
+      "subject": "a tall red-crowned crane, layered black wing feathers, slender crossed legs, standing full body",
+      "foreground": "a single plant of dried cattail stalks",
+      "lighting": "soft cloudy daylight from the upper left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.54,
+          0.85,
+          0.64
+        ],
+        "foreground": [
+          0.38,
+          0.96,
+          0.42
+        ]
+      }
+    },
+    {
+      "id": "potter",
+      "seed": 665847,
+      "background": "an empty adobe courtyard, unbroken dry clay foreground, faded pottery shelves against the back wall",
+      "subject": "a clearly fifty-year-old woman potter, dark curly hair, green high-neck linen shirt, full-length brown trousers, apron and boots, both arms around a large bowl",
+      "foreground": "a single low terracotta amphora with a wide rounded lip",
+      "lighting": "warm left-hand midday light",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.5,
+          0.87,
+          0.69
+        ],
+        "foreground": [
+          0.66,
+          0.96,
+          0.3
+        ]
+      }
+    },
+    {
+      "id": "salt-robot",
+      "seed": 668218,
+      "background": "an empty salt flat station, low salt piles on the horizon, broad white floor",
+      "subject": "a copper walking robot with long jointed legs, narrow tank body, two pincers and a single blue lamp, full body",
+      "foreground": "a leaning white concrete bollard on a wide rectangular foot",
+      "lighting": "bright diffuse light from the left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.52,
+          0.86,
+          0.63
+        ],
+        "foreground": [
+          0.35,
+          0.95,
+          0.34
+        ]
+      }
+    }
+  ],
+  "flux": [
+    {
+      "id": "snow-leopard",
+      "seed": 670589,
+      "background": "an empty high-altitude clearing, pale scree in the foreground, fractured dark slopes beyond",
+      "subject": "an adult snow leopard, standing on all four paws, thick spotted fur and tail curled in front, full body",
+      "foreground": "a low jagged dark rock with a few dry stems",
+      "lighting": "cool misty overcast light",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.54,
+          0.84,
+          0.55
+        ],
+        "foreground": [
+          0.36,
+          0.95,
+          0.36
+        ]
+      }
+    },
+    {
+      "id": "wind-keeper",
+      "seed": 672960,
+      "background": "an empty lighthouse gallery, distant pale rail and sea, clear flat wooden deck",
+      "subject": "an adult lighthouse keeper aged fifty, windblown silver beard and hair, buttoned charcoal coat, full trousers and heavy boots, holding a brass lantern",
+      "foreground": "a single upright coil of thick tarred rope on a low cleat",
+      "lighting": "windy pale side light from left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.5,
+          0.87,
+          0.7
+        ],
+        "foreground": [
+          0.62,
+          0.96,
+          0.28
+        ]
+      }
+    },
+    {
+      "id": "elk",
+      "seed": 675331,
+      "background": "an empty wet mountain pass with an open flat dirt track, pine and waterfall in the distance",
+      "subject": "a broad-shouldered bull elk standing three quarters left, long antlers, coarse fur, four visible hooves",
+      "foreground": "a single waist-high fractured pine stump",
+      "lighting": "soft gray morning light from the left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.54,
+          0.86,
+          0.66
+        ],
+        "foreground": [
+          0.39,
+          0.97,
+          0.39
+        ]
+      }
+    }
+  ],
+  "zimage": [
+    {
+      "id": "thread-keeper",
+      "seed": 677702,
+      "background": "an empty timber weaving room with a flat plank floor and muted indigo curtains far behind",
+      "subject": "a fifty-year-old adult weaver with pale curly hair, long blue coat, thick trousers and boots, arms crossed around a multicolored cloth bundle",
+      "foreground": "one short upright wicker spindle rack",
+      "lighting": "subdued warm daylight from tall windows at left",
+      "key": "cyan",
+      "layout": {
+        "subject": [
+          0.51,
+          0.87,
+          0.68
+        ],
+        "foreground": [
+          0.65,
+          0.96,
+          0.35
+        ]
+      }
+    },
+    {
+      "id": "lichen-ram",
+      "seed": 680073,
+      "background": "an empty green valley track, flat sandy ground, low cliffs in the distance",
+      "subject": "a thick gray mountain ram, long curled horns, textured winter fur, four visible hooves, standing full body",
+      "foreground": "one clump of sagebrush with a broad flat base",
+      "lighting": "soft overcast dawn from camera left",
+      "key": "cyan",
+      "layout": {
+        "subject": [
+          0.56,
+          0.85,
+          0.56
+        ],
+        "foreground": [
+          0.38,
+          0.95,
+          0.31
+        ]
+      }
+    },
+    {
+      "id": "buoy-mecha",
+      "seed": 682444,
+      "background": "an empty dry-dock quay, flat weathered gray concrete with iron rails off to each side",
+      "subject": "a squat round cream-colored walking repair robot, broad flat feet, one blue glass eye, two thick grabber arms",
+      "foreground": "a dark orange safety bollard with wide base",
+      "lighting": "muted diffuse morning light from left",
+      "key": "cyan",
+      "layout": {
+        "subject": [
+          0.5,
+          0.86,
+          0.63
+        ],
+        "foreground": [
+          0.66,
+          0.96,
+          0.34
+        ]
+      }
+    }
+  ],
+  "klein": [
+    {
+      "id": "heron",
+      "seed": 684815,
+      "background": "an empty flat river sandbank in the lower third, with hazy willows and water washes behind",
+      "subject": "a standing heron, long sharp beak, layered black wing feathers, two long visible legs, full body",
+      "foreground": "one dense dark reed cluster",
+      "lighting": "soft diffuse daylight",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.52,
+          0.86,
+          0.66
+        ],
+        "foreground": [
+          0.37,
+          0.96,
+          0.43
+        ]
+      }
+    },
+    {
+      "id": "ibex",
+      "seed": 687186,
+      "background": "an empty open plateau with smooth dry ground and misty cliffs",
+      "subject": "a single lean adult ibex, two long curved black horns, short dark beard, four full legs and hooves",
+      "foreground": "a low broad sandstone outcrop",
+      "lighting": "soft white morning light",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.54,
+          0.86,
+          0.62
+        ],
+        "foreground": [
+          0.34,
+          0.95,
+          0.32
+        ]
+      }
+    },
+    {
+      "id": "rain-courier",
+      "seed": 689557,
+      "background": "an empty courtyard path, simple inky courtyard walls, open flagstones in foreground",
+      "subject": "one forty-year-old woman, black hair in a thick braid, full-length heavy raincoat and tall boots, arms crossed over a folded cloth parcel",
+      "foreground": "one dense tuft of bamboo leaves and stalks growing from level ground",
+      "lighting": "overcast light in monochrome gray ink",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.51,
+          0.87,
+          0.7
+        ],
+        "foreground": [
+          0.67,
+          0.96,
+          0.43
+        ]
+      }
+    }
+  ],
+  "chroma": [
+    {
+      "id": "stoat",
+      "seed": 691928,
+      "background": "an empty hillside path with short pale grass, distant stunted pines",
+      "subject": "a large russet stoat standing upright, thick winter fur, long curved black-tipped tail, full body",
+      "foreground": "one low dry bramble clump with an open branch shape",
+      "lighting": "warm diffuse sunrise from the left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.53,
+          0.86,
+          0.58
+        ],
+        "foreground": [
+          0.37,
+          0.95,
+          0.36
+        ]
+      }
+    },
+    {
+      "id": "clockwork-wasp",
+      "seed": 694299,
+      "background": "an empty flagstone terrace, distant topiary and broad open stones at the front",
+      "subject": "a mechanical wasp with folded copper wings, black hinges, broad body, planted on six short mechanical legs",
+      "foreground": "a short gray stone pedestal covered by a patch of ivy",
+      "lighting": "soft painted shadows from high left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.54,
+          0.86,
+          0.56
+        ],
+        "foreground": [
+          0.37,
+          0.95,
+          0.27
+        ]
+      }
+    },
+    {
+      "id": "woodcutter",
+      "seed": 696670,
+      "background": "an empty forest work yard, plain dry earthen floor, logs and a hut in the distance",
+      "subject": "a clearly fifty-year-old woodworker, thick beard, buttoned brown jacket, rolled scarf, long dark pants and boots, holding an armful of split kindling",
+      "foreground": "one squat tree stump with thick exposed roots",
+      "lighting": "warm soft side light from the left",
+      "key": "magenta",
+      "layout": {
+        "subject": [
+          0.51,
+          0.87,
+          0.69
+        ],
+        "foreground": [
+          0.67,
+          0.96,
+          0.34
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+ {"set": {"fill": "cpu"}, "good": "any backdrop, without a model for the gaps; with `depth` given it needs no ComfyUI at all", "weak": "a wide gap beside a busy edge gets a soft patch: it only continues the colours beside it", "quality": "24 exposed areas in 6 pictures, judged by eye. 8 soft patches, 1 wrong colour, no invented details."},
+ {"set": {"fill": "inpaint"}, "good": "SDXL paints over the cpu fill: a little sharper in wide gaps", "weak": "slight colour patches in dark areas; with `strength` 1 it can invent things that were not there", "quality": "At strength 0.75, the same 24 areas in 6 pictures judged by eye showed 5 soft patches, 3 wrong colours and 1 invented detail."}
+]

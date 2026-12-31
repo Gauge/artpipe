@@ -1,0 +1,31 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "A ready-made chain. Draws a picture, enlarges it and packs it for the web.",
+  "look_for": "A clean picture without lettering, four times the pixels, no new faults from packing.",
+  "lead": [
+    {
+      "file": "picture/pass-01.png",
+      "say": "the drawing"
+    },
+    {
+      "file": "web/*.webp",
+      "say": "ready for the web"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_picture",
+      "overrides": {
+        "picture": {
+          "prompt": "{object} {setting}, {light}, no words. {style}."
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

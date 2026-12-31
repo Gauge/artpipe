@@ -1,0 +1,151 @@
+{
+  "name": "2D secondary motion bake",
+  "description": "Bake two-bone leg IK, stance foot locks, a four-link cape spring chain and head settling overshoot into a reusable 2D loop.",
+  "seed": 37,
+  "steps": [
+    {
+      "id": "walk_secondary",
+      "kind": "secmotion",
+      "name": "stride_cycle",
+      "count": 24,
+      "fps": 24,
+      "loop": true,
+      "warmup_cycles": 3,
+      "substeps": 4,
+      "canvas_size": [
+        256,
+        256
+      ],
+      "bones": [
+        {
+          "name": "pelvis",
+          "at": [
+            128,
+            116
+          ],
+          "length": 18,
+          "angle": -90,
+          "keys": [
+            {"frame": 0, "x": 0, "y": 4, "angle": -90},
+            {"frame": 6, "x": 4, "y": -6, "angle": -86},
+            {"frame": 12, "x": 0, "y": 4, "angle": -90},
+            {"frame": 18, "x": -4, "y": -6, "angle": -94}
+          ]
+        },
+        {
+          "name": "torso",
+          "parent": "pelvis",
+          "at": [
+            18,
+            0
+          ],
+          "length": 34,
+          "angle": 0,
+          "keys": [
+            {"frame": 0, "angle": -4},
+            {"frame": 12, "angle": 4}
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "at": [
+            34,
+            0
+          ],
+          "length": 20,
+          "angle": 0,
+          "keys": [
+            {"frame": 0, "angle": -10},
+            {"frame": 6, "angle": 12},
+            {"frame": 12, "angle": -10},
+            {"frame": 18, "angle": 12}
+          ],
+          "ease": "hold"
+        },
+        {
+          "name": "thigh_l",
+          "parent": "pelvis",
+          "at": [
+            0,
+            0
+          ],
+          "length": 50,
+          "angle": 170
+        },
+        {
+          "name": "shin_l",
+          "parent": "thigh_l",
+          "at": [
+            50,
+            0
+          ],
+          "length": 50,
+          "angle": 15
+        }
+      ],
+      "ik_chains": [
+        {
+          "name": "leg_l",
+          "upper": "thigh_l",
+          "lower": "shin_l",
+          "bend": 1,
+          "weight": 1.0,
+          "target_keys": [
+            {"frame": 0, "x": 152, "y": 206},
+            {"frame": 6, "x": 128, "y": 206},
+            {"frame": 12, "x": 102, "y": 206},
+            {"frame": 18, "x": 128, "y": 176}
+          ]
+        }
+      ],
+      "foot_locks": [
+        {
+          "name": "foot_l_stance",
+          "chain": "leg_l",
+          "ground_y": 206,
+          "lock_frames": [
+            [
+              0,
+              10
+            ]
+          ],
+          "blend_frames": 2,
+          "pin_x": 134
+        }
+      ],
+      "springs": [
+        {
+          "name": "cape",
+          "parent": "torso",
+          "attach": [
+            28,
+            -4
+          ],
+          "links": 4,
+          "link_length": 18,
+          "rest_angle": 165,
+          "stiffness": 180,
+          "damping": 11,
+          "gravity": 240,
+          "wind": [
+            -90,
+            0
+          ],
+          "inertia": 1.0,
+          "max_angle_deg": 75
+        }
+      ],
+      "settling": [
+        {
+          "bone": "head",
+          "channel": "angle",
+          "frequency": 3.0,
+          "damping_ratio": 0.42,
+          "response": 1.0
+        }
+      ],
+      "max_foot_skate_px": 0.5
+    }
+  ]
+}

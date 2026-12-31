@@ -1,0 +1,9 @@
+{
+  "category": "layers",
+  "for": "Separates the colour of a picture from its light and shadow, so that it can be lit anew.",
+  "lead": [{"file": "source.png", "say": "picture"}, {"file": "image.albedo.png", "say": "colour without light"}, {"file": "image.shading.png", "say": "light and shadow alone"}],
+  "look_for": "Shading and highlights move into separate maps. Check albedo for remaining shadows and the source match.",
+  "inputs": {"subject": {"make": "subject", "of": "any", "background": "none", "size": [768, 768]}},
+  "steps": [{"id": "sample", "kind": "light_split", "input": "$subject"}],
+  "awkward": ["busy"]
+}

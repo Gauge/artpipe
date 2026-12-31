@@ -1,0 +1,10 @@
+{
+  "category": "3d",
+  "for": "Gives a flat picture relief, so that a wall looks deep when a lamp shines on it.",
+  "lead": [{"file": "wall/albedo.png", "material": true, "say": "flat picture on a ball and a wall"}, {"file": "wall/albedo.png", "material": true, "by": "normal.png", "say": "with the relief"}],
+  "look_for": "Raised parts look raised when lit. No bands or noise on flat areas.",
+  "show": ["normal.png"],
+  "inputs": {},
+  "steps": [{"id": "wall", "kind": "materialset", "size": 512, "scale": {"$range": [3, 6]}, "$with": {"$pick": [{"pattern": "planks", "base_color": {"$colour": "wood"}, "accent_color": "#3E2C20"}, {"pattern": "bricks", "base_color": {"$colour": "brick"}, "accent_color": {"$colour": "plaster"}}, {"pattern": {"$pick": ["voronoi", "hex", "tiles"]}, "base_color": {"$colour": "stone"}, "accent_color": "#4A4640"}]}}, {"id": "sample", "kind": "normalmap", "input": "@wall/albedo.png", "strength": {"$range": [3.0, 8.0]}, "convention": {"$pick": ["opengl", "directx"]}}],
+  "awkward": [{"name": "inverted", "set": {"invert": true}}, {"name": "very strong", "set": {"strength": 12.0}}]
+}

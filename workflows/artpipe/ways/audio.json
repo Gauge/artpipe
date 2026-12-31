@@ -1,0 +1,4 @@
+[
+ {"aim": "music", "when": {"mode": ["music", "generate", "repaint", "extend", "stems"], "engine": ["acestep_base", "acestep_xl", "acestep", "acestep_turbo"]}},
+ {"aim": "sfx"}
+]

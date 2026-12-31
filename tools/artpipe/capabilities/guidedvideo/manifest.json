@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "kind": "guidedvideo",
+  "group": "visual",
+  "job": {
+    "helps": "video"
+  },
+  "inputs": {
+    "first": {
+      "types": [
+        "image"
+      ]
+    },
+    "last": {
+      "types": [
+        "image"
+      ]
+    },
+    "reference": {
+      "types": [
+        "image"
+      ]
+    },
+    "mask": {
+      "types": [
+        "image"
+      ]
+    },
+    "track": {
+      "types": [
+        "directory"
+      ]
+    }
+  },
+  "backend": "comfy",
+  "cacheable": false,
+  "resources": {
+    "vram_mib": null,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "unique_loop_ends": {
+      "structural": true
+    }
+  },
+  "summary": "Guide Wan with key images, a masked reference or an aligned PNG track.",
+  "options": {
+    "prompt": {
+      "type": "str",
+      "required": true
+    },
+    "negative": {
+      "type": "str",
+      "default": null
+    },
+    "size": {
+      "type": "str",
+      "enum": [
+        "full",
+        "small"
+      ],
+      "default": "full",
+      "help": "full is 1280 x 704 on ti2v and 832 x 480 on the other engines. small is 832 x 480 and 640 x 352, for 8 GB cards."
+    },
+    "width": {
+      "type": "int",
+      "min": 32,
+      "max": 16384,
+      "default": null,
+      "help": "Set together with height. Without them, size decides."
+    },
+    "height": {
+      "type": "int",
+      "min": 32,
+      "max": 16384,
+      "default": null
+    },
+    "frames": {
+      "type": "int",
+      "min": 5,
+      "max": 16381,
+      "default": 33
+    },
+    "fps": {
+      "type": "num",
+      "min": 1,
+      "max": 1000,
+      "default": 24
+    },
+    "steps": {
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "default": 20
+    },
+    "cfg": {
+      "type": "num",
+      "min": 0,
+      "max": 100,
+      "default": 5
+    },
+    "shift": {
+      "type": "num",
+      "min": 0.01,
+      "max": 100,
+      "default": 8
+    },
+    "denoise": {
+      "type": "num",
+      "min": 0.01,
+      "max": 1,
+      "default": null
+    },
+    "loop": {
+      "type": "bool",
+      "default": false
+    },
+    "weight_dtype": {
+      "type": "str",
+      "enum": [
+        "default",
+        "fp8_e4m3fn"
+      ],
+      "default": "default"
+    },
+    "engine": {
+      "type": "str",
+      "default": "ti2v",
+      "enum": [
+        "ti2v",
+        "vace",
+        "vace14",
+        "a14b"
+      ]
+    },
+    "strength": {
+      "type": "num",
+      "min": 0,
+      "max": 1000,
+      "default": null
+    },
+    "grain_patches": {
+      "type": "list",
+      "default": null,
+      "help": "Approved [x,y,width,height] rectangles at least 16x16 on the first fitted guide. See grain.json for spectral joins."
+    },
+    "grain_correlation": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": null,
+      "help": "With grain_patches, 0 draws fresh grain per frame (default), 1 holds one field."
+    }
+  },
+  "primary": "frames.json",
+  "outputs": {
+    "frames.json": {
+      "type": "sequence",
+      "deliver": true
+    },
+    "frames": {
+      "type": "directory",
+      "deliver": true
+    },
+    "wrap.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [
+    "wan"
+  ],
+  "needs": {
+    "packages": [
+      "PIL"
+    ],
+    "nodes": [
+      "UNETLoader",
+      "CLIPLoader",
+      "VAELoader",
+      "CLIPTextEncode",
+      "ModelSamplingSD3",
+      "LoadImage",
+      "ImageBatch",
+      "ImageCrop",
+      "ImageToMask",
+      "KSampler",
+      "VAEDecode",
+      "SaveAnimatedPNG"
+    ]
+  },
+  "example": {
+    "first": "$image",
+    "prompt": "The pennant waves in a breeze",
+    "loop": true
+  },
+  "review": "Check wrap, transitions into locked frames, motion and guide bleed at the requested fps.",
+  "doc": "The default engine is ti2v (Wan 2.2 5B). Choose vace or vace14 for Wan 2.1 VACE 1.3B or 14B, or a14b for Wan 2.2 I2V A14B. All share the pinned UMT5 encoder.\nAsk for one clear action. For a camera move choose engine a14b: the default engine kept a forest path still when asked to glide along it. Without width and height, size picks the picture: full (default) for 16 GB, small for 8 GB. Use multiples of 32 and 4n+1 frames. All images are center cropped to fit. Supply at least one image or track.\nA reference repeats across the shot. A track uses one naturally sorted PNG per frame, including any closing key.\nTI2V holds the keys and generates the rest from full noise (denoise 1). A track or reference guides it only through what the noise leaves, so there denoise defaults to 0.8, and lower follows it more closely. Pose drawings can bleed through. With keys, a denoise below 1 nearly freezes the clip.\nVACE uses native reference and control conditioning with strength (default 1). The vace14 loader casts the FP16 file to FP8 E4M3FN. Check weight terms with `./art licenses` or `./art models`.\nA14B uses an opening image (first or reference), a closing image or both. Its mask applies only after decoding. It does not accept tracks, denoise or strength. Use at least two steps and default weight_dtype for the scaled FP8 expert pair.\nFirst and last override guide endpoints. The keys condition sampling and are restored exactly after decoding.\nA grayscale mask (supported on vace, vace14 and post-decode on a14b; rejected on default ti2v where latent masking produces coloured static — use videofill with mask_input for masked video repair or outpainting) allows changes in white and restores guide pixels in black. It applies to interiors between keys.\nLoop closes on the opening key and omits the final sample. On ti2v, loop:true often leaves the subject nearly motionless; drop loop:true or use plain video when you need full movement. Inspect wrap.json for RGB mean absolute differences in 8-bit levels.\nUse @id/frames or @id (frames.json) for playback.\nSupply grain_patches such as [[8,12,48,32]] to match luminance grain from flat areas of the first fitted guide.\nSet grain_correlation from 0 (fresh noise, default) to 1 (fixed screen coordinates). Locked keys stay unchanged.\nThe first editable frame sets the added power for the shot. Inspect grain.json for per-frame join differences in three bands.\nDetail in the samples can look like noise. See docs/artpipe/VISUAL.md for coordinates, units and missing comparisons.",
+  "tests": [
+    "eval/artpipe/test_capability_guidedvideo.py"
+  ],
+  "results": [
+    "On a 16 GB card, 33 frames take about 1–2 minutes with ti2v at full size (1280 x 704) or a14b at 640 x 352 (~13.5–14.1 GB VRAM). On an 8 GB card, ti2v takes about 1.5 minutes at size small and 3.5 minutes at full."
+  ],
+  "issues": [
+    "Below 832 x 480, output can break into blocks and brightness can drift.",
+    "On ti2v, loop:true often leaves the subject nearly motionless, and slow camera moves can stall (use engine a14b for camera moves).",
+    "Masked VACE edits can show a pale oval boundary, faint halos or dark streaks; TI2V can introduce coloured blocks on complex scenes.",
+    "Fast pose changes can add extra limbs or distort faces before the closing key."
+  ]
+}

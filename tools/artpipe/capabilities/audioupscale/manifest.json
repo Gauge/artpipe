@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "kind": "audioupscale",
+  "group": "sound",
+  "job": {"helps": "audiorepair"},
+  "summary": "Upscale narrowband or muffled 8-24 kHz audio to full 48 kHz bandwidth with CPU NovaSR.",
+  "engines": {
+    "novasr": {
+      "vram_mib": 0,
+      "license": "Apache-2.0",
+      "notes": "50 KB BigVGAN SnakeBeta neural bandwidth extension (16 kHz -> 48 kHz) in pure CPU NumPy/SciPy."
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "help": "Mono or stereo audio file (4-192 kHz, including narrowband 48 kHz outputs such as speech isolate)."
+    }
+  },
+  "options": {
+    "engine": {
+      "type": "str",
+      "enum": [
+        "novasr"
+      ],
+      "default": "novasr",
+      "help": "Bandwidth-extension engine."
+    },
+    "sample_rate": {
+      "type": "int",
+      "enum": [
+        44100,
+        48000
+      ],
+      "default": 48000,
+      "help": "Target output sample rate in Hz."
+    },
+    "band_merge": {
+      "type": "bool",
+      "default": true,
+      "help": "Preserve phase-exact source baseband below crossover_hz and blend synthesized NovaSR upper harmonics above it."
+    },
+    "crossover_hz": {
+      "type": "num",
+      "min": 2500,
+      "max": 8000,
+      "default": 7400.0,
+      "help": "Zero-phase crossover frequency in Hz when band_merge is true (automatically clamped to 0.45 * input_rate for <16 kHz sources)."
+    },
+    "high_gain_db": {
+      "type": "num",
+      "min": -18.0,
+      "max": 12.0,
+      "default": 0.0,
+      "help": "Gain trim in dB applied to the synthesized high-frequency harmonic band when band_merge is true."
+    },
+    "peak_dbfs": {
+      "type": "num",
+      "min": -24.0,
+      "max": -0.1,
+      "default": -1.0,
+      "help": "Safety peak ceiling in dBFS."
+    }
+  },
+  "primary": "upscaled.wav",
+  "outputs": {
+    "upscaled.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "audioupscale.json": {
+      "type": "audioinfo",
+      "deliver": true
+    }
+  },
+  "models": [
+    "novasr"
+  ],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy"
+    ],
+    "commands": [
+      "ffmpeg",
+      "ffprobe"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 8,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "clean_clock": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$speech",
+    "sample_rate": 48000,
+    "band_merge": true
+  },
+  "doc": "Extend narrowband 8-24 kHz recordings or muffled 48 kHz voice stems (such as 16 kHz-internal `isolate` speech outputs) to crisp 44.1/48 kHz PCM16 WAV on the CPU in milliseconds.\nNovaSR (`models/novasr/NovaSR.safetensors`, 48 KB Apache-2.0, Copyright Yatharth Sharma) runs a compact BigVGAN SnakeBeta anti-aliased harmonic resynthesis pass from 16 kHz to 48 kHz per channel in pure float32 NumPy/SciPy without GPU VRAM.\nWith `band_merge` enabled (default), a zero-phase 4th-order crossover keeps the original phase-exact baseband below `crossover_hz` (clamped to `0.45 * input_rate` for <16 kHz telephony inputs) and adds only the synthesized upper sibilants and harmonics above `crossover_hz`, trimmed by `high_gain_db`. Set `band_merge: false` to output the raw NovaSR waveform directly.\nLimits: trained primarily on speech harmonics, so cymbal/orchestral air on full-mix music is approximate and unvoiced consonants missing completely in <8 kHz codecs cannot recover lost phonetic detail.",
+  "review": "Compare input and upscaled.wav on headphones for restored sibilance and air above 8 kHz without metallic lisping, phase hollowness or clipping.",
+  "tests": [
+    "eval/artpipe/test_capability_audioupscale.py"
+  ],
+  "cacheable": true
+}

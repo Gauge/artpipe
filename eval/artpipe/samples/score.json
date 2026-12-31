@@ -1,0 +1,31 @@
+{
+  "category": "music",
+  "for": "Written as a goal, the way a caller does. Makes music with a set number of bars that repeats.",
+  "look_for": "The asked beat and length, one musical idea, no jump where it repeats.",
+  "lead": [
+    {
+      "file": "*.wav",
+      "say": "the music"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "score",
+      "prompt": "Instrumental {genre} featuring {instrument}, {mood} mood",
+      "bars": {
+        "$pick": [
+          4,
+          8
+        ]
+      },
+      "bpm": {
+        "$range": [
+          80,
+          132
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

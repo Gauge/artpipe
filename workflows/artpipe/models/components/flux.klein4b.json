@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux.klein4b",
+  "path": "comfyui/models/diffusion_models/flux-2-klein-4b-fp8.safetensors",
+  "sha256": "97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6",
+  "bytes": 4070624520,
+  "source": {
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors"
+  },
+  "terms": {
+    "id": "klein"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 24,
+      "fields": {
+        "group": "edit",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux.klein4b",
+    "terms": "klein",
+    "parents": [
+      "klein.qwen3",
+      "klein.vae"
+    ]
+  }
+}

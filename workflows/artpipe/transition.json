@@ -1,0 +1,96 @@
+{
+  "name": "transition",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "spot",
+      "kind": "particles",
+      "effect": "burst",
+      "count": 1,
+      "padding": 0,
+      "size": [
+        32,
+        32
+      ],
+      "preview": false
+    },
+    {
+      "id": "east",
+      "kind": "animate",
+      "size": [
+        64,
+        64
+      ],
+      "count": 6,
+      "fps": 12,
+      "loop": false,
+      "preview": false,
+      "parts": [
+        {
+          "name": "light",
+          "input": "@spot",
+          "at": [
+            32,
+            32
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "frame": 5,
+              "x": 6,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "kind": "animate",
+      "size": [
+        64,
+        64
+      ],
+      "count": 6,
+      "fps": 12,
+      "loop": false,
+      "preview": false,
+      "parts": [
+        {
+          "name": "light",
+          "input": "@spot",
+          "at": [
+            32,
+            32
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "frame": 5,
+              "x": 0,
+              "y": -6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "transition",
+      "id": "join",
+      "clips": [
+        "@east/atlas.json",
+        "@north/atlas.json"
+      ],
+      "window": 3,
+      "count": 2
+    }
+  ]
+}

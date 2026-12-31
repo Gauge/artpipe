@@ -1,0 +1,23 @@
+{
+  "category": "image",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws a face with shoulders.",
+  "look_for": "One adult face, well lit, even eyes, clean skin and hair, as described.",
+  "lead": [
+    {
+      "file": "pass-01.png",
+      "say": "the portrait"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "portrait",
+      "prompt": "{style}. {person}, {mood} expression, {light}."
+    }
+  ],
+  "samples": 1
+}

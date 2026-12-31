@@ -1,0 +1,24 @@
+{
+  "seed": 17,
+  "steps": [
+    {
+      "id": "flag",
+      "kind": "illustration",
+      "engine": "klein",
+      "width": 1280,
+      "height": 704,
+      "prompt": "A red pennant on a pole against a blue sky.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple"
+    },
+    {
+      "kind": "guidedvideo",
+      "id": "shot",
+      "first": "@flag",
+      "prompt": "The pennant waves in a breeze",
+      "loop": true,
+      "fps": 24
+    }
+  ]
+}

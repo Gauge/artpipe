@@ -1,0 +1,10 @@
+{
+  "name": "visible_edge",
+  "measure": "normal_peak",
+  "limit": 5.76265,
+  "op": "<=",
+  "calibration": "60 method-blind edge comparisons, any visible normal-art defect at 1x or 2x",
+  "label_sha256": "fde4e89958ad540e2e28bc846761c2b3f6fe1d3f768cfe6d0d8a42b866286e11",
+  "development_cases": 40,
+  "confirmation_cases": 20
+}

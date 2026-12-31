@@ -1,0 +1,48 @@
+{
+  "category": "sprites",
+  "for": "Written as a goal, the way a caller does. Turns a film into frames without background, to be put on a sheet afterwards.",
+  "look_for": "The frames follow the film in order, the background is gone, nothing shakes.",
+  "lead": [
+    {
+      "file": "in/clip.mp4",
+      "say": "film"
+    },
+    {
+      "file": "frames/*.png",
+      "play": 12,
+      "say": "frames without the background"
+    }
+  ],
+  "inputs": {
+    "clip": {
+      "make": "clip",
+      "size": [
+        320,
+        320
+      ],
+      "of": "alive",
+      "ground": "#00FF00"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "spritesheet",
+      "input": "$clip",
+      "alpha": "key",
+      "fps": {
+        "$range": [
+          8,
+          14
+        ]
+      },
+      "max_frames": {
+        "$range": [
+          10,
+          24
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

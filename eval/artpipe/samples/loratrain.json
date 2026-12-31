@@ -1,0 +1,159 @@
+{
+  "category": "image",
+  "for": "Trains an adapter on 18 views and tests whether a made-up word recalls the object on a kitchen table.",
+  "look_for": "Compare the third picture with the training views and the second picture. Check the outline, material, feet and any separate parts. A similar material alone does not establish identity.",
+  "say": "{settings.steps} training steps at rank {settings.rank} on {settings.megapixels} megapixels took {seconds} seconds.",
+  "lead": [
+    {
+      "file": "mid/atlas.png",
+      "say": "some of the 18 pictures of the object"
+    },
+    {
+      "file": "without/pass-01.png",
+      "say": "the made-up word before the training"
+    },
+    {
+      "file": "full/pass-01.png",
+      "say": "with the adapter at strength 1.0"
+    }
+  ],
+  "inputs": {
+    "model": {
+      "make": "model",
+      "of": [
+        "prop",
+        "food"
+      ],
+      "is": [
+        "real-material",
+        "textured"
+      ],
+      "not": [
+        "thin"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "low",
+      "kind": "dirsprite",
+      "input": "$model",
+      "directions": 6,
+      "angle": 0,
+      "elevation": 6,
+      "size": 704,
+      "samples": 16
+    },
+    {
+      "id": "mid",
+      "kind": "dirsprite",
+      "input": "$model",
+      "directions": 6,
+      "angle": 20,
+      "elevation": 20,
+      "size": 704,
+      "samples": 16
+    },
+    {
+      "id": "high",
+      "kind": "dirsprite",
+      "input": "$model",
+      "directions": 6,
+      "angle": 40,
+      "elevation": 42,
+      "size": 704,
+      "samples": 16
+    },
+    {
+      "id": "set",
+      "kind": "loraprep",
+      "images": [
+        "@low/clips/00/00/frames/0000.png",
+        "@low/clips/00/01/frames/0000.png",
+        "@low/clips/00/02/frames/0000.png",
+        "@low/clips/00/03/frames/0000.png",
+        "@low/clips/00/04/frames/0000.png",
+        "@low/clips/00/05/frames/0000.png",
+        "@mid/clips/00/00/frames/0000.png",
+        "@mid/clips/00/01/frames/0000.png",
+        "@mid/clips/00/02/frames/0000.png",
+        "@mid/clips/00/03/frames/0000.png",
+        "@mid/clips/00/04/frames/0000.png",
+        "@mid/clips/00/05/frames/0000.png",
+        "@high/clips/00/00/frames/0000.png",
+        "@high/clips/00/01/frames/0000.png",
+        "@high/clips/00/02/frames/0000.png",
+        "@high/clips/00/03/frames/0000.png",
+        "@high/clips/00/04/frames/0000.png",
+        "@high/clips/00/05/frames/0000.png"
+      ],
+      "rights": {
+        "$list": {
+          "n": 18,
+          "of": {
+            "approved": true,
+            "license": "CC0-1.0",
+            "consent": "No person shown"
+          }
+        }
+      },
+      "base": "klein-base-4b",
+      "captions": [
+        "seen from the side, plain white background",
+        "seen from the side, plain white background",
+        "seen from the side, plain white background",
+        "seen from the side, plain white background",
+        "seen from the side, plain white background",
+        "seen from the side, plain white background",
+        "seen from slightly above, plain white background",
+        "seen from slightly above, plain white background",
+        "seen from slightly above, plain white background",
+        "seen from slightly above, plain white background",
+        "seen from slightly above, plain white background",
+        "seen from slightly above, plain white background",
+        "seen from above, plain white background",
+        "seen from above, plain white background",
+        "seen from above, plain white background",
+        "seen from above, plain white background",
+        "seen from above, plain white background",
+        "seen from above, plain white background"
+      ]
+    },
+    {
+      "id": "without",
+      "kind": "image",
+      "engine": "klein",
+      "model": "klein-base-4b",
+      "prompt": "a single mivvle object on a wooden kitchen table, close view, {colour} wall behind it, photo",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "sample",
+      "kind": "loratrain",
+      "dataset": "@set",
+      "trigger": "a mivvle",
+      "model": "klein-base-4b",
+      "steps": 1000,
+      "rank": 8,
+      "megapixels": 0.5,
+      "learning_rate": 0.0003
+    },
+    {
+      "id": "full",
+      "kind": "image",
+      "engine": "klein",
+      "model": "klein-base-4b",
+      "prompt": "a single mivvle object on a wooden kitchen table, close view, {colour} wall behind it, photo",
+      "width": 1024,
+      "height": 1024,
+      "loras": [
+        {
+          "file": "@sample/lora.safetensors",
+          "weight": 1.0
+        }
+      ]
+    }
+  ],
+  "samples": 1
+}

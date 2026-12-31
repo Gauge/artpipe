@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "Video-Depth-Anything-Small.0",
+  "path": "models/Video-Depth-Anything-Small/video_depth_anything_vits.pth",
+  "sha256": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609",
+  "bytes": 116440756,
+  "source": {
+    "url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/256875362cff76724b920335dfb4b29dd611f66e/video_depth_anything_vits.pth"
+  },
+  "terms": {
+    "id": "vda"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/videodepth/video.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "Video-Depth-Anything-Small",
+        "component_source": [
+          "url"
+        ],
+        "license": "apache-2.0"
+      }
+    }
+  },
+  "review": {
+    "id": "Video-Depth-Anything-Small.0",
+    "terms": "vda"
+  }
+}

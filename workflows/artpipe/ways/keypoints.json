@@ -1,0 +1,6 @@
+[
+  {"set": {"engine": "auto"}, "good": "CPU keypoints and an advisory suggestion for difficult human poses"},
+  {"set": {"engine": "dwpose"}, "good": "Body, hands and dense face landmarks on CPU"},
+  {"set": {"engine": "sam3d_body"}, "good": "Human joints with depth order and visibility on CUDA",
+   "weak": "No animal pose or dense face landmarks. SAM License. Review commercial terms."}
+]

@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "pixal3d.multiview.int8",
+  "path": "comfyui/models/diffusion_models/pixal3d_multiview_int8_convrot.safetensors",
+  "sha256": "6b1eb3328930d921d3b57508d9c46cceec1c174dcedeebc14f176ab67d49f477",
+  "bytes": 5584555824,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/18e1dedea2294d98e81a74897e6e760fb268ac07/diffusion_models/pixal3d_multiview_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "pixal3d"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2002,
+      "fields": {
+        "group": "mesh",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "pixal3d.multiview.int8",
+    "terms": "pixal3d",
+    "parents": [
+      "pixal3d.dinov3.naf",
+      "trellis2.shape-vae"
+    ]
+  }
+}

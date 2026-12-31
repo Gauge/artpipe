@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "where": ["laptop", "desktop"],
+  "for": "Draws a whole surrounding view, used as the sky and background of a scene.",
+  "lead": [{"file": "panorama.png", "say": "the whole view, unrolled"}, {"file": "panorama.png", "crop": [0.75, 0.15, 0.5, 0.7], "say": "the part behind you, where both ends meet"}, {"file": "panorama.png", "sky": true, "say": "three balls standing in it and lit by it"}],
+  "look_for": "A whole surrounding view with a level horizon. No seam behind you, no pinched top or bottom.",
+  "steps": [{"id": "sample", "kind": "skybox", "prompt": "Full 360 degree equirectangular panorama of {scene}, {mood} mood, level horizon across the middle, continuous landscape."}],
+  "samples": 2
+}

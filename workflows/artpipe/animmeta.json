@@ -1,0 +1,102 @@
+{
+  "name": "Animation metadata round-trip",
+  "description": "Attach tags, durations, events, sockets, hitboxes and root motion to a sheet, repack it with a new layout, and project metadata onto the edited sheet.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "sheet",
+      "kind": "particles",
+      "effect": "motes",
+      "size": [
+        64,
+        64
+      ],
+      "count": 8,
+      "columns": 4,
+      "padding": 2,
+      "fps": 12
+    },
+    {
+      "id": "annotated",
+      "kind": "animmeta",
+      "input": "@sheet/atlas.json",
+      "name": "cycle",
+      "durations_ms": [80, 80, 120, 80, 80, 80, 120, 80],
+      "frame_tags": [
+        {
+          "name": "rise",
+          "from": 0,
+          "to": 3,
+          "direction": "forward",
+          "loop": true
+        },
+        {
+          "name": "settle",
+          "from": 4,
+          "to": 7,
+          "direction": "forward",
+          "loop": true
+        }
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "tag": "apex"
+        },
+        {
+          "frame": 6,
+          "tag": "contact"
+        }
+      ],
+      "sockets": {
+        "core": [
+          {"x": 0.5, "y": 0.5, "angle": 0},
+          {"x": 0.52, "y": 0.45, "angle": 10},
+          {"x": 0.55, "y": 0.4, "angle": 20},
+          {"x": 0.52, "y": 0.45, "angle": 10},
+          {"x": 0.5, "y": 0.5, "angle": 0},
+          {"x": 0.48, "y": 0.55, "angle": -10},
+          {"x": 0.45, "y": 0.6, "angle": -20},
+          {"x": 0.48, "y": 0.55, "angle": -10}
+        ]
+      },
+      "hitboxes": {
+        "body": [
+          {"x": 0.25, "y": 0.25, "w": 0.5, "h": 0.5, "kind": "hurt"},
+          {"x": 0.25, "y": 0.2, "w": 0.5, "h": 0.55, "kind": "hurt"},
+          {"x": 0.25, "y": 0.15, "w": 0.5, "h": 0.6, "kind": "hurt"},
+          {"x": 0.25, "y": 0.2, "w": 0.5, "h": 0.55, "kind": "hurt"},
+          {"x": 0.25, "y": 0.25, "w": 0.5, "h": 0.5, "kind": "hurt"},
+          {"x": 0.25, "y": 0.3, "w": 0.5, "h": 0.45, "kind": "hurt"},
+          {"x": 0.25, "y": 0.35, "w": 0.5, "h": 0.4, "kind": "hurt"},
+          {"x": 0.25, "y": 0.3, "w": 0.5, "h": 0.45, "kind": "hurt"}
+        ]
+      },
+      "root_motion": [
+        [0.05, 0, 0, 0],
+        [0.05, 0.02, 0, 0],
+        [0.05, 0.01, 0, 0],
+        [0.05, -0.02, 0, 0],
+        [0.05, -0.01, 0, 0],
+        [0.05, 0, 0, 0],
+        [0.05, 0, 0, 0],
+        [0.05, 0, 0, 0]
+      ],
+      "pixels_per_unit": 64
+    },
+    {
+      "id": "repacked",
+      "kind": "atlas",
+      "input": "@sheet/frames",
+      "columns": 2,
+      "padding": 4,
+      "fps": 12
+    },
+    {
+      "id": "transferred",
+      "kind": "animmeta",
+      "input": "@annotated/animmeta.json",
+      "target": "@repacked/atlas.json"
+    }
+  ]
+}

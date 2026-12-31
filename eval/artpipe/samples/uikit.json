@@ -1,0 +1,10 @@
+{
+  "category": "sprites",
+  "for": "Turns one drawn panel into buttons that stretch to any size, in all their states.",
+  "lead": [{"file": "in/panel.png", "say": "the drawn panel"}, {"file": "preview.png", "say": "buttons made from it"}],
+  "look_for": "Corners stay sharp when stretched, the label is centred and readable, and each state looks different.",
+  "show": ["preview.png", "atlas.png"],
+  "inputs": {"panel": {"make": "panel", "size": [{"$range": [180, 320]}, {"$range": [84, 112]}]}},
+  "steps": [{"id": "sample", "kind": "uikit", "input": "$panel", "margins": [{"$range": [28, 34]}, {"$range": [28, 34]}, {"$range": [28, 34]}, {"$range": [28, 34]}], "font_size": {"$range": [18, 22]}, "label": "{menu}", "focus_color": {"$colour": "ui_accent"}}],
+  "awkward": [{"name": "long label", "set": {"label": "{title}: {title}"}}]
+}

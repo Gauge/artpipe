@@ -1,0 +1,27 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "mvadapter.tokenizer-2.vocab",
+  "path": "models/mvadapter/sdxl/tokenizer_2/vocab.json",
+  "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+  "bytes": 1059962,
+  "source": {
+    "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/462165984030d82259a11f4367a4eed129e94a7b/tokenizer_2/vocab.json"
+  },
+  "terms": {
+    "id": "sdxl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/multiview.lock.json": {
+      "order": 12,
+      "fields": {
+        "group": "multiview",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

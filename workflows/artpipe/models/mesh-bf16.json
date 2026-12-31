@@ -1,0 +1,39 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "mesh-bf16",
+  "family": "mesh",
+  "files": {
+    "denoiser": {
+      "file": "trellis_2_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.bf16",
+      "pin_from_component": true
+    },
+    "vision": {
+      "file": "dino_v3_vit_l.safetensors",
+      "precision": "fp32",
+      "component": "dinov3.vit-l"
+    },
+    "vae": {
+      "file": "trellis_2_shape_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.shape-vae"
+    },
+    "texture_vae": {
+      "file": "trellis_2_texture_vae_bf16.safetensors",
+      "precision": "bf16",
+      "component": "trellis2.texture-vae"
+    }
+  },
+  "terms": {
+    "license": "mit"
+  },
+  "origin": "shipped",
+  "variant_of": "mesh",
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/tree/430a9d09b2416687018c8fe8edced2ad4858a439/diffusion_models"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

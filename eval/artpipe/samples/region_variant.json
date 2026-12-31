@@ -1,0 +1,60 @@
+{
+  "category": "edit",
+  "where": ["laptop", "desktop"],
+  "for": "Draws a new version of one part of a picture. Everything around it stays the same.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "region.png", "over": "in/picture.png", "say": "the part to change"}, {"file": "01.composite.png", "say": "after"}],
+  "look_for": "The variant follows the local shape, and outside the patch the image is unchanged.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        512,
+        512
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "region_variant",
+      "input": "$picture",
+      "box": [
+        {
+          "$range": [
+            105,
+            155
+          ]
+        },
+        {
+          "$range": [
+            105,
+            155
+          ]
+        },
+        {
+          "$range": [
+            340,
+            395
+          ]
+        },
+        {
+          "$range": [
+            340,
+            395
+          ]
+        }
+      ],
+      "prompt": {
+        "$pick": [
+          "Paint one small star in the middle. Fill the star with the colour {colour}.",
+          "Paint one small spiral in the middle. Use the colour {colour} for the entire spiral.",
+          "Paint one small leaf in the middle. Fill the entire leaf with the colour {colour}.",
+          "Paint one small fish in the middle. Fill the fish with the colour {colour}.",
+          "Put one small round badge of {material} in the middle. Paint its face in the colour {colour}."
+        ]
+      }
+    }
+  ]
+}

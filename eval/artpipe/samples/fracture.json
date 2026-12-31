@@ -1,0 +1,13 @@
+{
+  "category": "3d",
+  "for": "Breaks a model into pieces that fly apart.",
+  "look_for": "The pieces fill the whole model at the start, keep its colour, and fly apart. Cut faces are amber.",
+  "lead": [
+    {"file": "in/model.glb", "say": "whole"},
+    {"file": "fragments.glb", "clip": "Fracture", "at": 0.45, "say": "in pieces"},
+    {"file": "fragments.glb", "clip": "Fracture", "say": "it breaks"}],
+  "inputs": {"model": {"make": "model", "of": ["prop", "food"], "is": ["closed", "textured"], "not": ["several-parts", "animated"], "max_triangles": 14000}},
+  "steps": [
+    {"id": "sample", "kind": "fracture", "input": "$model", "cells": {"$range": [7, 14]}, "frames": 24, "fps": 16, "speed": {"$range": [0.04, 0.1]}, "spin": {"$range": [0.4, 1.2]}, "gravity": 0}],
+  "awkward": [{"name": "many pieces", "set": {"cells": 32}}]
+}

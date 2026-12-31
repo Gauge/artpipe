@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "group": "sprites",
+  "job": {"tool": "delivery"},
+  "inputs": {
+    "input": {
+      "types": [
+        "atlas",
+        "image"
+      ],
+      "required": true
+    },
+    "normal": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "One aligned RGB tangent-normal page per albedo page."
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 4,
+    "seconds": 4,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {},
+  "cacheable": false,
+  "kind": "atlasmips",
+  "summary": "Generate coverage-preserving mip levels from atlas, atlaspack or one image.",
+  "options": {
+    "cutoff": {
+      "type": "int",
+      "default": 128,
+      "min": 1,
+      "max": 255,
+      "help": "Visible when alpha byte >= cutoff. NumPy BSD-3-Clause. No weights, CPU, 0 VRAM, 2.5–4.5 s for three levels with normals."
+    },
+    "levels": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Maximum number of reduced levels."
+    }
+  },
+  "primary": "mips.json",
+  "outputs": {
+    "mips.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "levels": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$atlas"
+  },
+  "tests": [
+    "eval/artpipe/test_atlasmips.py"
+  ],
+  "review": "Inspect fine features, atlas gutters, alpha coverage and normal direction at the smallest usable level.",
+  "doc": "Pass @atlas or @pack for a single image or packed atlas metadata, including multiple pages.\nSupply normal as an ordered list to filter registered normals. Keep enough padding for the lowest intended level.\nColor filters in premultiplied space. Coverage correction is per page, with ties and tiny levels limiting precision. A warning and mixed_frames in mips.json name the first level at which neighbouring frames run into each other.\nThe base images stay unchanged. Read dimensions and measured coverage from mips.json."
+}

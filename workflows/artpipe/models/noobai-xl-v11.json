@@ -1,0 +1,30 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "noobai-xl-v11",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "noobai-xl-v11/NoobAI-XL-v1.1.safetensors",
+      "precision": "fp16",
+      "component": "noobai-xl-v11.weights",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "fair-ai-public-license-1.0-sd with a ban on commercial use"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://huggingface.co/Laxhar/noobai-XL-1.1/resolve/814a274af2b8097c0828819d561ec74c7d0c6cea/NoobAI-XL-v1.1.safetensors"
+  },
+  "prompt": {
+    "facts": "Comma-separated tags; supports negative words, cfg, regions and control pictures like sdxl. Liked pictures start with masterpiece, best quality, newest, absurdres. Licence: fair-ai-public-license-1.0-sd with a ban on commercial use."
+  },
+  "links": {
+    "civitai_family": "noobai"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "kind": "pixelanim",
+  "group": "spatial",
+  "job": {
+    "helps": "pixelize"
+  },
+  "summary": "Lock directional sprite clips to one texel grid, palette and edge treatment.",
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    },
+    "atlas": {
+      "types": [
+        "atlas"
+      ],
+      "required": true
+    },
+    "views": {
+      "types": [
+        "dirsprite"
+      ],
+      "required": true
+    },
+    "normal": {
+      "types": [
+        "image"
+      ],
+      "required": false
+    }
+  },
+  "options": {
+    "size": {
+      "type": "int",
+      "default": 64,
+      "min": 1,
+      "max": 2048
+    },
+    "colors": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "max": 256
+    },
+    "palette": {
+      "type": "list",
+      "default": null
+    },
+    "outline": {
+      "type": "str",
+      "default": null
+    },
+    "facet_angle": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 180
+    },
+    "alpha_threshold": {
+      "type": "int",
+      "default": 128,
+      "min": 1,
+      "max": 255
+    },
+    "pan": {
+      "type": "list",
+      "default": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "max_shimmer": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1
+    },
+    "indexed": {
+      "type": "object",
+      "default": null,
+      "help": "Export cels/*.png and timeline.json with shared indexed slots. Set transparent and reserved."
+    }
+  },
+  "primary": "pixels.png",
+  "outputs": {
+    "pixels.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    },
+    "motion.json": {
+      "type": "pixelmotion",
+      "deliver": true
+    },
+    "preview.webp": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 8,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "shimmer": {
+      "op": "<=",
+      "option": "max_shimmer"
+    }
+  },
+  "example": {
+    "input": "$sheet",
+    "atlas": "$atlas",
+    "views": "$views",
+    "size": 32
+  },
+  "review": "Check creases, feet, silhouette clipping and flashes at native resolution.",
+  "doc": "Run `./art run workflows/artpipe/pixelanim.json`. Supply dirsprite color, atlas.json and dirsprite.json from one orthographic bake.\nSet the longest side in texels with `size`. Use a hex RGB palette or fit `colors` (default 16) across every pose.\nOptional hex `outline` adds one outer texel. Add a normal pass and `facet_angle` in degrees to ink normal breaks with the same color.\n`pan` lists horizontal camera offsets in texels. Compare snapped and bilinear sampling after compensating whole pixels in motion.json.\n`max_shimmer` gates the peak fraction of visible texels that flash A-B-A on adjacent orbit views. Genuine detail can also flash.\nRead pivot, mirrored directions, timing and events from 25d.json. The preview cycles stored poses at source timing.\nUse `\"indexed\":{\"transparent\":0,\"reserved\":{\"7\":\"#FFA020\"}}` for editable cels and tagged frame ranges. See [indexed cels](../../../../docs/artpipe/kinds/pixelize.md#indexed-cels).",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_pixelanim.py"
+  ],
+  "results": [],
+  "issues": [
+    "One-pixel features such as thin antennas and specular highlights can flicker across views even with a locked palette."
+  ]
+}

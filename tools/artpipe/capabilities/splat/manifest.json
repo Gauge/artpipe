@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "kind": "splat",
+  "group": "spatial",
+  "job": {
+    "helps": "splatgen"
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "splat"
+      ],
+      "required": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ],
+    "solid": true
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 4000,
+    "disk_mib": 16,
+    "seconds": null,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_splat.py"
+  ],
+  "summary": "Package a Gaussian scan, a collision GLB and a short orbit preview.",
+  "options": {
+    "background": {
+      "type": "str",
+      "default": "auto",
+      "help": "Preview only. Use auto for grey behind dark scans and black otherwise, or set #rrggbb."
+    },
+    "size": {
+      "type": "int",
+      "default": 256,
+      "min": 64,
+      "max": 2048
+    },
+    "frames": {
+      "type": "int",
+      "default": 8,
+      "min": 2
+    },
+    "fps": {
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 1000
+    },
+    "arc": {
+      "type": "num",
+      "default": 12,
+      "min": 0,
+      "max": 360
+    },
+    "yaw": {
+      "type": "num",
+      "default": 0
+    },
+    "pitch": {
+      "type": "num",
+      "default": 0,
+      "min": -89,
+      "max": 89
+    },
+    "fov": {
+      "type": "num",
+      "default": 40,
+      "min": 1,
+      "max": 179
+    },
+    "target": {
+      "type": "list",
+      "default": null,
+      "help": "Center in GLB space [x,y,z]. Defaults to bounds center."
+    },
+    "distance": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "proxy": {
+      "type": "str",
+      "default": "box",
+      "enum": [
+        "box",
+        "oriented"
+      ]
+    },
+    "min_opacity": {
+      "type": "num",
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    "up": {
+      "type": "str",
+      "default": "y",
+      "enum": [
+        "y",
+        "z",
+        "-y"
+      ]
+    }
+  },
+  "primary": "backdrop.json",
+  "outputs": {
+    "backdrop.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "collision.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "preview.webp": {
+      "type": "animation",
+      "deliver": true
+    },
+    "scan": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$scan",
+    "arc": 16,
+    "frames": 6,
+    "size": 192
+  },
+  "review": "Check visibility, motion, proxy fit and orientation in the target viewer. A single box can close walkable gaps.",
+  "doc": "Bind scan to a binary little-endian Gaussian PLY (float32 or Adobe half) or 32-byte SPLAT. NumPy renders depth-sorted ellipses on CPU.\nUse ./art plan workflows/artpipe/splat.json --inputs '{\"scan\":\"packages/splat-fixtures/measuring-tape.ply\"}' --save sample from the main checkout, then ./art run data/artpipe/jobs/sample.json.\nScan bytes are unchanged. Set up for the source axis. The collision GLB uses +Y up and encloses retained centers in an axis-aligned or principal-axis box.\nAngles are degrees. Set target and distance for interior cameras. The WebP uses base colors and a ping-pong orbit.\nThe preview uses one background for the whole orbit. Auto uses grey (#a0a0a0) if the retained points have an average brightness below 80 on a 0–255 scale, and black otherwise. Each point contributes in proportion to its opacity. Set background to #000000 to force black or supply another #rrggbb colour. The background field in backdrop.json records the colour used. Only the space behind the scan changes.",
+  "results": [],
+  "issues": [
+    "Single-box collision proxies close openings such as arches; inspect colliders separately."
+  ]
+}

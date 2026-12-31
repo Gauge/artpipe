@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "computed"}, "good": "cut-outs and layers, exact detail (every line is kept), machines without a large card; also PSD stacks and crossfades between lights", "weak": "in a whole picture the side of the light shows weakly, because the shape is estimated; a new mood such as evening light stays dark and flat"},
+ {"set": {"engine": "redraw"}, "good": "whole pictures, and a new mood such as evening light: strong light from a side with real cast shadows", "weak": "a model generates the picture anew: fine detail and colours can change, glare can hide things, a dark room can become bright without a warning, and the stack belongs to the computed result", "time": {"8": "65 s"}}
+]

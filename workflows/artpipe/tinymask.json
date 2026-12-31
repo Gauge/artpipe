@@ -1,0 +1,22 @@
+{
+  "name": "tinymask",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "maskparts",
+      "id": "asset",
+      "input": "$frames",
+      "segmenter": "tiny",
+      "parts": {
+        "body": {
+          "box": [
+            56,
+            38,
+            151,
+            203
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "base",
+   "kind": "basemesh",
+   "front": "{root}/3-base/cut_000.png",
+   "left": "{root}/3-base/cut_090.png",
+   "back": "{root}/3-base/cut_180.png",
+   "right": "{root}/3-base/cut_270.png",
+   "head_front": {"if_there": "{root}/3-base/head_000.png"},
+   "head_left": {"if_there": "{root}/3-base/head_090.png"},
+   "head_back": {"if_there": "{root}/3-base/head_180.png"},
+   "head_right": {"if_there": "{root}/3-base/head_270.png"},
+   "clothes_front": [{"each": "layers", "value": {"if_there": "{root}/2-layers/{layer}/object_000.png"}}],
+   "clothes_back": [{"each": "layers", "value": {"if_there": "{root}/2-layers/{layer}/object_180.png"}}],
+   "clothes_left": [{"each": "layers", "value": {"if_there": "{root}/2-layers/{layer}/object_090.png"}}],
+   "clothes_right": [{"each": "layers", "value": {"if_there": "{root}/2-layers/{layer}/object_270.png"}}],
+   "sheet_front": "{root}/1-sheet/cut_000.png",
+   "sheet_left": "{root}/1-sheet/cut_090.png",
+   "sheet_back": "{root}/1-sheet/cut_180.png",
+   "sheet_right": "{root}/1-sheet/cut_270.png",
+   "camera": "{root}/3-base/camera.json",
+   "body": {"if_there": "{root}/_model/model.glb"},
+   "words": "{words}",
+   "age": "{age}",
+   "trunk": "{trunk}"
+  }
+ ],
+ "deliver": [
+  {"from": "@base/model.glb", "to": "model.glb"},
+  {"from": "@base/model.npz", "to": "model.npz"},
+  {"from": "@base/skin.png", "to": "skin.png"},
+  {"from": "@base/camera.json", "to": "camera.json"},
+  {"from": "@base/render_000.png", "to": "render_000.png"},
+  {"from": "@base/render_090.png", "to": "render_090.png"},
+  {"from": "@base/render_180.png", "to": "render_180.png"},
+  {"from": "@base/render_270.png", "to": "render_270.png"},
+  {"from": "@base/side_090.png", "to": "side_090.png", "if_made": true},
+  {"from": "@base/side_270.png", "to": "side_270.png", "if_made": true},
+  {"from": "@base/sheet.png", "to": "sheet.png"},
+  {"from": "@base/head.png", "to": "head.png"},
+  {"from": "@base/check.json", "to": "check.json"},
+  {"from": "@base/step.json", "to": "step.json"}
+ ]
+}

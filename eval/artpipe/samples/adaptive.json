@@ -1,0 +1,120 @@
+{
+  "category": "music",
+  "for": "Builds game music from layers that come and go with the action.",
+  "lead": [{"file": "stems/0.wav", "say": "calm layer"}, {"file": "stems/1.wav", "say": "added layer"}, {"file": "preview.wav", "say": "played together"}],
+  "look_for": "Aligned bar-grid stems and stingers sum cleanly on the beat with exact bar lengths and click-free loop boundaries.",
+  "steps": [
+    {
+      "id": "score",
+      "kind": "symbolic",
+      "bpm": {"$as": ["bpm", {"$range": [84, 144, 4]}]},
+      "instruments": {
+        "low": {"program": {"$pick": [32, 33, 38]}, "harmonics": [1.0, 0.3], "gain": 0.32},
+        "high": {"program": {"$pick": [8, 11, 12, 13]}, "harmonics": [1.0, 0.35, 0.15], "gain": 0.34}
+      },
+      "sections": [
+        {
+          "name": "pulse",
+          "bars": 1,
+          "repeat": {"$as": ["bars", {"$pick": [2, 3, 4]}]},
+          "notes": {
+            "low": [
+              [0, {"$pick": [0.9, 1.4, 1.8]}, {"$as": ["key", {"$pick": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51]}]}, 94],
+              [
+                2,
+                0.9,
+                {
+                  "$pick": [
+                    {"$as": ["key", {"$pick": [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]}]},
+                    {"$as": ["key", {"$pick": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51]}]},
+                    {"$as": ["key", {"$pick": [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58]}]}
+                  ]
+                },
+                88
+              ],
+              [
+                {"$pick": [3, 3.5]},
+                0.45,
+                {
+                  "$pick": [
+                    {"$as": ["key", {"$pick": [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]}]},
+                    {"$as": ["key", {"$pick": [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]}]}
+                  ]
+                },
+                84
+              ]
+            ],
+            "high": [
+              [
+                0,
+                0.5,
+                {
+                  "$pick": [
+                    {"$as": ["key", {"$pick": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]}]},
+                    {"$as": ["key", {"$pick": [67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]}]},
+                    {"$as": ["key", {"$pick": [71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]}]}
+                  ]
+                },
+                92
+              ],
+              [
+                {"$pick": [1, 1.5]},
+                0.45,
+                {
+                  "$pick": [
+                    {"$as": ["key", {"$pick": [67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]}]},
+                    {"$as": ["key", {"$pick": [71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]}]},
+                    {"$as": ["key", {"$pick": [74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85]}]}
+                  ]
+                },
+                90
+              ],
+              [
+                2,
+                {"$pick": [0.9, 1.4]},
+                {
+                  "$pick": [
+                    {"$as": ["key", {"$pick": [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80]}]},
+                    {"$as": ["key", {"$pick": [71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]}]},
+                    {"$as": ["key", {"$pick": [76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87]}]}
+                  ]
+                },
+                92
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "accent",
+      "kind": "symbolic",
+      "bpm": {"$as": ["bpm", {"$range": [84, 144, 4]}]},
+      "meter": [1, 4],
+      "instruments": {"chime": {"program": 11, "harmonics": [1.0, 0.0, 0.3], "gain": 0.45, "release_ms": 260}},
+      "sections": [
+        {
+          "name": "hit",
+          "bars": 1,
+          "notes": {
+            "chime": [
+              [0, 0.9, {"$as": ["key", {"$pick": [76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87]}]}, 92],
+              [0, 0.9, {"$as": ["key", {"$pick": [83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94]}]}, 82]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sample",
+      "kind": "adaptive",
+      "bpm": {"$as": ["bpm", {"$range": [84, 144, 4]}]},
+      "bars": {"$as": ["bars", {"$pick": [2, 3, 4]}]},
+      "target_rms_db": -16,
+      "pad_mode": {"$pick": ["silence", "loop"]},
+      "stems": ["@score/stems/low.wav", "@score/stems/high.wav"],
+      "stingers": ["@accent/mix.wav"]
+    }
+  ],
+  "awkward": [{"name": "five bars from shorter layers that loop", "set": {"bars": 5, "pad_mode": "loop"}}]
+}

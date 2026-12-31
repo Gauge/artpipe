@@ -1,0 +1,30 @@
+{
+  "seed": 703,
+  "steps": [
+    {
+      "kind": "symbolic", "id": "layers", "bpm": 120,
+      "instruments": {
+        "low": {"program": 32, "harmonics": [1, 0.3], "gain": 0.28},
+        "high": {"program": 12, "harmonics": [1, 0.4, 0.15], "gain": 0.34}
+      },
+      "sections": [
+        {"name": "Am", "bars": 1, "repeat": 3, "notes": {
+          "low": [[0, 1.5, 45, 92], [2, 0.8, 48, 84], [3, 0.8, 43, 90]],
+          "high": [[0, 0.4, 72, 90], [0.5, 0.4, 76, 84], [1, 0.8, 79, 88], [2, 1.6, 76, 92]]}}
+      ]
+    },
+    {
+      "kind": "symbolic", "id": "accent", "bpm": 120, "meter": [1, 4],
+      "instruments": {"chime": {"program": 11, "harmonics": [1, 0, 0.3], "release_ms": 300, "gain": 0.34}},
+      "sections": [{"name": "hit", "bars": 1, "notes": {"chime": [[0, 0.95, 81, 92], [0, 0.95, 88, 82]]}}]
+    },
+    {
+      "kind": "adaptive", "id": "preview", "bpm": 120, "bars": 3,
+      "stems": ["@layers/stems/low.wav", "@layers/stems/high.wav"], "stingers": ["@accent/mix.wav"]
+    },
+    {
+      "kind": "audiopack", "id": "master", "input": "@preview",
+      "class": "music", "true_peak_dbtp": -1.0, "formats": ["wav"]
+    }
+  ]
+}

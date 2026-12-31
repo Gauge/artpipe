@@ -1,0 +1,179 @@
+{
+ "id": "6d1d3a52-6f0e-4a56-9d7c-a2f0c1a70001",
+ "revision": 0,
+ "last_node_id": 2,
+ "last_link_id": 1,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "ArtpipeGenerate",
+   "title": "Generate",
+   "pos": [
+    60,
+    80
+   ],
+   "size": [
+    420,
+    430
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "words",
+     "type": "STRING",
+     "label": "What the picture shows",
+     "widget": {
+      "name": "words"
+     },
+     "link": null
+    },
+    {
+     "name": "kind",
+     "type": "COMBO",
+     "label": "Kind of picture",
+     "widget": {
+      "name": "kind"
+     },
+     "link": null
+    },
+    {
+     "name": "shape",
+     "type": "COMBO",
+     "label": "Shape",
+     "widget": {
+      "name": "shape"
+     },
+     "link": null
+    },
+    {
+     "name": "behind",
+     "type": "COMBO",
+     "label": "Behind it",
+     "widget": {
+      "name": "behind"
+     },
+     "link": null
+    },
+    {
+     "name": "how_many",
+     "type": "INT",
+     "label": "How many to choose from",
+     "widget": {
+      "name": "how_many"
+     },
+     "link": null
+    },
+    {
+     "name": "number",
+     "type": "INT",
+     "label": "Picture number",
+     "widget": {
+      "name": "number"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pictures",
+     "type": "ARTPIPE_PAGE",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArtpipeGenerate"
+   },
+   "widgets_values": [
+    "A lighthouse on a cliff at sunset, small boats below",
+    "Anime",
+    "Square",
+    "As described",
+    4,
+    1,
+    "randomize"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "ArtpipeResult",
+   "title": "Result",
+   "pos": [
+    560,
+    80
+   ],
+   "size": [
+    520,
+    560
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "from_artpipe",
+     "type": "ARTPIPE_PAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ArtpipeResult"
+   },
+   "widgets_values": []
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "ARTPIPE_PAGE"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "linearData": {
+   "inputs": [
+    [
+     1,
+     "words",
+     {
+      "height": 150
+     }
+    ],
+    [
+     1,
+     "kind"
+    ],
+    [
+     1,
+     "shape"
+    ],
+    [
+     1,
+     "behind"
+    ],
+    [
+     1,
+     "how_many"
+    ],
+    [
+     1,
+     "number"
+    ]
+   ],
+   "outputs": [
+    2
+   ]
+  },
+  "linearMode": true
+ },
+ "version": 0.4
+}

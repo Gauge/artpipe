@@ -1,0 +1,64 @@
+{
+  "category": "edit",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Continues a picture past its edges.",
+  "look_for": "The picture goes on without a seam, a mirrored edge or a second main object. The protected core is unchanged.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "retouched.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        1024,
+        1024
+      ],
+      "prompt": "{scene}. {style}. The scene runs on past every edge of the picture."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "outpaint",
+      "input": "$picture",
+      "method": "fill",
+      "overlap": 72,
+      "pad": {
+        "$pick": [
+          [
+            256,
+            0,
+            256,
+            0
+          ],
+          [
+            0,
+            0,
+            384,
+            0
+          ],
+          [
+            192,
+            192,
+            192,
+            192
+          ]
+        ]
+      },
+      "prompt": "{scene}. {style}."
+    }
+  ],
+  "samples": 2
+}

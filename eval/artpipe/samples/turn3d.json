@@ -1,0 +1,13 @@
+{
+  "category": "rig",
+  "for": "Turns a drawn figure a little to the side, as if it were solid.",
+  "look_for": "The turn to both sides is plain to see, and the face stays whole. The outline keeps its width. Watch the far edge.",
+  "lead": [{"file": "in/picture.png", "say": "one picture"}, {"file": "preview.png", "say": "turned"}],
+  "inputs": {"picture": {"make": "picture", "of": "person", "background": "plain", "size": [512, 512]}},
+  "steps": [
+    {"kind": "cutout", "id": "cut", "input": "$picture"},
+    {"kind": "light_split", "id": "light", "input": "@cut"},
+    {"id": "sample", "kind": "turn3d", "bundle": "@light/flatlit", "figure": "image", "path": {"seconds": 2}}],
+  "awkward": [{"name": "larger yaw", "set": {"path": {"yaw": 28, "seconds": 2}}}],
+  "where": ["laptop", "desktop"]
+}

@@ -1,0 +1,43 @@
+{
+  "category": "edit",
+  "for": "Makes a large file with new fine texture, tile by tile.",
+  "look_for": "Same picture, more texture. No joints between tiles and no small new things in empty areas.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "retouched.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        1024,
+        1024
+      ],
+      "prompt": "One {_ob} alone in the middle of the picture {setting}, {light}. {style}."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "enlarge",
+      "input": "$picture",
+      "scale": 2,
+      "denoise": 0.25,
+      "prompt": "One {_ob} {setting}, {light}. {style}.",
+      "engine": "sdxl",
+      "steps": 28,
+      "cfg": 6,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras"
+    }
+  ],
+  "samples": 2
+}

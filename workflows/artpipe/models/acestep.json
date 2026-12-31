@@ -1,0 +1,41 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "acestep",
+  "family": "acestep",
+  "files": {
+    "checkpoint": {
+      "file": "ace_step_1.5_turbo_aio.safetensors",
+      "component": "acestep.turbo"
+    },
+    "lego": {
+      "file": "acestep_v1.5_base.safetensors",
+      "component": "acestep.base"
+    }
+  },
+  "origin": "base",
+  "prompt": {
+    "facts": "Fast 8-step 2B Turbo AIO music option (also accepted as engine='acestep_turbo'; ~1.5 s warm, weaker raw tempo lock than acestep_base). Supply one of prompt, comma-separated tags, or style, plus optional structured lyrics (default '[Instrumental]'); fixed 8-step CFG 1.0 with zeroed negative. Full songs up to 180 s with bpm/key/beats_per_bar/language plus WAV repaint, extend, and 12-track stems; music only (no sfx mode). Licence: Apache-2.0."
+  },
+  "base_order": 10,
+  "capabilities": {
+    "audio": 2,
+    "music": 1
+  },
+  "graph_defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "shift": 3.0
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7600,
+        "cold_seconds": 35
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "smolvlm-model-safetensors",
+  "path": "models/smolvlm/model.safetensors",
+  "sha256": "74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e",
+  "bytes": 513028808,
+  "source": {
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/model.safetensors"
+  },
+  "terms": {
+    "id": "smolvlm"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 45,
+      "fields": {
+        "group": "smolvlm",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "smolvlm-model-safetensors",
+    "terms": "smolvlm"
+  }
+}

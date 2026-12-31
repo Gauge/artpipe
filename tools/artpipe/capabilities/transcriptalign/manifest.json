@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "kind": "transcriptalign",
+  "summary": "Align spoken audio to word or character timings and flag transcript mismatches.",
+  "group": "sound",
+  "job": {
+    "helps": "voice"
+  },
+  "inputs": {
+    "reference": {
+      "types": [
+        "audio"
+      ],
+      "help": "Reference WAV supplying the total duration (cannot be combined with fit.seconds; requires ffmpeg and writes fitted.wav)."
+    },
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "help": "16-bit PCM WAV speech take or @voice step."
+    },
+    "cues": {
+      "types": [
+        "cues"
+      ],
+      "required": false,
+      "help": "Optional cues.json supplying reference text when text option is omitted."
+    }
+  },
+  "options": {
+    "fit": {
+      "type": "object",
+      "default": null,
+      "help": "Duration/anchor fit (requires ffmpeg, writes fitted.wav, tempo 0.5..2): seconds (positive, not with reference), min_seconds <= max_seconds (>0), leading_ms/trailing_ms (>=0), anchors [{word,at,source?}] with increasing zero-based word indices and nonnegative seconds."
+    },
+    "text": {
+      "type": "str",
+      "default": null,
+      "help": "Reference transcript to align. Required unless cues input is provided."
+    },
+    "language": {
+      "type": "str",
+      "default": null,
+      "help": "BCP-47 locale, ISO-639-1 code or language name. Null auto-detects."
+    },
+    "unit": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "word",
+        "char"
+      ],
+      "help": "Alignment granularity; auto selects char for CJK/no-space scripts and word otherwise."
+    },
+    "engine": {
+      "type": "str",
+      "default": "whisper",
+      "enum": [
+        "whisper",
+        "energy"
+      ],
+      "help": "whisper uses local faster-whisper-large-v3-turbo (MIT); energy uses CPU speech-activity estimation."
+    },
+    "device": {
+      "type": "str",
+      "default": "cpu",
+      "enum": [
+        "cpu",
+        "auto",
+        "cuda"
+      ],
+      "help": "Compute device for whisper. Defaults to cpu (int8) to avoid GPU render-lock contention."
+    },
+    "max_words_per_cue": {
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 64,
+      "help": "Maximum aligned tokens grouped per cue in cues.json."
+    },
+    "max_error_rate": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 10,
+      "help": "Fail if word or character error rate exceeds this value (requires engine=whisper)."
+    },
+    "max_mismatches": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Fail if total substituted, missing and extra tokens exceed this count (requires engine=whisper)."
+    },
+    "min_matched_ratio": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "Fail if matched reference token ratio falls below this value (requires engine=whisper)."
+    }
+  },
+  "primary": "alignment.json",
+  "outputs": {
+    "alignment.json": {
+      "type": "alignment",
+      "deliver": true
+    },
+    "cues.json": {
+      "type": "cues",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 2048,
+    "disk_mib": 2,
+    "seconds": 4,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "monotonic_timings": {
+      "structural": true
+    },
+    "error_rate": {
+      "op": "<=",
+      "option": "max_error_rate"
+    },
+    "mismatches": {
+      "op": "<=",
+      "option": "max_mismatches"
+    },
+    "matched_ratio": {
+      "op": ">=",
+      "option": "min_matched_ratio"
+    }
+  },
+  "example": {
+    "input": "$audio",
+    "text": "The recording is ready."
+  },
+  "review": "Audition audio against cues.json and inspect alignment.json mismatches for dropped, swapped or extra tokens.",
+  "doc": "Align speech to words or characters and flag substitutions, missing tokens and extra words. The default Whisper engine requires AudioQA's faster-whisper and CTranslate2 under `packages/audioqa/` and the multilingual MIT weights under `models/audioqa/faster-whisper-large-v3-turbo/`. Run `./art doctor --plan transcriptalign` to check these local dependencies. Choose `energy` for timing estimates without AudioQA. It cannot verify words. The error, mismatch and matched ratio limits require `whisper`. Both engines emit `alignment.json` and `subtitles`-compatible `cues.json`; supplying `fit` or `reference` also writes `fitted.wav` (needs `ffmpeg`).",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_transcriptalign.py"
+  ],
+  "results": [],
+  "issues": [
+    "Without word recognition, rough activity-based alignment can start a cue inside a leading pause."
+  ]
+}

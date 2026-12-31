@@ -1,0 +1,29 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "vace",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Natural-language motion and scene sentences via UMT5; supports negative and cfg (default 5.0). Lightweight 1.3B native reference, mask, and frame-track control (strength default 1.0); lower fine detail than 14B engines. Licence: Apache-2.0."
+  },
+  "engine_family": "wan",
+  "graph_components": {
+    "vae": "wan21-vae",
+    "denoiser": "vace"
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 16,
+        "peak_mib": 14146,
+        "ram_delta_mib": 14234,
+        "max_frames": 49,
+        "source": "1.0 report 49-frame 832x480 runs on a 16 GiB card"
+      },
+      {
+        "vram_gib": 8,
+        "peak_mib": 7564
+      }
+    ]
+  }
+}

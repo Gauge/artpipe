@@ -1,0 +1,8 @@
+{
+  "category": "video",
+  "for": "Makes a video wider and paints what was outside the picture.",
+  "lead": [{"file": "in/clip.mp4", "say": "before"}, {"file": "video.mp4", "say": "after"}],
+  "look_for": "The expanded edges should follow the clip as it moves. Watch for color jumps at the original border and flicker.",
+  "inputs": {"clip": {"make": "film", "seconds": 1.25, "fps": 12, "size": [512, 352]}},
+  "steps": [{"id": "sample", "kind": "videofill", "input": "$clip", "pad": [64, 0, 64, 0]}]
+}

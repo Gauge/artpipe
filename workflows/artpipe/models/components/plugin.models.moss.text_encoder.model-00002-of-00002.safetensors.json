@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.moss.text_encoder.model-00002-of-00002.safetensors",
+  "path": "models/moss/text_encoder/model-00002-of-00002.safetensors",
+  "sha256": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+  "bytes": 622329984,
+  "source": {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/text_encoder/model-00002-of-00002.safetensors"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 5,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.models.moss.text_encoder.model-00002-of-00002.safetensors",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.moss.text_encoder.model-00002-of-00002.safetensors",
+    "terms": "moss"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "minimax-h3.denoiser-int8",
+  "path": "comfyui/models/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+  "sha256": "83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622",
+  "bytes": 20979314802,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/bacff39403ac8e4a4cb6e34d5a130455b3da3bf2/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "minimax-h3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 59,
+      "fields": {
+        "group": "minimax-h3",
+        "vram_mib": 45738,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "minimax-h3.denoiser-int8",
+    "terms": "minimax-h3",
+    "parents": [
+      "minimax-h3.qwen3vl-32b-int8",
+      "minimax-h3.vae"
+    ]
+  }
+}

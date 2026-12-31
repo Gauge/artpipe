@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "billboardfx",
+  "group": "spatial",
+  "job": {"helps": "particles"},
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "cacheable": false,
+  "models": [],
+  "tests": [
+    "eval/artpipe/test_capability_billboardfx.py"
+  ],
+  "summary": "Bake six directional transmission maps, optical flow and soft depth for a particle atlas.",
+  "inputs": {
+    "input": {
+      "types": [
+        "atlas"
+      ],
+      "required": true
+    },
+    "sheet": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "thickness_px": {
+      "type": "num",
+      "min": 0.001,
+      "default": 12
+    },
+    "flow_px": {
+      "type": "num",
+      "min": 0.001,
+      "default": 16
+    },
+    "fade_m": {
+      "type": "num",
+      "min": 0.000001,
+      "default": 0.1
+    },
+    "billboard": {
+      "type": "str",
+      "enum": [
+        "vertical",
+        "full",
+        "fixed"
+      ],
+      "default": "full"
+    }
+  },
+  "primary": "billboard.json",
+  "outputs": {
+    "billboard.json": {
+      "type": "billboardfx",
+      "deliver": true
+    },
+    "atlas.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "atlas.json": {
+      "type": "atlas",
+      "deliver": true
+    },
+    "flipbook.json": {
+      "type": "flipbook",
+      "deliver": true
+    },
+    "positive.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "negative.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "flow.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "depth.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$atlas",
+    "sheet": "$sheet"
+  },
+  "review": "Check light reversal, flow at births and loop wrap, and intersection softness.",
+  "doc": "Run `./art run workflows/artpipe/billboardfx.json` or supply an untrimmed, single-page straight-alpha atlas and its PNG.\nBlender treats alpha as optical density through a uniform slab of thickness_px, an approximation for translucent FX.\nRGB stores linear response to ±X (right), ±Y (up), ±Z (viewer). Select by sign and blend by squared unit light components.\nFlow RG encodes next-frame displacement in pixels (right/down). The last one-shot frame holds still.\nUse linear camera depths in metres with the fade formula in billboard.json. Depth is the median scattering position, with 1 nearest the viewer.",
+  "results": [
+    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/billboardfx/showcase.json`)."
+  ]
+}

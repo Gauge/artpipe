@@ -1,0 +1,10 @@
+{
+  "category": "3d",
+  "for": "Finds the camera of a picture, so that 3D objects can be placed in it.",
+  "look_for": "The blocks line up with the painted walls and floor when seen from the found camera.",
+  "lead": [{"file": "in/room.png", "say": "the picture"}, {"file": "preview.webp", "say": "blocks set into it"}],
+  "show": ["preview.webp", "scene.glb", "reference.png"],
+  "inputs": {"room": {"make": "room"}},
+  "steps": [
+    {"id": "sample", "kind": "camfit", "input": "$room", "lines": {"x": [[320, 320, 604.4444, 373.3333], [320, 160, 604.4444, 106.6667]], "z": [[320, 320, 45.7143, 411.4286], [320, 160, 45.7143, 68.5714]]}, "anchors": [[0, 0, 0, 320, 320], [4, 0, 0, 604.4444, 373.3333], [0, 0, 4, 45.7143, 411.4286], [0, 3, 0, 320, 160], [4, 3, 0, 604.4444, 106.6667], [0, 3, 4, 45.7143, 68.5714]], "proxies": [[[0, 3, 0], [5, 0, 0], [0, -3, 0]], [[0, 3, 0], [0, 0, 5], [0, -3, 0]], [[0, 0, 0], [5, 0, 0], [0, 0, 5]]], "max_error_px": 2}]
+}

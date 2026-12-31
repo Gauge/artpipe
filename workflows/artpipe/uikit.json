@@ -1,0 +1,22 @@
+{
+  "name": "uikit",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "hud_button",
+      "kind": "uikit",
+      "input": "$panel",
+      "margins": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "scales": [
+        1,
+        2
+      ],
+      "label": "Confirm"
+    }
+  ]
+}

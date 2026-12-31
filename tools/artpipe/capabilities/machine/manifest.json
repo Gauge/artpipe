@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "machine",
+  "group": "spatial",
+  "job": {"3d models": {"machine": "a machine with moving parts"}},
+  "summary": "Build a machine from the reading of its picture or from machine.json, move it through one closed cycle and check that nothing passes through anything.",
+  "limitations": "Check the moving film as well as the still parts before you use it.",
+  "inputs": {
+    "input": {"types": ["json"], "required": true, "help": "reading.json with what the picture shows in pixels, see reading.schema.json, or a finished machine.json, see schema.json, both in tools/artpipe/capabilities/machine."}
+  },
+  "options": {
+    "film": {"type": "bool", "default": null, "help": "Film the cycle. This takes most of the time. Left out: yes, but no when look is given."},
+    "views": {"type": "bool", "default": null, "help": "Eight views around the machine. Left out: yes, but no when look is given."},
+    "alone": {"type": "bool", "default": false, "help": "Also show every part by itself."},
+    "frames": {"type": "int", "default": null, "min": 48, "max": 480, "help": "Steps of the cycle. Left out: seconds times fps, at least 48."},
+    "look": {"type": "str", "default": null, "help": "Plain grey pictures of the machine at rest, at the picture's scale. Set film to true to get the film as well. Names of sides or azimuth/elevation in degrees: right top 35/20."},
+    "limit": {"type": "num", "default": 0.2, "min": 0.01, "max": 5, "help": "How deep two parts may lie in one another, mm."}
+  },
+  "primary": "machine.glb",
+  "outputs": {
+    "machine.glb": {"type": "glb", "deliver": true},
+    "machine.json": {"type": "json", "deliver": true},
+    "report.json": {"type": "json", "deliver": true}
+  },
+  "backend": "blender",
+  "needs": {"packages": ["numpy", "PIL", "scipy", "trimesh"], "commands": ["ffmpeg"]},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 2048,
+    "disk_mib": 60,
+    "seconds": 420,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {},
+  "tests": ["eval/artpipe/test_capability_machine.py"],
+  "example": {"input": "tools/artpipe/capabilities/machine/examples/crank_slider.json"},
+  "doc": "machine.glb holds every part as its own named node with its pivot on its axis, and one baked clip. report.json says good true or false; problems lists each fault in plain words with the two parts, the depth in mm, the frame and the place.\nreading.json is the short way: outlines, circles and lines in pixels and a list of which part works with which. Rules add depth, hidden parts, room and joints, and write machine.json; each added part says why in assumed.\nTo write machine.json yourself, start from the example. Places are mm in the pictured state, x right, y away from the viewer, z up. A joint hangs a part on its parent (turn, slide, screw). links drive one joint from another (gear, ratio, follow for cams, ratchet). rods close loops and keep their length. locks hold a joint until another is far enough. repeat makes a circle of equal parts from one entry.\nWhen parts overlap, move them apart or give the hole more room, then run again. Two wheels are turned by themselves until tooth meets gap; their centres must lie module times the sum of teeth halves apart, and the report names the error if not.\nA picture with mm_per_px and origin_px, or with points and rounds for an angled view, is shown beside the machine, and with a mask its outline is compared.\nlook writes grey-NAME.png for each direction, to draw the missing side of a machine over it; report.json says under grey how many mm one pixel is and in which pixel 0, 0, 0 lies.\nviews.jpg, cycle.mp4, beside-NAME.jpg and outline-NAME.png lie in the same folder.",
+  "review": "Look at beside-NAME.jpg at full size, then at the film. Read problems in report.json.",
+  "results": []
+}

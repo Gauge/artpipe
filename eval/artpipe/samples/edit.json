@@ -1,0 +1,55 @@
+{
+  "category": "edit",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Changes one thing in a picture by a written instruction and leaves the rest alone.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "pass-01.png",
+      "say": "after"
+    }
+  ],
+  "look_for": "The requested material changes. Check that the silhouette and nearby background stay registered.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        512,
+        512
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "edit",
+      "input": "$picture",
+      "prompt_recipe": {
+        "instruction": "material",
+        "colour": "{colour}",
+        "material": {
+          "$pick": [
+            "brushed steel",
+            "glazed ceramic",
+            "cracked leather",
+            "frosted glass",
+            "wet clay",
+            "woven rattan",
+            "rough granite",
+            "matte rubber",
+            "soft felt",
+            "painted tin"
+          ]
+        }
+      }
+    }
+  ]
+}

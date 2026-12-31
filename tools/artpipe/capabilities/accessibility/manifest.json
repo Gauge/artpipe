@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "kind": "accessibility",
+  "summary": "Check shaped label fit, glyph coverage, contrast, color vision and timed subtitle speed.",
+  "group": "visual",
+  "job": {"tool": "check"},
+  "inputs": {
+    "captions": {
+      "types": [
+        "cues"
+      ]
+    }
+  },
+  "options": {
+    "labels": {
+      "type": "list",
+      "default": [],
+      "help": "Strings in display order. Timed cue texts are appended."
+    },
+    "font": {
+      "type": "str",
+      "default": "sans-serif",
+      "help": "Installed Fontconfig pattern, e.g. sans-serif:lang=ja. Check resolved family in report."
+    },
+    "size": {
+      "type": "int",
+      "default": 24,
+      "min": 1
+    },
+    "direction": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "ltr",
+        "rtl"
+      ]
+    },
+    "width": {
+      "type": "int",
+      "default": 320,
+      "min": 1
+    },
+    "height": {
+      "type": "int",
+      "default": 64,
+      "min": 1
+    },
+    "wrap": {
+      "type": "bool",
+      "default": false
+    },
+    "expand_pct": {
+      "type": "num",
+      "default": 0,
+      "min": 0,
+      "help": "Stress layout by repeating a prefix to add this percentage of graphemes."
+    },
+    "foreground": {
+      "type": "str",
+      "default": "#ffffff"
+    },
+    "background": {
+      "type": "str",
+      "default": "#000000"
+    },
+    "max_missing": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    },
+    "max_overflow": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    },
+    "min_contrast": {
+      "type": "num",
+      "default": null,
+      "min": 1,
+      "max": 21
+    },
+    "max_cps": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    }
+  },
+  "primary": "accessibility.json",
+  "outputs": {
+    "accessibility.json": {
+      "type": "accessibility",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "regex"
+    ],
+    "commands": [
+      "fc-match"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "missing": {
+      "op": "<=",
+      "option": "max_missing"
+    },
+    "overflow": {
+      "op": "<=",
+      "option": "max_overflow"
+    },
+    "contrast": {
+      "op": ">=",
+      "option": "min_contrast"
+    },
+    "cps": {
+      "op": "<=",
+      "option": "max_cps"
+    }
+  },
+  "example": {
+    "labels": [
+      "Continue",
+      "Audio settings"
+    ],
+    "width": 208,
+    "height": 50,
+    "expand_pct": 35,
+    "foreground": "#ffd787",
+    "background": "#17253a"
+  },
+  "review": "Inspect the resolved font, bidi order, breaks, clipped text, simulated colors and timing in context.",
+  "doc": "Run `./art run workflows/artpipe/accessibility.json`. Supply labels or Artpipe captions such as `@edit/cues.json`. Each label must be a nonempty string, foreground and background must be `#rrggbb`, and `max_cps` requires `captions`.\nChoose one installed Fontconfig face per step. Other fonts, from `packages/fonts` or this machine, fill in for characters it lacks. Emoji are drawn in one colour. Pillow with RAQM shapes the result. Auto direction takes the first strong character.\nWrap breaks at spaces and between CJK characters with basic punctuation protection. Control and variation selectors are skipped for cmap coverage.\n`missing` counts distinct characters the chosen face lacks. `not_drawn` counts those no font here has; the preview shows their codes, such as [U+16F00]. Both are named per label and in a warning. Shaping faults can go unseen, and the target renderer may choose other fonts.\nChinese, Japanese and Korean share codes. Kana selects Japanese; otherwise Hangul selects Korean, Han text selects Chinese, and other text leaves the language unset.\nPreview rows show original and, when requested, expanded labels clipped to width and height. Overflow counts labels failing either layout.\nColumns show normal vision then protan, deutan and tritan simulations at full severity using [Machado et al.](https://lume.ufrgs.br/bitstream/handle/10183/27630/000751721.pdf).\n[Contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) uses specified solid sRGB colors. CPS counts grapheme clusters including spaces per cue second.\nA warning names labels that do not fit and contrast below WCAG AA. Only explicit limits gate. Review with readers and compare with the target renderer.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_accessibility.py"
+  ],
+  "results": [
+    "4/4 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/accessibility/showcase.json`)."
+  ]
+}

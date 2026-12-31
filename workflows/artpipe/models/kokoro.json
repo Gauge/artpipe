@@ -1,0 +1,9 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "kokoro",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Plain English dialogue text split on sentence punctuation (no prompt or negative); 8 preset US/UK voices and speed 0.5..2.0. Fast deterministic CPU speech with sentence cues.json; English only, max 510 phonemes per sentence, no acting instruction. Licence: Apache-2.0."
+  }
+}

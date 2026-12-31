@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "litscene",
+  "summary": "Check sprite contact and cast shadows on a neutral plane.",
+  "group": "spatial",
+  "job": {"tool": "check"},
+  "inputs": {
+    "input": {
+      "types": [
+        "image",
+        "asset25d"
+      ],
+      "required": true
+    },
+    "normal": {
+      "types": [
+        "image"
+      ]
+    }
+  },
+  "options": {
+    "camera": {
+      "type": "list",
+      "default": [
+        3,
+        3,
+        6
+      ]
+    },
+    "target": {
+      "type": "list",
+      "default": [
+        0,
+        0.6,
+        0
+      ]
+    },
+    "span": {
+      "type": "num",
+      "default": 3
+    },
+    "light": {
+      "type": "list",
+      "default": [
+        -3,
+        5,
+        2
+      ]
+    },
+    "energy": {
+      "type": "num",
+      "default": 3,
+      "min": 0
+    },
+    "ambient": {
+      "type": "num",
+      "default": 0.35,
+      "min": 0
+    },
+    "size": {
+      "type": "list",
+      "default": [
+        384,
+        288
+      ]
+    },
+    "samples": {
+      "type": "int",
+      "default": 8,
+      "min": 1
+    },
+    "cutoff": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "height": {
+      "type": "num",
+      "default": null,
+      "min": 0.001
+    },
+    "frame": {
+      "type": "int",
+      "default": 0,
+      "min": 0
+    },
+    "pivot": {
+      "type": "list",
+      "default": null
+    },
+    "yaw": {
+      "type": "num",
+      "default": 0
+    }
+  },
+  "primary": "lit.png",
+  "outputs": {
+    "lit.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "unshadowed.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 8,
+    "seconds": 5,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {},
+  "example": {
+    "input": "$sprite"
+  },
+  "review": "Check the feet for gaps, shadow direction and normal orientation.",
+  "doc": "Provide a sprite or a 25d.json package and frame index. Optional tangent normals use +Y up. Check the grounded pivot by comparing lit.png with unshadowed.png under the same light. Set height in metres for the visible crop and yaw in degrees.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_litscene.py"
+  ]
+}

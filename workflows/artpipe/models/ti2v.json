@@ -1,0 +1,33 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "ti2v",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Natural-language subject, motion, and camera sentences via UMT5; supports negative and cfg (default 5.0). Compact 5B text- or first-frame-to-video (32px grid, 4n+1 frames) and encoded guide denoise in guidedvideo; guide strokes can bleed at low denoise. Licence: Apache-2.0."
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 7470,
+        "cold_seconds": 151
+      },
+      {
+        "vram_gib": 16,
+        "peak_mib": 14165,
+        "ram_delta_mib": 20175,
+        "max_frames": 49,
+        "source": "1.0 report runs up to 49 frames at 1280x704 on a 16 GiB card"
+      },
+      {
+        "vram_gib": 16,
+        "peak_mib": 15303,
+        "ram_delta_mib": 21272,
+        "min_frames": 50,
+        "max_frames": 121,
+        "source": "measured 121-frame 1280x704 run on a 16 GiB card (1.0 report up to 49 frames: 14165 MiB)"
+      }
+    ]
+  }
+}

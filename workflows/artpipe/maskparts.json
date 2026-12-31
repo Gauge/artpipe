@@ -1,0 +1,38 @@
+{
+  "name": "maskparts",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "maskparts",
+      "id": "asset",
+      "input": "$frames",
+      "parts": {
+        "arm": {
+          "box": [
+            128,
+            89,
+            207,
+            186
+          ],
+          "joint": [
+            116,
+            91,
+            153,
+            133
+          ],
+          "margin": 12,
+          "prompt": "continuous teal sleeve"
+        },
+        "body": {
+          "box": [
+            56,
+            38,
+            151,
+            203
+          ]
+        }
+      },
+      "steps": 6
+    }
+  ]
+}

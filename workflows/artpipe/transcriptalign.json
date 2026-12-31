@@ -1,0 +1,26 @@
+{
+  "name": "transcriptalign",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "line",
+      "kind": "voice",
+      "text": "Signal check complete. Proceed to the north relay."
+    },
+    {
+      "id": "aligned",
+      "kind": "transcriptalign",
+      "input": "@line",
+      "cues": "@line/cues.json",
+      "language": "en-US",
+      "unit": "word",
+      "max_error_rate": 0.25
+    },
+    {
+      "id": "captions",
+      "kind": "subtitles",
+      "input": "@aligned/cues.json",
+      "format": "vtt"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "siglip-so400m.special-tokens-map",
+  "path": "models/siglip-so400m-patch14-384-9fdffc5/special_tokens_map.json",
+  "sha256": "2b6a1ff67a27e0df9ac0c7d93250fc0d87431c7b366b3d5669217104f9088a26",
+  "bytes": 409,
+  "source": {
+    "url": "https://huggingface.co/google/siglip-so400m-patch14-384/resolve/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/special_tokens_map.json"
+  },
+  "terms": {
+    "id": "siglip-so400m"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 83,
+      "fields": {
+        "group": "siglip-so400m",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "siglip-so400m.special-tokens-map",
+    "terms": "siglip-so400m"
+  }
+}

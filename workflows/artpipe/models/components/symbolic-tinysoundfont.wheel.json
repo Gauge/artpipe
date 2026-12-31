@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "symbolic-tinysoundfont.wheel",
+  "path": "packages/symbolic/tinysoundfont-0.3.7-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "sha256": "c48a614fbc0287f16ad4bef857c79e80ba9e413474fbe47f460d2dd1ec449d4b",
+  "bytes": 192372,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/57/d3/9308fbf4445395ffa3d3cd4fb8c83a85f3b7aa93fa1d9ed1f003e7facdf9/tinysoundfont-0.3.7-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  "terms": {
+    "id": "tinysoundfont"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/symbolic/install.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "symbolic-soundfont",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "symbolic-tinysoundfont.wheel",
+    "terms": "tinysoundfont",
+    "parents": []
+  }
+}

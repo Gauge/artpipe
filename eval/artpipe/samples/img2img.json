@@ -1,0 +1,50 @@
+{
+  "category": "edit",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Draws a whole picture again lightly. For another medium or light use edit.",
+  "look_for": "Layout, medium and light stay, surfaces and small details are drawn afresh. Nothing is broken or doubled.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "before"
+    },
+    {
+      "file": "retouched.png",
+      "say": "after"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "size": [
+        1024,
+        1024
+      ],
+      "prompt": {
+        "$pick": [
+          "One {thing} alone in the middle of the picture {setting}, whole and large, {light}. {style}."
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "img2img",
+      "input": "$picture",
+      "denoise": {
+        "$range": [
+          0.35,
+          0.55
+        ]
+      },
+      "prompt": "One {thing} {setting}, {light}. Crisp surface texture, fine detail, sharp edges."
+    }
+  ],
+  "samples": 2
+}

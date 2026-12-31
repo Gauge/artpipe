@@ -1,0 +1,9 @@
+{
+  "category": "layers",
+  "for": "Puts cut-out pictures onto a background, with place, size and opacity.",
+  "lead": [{"file": "in/overlay.png", "say": "cut-out"}, {"file": "composite.png", "say": "standing in a scene, with a soft shadow"}],
+  "look_for": "The figure stands on the ground at a believable size, over its soft shadow, with a clean edge.",
+  "inputs": {"picture": {"make": "subject", "size": [640, 448], "of": "room"}, "overlay": {"make": "subject", "size": [240, 330], "background": "none", "of": "alive"}},
+  "steps": [{"id": "shadow", "kind": "shadowproxy", "input": "$overlay"}, {"id": "shadow_flat", "kind": "transform", "input": "@shadow/contact_shadow.png", "ops": [{"op": "scale", "size": [220, 44]}]}, {"id": "sample", "kind": "compose", "images": ["$picture", "@shadow_flat", "$overlay"], "size": [640, 448], "$with": {"$pick": [{"layers": [{"image": 0}, {"image": 1, "x": 60, "y": 388}, {"image": 2, "x": 50, "y": 100}]}, {"layers": [{"image": 0}, {"image": 1, "x": 130, "y": 388}, {"image": 2, "x": 120, "y": 100}]}, {"layers": [{"image": 0}, {"image": 1, "x": 200, "y": 388}, {"image": 2, "x": 190, "y": 100}]}, {"layers": [{"image": 0}, {"image": 1, "x": 270, "y": 388}, {"image": 2, "x": 260, "y": 100}]}, {"layers": [{"image": 0}, {"image": 1, "x": 340, "y": 388}, {"image": 2, "x": 330, "y": 100}]}]}}],
+  "awkward": ["tiny", "large", "dark"]
+}

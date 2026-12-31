@@ -1,0 +1,4 @@
+{
+  "prompt": "Turn the supplied robot cutout in input/robot.png into a transparent 32×32 pixel sprite. Lock the palette to #24344b, #4dad99, #f9d65a and #fff8de. Run one Artpipe job and include a 4× nearest-neighbor preview. Use CPU only. Leave ComfyUI untouched, skip downloads and don’t commit.",
+  "mock": {"goal":"pixelize","input":"input/robot.png","size":32,"palette":["#24344b","#4dad99","#f9d65a","#fff8de"],"upscale":4,"seed":23}
+}

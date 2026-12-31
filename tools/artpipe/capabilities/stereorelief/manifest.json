@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "kind": "stereorelief",
+  "summary": "Triangulate the visible surface of a calibrated horizontal stereo pair.",
+  "group": "spatial",
+  "job": {
+    "helps": "mesh"
+  },
+  "inputs": {
+    "left": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    },
+    "right": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "calibration": {
+      "type": "object",
+      "required": true,
+      "help": "Rectified focal_px, baseline_m, optional cx, cy and cx_offset (right minus left), or OpenCV K1,K2,R,T and optional D1,D2."
+    },
+    "disparities": {
+      "type": "int",
+      "default": 64,
+      "min": 16,
+      "max": 2048,
+      "help": "Search width in pixels, multiple of 16."
+    },
+    "block": {
+      "type": "int",
+      "default": 5,
+      "min": 1,
+      "max": 255
+    },
+    "tolerance": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "help": "Maximum round-trip disparity error in pixels."
+    },
+    "max_step_m": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Omit triangles spanning greater depth differences. Unset: where the shift between neighbouring pixels jumps by more than 1.5, so an object is not tied to what lies behind it."
+    },
+    "min_piece": {
+      "type": "num",
+      "default": 0.01,
+      "min": 0,
+      "max": 1,
+      "help": "Drop loose pieces smaller than this share of the largest, and matches of even areas at outlines. 0 keeps all."
+    }
+  },
+  "primary": "relief.glb",
+  "outputs": {
+    "relief.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "depth.tif": {
+      "type": "image",
+      "deliver": true
+    },
+    "confidence.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "left.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "right.png": {
+      "type": "image",
+      "deliver": false
+    },
+    "stereo.json": {
+      "type": "stereo",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy",
+      "cv2",
+      "trimesh"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "example": {
+    "left": "$left",
+    "right": "$right",
+    "calibration": {
+      "focal_px": 140,
+      "baseline_m": 0.08
+    },
+    "disparities": 32
+  },
+  "review": "Inspect depth discontinuities, unsupported bridges, matching errors and texture alignment.",
+  "doc": "Bind the two files as `left` and `right` in the example below. Use same-size views ordered left to right. For rectified images assume square pixels and centred principal point unless specified. Otherwise supply nested 3×3 camera and rotation matrices, flat OpenCV distortion vectors and left-to-right T in metres. Search positive disparities. The float TIFF stores axial metres, zero for missing, and confidence encodes 255/(1 + round-trip pixel error), zero for rejected matches. GLB uses left camera coordinates with +Y up and −Z forward. No back or hole filling.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_stereorelief.py"
+  ],
+  "results": [],
+  "issues": [
+    "Low-contrast, hazy or untextured subjects can drop out or take on the background depth."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "easydict.1",
+  "path": "packages/altvisual/easydict-1.15-py3-none-any.whl",
+  "sha256": "3c36407d7b9aed83fb9e5ba3200d217a6da717411495e8fb4d3d08634d66d50f",
+  "bytes": 7040,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/92/ec/53067c002693468c8563c530cf88ed02994ec4702a56f97fc3886f475cf3/easydict-1.15-py3-none-any.whl"
+  },
+  "terms": {
+    "id": "easydict"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/videodepth/video.lock.json": {
+      "order": 1,
+      "fields": {
+        "group": "easydict",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "easydict.1",
+    "terms": "easydict"
+  }
+}

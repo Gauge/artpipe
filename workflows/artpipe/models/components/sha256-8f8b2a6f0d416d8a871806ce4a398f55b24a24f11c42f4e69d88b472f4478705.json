@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "sha256-8f8b2a6f0d416d8a871806ce4a398f55b24a24f11c42f4e69d88b472f4478705",
+  "path": "comfyui/models/loras/character_turnaround_sheet_v3_qwen_image_edit_2511_000000400.safetensors",
+  "sha256": "8f8b2a6f0d416d8a871806ce4a398f55b24a24f11c42f4e69d88b472f4478705",
+  "bytes": 295146344,
+  "source": {
+    "url": "https://huggingface.co/tarn59/character_turnaround_sheet_qwen_edit_2511/resolve/8e7ff1701a251020fa95825ac92b1e9a154a15f1/character_turnaround_sheet_v3_qwen_image_edit_2511_000000400.safetensors"
+  },
+  "terms": {
+    "id": "qwenedit-turnaround"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 56,
+      "fields": {
+        "group": "qwenedit-views",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "sha256-8f8b2a6f0d416d8a871806ce4a398f55b24a24f11c42f4e69d88b472f4478705",
+    "terms": "qwenedit-turnaround"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "category": "voice",
+  "for": "Writes subtitles that appear exactly when the words are spoken.",
+  "lead": [{"file": "line/voice.wav", "say": "{text}"}],
+  "look_for": "Valid VTT, SRT or TTML captions with strictly increasing timestamps, clean line breaks and complete spoken words.",
+  "say": "{text}",
+  "steps": [
+    {"id": "line", "kind": "voice", "text": "{line}"},
+    {"id": "sample", "kind": "subtitles", "input": "@line/cues.json", "format": {"$pick": ["vtt", "srt", "ttml"]}}],
+  "awkward": ["long_text"]
+}

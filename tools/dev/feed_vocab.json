@@ -1,0 +1,15 @@
+{
+  "_": "Vocabulary for the gallery feed. Styles group words found in prompts, tags and captions; illustration words decide whether the WD tagger runs on an image.",
+  "styles": {
+    "pixel art": ["pixel art", "pixelart", "pixel-art", "pixelated", "dithering", "dithered", "8-bit", "16-bit", "lowres"],
+    "cel anime": ["cel", "cel-shaded", "cel shading", "anime", "manga", "flat colors", "flat color"],
+    "line art": ["line art", "lineart", "line drawing", "sketch", "outline", "monochrome", "greyscale"],
+    "painterly": ["watercolor", "watercolour", "oil painting", "painterly", "gouache", "traditional media", "acrylic paint"],
+    "3d render": ["3d render", "3d model", "rendered", "isometric", "low poly", "voxel"],
+    "photo": ["photo", "photograph", "photorealistic", "realistic"]
+  },
+  "illustration": ["anime", "manga", "cel", "illustration", "cartoon", "drawing", "drawn", "chibi", "pixel art", "sprite", "1girl", "1boy", "line art", "comic", "animated", "character"],
+  "illustration_engines": ["anime", "sdxl"],
+  "illustration_workflows": ["character", "charlook", "charbase", "portrait", "pose", "illustration", "dirsprite", "charfit", "retarget"],
+  "ignore_tags": ["general", "sensitive", "questionable", "explicit", "simple background", "white background", "transparent background"]
+}

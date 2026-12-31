@@ -1,0 +1,23 @@
+{
+  "name": "subtitles",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "line",
+      "kind": "voice",
+      "text": "Audio check. The signal is clear."
+    },
+    {
+      "id": "web",
+      "kind": "subtitles",
+      "input": "@line/cues.json",
+      "format": "vtt"
+    },
+    {
+      "id": "captions",
+      "kind": "subtitles",
+      "input": "@line/cues.json",
+      "format": "srt"
+    }
+  ]
+}

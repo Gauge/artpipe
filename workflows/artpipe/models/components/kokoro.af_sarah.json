@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "kokoro.af_sarah",
+  "path": "models/voice/kokoro/af_sarah.bin",
+  "sha256": "4409fbc125afabacc615d94db5398d847006a737b0247d6892b7a9a0007a2f0a",
+  "bytes": 522240,
+  "source": {
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_sarah.bin"
+  },
+  "terms": {
+    "id": "kokoro"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 34,
+      "fields": {
+        "group": "voice",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "kokoro.af_sarah",
+    "terms": "kokoro",
+    "parents": [
+      "kokoro.onnx"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+[
+ {"set": {"engine": "auto"}, "good": "any picture: Marigold when it fills its canvas, the processor for a cut-out or a layerset", "weak": "a picture that fills its canvas needs Marigold, whose licence has use conditions", "quality": "whole pictures: 26 % of the light left in the paint, median of 24 rendered scenes"},
+ {"set": {"engine": "cpu"}, "good": "cut-outs and layersets, no model and no licence condition", "weak": "a picture that fills its canvas stays unsplit: all its light stays in the albedo. Cut the subject out first (cutout)", "quality": "whole pictures: all of the light left in the paint, 24 rendered scenes"},
+ {"set": {"engine": "marigold"}, "good": "reading any picture with the model, also a cut-out or a layerset", "weak": "needs the same Marigold weights as auto; licence with use conditions"}
+]

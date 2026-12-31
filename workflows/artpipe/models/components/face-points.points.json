@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "face-points.points",
+  "path": "models/face-points/anime_face_hrnetv2.safetensors",
+  "sha256": "e71271376406a743c01528a0460637fcc06e72aeeea583f85007cc72dc8b7a4a",
+  "bytes": 38917560,
+  "source": {
+    "url": "https://huggingface.co/hysts/anime-face-detector-hrnetv2/resolve/9b3435248b26aeb82e2a8578fe9d86d5d57158af/model.safetensors"
+  },
+  "terms": {
+    "id": "anime-face-points"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 117,
+      "fields": {
+        "group": "face-points",
+        "license": "mit",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "face-points.points",
+    "terms": "anime-face-points"
+  }
+}

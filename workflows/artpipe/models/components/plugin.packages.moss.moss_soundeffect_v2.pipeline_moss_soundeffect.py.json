@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.moss_soundeffect_v2.pipeline_moss_soundeffect.py",
+  "path": "packages/moss/moss_soundeffect_v2/pipeline_moss_soundeffect.py",
+  "sha256": "31561ecae33e32f06ab0125d1507ee589e188edaf861f05e06a63c8d5884d678",
+  "bytes": 8802,
+  "source": {
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/pipeline_moss_soundeffect.py"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 36,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.moss_soundeffect_v2.pipeline_moss_soundeffect.py",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.moss_soundeffect_v2.pipeline_moss_soundeffect.py",
+    "terms": "moss"
+  }
+}

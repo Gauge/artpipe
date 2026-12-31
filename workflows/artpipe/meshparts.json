@@ -1,0 +1,17 @@
+{
+  "name": "meshparts",
+  "description": "Build two named surfaces and change one without replacing its neighbor.",
+  "seed": 17,
+  "steps": [
+    {"id": "base", "kind": "meshparts", "parts": {
+      "Sleeve": {"rings": [[0,0,0,0.08,0.07],[0,0.12,0,0.1,0.08],[0,0.3,0,0.11,0.1]], "color": "#395665"},
+      "Strip": {"vertices": [[-0.01,0,0.081],[0.01,0,0.081],[0.01,0.12,0.091],[-0.01,0.12,0.091]],
+                "faces": [[0,1,2,3]], "uv": [[0,1],[1,1],[1,0],[0,0]], "regions": {"EDGE": [2,3]}, "color": "#D4B880"}
+    }},
+    {"id": "other", "kind": "meshparts", "parts": {
+      "Band": {"rings": [[0,0,0,0.074,0.064],[0,0.12,0,0.1,0.08],[0,0.32,0,0.14,0.09]], "sides": 20}
+    }},
+    {"id": "replace", "kind": "meshparts", "input": "@base", "donor": "@other", "parts": {"Sleeve": {"from_node": "Band"}}},
+    {"id": "tint", "kind": "meshparts", "input": "@replace", "parts": {"Strip": {"color": "#C35D44"}}}
+  ]
+}

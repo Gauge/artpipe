@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "kind": "soundpick",
+  "group": "sound",
+  "job": {
+    "helps": "audio"
+  },
+  "backend": "python",
+  "models": [
+    "clap-general"
+  ],
+  "cacheable": false,
+  "needs": {
+    "packages": [
+      "numpy",
+      "torch",
+      "transformers"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 2000,
+    "disk_mib": 10,
+    "seconds": 30,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_soundpick.py"
+  ],
+  "summary": "Choose the ambience take that fits its words and has no crackle, hum, voices or traffic.",
+  "inputs": {
+    "takes": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "many": true
+    }
+  },
+  "options": {
+    "prompt": {
+      "type": "str",
+      "required": true,
+      "help": "Nonempty text the takes were made from. Everything after a \"no\", \"not\" or \"without\" is ignored."
+    },
+    "allow": {
+      "type": "list",
+      "default": [],
+      "help": "Sounds that belong to the scene and are no fault: crackle, traffic, water, voice, hum, static, knock."
+    },
+    "max_fault": {
+      "type": "num",
+      "default": 1.05,
+      "help": "Highest accepted likeness to a fault, in spreads above an average generated take."
+    },
+    "max_burst": {
+      "type": "num",
+      "min": 1,
+      "default": 2.2,
+      "help": "Highest accepted peakiness at 6 to 9 kHz within any 2 seconds. Steady noise is about 1.2, a snap or crackle 2.5 and more."
+    },
+    "device": {
+      "type": "str",
+      "enum": [
+        "cpu",
+        "cuda"
+      ],
+      "default": "cpu"
+    },
+    "max_voice": {
+      "type": "num",
+      "default": 0.45,
+      "help": "The same as max_fault for voices, in the most voice-like 10 seconds."
+    },
+    "second_engine": {
+      "type": "str",
+      "enum": [
+        "none",
+        "moss"
+      ],
+      "default": "none",
+      "help": "When no take is good, render up to as many takes with MOSS and keep the first good one. Needs ./art install sfx_moss and about 12 GB of GPU memory."
+    }
+  },
+  "primary": "take.wav",
+  "outputs": {
+    "take.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "soundpick.json": {
+      "type": "metadata",
+      "deliver": false
+    }
+  },
+  "example": {
+    "takes": [
+      "$one",
+      "$two"
+    ],
+    "prompt": "Steady soft rain on leaves",
+    "allow": [
+      "water",
+      "static"
+    ]
+  },
+  "doc": "Give it finished loops, not raw takes: cutting and filtering change what is heard.\nTakes are compared with the prompt and with seven faults through LAION CLAP, on the CPU by default. The best take without a fault is copied to take.wav. soundpick.json holds every score.\nFor rain or streams, name `water` and `static` in `allow`. If a take fails for crackle, listen first. Add `crackle` only for wanted drops of rain or a popping fire. This disables both the burst and crackle checks and can hide damage.\nIf no take is good enough, the step fails and says what each take sounds like. The finished steps stay usable. `./art recover MANIFEST --again STEP --seed N --save retry1` renders new takes.\nMade for night, forest and rain. For wind and room tone use airnoise.\nInstall the model with `./art install --component clap-general`.",
+  "review": "Listen to the chosen take. The limits come from 21 loops heard by one listener.",
+  "results": [],
+  "issues": [
+    "Can mistake rain for crackle unless water/static are listed in allow, and can occasionally reject usable MOSS takes."
+  ]
+}

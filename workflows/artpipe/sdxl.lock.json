@@ -1,0 +1,62 @@
+[
+  {
+    "group": "animagine-xl4",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/cagliostrolab/animagine-xl-4.0/resolve/2b7c1b397761bf5bd3cc42e5b39ec99314a75a96/animagine-xl-4.0.safetensors",
+    "path": "comfyui/models/checkpoints/animagine-xl-4.0.safetensors",
+    "sha256": "1d5b43ff75b6ab598502d4c779d2fbfa3dceca51c60c3b609640a60772333916",
+    "bytes": 6938434056
+  },
+  {
+    "group": "sdxl",
+    "license": "CreativeML Open RAIL++-M",
+    "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+    "path": "comfyui/models/checkpoints/sd_xl_base_1.0.safetensors",
+    "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+    "bytes": 6938078334
+  },
+  {
+    "group": "xinsir-union",
+    "license": "Apache-2.0",
+    "source": "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/801a4a3fa3d4c936f4feea95b98607bc6726f80c/diffusion_pytorch_model.safetensors",
+    "path": "comfyui/models/controlnet/xinsir-union-sdxl-1.0.safetensors",
+    "sha256": "a9e13fd61f3193887791c8a0dd07a07202174dc47d5ddaea94ea1344f07c7467",
+    "bytes": 2512030408
+  },
+  {
+    "group": "openposexl2",
+    "license": "CMU OpenPose (non-commercial research only)",
+    "source": "https://huggingface.co/thibaud/controlnet-openpose-sdxl-1.0",
+    "path": "comfyui/models/controlnet/OpenPoseXL2.safetensors",
+    "sha256": "5a4b928cb1e93748217900cb66d4135bf70d932d2924232f925910fad9e43a92",
+    "bytes": 5004167829
+  },
+  {
+    "group": "reference",
+    "path": "comfyui/models/ipadapter/ip-adapter-plus_sdxl_vit-h.safetensors",
+    "sha256": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+    "bytes": 847517512
+  },
+  {
+    "group": "reference",
+    "path": "comfyui/models/clip_vision/ViT-H-14_laion2b_s32b_b79k.safetensors",
+    "sha256": "0084e75319a50ad85ef45377bad5bc38f2f58824459eb690048d51c9f8863be5",
+    "bytes": 3944517836
+  },
+  {
+    "group": "xinsir-union-promax",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/801a4a3fa3d4c936f4feea95b98607bc6726f80c/diffusion_pytorch_model_promax.safetensors",
+    "path": "comfyui/models/controlnet/xinsir-union-promax/diffusion_pytorch_model_promax.safetensors",
+    "sha256": "9fae2e50cb431bfcbe05822b59ec2228df545ef27f711dea8949e9f4ed9f7cdc",
+    "bytes": 2513342408
+  },
+  {
+    "group": "sdxl-inpaint",
+    "license": "CreativeML Open RAIL++-M",
+    "url": "https://huggingface.co/diffusers/stable-diffusion-xl-1.0-inpainting-0.1/resolve/115134f363124c53c7d878647567d04daf26e41e/unet/diffusion_pytorch_model.fp16.safetensors",
+    "path": "comfyui/models/diffusion_models/sdxl-inpaint-01/diffusion_pytorch_model.fp16.safetensors",
+    "sha256": "6470840731e98cc16713ddf3ac7ee458c9fdbcb881a98c6727cd4a938f227d3f",
+    "bytes": 5135178560
+  }
+]

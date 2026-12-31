@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "kind": "refsheet",
+  "group": "spatial",
+  "job": {
+    "helps": "refset"
+  },
+  "summary": "Generate eight registered views of a clothed adult with transparent cut-outs, camera and review measurements.",
+  "limitations": "Check identity, pose and accessories in every view before you use it.",
+  "inputs": {
+    "character": {
+      "types": [
+        "json"
+      ],
+      "required": true,
+      "help": "An adult character description in JSON."
+    },
+    "given": {
+      "types": [
+        "directory"
+      ],
+      "required": false,
+      "help": "A finished front.png or pictures of the same person."
+    }
+  },
+  "options": {
+    "work": {
+      "type": "str",
+      "required": true,
+      "help": "Private working folder under output/ for resumable drawing jobs."
+    },
+    "tries": {
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "default": 4,
+      "help": "Maximum drawings per view."
+    },
+    "edit_engine": {"type": "str", "default": "klein", "enum": ["klein", "qwenedit"], "help": "Edit model for turnaround and repair drawings (default klein)."},
+    "cutout_engine": {"type": "str", "default": "feynobg", "help": "Cutout engine for view segmentation (default feynobg)."},
+    "shading_mode": {"type": "str", "default": "realistic", "enum": ["realistic", "stylized"], "help": "Lighting strictness for front light checks: realistic checks all shadows, stylized only eyes in shadow."},
+    "steps": {"type": "int", "min": 1, "max": 200, "default": null, "help": "Sampling steps override for generated views."},
+    "sampler": {"type": "str", "default": null, "help": "ComfyUI sampler override for generated views."},
+    "scheduler": {"type": "str", "default": null, "help": "ComfyUI scheduler override for generated views."},
+    "cfg": {"type": "num", "min": 0.1, "max": 30, "default": null, "help": "CFG override for generated views."}
+  },
+  "primary": "sheet.png",
+  "outputs": {
+    "sheet.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "sheet": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy",
+      "PIL",
+      "cv2"
+    ]
+  },
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 4000,
+    "disk_mib": 600,
+    "seconds": 3600,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_refsheet.py"
+  ],
+  "example": {
+    "character": "$character",
+    "work": "output/six/example/_sheet"
+  },
+  "doc": "Use character.json with words, style, age (18 or older), height in metres and seed. Put a finished front.png or reference images in given. The front determines the outfit. Each new angle runs as its own Klein job and is cut out by the cutout step. Keep work under output/ to resume. A local vision profile adds clothing observations. It also names the small things of the front with place, colour and stratum (front, back or none) for every other view, says in a further try what was missing or misplaced, and adds a single missing thing by a masked edit. Hard light on the face of the front is named before the second view. A front that Artpipe made (none given, or front_by set to artpipe in character.json) is then generated once more in even light and front_first.png keeps the first one. A front given by the user stays, or only its light is evened, and front_proposal.png offers the drawing. Missing observations remain open. See step.json for measurements and every seed.",
+  "review": "Check the turn, arm and foot position, visibility of each garment and one-sided details against the front. Inspect the cut-outs enlarged at the crown, along sleeves and back and at the soles."
+}

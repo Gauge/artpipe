@@ -1,0 +1,50 @@
+{
+  "name": "shadowproxy",
+  "seed": 42,
+  "description": "Generate a cutout prop, depth and normal maps, then emit a shadow-only proxy GLB, contact decal, and lit MASK card.",
+  "steps": [
+    {
+      "id": "sprite",
+      "kind": "prop",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "A small ceramic planter with a leafy sprout, front view, isolated prop.",
+      "cutout": true,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "depth",
+      "kind": "depth",
+      "engine": "da3",
+      "input": "@sprite"
+    },
+    {
+      "id": "normal",
+      "kind": "normalmap",
+      "input": "@sprite",
+      "depth": "@depth",
+      "strength": 2.0,
+      "convention": "opengl",
+      "tileable": false
+    },
+    {
+      "id": "shadow",
+      "kind": "shadowproxy",
+      "input": "@sprite",
+      "depth": "@depth",
+      "normal": "@normal",
+      "proxy": "hull",
+      "height": 1.0,
+      "thickness": 0.25,
+      "decal_mode": "alpha",
+      "decal_size": 256,
+      "decal_softness": 0.35,
+      "lit_card": true
+    }
+  ]
+}

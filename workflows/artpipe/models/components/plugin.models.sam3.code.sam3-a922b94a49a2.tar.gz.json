@@ -1,0 +1,44 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.sam3.code.sam3-a922b94a49a2.tar.gz",
+  "path": "models/sam3/code/sam3-a922b94a49a2.tar.gz",
+  "sha256": "02c9dc79951c38fd27de2c3b9e49a1c9b413328e54c2cd0d2a2cc9d10cf1fb73",
+  "bytes": 62396418,
+  "source": {
+    "url": "https://codeload.github.com/facebookresearch/sam3/tar.gz/a922b94a49a24e442a452361d1cc661bd969d2f4"
+  },
+  "terms": {
+    "id": "sam3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/segment/install.lock.json": {
+      "order": 16,
+      "fields": {
+        "group": "sam3",
+        "install_id": "plugin.models.sam3.code.sam3-a922b94a49a2.tar.gz",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ],
+        "extract": {
+          "to": "packages/sam3",
+          "format": "tar.gz",
+          "strip": 1,
+          "members": [
+            "sam3/",
+            "LICENSE",
+            "README.md",
+            "pyproject.toml",
+            "MANIFEST.in"
+          ]
+        }
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.sam3.code.sam3-a922b94a49a2.tar.gz",
+    "terms": "sam3"
+  }
+}

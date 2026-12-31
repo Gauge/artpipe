@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Turns the picture of a plant into crossed cards that look full from every side, for many plants at little cost.",
+  "look_for": "Crossed cards show the plant from every side with a clean cut-out edge.",
+  "lead": [{"file": "in/leaf.png", "say": "the picture"}, {"file": "foliage.glb", "turn": true, "say": "the plant"}],
+  "inputs": {"leaf": {"make": "subject", "size": [256, 384], "background": "none", "of": "plant"}},
+  "steps": [{"id": "sample", "kind": "foliage", "input": "$leaf", "height": {"$range": [0.4, 3.0]}, "planes": {"$range": [2, 4]}}],
+  "awkward": ["odd_size", "tiny", "large", "dark"]
+}

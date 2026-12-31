@@ -1,0 +1,150 @@
+[
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/model.safetensors",
+    "path": "models/florence-2-large-ft/model.safetensors",
+    "sha256": "58a76f4be257b0dd03ddd6b16c2bb05f4e1910c550047c8fbc4d85de638c619e",
+    "bytes": 1540958064
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/config.json",
+    "path": "models/florence-2-large-ft/config.json",
+    "sha256": "4f6607fc3fd52dcba9fa6535abcd06c5182df4afd8e3de6f7055cc0d56a38ff7",
+    "bytes": 2396
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/generation_config.json",
+    "path": "models/florence-2-large-ft/generation_config.json",
+    "sha256": "0251459c49cc358ac033b5d4b8569e61ac22bde5d76be404b97a44cfb33fb12e",
+    "bytes": 292
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/preprocessor_config.json",
+    "path": "models/florence-2-large-ft/preprocessor_config.json",
+    "sha256": "1396ec5a0a7adfe1c04fb777b09e8ba753be6dbb5868212ab3c3ef39d91fe031",
+    "bytes": 603
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/processor_config.json",
+    "path": "models/florence-2-large-ft/processor_config.json",
+    "sha256": "cd0e3bf41a39b1276503fbd273bc03b9afc70d7a15ea681a92a1b4b77f858ee6",
+    "bytes": 2264
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/added_tokens.json",
+    "path": "models/florence-2-large-ft/added_tokens.json",
+    "sha256": "1d75deda84dfa81fb6c09301f3fed00f9695059568bbb1403a6bf299cd84fc37",
+    "bytes": 22430
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/merges.txt",
+    "path": "models/florence-2-large-ft/merges.txt",
+    "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+    "bytes": 456318
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/special_tokens_map.json",
+    "path": "models/florence-2-large-ft/special_tokens_map.json",
+    "sha256": "72ff172dc769bc1551b1b4211628ce3271643bc60379e4da45d85a9be9332c39",
+    "bytes": 146627
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/tokenizer.json",
+    "path": "models/florence-2-large-ft/tokenizer.json",
+    "sha256": "3ad7001f773409abe6bba33eac92662611a73d72f459bda2f00d2a221dd31ce4",
+    "bytes": 3748144
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/tokenizer_config.json",
+    "path": "models/florence-2-large-ft/tokenizer_config.json",
+    "sha256": "cb5f80bd9afa767bb1bb798ee5f0a79eae45239b8e72506166b4218175a16723",
+    "bytes": 197922
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/vocab.json",
+    "path": "models/florence-2-large-ft/vocab.json",
+    "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e",
+    "bytes": 798293
+  },
+  {
+    "group": "florence-2-large-ft",
+    "license": "mit",
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/README.md",
+    "path": "models/florence-2-large-ft/README.md",
+    "sha256": "1a121ef201b8c85a41692facb4911e7ad57fa82210eccbcafc0f2382bd42e454",
+    "bytes": 13451
+  },
+  {
+    "group": "sam3",
+    "license": "SAM License (2025-11-19)",
+    "url": "https://huggingface.co/AEmotionStudio/sam3/resolve/5eac5d508135b2f19adc3ef095efb7d393236f75/sam3.safetensors",
+    "path": "models/sam3/aemotion-5eac5d5/sam3.safetensors",
+    "sha256": "127037a7a11169c63a210b8e3e9caad24a66abdd65d3a78bbc3a7d8577d57026",
+    "bytes": 3449860632
+  },
+  {
+    "group": "sam3",
+    "license": "SAM License (2025-11-19)",
+    "url": "https://huggingface.co/AEmotionStudio/sam3/resolve/5eac5d508135b2f19adc3ef095efb7d393236f75/config.json",
+    "path": "models/sam3/aemotion-5eac5d5/config.json",
+    "sha256": "4616385e4b21f2e5e22c875b65679185cbccfa95de42542b9166f7dc3d57160f",
+    "bytes": 25843
+  },
+  {
+    "group": "sam3",
+    "license": "SAM License (2025-11-19)",
+    "url": "https://huggingface.co/AEmotionStudio/sam3/resolve/5eac5d508135b2f19adc3ef095efb7d393236f75/LICENSE",
+    "path": "models/sam3/aemotion-5eac5d5/LICENSE",
+    "sha256": "bec48f70bd37bf8280a9d1ebf01642d26086f6122ba735baa08fe03c5a6e7448",
+    "bytes": 7352
+  },
+  {
+    "group": "sam3",
+    "license": "SAM License (2025-11-19)",
+    "url": "https://huggingface.co/AEmotionStudio/sam3/resolve/5eac5d508135b2f19adc3ef095efb7d393236f75/README.md",
+    "path": "models/sam3/aemotion-5eac5d5/README.md",
+    "sha256": "5dc3e2d3a68a7e9d6d3a72ff939e57063afb273901abd1fdf67ed858a8701dd1",
+    "bytes": 2617
+  },
+  {
+    "group": "sam3",
+    "extract": {
+      "to": "packages/sam3",
+      "format": "tar.gz",
+      "strip": 1,
+      "members": [
+        "sam3/",
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "MANIFEST.in"
+      ]
+    },
+    "license": "SAM License (2025-11-19)",
+    "url": "https://codeload.github.com/facebookresearch/sam3/tar.gz/a922b94a49a24e442a452361d1cc661bd969d2f4",
+    "path": "models/sam3/code/sam3-a922b94a49a2.tar.gz",
+    "sha256": "02c9dc79951c38fd27de2c3b9e49a1c9b413328e54c2cd0d2a2cc9d10cf1fb73",
+    "bytes": 62396418
+  }
+]

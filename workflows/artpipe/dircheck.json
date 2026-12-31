@@ -1,0 +1,9 @@
+{
+  "name": "Do four drawn sides agree",
+  "description": "Check a drawn sheet with the front, left, back and right of one lantern.",
+  "seed": 42,
+  "steps": [
+    {"id": "views", "kind": "transform", "input": "workflows/artpipe/lantern-views.xpm", "ops": [{"op": "crop", "box": [0, 0, 96, 24]}]},
+    {"id": "qa", "kind": "dircheck", "input": "@views", "columns": 4, "directions": ["front", "left", "back", "right"]}
+  ]
+}

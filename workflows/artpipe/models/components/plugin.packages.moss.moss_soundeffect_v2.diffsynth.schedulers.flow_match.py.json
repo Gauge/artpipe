@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.moss_soundeffect_v2.diffsynth.schedulers.flow_match.py",
+  "path": "packages/moss/moss_soundeffect_v2/diffsynth/schedulers/flow_match.py",
+  "sha256": "3c3dd794c2fdbf88923601249a7249313969cbdbbb1b37791c818526cd43636c",
+  "bytes": 5646,
+  "source": {
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/schedulers/flow_match.py"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 34,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.moss_soundeffect_v2.diffsynth.schedulers.flow_match.py",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.moss_soundeffect_v2.diffsynth.schedulers.flow_match.py",
+    "terms": "moss"
+  }
+}

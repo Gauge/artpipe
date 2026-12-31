@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "juggernaut-xl-ragnarok.weights",
+  "path": "comfyui/models/checkpoints/juggernaut-xl-ragnarok/juggernautXL_ragnarokBy.safetensors",
+  "sha256": "dd08fa32f98d05a2443ca1419e46df1575a0811f6e3b246d9dd47ff20f5eb66a",
+  "bytes": 7105350162,
+  "source": {
+    "url": "https://huggingface.co/modelzpalace/juggernautXL_ragnarok/resolve/5cd6341b309ae684e194600a7d82b17f3ca4c5be/juggernautXL_ragnarokBy.safetensors"
+  },
+  "terms": {
+    "id": "juggernaut-xl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2019,
+      "fields": {
+        "group": "juggernaut-xl-ragnarok",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "juggernaut-xl-ragnarok.weights",
+    "terms": "juggernaut-xl"
+  }
+}

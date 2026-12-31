@@ -1,0 +1,27 @@
+{
+  "category": "voice",
+  "for": "Written as a goal, the way a caller does. Speaks a line and writes its subtitles.",
+  "look_for": "Every word is spoken clearly, and the subtitles show the same words at the same time.",
+  "lead": [
+    {
+      "file": "voice.wav",
+      "say": "the spoken line"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "dialogue",
+      "text": "{line}",
+      "voice": {
+        "$pick": [
+          "af_bella",
+          "am_michael",
+          "bf_emma",
+          "bm_george"
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

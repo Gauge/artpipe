@@ -1,0 +1,8 @@
+{
+  "category": "rig",
+  "for": "Lets a cloth hang from pins and blow against objects, and saves the movement for a game.",
+  "look_for": "The cloth hangs from its pins and gives way to the ball. No torn or stretched faces.",
+  "lead": [{"file": "sheet.png", "play": 10, "by": "25d.json", "at": 0.88, "trim": true, "say": "the cloth hangs from three pins, and the ball pushes into it"}],
+  "steps": [
+    {"id": "sample", "kind": "clothbake", "grid": [25, 25], "pins": [0, 12, 24], "frames": 24, "fps": 24, "iterations": 24, "angles": [{"$range": [226, 240]}], "elevation": {"$range": [20, 30]}, "size": 560, "color": {"$colour": "cloth"}, "draw_proxies": true, "max_intersections": 0, "max_shown_through": 0.002, "proxies": [{"radius": {"$range": [0.2, 0.24]}, "centers": [[-0.05, {"$range": [0.46, 0.54]}, -0.6], [0.05, {"$range": [0.46, 0.54]}, {"$range": [0.4, 0.48]}]]}]}]
+}

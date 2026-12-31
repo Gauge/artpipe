@@ -1,0 +1,535 @@
+{
+ "version": 1,
+ "purpose": "Supplementary turnaround briefs with one coloured one-sided item each, for the left/right check in views.py. The main briefs.json stays unchanged.",
+ "seeds": [
+  17,
+  42,
+  101,
+  2026
+ ],
+ "styles": [
+  "photo",
+  "blend",
+  "cel",
+  "paint",
+  "flat"
+ ],
+ "subjects": [
+  "turnaround",
+  "repose"
+ ],
+ "style_text": {
+  "photo": "photorealistic photograph, natural skin and fabric texture, soft studio lighting",
+  "blend": "semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light",
+  "cel": "anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows",
+  "paint": "painterly digital painting with visible brush strokes and oil-paint texture",
+  "flat": "flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture"
+ },
+ "briefs": [
+  {
+   "id": "lrturn-photo",
+   "style": "photo",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a woman in her twenties with a dark brown ponytail, wearing a light grey hoodie, black trousers and white trainers, with one bright red armband on her left upper arm only. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Does the character wear a light grey hoodie and black trousers?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Does each figure show at most one red armband, never one on each side of the body?",
+     "tag": "sides"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     200,
+     30,
+     35
+    ],
+    "side": "left",
+    "item": "red armband"
+   }
+  },
+  {
+   "id": "lrturn-blend",
+   "style": "blend",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a young man with short black hair, wearing a white shirt, navy trousers and brown shoes, with one bright yellow glove on his left hand only. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Does the character wear a white shirt and navy trousers?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Does each figure show at most one yellow glove, never one on each side of the body?",
+     "tag": "sides"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     235,
+     200,
+     30
+    ],
+    "side": "left",
+    "item": "yellow glove"
+   }
+  },
+  {
+   "id": "lrturn-cel",
+   "style": "cel",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a girl with long light brown hair, wearing a plain white dress and black boots, with one large bright green ribbon tied in her hair on the left side only. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Does the character wear a white dress and black boots?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Does each figure show at most one green ribbon, never one on each side of the body?",
+     "tag": "sides"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     40,
+     175,
+     70
+    ],
+    "side": "left",
+    "item": "green ribbon"
+   }
+  },
+  {
+   "id": "lrturn-paint",
+   "style": "paint",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a tall man with a short grey beard, wearing a long brown coat, dark trousers and black boots, with one bright blue satchel hanging at his left hip only. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Does the character wear a long brown coat?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Does each figure show at most one blue satchel, never one on each side of the body?",
+     "tag": "sides"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     40,
+     80,
+     200
+    ],
+    "side": "left",
+    "item": "blue satchel"
+   }
+  },
+  {
+   "id": "lrturn-flat",
+   "style": "flat",
+   "subject": "turnaround",
+   "kind": "image",
+   "prompt": "Character turnaround sheet of a small child with short black hair, wearing a white t-shirt, grey shorts and white sneakers, with one bright orange knee pad on the left knee only. Three full-body views of the same character side by side in one row: front view on the left, side view in the middle, back view on the right. Same outfit, proportions and colours in every view, relaxed standing pose, plain white background. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Are there exactly three full-body figures in the image?",
+     "tag": "count"
+    },
+    {
+     "q": "Is one figure seen from the front, one from the side and one from the back, in that order from left to right?",
+     "tag": "views"
+    },
+    {
+     "q": "Does the character wear a white t-shirt and grey shorts?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Does each figure show at most one orange knee pad, never one on each side of the body?",
+     "tag": "sides"
+    },
+    {
+     "q": "Are all three figures fully visible from head to feet?",
+     "tag": "framing"
+    },
+    {
+     "q": "Is the background plain white with no scenery?",
+     "tag": "background"
+    }
+   ],
+   "size": [
+    1536,
+    864
+   ],
+   "figure": true,
+   "plain": true,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     240,
+     120,
+     20
+    ],
+    "side": "left",
+    "item": "orange knee pad"
+   }
+  },
+  {
+   "id": "repose-photo",
+   "style": "photo",
+   "subject": "repose",
+   "kind": "character",
+   "prompt": "Full-body illustration of a woman in her twenties with a dark brown ponytail, wearing a light grey hoodie, black trousers and white trainers, with one bright red armband on her left upper arm only, walking towards the viewer in a three-quarter view with her right arm swinging forward, the whole figure from head to feet visible, plain light grey background. photorealistic photograph, natural skin and fabric texture, soft studio lighting.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Does the character wear a light grey hoodie and black trousers?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Is there exactly one red armband, on the character's left side, which appears on the right side of the image?",
+     "tag": "sides"
+    }
+   ],
+   "size": [
+    832,
+    1216
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     200,
+     30,
+     35
+    ],
+    "side": "left",
+    "item": "red armband"
+   },
+   "note": "The prompt is the source pose. Arms re-pose it to an A-pose in a post step; checks judge the final image."
+  },
+  {
+   "id": "repose-blend",
+   "style": "blend",
+   "subject": "repose",
+   "kind": "character",
+   "prompt": "Full-body illustration of a young man with short black hair, wearing a white shirt, navy trousers and brown shoes, with one bright yellow glove on his left hand only, leaning on one leg with his right hand raised to wave and his left arm bent at the elbow, the whole figure from head to feet visible, plain light grey background. semi-realistic anime style: anime facial proportions and large eyes combined with realistic skin, hair and fabric shading and soft volumetric light.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Does the character wear a white shirt and navy trousers?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Is there exactly one yellow glove, on the character's left side, which appears on the right side of the image?",
+     "tag": "sides"
+    }
+   ],
+   "size": [
+    832,
+    1216
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     235,
+     200,
+     30
+    ],
+    "side": "left",
+    "item": "yellow glove"
+   },
+   "note": "The prompt is the source pose. Arms re-pose it to an A-pose in a post step; checks judge the final image."
+  },
+  {
+   "id": "repose-cel",
+   "style": "cel",
+   "subject": "repose",
+   "kind": "character",
+   "prompt": "Full-body illustration of a girl with long light brown hair, wearing a plain white dress and black boots, with one large bright green ribbon tied in her hair on the left side only, twirling with one arm stretched out to the side and the other bent behind her back, the whole figure from head to feet visible, plain light grey background. anime cel-shaded illustration, clean line art, flat colour fills with hard-edged two-tone shadows.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Does the character wear a white dress and black boots?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Is there exactly one green ribbon, on the character's left side, which appears on the right side of the image?",
+     "tag": "sides"
+    }
+   ],
+   "size": [
+    832,
+    1216
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     40,
+     175,
+     70
+    ],
+    "side": "left",
+    "item": "green ribbon"
+   },
+   "note": "The prompt is the source pose. Arms re-pose it to an A-pose in a post step; checks judge the final image."
+  },
+  {
+   "id": "repose-paint",
+   "style": "paint",
+   "subject": "repose",
+   "kind": "character",
+   "prompt": "Full-body illustration of a tall man with a short grey beard, wearing a long brown coat, dark trousers and black boots, with one bright blue satchel hanging at his left hip only, standing in a three-quarter view with his arms folded across his chest, the whole figure from head to feet visible, plain light grey background. painterly digital painting with visible brush strokes and oil-paint texture.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Does the character wear a long brown coat?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Is there exactly one blue satchel, on the character's left side, which appears on the right side of the image?",
+     "tag": "sides"
+    }
+   ],
+   "size": [
+    832,
+    1216
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     40,
+     80,
+     200
+    ],
+    "side": "left",
+    "item": "blue satchel"
+   },
+   "note": "The prompt is the source pose. Arms re-pose it to an A-pose in a post step; checks judge the final image."
+  },
+  {
+   "id": "repose-flat",
+   "style": "flat",
+   "subject": "repose",
+   "kind": "character",
+   "prompt": "Full-body illustration of a small child with short black hair, wearing a white t-shirt, grey shorts and white sneakers, with one bright orange knee pad on the left knee only, running to the right with both arms bent and one knee raised, the whole figure from head to feet visible, plain light grey background. flat vector illustration, simple geometric shapes, solid colours, no gradients, no texture.",
+   "checks": [
+    {
+     "q": "Is the whole body visible from the top of the head to the feet, with nothing cut off by the image edge?",
+     "tag": "framing"
+    },
+    {
+     "q": "Are both arms held straight down and angled slightly away from the body, as in an A-pose, rather than raised, bent or crossed?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the character facing the viewer directly?",
+     "tag": "pose"
+    },
+    {
+     "q": "Is the background a plain, uniform colour with no scenery, props or text?",
+     "tag": "background"
+    },
+    {
+     "q": "Does the character wear a white t-shirt and grey shorts?",
+     "tag": "consistency"
+    },
+    {
+     "q": "Is there exactly one orange knee pad, on the character's left side, which appears on the right side of the image?",
+     "tag": "sides"
+    }
+   ],
+   "size": [
+    832,
+    1216
+   ],
+   "figure": true,
+   "three_d": true,
+   "plain": true,
+   "hands": 2,
+   "faces": 1,
+   "marker": {
+    "rgb": [
+     240,
+     120,
+     20
+    ],
+    "side": "left",
+    "item": "orange knee pad"
+   },
+   "note": "The prompt is the source pose. Arms re-pose it to an A-pose in a post step; checks judge the final image."
+  }
+ ]
+}

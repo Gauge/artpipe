@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "kind": "trace",
+  "summary": "Trace raster icon silhouettes and lettering into editable SVG paths with VTracer and render target-scale previews.",
+  "group": "visual",
+  "job": {"helps": "vectorise"},
+  "inputs": {
+    "input": {
+      "types": [
+        "image",
+        "contours"
+      ],
+      "required": true,
+      "help": "Input raster image (icon silhouette, lettering, badge or flat graphic) or polygon JSON (requires contours)."
+    },
+    "optical_inputs": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true,
+      "help": "Ordered foreground overrides, backgrounds or masks (requires nonempty optical_sizes)."
+    }
+  },
+  "options": {
+    "clustering": {
+      "type": "str",
+      "default": "color-cluster",
+      "enum": [
+        "color-cluster",
+        "bw",
+        "watershed"
+      ],
+      "help": "VTracer region clustering mode."
+    },
+    "hierarchical": {
+      "type": "str",
+      "default": "stacked",
+      "enum": [
+        "stacked",
+        "cutout"
+      ],
+      "help": "Path stacking mode: stacked layers or non-overlapping cutout mosaic."
+    },
+    "mode": {
+      "type": "str",
+      "default": "spline",
+      "enum": [
+        "spline",
+        "polygon",
+        "pixel"
+      ],
+      "help": "Curve-fitting mode for traced paths."
+    },
+    "input_mode": {
+      "type": "str",
+      "default": "rgba",
+      "enum": [
+        "rgba",
+        "alpha_mask",
+        "luma_white"
+      ],
+      "help": "Input preparation: rgba (direct or white-backed for bw), alpha_mask (alpha silhouette; requires clustering=bw unless contours is set) or luma_white."
+    },
+    "filter_speckle": {
+      "type": "int",
+      "default": 4,
+      "min": 0,
+      "max": 128,
+      "help": "Discard patches smaller than this pixel count."
+    },
+    "color_precision": {
+      "type": "int",
+      "default": 6,
+      "min": 1,
+      "max": 8,
+      "help": "Significant bits per RGB channel in color clustering."
+    },
+    "gradient_step": {
+      "type": "int",
+      "default": 16,
+      "min": 0,
+      "max": 255,
+      "help": "Color difference threshold between gradient layers."
+    },
+    "simplify": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 64,
+      "help": "Optional curve simplification tolerance in pixels."
+    },
+    "path_precision": {
+      "type": "int",
+      "default": 2,
+      "min": 0,
+      "max": 8,
+      "help": "Decimal places in SVG path coordinates."
+    },
+    "max_colors": {
+      "type": "int",
+      "default": null,
+      "min": 2,
+      "max": 256,
+      "help": "Optional automatic color quantization cap."
+    },
+    "optimize": {
+      "type": "int",
+      "default": 2,
+      "min": 0,
+      "max": 2,
+      "help": "VTracer SVG optimization level (0=off, 1=cleanup, 2=shorthands)."
+    },
+    "threshold": {
+      "type": "int",
+      "default": 128,
+      "min": 0,
+      "max": 255,
+      "help": "Threshold used by bw clustering and alpha_mask input mode."
+    },
+    "fill_color": {
+      "type": "str",
+      "default": null,
+      "help": "Optional #RRGGBB fill override (requires clustering=bw unless contours is set)."
+    },
+    "preview_sizes": {
+      "type": "list",
+      "default": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "help": "Nonempty list of unique integer pixel box sizes in 8..2048 for SVG raster previews."
+    },
+    "max_paths": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Optional gate: fail when traced SVG path count exceeds this limit."
+    },
+    "optical_sizes": {
+      "type": "list",
+      "default": null,
+      "help": "Nonempty list of unique square pixel sizes in 4..2048 or {size,inset?,offset?:[x,y],foreground?,background?,mask?}. Layer numbers index optical_inputs from 1."
+    },
+    "contours": {
+      "type": "object",
+      "default": null,
+      "help": "Closed silhouette operations with offset_px or offset_mm+dpi (dpi > 0, not both), stroke_px (>= 0) and fill_rule (nonzero or evenodd). Writes contours.json."
+    }
+  },
+  "primary": "vector.svg",
+  "outputs": {
+    "vector.svg": {
+      "type": "svg",
+      "deliver": true
+    },
+    "trace.json": {
+      "type": "trace",
+      "deliver": true
+    },
+    "previews": {
+      "type": "directory",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ],
+    "commands": []
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 2,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "valid_svg": {
+      "structural": true
+    },
+    "previews_rendered": {
+      "structural": true
+    },
+    "path_count": {
+      "op": "<=",
+      "option": "max_paths"
+    }
+  },
+  "example": {
+    "input": "$icon",
+    "clustering": "color-cluster",
+    "mode": "spline",
+    "preview_sizes": [
+      32,
+      64,
+      128,
+      256
+    ]
+  },
+  "review": "Inspect editable paths in vector.svg and check silhouette fidelity, curve corners and small-size legibility in preview.png.",
+  "doc": "Traces raster icons, silhouettes and lettering into editable SVG paths using VTracer (MIT OR Apache-2.0) and ensures an explicit `viewBox`.\nUse `clustering: \"bw\"` with `input_mode: \"alpha_mask\"` for monochrome icon silhouettes, `input_mode: \"luma_white\"` for dark lettering, or `clustering: \"color-cluster\"` for flat multi-color badges.\nRasterizes `vector.svg` to transparent PNGs under `previews/` at every size in `preview_sizes` and composes a light/dark comparison sheet in `preview.png`.\nSupply `max_paths` to enforce a pass/fail path complexity gate, and `simplify` or `max_colors` to keep traced vectors compact.\nUse `\"optical_sizes\":[16,{\"size\":32,\"inset\":2}]` for registered PNG layers and metrics in optical/. See [optical sizes](../../../../docs/artpipe/kinds/icon.md).\nSet `\"contours\":{\"offset_mm\":0.4,\"dpi\":300}` for Manifold polygon processing (requires the optional Manifold library). Supply raster alpha, dark marks on white, or JSON `{\"size\":[16,16],\"paths\":[[[1,1],[14,1],[1,14]]]}`. Paths close implicitly. Use opposite winding for holes with nonzero fill. Coordinates start at top left.\nContour mode uses threshold, input_mode, simplify (px before offset), fill_color, preview_sizes and max_paths. VTracer settings do not apply. Positive offsets add canvas padding. stroke_px converts closed boundaries to filled bands. Reuse contours.json, check input contacts, changed area in px², ring counts and proof IoU in trace.json.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_trace.py"
+  ],
+  "results": [
+    "5/7 showcase examples marked `works` and 2 marked `limitation` on 2026-12-16 (`output/showcase/trace/showcase.json`).",
+    "“The offset keeps the counters in the master, but one opening closes at 16 px.” (`output/showcase/trace/showcase.json`, `edgenorth`)",
+    "“A six-pixel band follows both boundaries of the hollow rectangle. The circular mask cuts the outer corners.” (`output/showcase/trace/showcase.json`, `edgering`)",
+    "“Use the full vector for the square frame.” (`output/showcase/trace/showcase.json`, `edgering`)"
+  ],
+  "issues": [
+    "“The lettering needs more room at the smallest size.” (`output/showcase/trace/showcase.json`, `edgenorth`)"
+  ]
+}

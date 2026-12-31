@@ -1,0 +1,29 @@
+{
+  "category": "sound",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Makes a sound from words, under its general name.",
+  "look_for": "The described sound, clean start and natural end.",
+  "lead": [
+    {
+      "file": "*.wav",
+      "say": "the sound"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "audio",
+      "prompt": "{sound}, close clean recording.",
+      "seconds": {
+        "$range": [
+          2.0,
+          4.0
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

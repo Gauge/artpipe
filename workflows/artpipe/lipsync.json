@@ -1,0 +1,19 @@
+{
+  "seed": 21,
+  "steps": [
+    {
+      "id": "line",
+      "kind": "voice",
+      "text": "Please open the blue box. Wait for me.",
+      "voice": "af_heart",
+      "speed": 1
+    },
+    {
+      "id": "linesync",
+      "kind": "lipsync",
+      "input": "@line",
+      "preview": true,
+      "cues": "@line/cues.json"
+    }
+  ]
+}

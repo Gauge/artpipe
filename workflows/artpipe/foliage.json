@@ -1,0 +1,10 @@
+{
+  "name": "foliage", "seed": 17,
+  "steps": [
+    {"id": "tree", "kind": "lathe", "body": "#53874C", "sides": 12,
+     "profile": [[0, 0.04], [0.16, 0.04], [0.17, 0.38], [0.54, 0.12], [0.55, 0.25], [1, 0.01]]},
+    {"id": "sprite", "kind": "dirsprite", "input": "@tree", "directions": 1, "size": 128,
+     "elevation": 0, "samples": 4, "padding": 0, "preview": false},
+    {"id": "cards", "kind": "foliage", "input": "@sprite", "planes": 3, "height": 2.0}
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "category": "voice",
+  "for": "Records all lines of a dialogue with one voice for each character.",
+  "lead": [{"file": "lines/*/open*.wav", "say": "first speaker"}, {"file": "lines/*/reply*.wav", "say": "answer"}],
+  "look_for": "Each speaker line renders with distinct voice timbre, natural pacing, and accurate cue durations.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "dialoguebank",
+      "speakers": {
+        "guide": {
+          "voice": {
+            "$pick": [
+              "af_heart",
+              "af_bella"
+            ]
+          },
+          "speed": {
+            "$range": [
+              0.95,
+              1.08
+            ]
+          }
+        },
+        "scout": {
+          "voice": {
+            "$pick": [
+              "bm_fable",
+              "bm_george"
+            ]
+          },
+          "speed": {
+            "$range": [
+              0.95,
+              1.08
+            ]
+          }
+        }
+      },
+      "lines": [
+        {
+          "id": "open_01",
+          "speaker": "guide",
+          "locale": "en-US",
+          "text": "Report from {title}. {line}"
+        },
+        {
+          "id": "reply_02",
+          "speaker": "scout",
+          "locale": "en-GB",
+          "text": "Standing by at {title}."
+        }
+      ]
+    }
+  ],
+  "awkward": [
+    "long_text"
+  ]
+}

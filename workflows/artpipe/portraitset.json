@@ -1,0 +1,27 @@
+{
+  "seed": 17,
+  "steps": [
+    {
+      "id": "source",
+      "kind": "portrait",
+      "engine": "klein",
+      "width": 512,
+      "height": 512,
+      "prompt": "Frontal portrait of an adult gardener, neutral expression, face centered in the frame, plain background.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple"
+    },
+    {
+      "kind": "portraitset",
+      "id": "expressions",
+      "input": "@source",
+      "expressions": [
+        "Give the subject a small smile.",
+        "Raise both eyebrows."
+      ],
+      "blink": "Close both eyes.",
+      "steps": 4
+    }
+  ]
+}

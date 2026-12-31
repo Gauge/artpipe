@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "wan",
+  "family": "wan",
+  "files": {
+    "denoiser": {
+      "file": "wan2.2_ti2v_5B_fp16.safetensors",
+      "component": "wan.ti2v-5b"
+    },
+    "encoder": {
+      "file": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "component": "wan.umt5"
+    },
+    "vae": {
+      "file": "wan2.2_vae.safetensors",
+      "component": "wan.vae"
+    }
+  },
+  "origin": "base",
+  "base_order": 7,
+  "capabilities": {
+    "video": 0
+  },
+  "graph_defaults": {
+    "steps": 20,
+    "cfg": 5.0,
+    "shift": 8.0,
+    "weight_dtype": "default"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "Trimmed multi-page atlas pack",
+  "description": "Generate procedural particle frames, pack them with trimmed MaxRects atlaspack, and export flipbook metadata.",
+  "seed": 117,
+  "steps": [
+    {
+      "id": "spark",
+      "kind": "particles",
+      "effect": "burst",
+      "palette": [
+        "#3a50ff",
+        "#17eadc",
+        "#eaffff"
+      ],
+      "loop": false,
+      "size": [
+        128,
+        128
+      ],
+      "count": 12,
+      "fps": 24,
+      "preview": false
+    },
+    {
+      "id": "packed",
+      "kind": "atlaspack",
+      "input": "@spark/frames",
+      "trim": true,
+      "extrude": 1,
+      "padding": 2,
+      "max_size": [
+        256,
+        256
+      ],
+      "power_of_two": true,
+      "allow_rotation": false,
+      "fps": 24,
+      "loop": false,
+      "blend": "additive-src-alpha"
+    },
+    {
+      "id": "packed_fb",
+      "kind": "flipbook",
+      "input": "@packed/atlas.json",
+      "origin": "top-left"
+    }
+  ]
+}

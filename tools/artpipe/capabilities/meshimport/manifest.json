@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "meshimport",
+  "group": "spatial",
+  "job": {"helps": "mesh"},
+  "summary": "Turn an OBJ, FBX, STL, PLY, USD or glTF file into the self-contained GLB that every 3D step takes.",
+  "inputs": {
+    "input": {
+      "types": [
+        "model"
+      ],
+      "required": true,
+      "help": "OBJ, FBX, STL, PLY, USD, USDA, USDC, USDZ, glTF or GLB. Keep material and texture files beside it."
+    }
+  },
+  "options": {
+    "height": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true,
+      "help": "Scale the model to this height in metres. Omit it to keep the size in the file."
+    },
+    "scale": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "exclusive_min": true,
+      "help": "Multiply the size, such as 0.001 for a file in millimetres."
+    },
+    "up": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "y",
+        "z"
+      ],
+      "help": "The axis that points up in an OBJ, STL or PLY file, if the model comes out lying down."
+    },
+    "ground": {
+      "type": "bool",
+      "default": true,
+      "help": "Move the model so that it stands on the origin, centred."
+    }
+  },
+  "primary": "model.glb",
+  "outputs": {
+    "model.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "import.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": null,
+    "seconds": 4,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_meshimport.py"
+  ],
+  "example": {
+    "input": "$part"
+  },
+  "doc": "Materials, UVs, rig and clips come along when the format has them. OBJ reads its MTL file and textures from the same folder. STL and PLY carry no materials. STL has no unit and is often in millimetres, so check the size in import.json and use scale or height.\nOBJ is read with Y up, STL and PLY with Z up. Set up if the model lies down.\nNext steps: meshfix for holes and loose bits, meshprep for UVs and a triangle budget, rig for a figure.",
+  "review": "Check size, up direction and materials in a four-view dirsprite.",
+  "results": []
+}

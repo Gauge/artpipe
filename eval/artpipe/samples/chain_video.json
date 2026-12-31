@@ -1,0 +1,36 @@
+{
+  "category": "video",
+  "for": "A ready-made chain. Films a scene, takes the ball out again, enlarges it and adds a sound.",
+  "look_for": "The final film has a continuous countertop where the ball and its shadow were. Motion is smooth and the sound fits.",
+  "lead": [
+    {
+      "file": "video/*.mp4",
+      "say": "the film"
+    },
+    {
+      "file": "export/*.mp4",
+      "say": "the enlarged, smoothed removal take"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_video",
+      "overrides": {
+        "video": {
+          "prompt": "A single vividly {colour} matte ball rolls slowly from right to left on a level countertop of {material}. It casts a small soft contact shadow directly beneath it. The camera, the surface and the lighting stay still throughout."
+        },
+        "track": {
+          "parts": {
+            "ball": "round {colour} rolling ball",
+            "shadow": "the soft contact and cast shadow immediately under or beside the rolling ball"
+          }
+        },
+        "fill": {
+          "prompt": "A continuous level countertop of {material} under even lighting. The surface texture and background continue through the shot."
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

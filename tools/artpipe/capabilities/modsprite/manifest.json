@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "kind": "modsprite",
+  "group": "sprites",
+  "job": {"helps": "cutoutrig"},
+  "summary": "Export swappable sprite layers, socket previews and palette tables.",
+  "inputs": {
+    "images": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "required": true
+    },
+    "masks": {
+      "types": [
+        "image"
+      ],
+      "many": true
+    }
+  },
+  "options": {
+    "size": {
+      "type": "list",
+      "required": true,
+      "help": "Positive integer canvas size [width, height]."
+    },
+    "sockets": {
+      "type": "object",
+      "required": true,
+      "help": "Nonempty map of lowercase socket IDs to integer [x, y] positions inside the canvas."
+    },
+    "order": {
+      "type": "list",
+      "required": true,
+      "help": "Unique lowercase slot IDs ordered back to front."
+    },
+    "items": {
+      "type": "object",
+      "required": true,
+      "help": "Nonempty map of lowercase item IDs to {slot, socket, image, mask?, anchor?}."
+    },
+    "palettes": {
+      "type": "object",
+      "default": {},
+      "help": "Map of lowercase palette IDs to 1..3 #rrggbb hex colors."
+    },
+    "looks": {
+      "type": "object",
+      "required": true,
+      "help": "Nonempty map of lowercase look IDs to {items, palette?} with at most one item per slot."
+    }
+  },
+  "primary": "character.json",
+  "outputs": {
+    "character.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "layers": {
+      "type": "directory",
+      "deliver": true
+    },
+    "previews": {
+      "type": "directory",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {},
+  "example": {
+    "images": [
+      "$body",
+      "$arm",
+      "$glove"
+    ],
+    "masks": [
+      "$arm_mask"
+    ],
+    "size": [
+      256,
+      256
+    ],
+    "sockets": {
+      "root": [
+        100,
+        150
+      ],
+      "shoulder": [
+        147,
+        110
+      ]
+    },
+    "order": [
+      "body",
+      "sleeve",
+      "cover"
+    ],
+    "items": {
+      "base": {
+        "image": 0,
+        "slot": "body",
+        "socket": "root",
+        "anchor": [
+          100,
+          150
+        ]
+      },
+      "plain": {
+        "image": 1,
+        "slot": "sleeve",
+        "socket": "shoulder",
+        "anchor": [
+          147,
+          110
+        ],
+        "mask": 0
+      },
+      "padded": {
+        "image": 2,
+        "slot": "cover",
+        "socket": "shoulder",
+        "anchor": [
+          147,
+          110
+        ]
+      }
+    },
+    "palettes": {
+      "blue": [
+        "#246fad"
+      ],
+      "green": [
+        "#4b9582"
+      ]
+    },
+    "looks": {
+      "day": {
+        "items": [
+          "base",
+          "plain"
+        ],
+        "palette": "blue"
+      },
+      "night": {
+        "items": [
+          "base",
+          "plain"
+        ],
+        "palette": "green"
+      },
+      "covered": {
+        "items": [
+          "base",
+          "plain",
+          "padded"
+        ]
+      }
+    }
+  },
+  "doc": "Index images and optional matching tint masks from zero. Each item assigns a slot and aligns its local anchor (default [0,0]) with a canvas socket.\nOrder slots back to front. Each look selects at most one item per slot. character.json records the resolved stack.\nA grayscale mask controls color one. RGB channels mix up to three palette colors by coverage. Channel sums above one normalize. Alpha stays unchanged. Folds and highlights stay: each pixel is the mixed color times its own brightness over the median brightness of the part, which character.json records as tint_light.\nRead original layers and RGB masks in layers/, 1-row sRGB tables in palettes/ and composites plus marked sockets in previews/.\nBind project PNGs for `body`, `arm`, `glove` and `arm_mask` with `--inputs`. Use the example’s canvas, or adjust its sockets and anchors to suit your source sizes.",
+  "review": "Check socket placement, layer order and palette bleed on each look.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_modsprite.py"
+  ],
+  "results": [
+    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/modsprite/showcase.json`)."
+  ]
+}

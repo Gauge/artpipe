@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "kind": "retexture",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "retexture": "repaint model surfaces"
+    }
+  },
+  "summary": "Paint a new texture on a GLB from a text, or repair one area of the texture it has. The shape stays as it is.",
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true,
+      "help": "Static or skinned GLB, up to 1.5 million triangles, not compressed."
+    },
+    "mask": {
+      "types": [
+        "image"
+      ],
+      "help": "Repair: picture in the layout of the model's texture, white marks what may change."
+    }
+  },
+  "options": {
+    "prompt": {
+      "type": "str",
+      "default": null,
+      "help": "New texture: what the object is and is made of (\"a radio of light oak with brass knobs\"). Repair: an instruction (\"Remove the scratch\"). Without it only preview.png is made."
+    },
+    "box": {
+      "type": "list",
+      "default": null,
+      "help": "Repair: area as [x0, y0, x1, y1] in pixels of preview.png, inside one of its six views."
+    },
+    "part": {
+      "type": "str",
+      "default": null,
+      "help": "Repair: area by name, for example \"handle\", found with SAM 3."
+    },
+    "size": {
+      "type": "int",
+      "default": null,
+      "min": 256,
+      "max": 4096,
+      "help": "New texture: side of the picture in pixels. Unset: as before, or 2048."
+    },
+    "metallic": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "New texture: default value (unset: 0)."
+    },
+    "roughness": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "New texture: default value (unset: 0.7)."
+    },
+    "inside_material": {
+      "type": "str",
+      "default": null,
+      "help": "For a new texture, give a material name from the input GLB to line a partly hidden cavity. Takes its plain base colour and its metallic and roughness factors."
+    },
+    "figure": {
+      "type": "bool",
+      "default": false,
+      "help": "New texture: true for a person or animal with limbs spread out. The sides are then painted from front and back, so no hanging arm is drawn on the hip."
+    },
+    "fill_bare": {
+      "type": "bool",
+      "default": true,
+      "help": "New texture: where one side alone still shows bare grey clay, paint it like its surroundings and generate that side again. false keeps a grey part that belongs on one side only, such as a steel plate."
+    }
+  },
+  "primary": "retextured.glb",
+  "outputs": {
+    "retextured.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "retexture.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "comfy+blender",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy",
+      "cv2"
+    ],
+    "nodes": [
+      "LoadImage",
+      "SaveImage",
+      "VAEDecode"
+    ]
+  },
+  "resources": {
+    "vram_mib": 13104,
+    "ram_mib": 8192,
+    "disk_mib": 100,
+    "seconds": 190,
+    "measured_on": {
+      "vendor": "nvidia",
+      "type": "cuda",
+      "vram_gib": 16,
+      "arch": "sm_120",
+      "shared_memory": false
+    }
+  },
+  "checks": {
+    "shape_unchanged": {
+      "structural": true
+    },
+    "outside_unchanged": {
+      "structural": true
+    }
+  },
+  "cacheable": false,
+  "example": {
+    "input": "$model",
+    "prompt": "a radio made of light oak wood with brass knobs and a cream cloth speaker grille"
+  },
+  "doc": "New texture: give input and prompt. Four side views are first generated as one picture, so they agree with each other. Then every side, top and bottom are generated again alone and larger, seven pictures in all. A picture that does not keep the outline is thrown away. Each view is laid back on the texture, the view that looks straight at a surface counts most. Across a joint between views, plain paint blends over 15% of the part width and fine marks over seven source pixels. Small gaps at a view edge borrow paint only from the same piece facing the same way. Small exposure differences fade into the base over at most 15% of the piece width. Hidden surfaces take the plain base colour of their material, estimated from visible paint after removing directional shading when the light can be fitted. Fully hidden materials keep a plain tone from the input. Set `inside_material` to an exact material name from the input GLB to cover the inward faces of a partly hidden cavity, including any visible stretch. If no cavity is identified, the material applies only to unseen texels.\nDescribe the main material and where each accent goes. Specify face and hair colours for a figure. Check them in preview.png because outline fit only checks shape. Paint cannot add transparency or refraction. Stripes or painted bands asked for in words break between views or spill onto neighbouring parts (2 of 3 models); place stripes by position with a mask or box repair instead. The finish in retexture.json applies everywhere except an explicit inside material.\nRepair: add box, part or mask. A box is generated once, from its own side, and the change lands in its middle. If the box spans a gap or a change in depth, it shrinks onto the surface at its middle, and `box_used` in retexture.json says where, `width_reached` how wide it still is, with a warning. If the middle is empty or too narrow for the change, choose a smaller box on solid material. The drawing is made square to the surface with the surface laid flat, so a sticker is not stretched on a slope or a curve. A part is searched in all six views, which vote, and is generated from up to four sides. First run without a prompt to get preview.png, read the box off it, then run again with the box and an instruction. Only the chosen texels change; every other pixel of the texture is kept.\npreview.png shows front, left, back in the first row and right, top, bottom in the second, 512 pixels each, without light. Left is the model's own left (+X); the front faces +Z.\nVertices, weights, morphs and animation keep their values. A model without usable UVs gets a new UV set (new_uvs in retexture.json says why), which splits vertices along the cuts. A new texture replaces the old metallic and roughness values and removes glow maps. The normal map stays. An inside material adds a separate finish in a packed metallic and roughness texture.\nretexture.json: seen is the share of the texture a view painted, from_neighbours the share bridged at view edges, from_material the share filled with plain paint, outline_fit how well each drawn view kept the outline (1 is exact), used whether it gave paint, repaired the share of the area that was drawn, the rest took the new paint beside it, shared_texels the share used by more than one triangle.",
+  "review": "Look at preview.png at full size: joints between the sides, top and bottom, paint that slid over an edge, light or shadow painted into the texture. A view with used false in retexture.json gave no paint and its side is filled from the others: try another seed.",
+  "tests": [
+    "eval/artpipe/test_capability_retexture.py"
+  ],
+  "issues": [
+    "On a person Klein often adds an extra arm or another pose. Use figure for that. Its sides are plainer, and joints between front and back colour can show on top of the arms and on the head.",
+    "Without figure, a person with stretched arms gets a second hand painted on each hip.",
+    "A repair across thin steep edges, such as the slats of a grille, leaves fine lines of the old colour there. The same can happen along the edge of a part, where it meets the next one.",
+    "Visible paint can retain light and shadow from the generated views.",
+    "Unseen surfaces get a plain colour. Patterns stop there. The inside test looks for recessed faces pointing back towards their own piece. Multiple hollows and deep folds can share a lining. The finish uses scalar factors even when the source has finish maps.",
+    "Parts that share texture space, such as mirrored halves, get the same paint, and so does a mesh placed twice.",
+    "Cut-out surfaces such as leaves on cards are painted as if they were solid.",
+    "A box repair covers one of the six views. For a larger area run it once per view, or use part or mask.",
+    "Stripes or painted bands asked for in words break between views or spill onto neighbouring parts (measured broken in 2 of 3 models). Place stripes by position with a mask or box repair instead."
+  ],
+  "results": [
+    "A new texture takes about 3 minutes with the card to itself, a repair by box half a minute, and by part 3 to 4 minutes, peaking near 13 GB VRAM."
+  ]
+}

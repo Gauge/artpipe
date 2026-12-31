@@ -1,0 +1,221 @@
+{
+ "version": 1,
+ "kind": "layerfill",
+ "summary": "Complete the hidden parts of every layer, on the CPU or with a generative engine, keeping visible pixels exact.",
+ "group": "visual",
+ "job": {
+  "helps": "layerise"
+ },
+ "engines": {
+  "cpu": {
+   "license": "n/a",
+   "vram_mib": 0
+  },
+  "shared": {
+   "license": "Apache-2.0",
+   "notes": "Shared fill (FLUX.2 Klein edit, or the picture's own checkpoint and LoRAs when supplied).",
+   "vram_mib": 8192
+  }
+ },
+ "inputs": {
+  "layerset": {
+   "types": [
+    "layerset"
+   ],
+   "required": true,
+   "help": "layerset.json to complete."
+  },
+  "input": {
+   "types": [
+    "image"
+   ],
+   "required": false,
+   "help": "The original picture (defaults to the layerset composite)."
+  },
+  "settings": {
+   "types": [
+    "image",
+    "json"
+   ],
+   "required": false,
+   "help": "File that carries the picture's generation settings when the picture lost them: the original download, or a JSON Civitai image record."
+  },
+  "proposals": {
+   "types": [
+    "json"
+   ],
+   "required": false,
+   "help": "Earlier layerfill fill.json holding saved choice-sheet candidates to apply with choose without re-running the model."
+  }
+ },
+ "options": {
+  "pixel_art": {
+   "type": "bool",
+   "default": null,
+   "help": "Leave out: the picture itself says whether it is pixel art and how large a cell is. true or false wins over that. In pixel art every cell of a layer is one colour, and is there or is not."
+  },
+  "layer": {
+   "type": "str",
+   "default": null,
+   "help": "Foreground layer name to remove and paint behind (default: primary covering layer)."
+  },
+  "layers": {
+   "type": "list",
+   "default": null,
+   "help": "Multiple foreground layer names to peel front to back via layer_fill_shared.fill_sequence."
+  },
+  "choose": {
+   "type": "str",
+   "default": null,
+   "help": "Candidate ID (e.g. whole_1) picked from choice_sheet.png for `layer`; call again with another ID to repaint that place."
+  },
+  "choices": {
+   "type": "object",
+   "default": null,
+   "help": "Map {layer_name: candidate_id} picked from choice_sheet.png for multiple places."
+  },
+  "edit_model": {
+   "type": "str",
+   "default": null,
+   "help": "Model of the drafts that take something away: klein-4b (default), klein-base-4b, klein-9b, flux3-klein (FLUX.3 under the conditional FLUX Kommunity License), qwenedit. Only the model you name is used; flux3-klein wants your own long `prompt`."
+  },
+  "prompt": {
+   "type": "str",
+   "default": null,
+   "help": "Your whole sentence for the draft, sent as it is instead of the built \"Remove ...\". Drawn on the whole unmarked picture with two seeds."
+  },
+  "drafts": {
+   "type": "list",
+   "default": null,
+   "help": "Several asks in one call, all on one sheet: [{\"edit_model\"?, \"prompt\"?, \"for\"?}]. Without `prompt` the built sentence is used. `for` names the layer it is about where `layers` has several."
+  },
+  "redraw": {
+   "type": "str",
+   "default": null,
+   "help": "With `proposals` and without `choose`: \"failed\" draws again only the asks whose model failed in that report, with their own model, sentence and seed, and adds them to the sheet to choose from."
+  },
+  "unattended": {
+   "type": "bool",
+   "default": false,
+   "help": "When true and choose is omitted, let fill_behind pick by itself (marked not looked at): drafts whose notes say the thing still stands come last, then fitted whole cuts lead."
+  },
+  "method": {
+   "type": "str",
+   "default": "auto",
+   "enum": [
+    "auto",
+    "nearest",
+    "pushpull",
+    "smooth",
+    "telea",
+    "ns"
+   ],
+   "help": "CPU colour method for the first fill (auto: nearest for flat art, else smooth)."
+  },
+  "extent": {
+   "type": "str",
+   "default": "hull",
+   "enum": [
+    "given",
+    "hull",
+    "background"
+   ],
+   "help": "Hidden shape: given keeps each layer's alpha, hull adds its covered convex hull."
+  },
+  "engine": {
+   "type": "str",
+   "default": "auto",
+   "help": "Hidden fill engine: auto (default: shared fill with FLUX.2 Klein removes the subject from the whole picture; where it is not installed, the run stops and names these other ways), shared (same as auto), source (routes to the shared fill with the picture's own checkpoint, LoRAs and sampler from PNG/EXIF metadata or the `settings` file), cpu (no model, plain flat backgrounds), or an engine another module registers (see ./art describe layerfill --full). The CPU fill runs first; an engine that crashes stops the step. The report's `settings` names what was used and missing."
+  },
+  "recipe": {
+   "type": "object",
+   "default": null,
+   "help": "Condition a model fill (`shared` / `source`, or another registered model engine; `cpu` is refused) on a generation recipe: engine, model, prompt, negative, loras ([{file, weight}], applied in order), seed, cfg, steps, sampler, scheduler, image_engine (sdxl, klein, zimage or anime: what generated the picture) and size ([w, h], the generation size). With `engine=source`, pass the picture or metadata file in `settings` instead of a hand-written recipe."
+  },
+  "reach": {
+   "type": "int",
+   "min": 0,
+   "max": 8192,
+   "default": null,
+   "help": "How far, in pixels, the guessed hidden shape of an object layer reaches from its visible part. Unset: 1/30 of the longer side (40 at 1216); 0: no limit. Backgrounds and extent given are never cut."
+  },
+  "check": {
+   "type": "str",
+   "enum": [
+    "pixels",
+    "look",
+    "off"
+   ],
+   "default": "look",
+   "help": "Advisory fill checks recorded as notes (never refuses a fill or falls back to CPU): pixels (colour, detail and edge comparison), look (also SAM 3 for heads, faces, people and scene objects; one extra model load), or off (skip checks)."
+  },
+  "retry": {
+   "type": "list",
+   "default": null,
+   "help": "Kept for saved job compatibility. layer_fill_check is notes-only on the layer line and does not refuse fills or fall back to CPU fill."
+  },
+  "leftovers": {
+   "type": "bool",
+   "default": true,
+   "help": "Before the fill, move the subject's glow, loose strands and contact shadow from the scene layers behind it to the subject, as thin opacity; the picture stays the same. false: leave them in the scene."
+  }
+ },
+ "primary": "layerset.json",
+ "outputs": {
+  "layerset.json": {
+   "type": "layerset",
+   "deliver": true
+  },
+  "layers": {
+   "type": "directory",
+   "deliver": true
+  },
+  "masks": {
+   "type": "directory",
+   "deliver": true
+  },
+  "composite.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "fill.json": {
+   "type": "json",
+   "deliver": true
+  }
+ },
+ "models": [],
+ "backend": "python+comfy",
+ "needs": {
+  "packages": [
+   "PIL",
+   "numpy",
+   "scipy",
+   "cv2"
+  ]
+ },
+ "resources": {
+  "vram_mib": null,
+  "ram_mib": 8192,
+  "disk_mib": 64,
+  "seconds": 240,
+  "measured_on": {
+   "vendor": "nvidia",
+   "type": "cuda",
+   "vram_gib": 16,
+   "arch": "sm_120",
+   "shared_memory": false
+  }
+ },
+ "checks": {},
+ "example": {
+  "layerset": "$layerset",
+  "input": "$picture"
+ },
+ "review": "A layer step counts as good only when each layer was looked at alone on a colour that is not in the picture and once moved. \"Rest 0 of 255\" says nothing about that. Move each occluding layer aside and look at what it uncovers: continuous lines, no smears, no seams, and no outlines or foreign paint left in the layers beneath.",
+ "tests": [
+  "eval/artpipe/test_layer_steps.py",
+  "eval/artpipe/test_layer_fill_check.py"
+ ],
+ "doc": "See docs/artpipe/LAYERS.md for the staged workflow (openings via layerwork do=gaps come before layerfill). Every pixel any layer above covers is first filled on the CPU from the layer's own visible pixels. The shared fill engine (`auto` / `shared`, FLUX.2 Klein) then generates only the pixels hidden completely, so the recomposite stays exact. Completed pixels are marked per layer (masks/*.completed.png). fill.json records the engine, the pixels it generated per layer and its licence. Checks are advisory notes only (they never refuse a fill or fall back to grey CPU fill). Object layers are filled only near their visible edge (reach), where movement shows them. engine=source routes to the shared fill with the picture's own generation settings and emits a plain note. Treat every fill as a draft.",
+ "cacheable": true
+}

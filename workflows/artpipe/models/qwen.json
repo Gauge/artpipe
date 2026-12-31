@@ -1,0 +1,9 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "qwen",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Dialogue text in 10 languages with optional natural-language acting instruction (no negative or numeric speed; put pace in instruction). 9 preset speakers with expressive delivery on CUDA or CPU; take-level cues.json only, capped at 1024 acoustic token steps. Licence: Apache-2.0."
+  }
+}

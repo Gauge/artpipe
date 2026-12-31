@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "da3-base",
+  "path": "comfyui/models/geometry_estimation/depth_anything_3_base.safetensors",
+  "sha256": "418c0d2ea857e2d1215fa51baa46833f499a62eb2400ec63d337aa20d326414f",
+  "bytes": 541524124,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/8265be070134dc7459217308cdc03109bde199b0/geometry_estimation/depth_anything_3_base.safetensors"
+  },
+  "terms": {
+    "id": "da3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 15,
+      "fields": {
+        "group": "depth",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "da3-base",
+    "terms": "da3"
+  }
+}

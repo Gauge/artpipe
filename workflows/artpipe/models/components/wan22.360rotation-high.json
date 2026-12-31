@@ -1,0 +1,42 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "wan22.360rotation-high",
+  "path": "comfyui/models/loras/wan2.2_360rotation_redmond_high_noise.safetensors",
+  "sha256": "1dc6acbb1fd3b64646739ee559039c4bc8a8bb1b3ce5e94a29577846871686a4",
+  "bytes": 153453616,
+  "source": {
+    "url": "https://huggingface.co/artificialguybr/360Rotation-Redmond-WAN2-I2V-14B/resolve/f89d5e868c483364279cd62e282c33eb8c6b6a1b/%5BWAN2.2%5D360Rotation_Redmond_high_noise.safetensors"
+  },
+  "terms": {
+    "id": "wan22-360rotation"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 76,
+      "fields": {
+        "group": "wan22-360rotation",
+        "vram_mib": 43024,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "wan22.360rotation-high",
+    "terms": "wan22-360rotation",
+    "parents": [
+      "a14b-i2v-high"
+    ]
+  }
+}

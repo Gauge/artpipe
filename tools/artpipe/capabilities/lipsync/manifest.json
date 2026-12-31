@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "lipsync",
+  "summary": "Time mouth shapes against spoken audio.",
+  "group": "sound",
+  "job": {
+    "spoken voice": {
+      "lipsync": "mouth shapes timed to a voice"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true
+    },
+    "cues": {
+      "types": [
+        "cues"
+      ],
+      "help": "Timed sentence transcript such as @voice/cues.json. Requires pocketSphinx; cannot be combined with transcript."
+    },
+    "face": {
+      "types": [
+        "image"
+      ],
+      "help": "Picture of a person, animal or creature whose face speaks: photo, painting or drawing. The mouth is found by itself. Requires preview=true."
+    }
+  },
+  "options": {
+    "recognizer": {
+      "type": "str",
+      "default": "pocketSphinx",
+      "enum": [
+        "pocketSphinx",
+        "phonetic"
+      ],
+      "help": "phonetic cannot be combined with transcript or cues."
+    },
+    "transcript": {
+      "type": "str",
+      "default": null,
+      "help": "English dialogue for pocketSphinx; cannot be combined with cues."
+    },
+    "speech_end": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Last speech time in WAV seconds, for example the end of the last aligned word. Overrides the energy estimate. All remaining time is rest (X)."
+    },
+    "preview": {
+      "type": "bool",
+      "default": false,
+      "help": "Add preview.png and preview.webm with sound (needs ffmpeg and PIL). Required with face."
+    },
+    "mouth_box": {
+      "type": "list",
+      "default": null,
+      "help": "Optional mouth rectangle [left, top, width, height] in 0–1 canvas fractions (positive width/height within [0,1]). Requires face. Only to overrule the mouth that is found by itself."
+    },
+    "preview_max_edge": {
+      "type": "int",
+      "default": null,
+      "min": 128,
+      "max": 1536,
+      "help": "Longest side of the animated portrait. By itself 512, or larger, up to 1536, when the mouth would be narrower than 40 pixels. Smaller portraits retain their size."
+    },
+    "reject_mouth_obstruction": {
+      "type": "bool",
+      "default": false,
+      "help": "Reject a large card-like rectangle over the mouth or chin. Requires face."
+    },
+    "clear_drawn_mouth": {
+      "type": "bool",
+      "default": false,
+      "help": "Take the picture's own mouth out and draw a plain new one. An open mouth is always taken out. A closed one normally stays and parts. Requires face."
+    }
+  },
+  "primary": "mouth.json",
+  "outputs": {
+    "mouth.json": {
+      "type": "mouthcues",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "timeline": {
+      "structural": true
+    },
+    "mouth_in_face": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$audio",
+    "preview": true
+  },
+  "review": "Look at mouths.png: the mouth sits on the lips, follows the tilt of the head and leaves no trace of the old one. Scrub closures and pauses against the dialogue. Check noise for false motion.",
+  "doc": "Install with `./art setup --tools lipsync` (Linux x86-64). Run `./art run workflows/artpipe/lipsync.json`. Supply 16-bit PCM WAV (at least 10 ms) or `@voice`. Optional English guidance takes either transcript text or non-overlapping sentence cues (start and end in seconds, text). Each sentence is recognized separately, gaps rest. Choose phonetic without text for other languages. Rhubarb JSON uses seconds and shapes A–H plus X for rest. Preview adds preview.png and preview.webm with mouth swaps and the source audio (needs ffmpeg and PIL).\nUse speech_end in seconds to close on a known last word boundary (e.g. transcriptalign). A quiet tail estimate applies otherwise. Review metadata.speechEnd against the WAV, particularly with background noise.\nFor a talking picture supply face and preview=true (needs face-points weights plus cv2, scipy, torch, onnxruntime and safetensors). The face and the place, tilt and size of its mouth are found by themselves, on people, animals and creatures, photos and drawings, also when no mouth is drawn. The picture's own lips part; an open mouth is closed first. metadata.face in mouth.json gives mouth_box, outline (0–1 canvas fractions), found_by and mouth_by: points, words or beak for a mouth or beak that was seen, between nose and chin, below the nose, below the moustache or below the eyes for a face without a visible one, mouth_box for yours. The check mouth_in_face fails when the mouth lies outside the face. mouths.png shows the closed and two open mouths. On a laughing realistic face the area around the mouth may look painted (metadata.face.note says so): use a picture with a closed mouth. Animals and creatures need the segment block's SAM 3 and the graphics card, people do not.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_lipsync.py"
+  ],
+  "results": [],
+  "issues": [
+    "Trailing noise or breaths after speech can trigger spurious mouth movement unless speech bounds are trimmed or supplied.",
+    "Visual lip tracking struggles on mouths under 16 px, profile views or full beards."
+  ]
+}

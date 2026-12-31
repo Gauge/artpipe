@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "smolvlm-chat-template-json",
+  "path": "models/smolvlm/chat_template.json",
+  "sha256": "12462caec000542ca1bb73cd0ba25aaf320d90335fc46731fa6a8355ea34bd26",
+  "bytes": 516,
+  "source": {
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/chat_template.json"
+  },
+  "terms": {
+    "id": "smolvlm"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 42,
+      "fields": {
+        "group": "smolvlm",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "smolvlm-chat-template-json",
+    "terms": "smolvlm"
+  }
+}

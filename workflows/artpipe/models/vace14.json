@@ -1,0 +1,14 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "vace14",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Natural-language motion and scene sentences via UMT5; supports negative and cfg (default 5.0). High-detail 14B native reference, mask, and frame-track control (cast to FP8 E4M3FN); heavy VRAM/time cost and fixed model profile. Licence: Apache-2.0."
+  },
+  "engine_family": "wan",
+  "graph_components": {
+    "vae": "wan21-vae",
+    "denoiser": "vace14"
+  }
+}

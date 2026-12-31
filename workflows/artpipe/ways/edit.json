@@ -1,0 +1,6 @@
+[
+ {"set": {"engine": "klein"}, "good": "one named change; with `mask` everything outside stays exact", "weak": "without `mask` or `keep_unchanged: true` it generates the whole picture anew", "quality": "with a mask 90 % on the first try, 97 % within 4 seeds; without 1 % (77 pictures)", "time": {"16": "7 s", "8": "20 s"}},
+ {"set": {"engine": "klein", "keep_unchanged": true}, "good": "adding or replacing a thing: edits the whole picture, pastes only what changed and keeps every other pixel", "weak": "shadows or reflections can remain after removing a thing", "quality": "two blind judges, each the best of 3 takes: add 3 of 3, replace 3 of 3, remove 1 of 4 good for both", "time": {"16": "7 s", "8": "20 s"}},
+ {"set": {"engine": "qwenedit"}, "good": "pose changes, hands, up to 3 pictures", "weak": "largest and slowest", "quality": "with a mask 79 %, without 13 % on the first try", "time": {"16": "20 to 40 s"}},
+ {"goal": "recolour", "good": "another colour only, exact, no model", "weak": "cannot change shape or material", "quality": "712 of 712 exact", "time": {"cpu": "3 to 6 s"}}
+]

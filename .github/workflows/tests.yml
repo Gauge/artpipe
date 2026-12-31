@@ -1,0 +1,67 @@
+name: Offline CLI tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      ARTPIPE_COMFY_URL: http://127.0.0.1:31988
+      ARTPIPE_GPU_DEVICE: cpu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --only-binary=:all: numpy==2.3.5 pillow==13.0.0
+      - name: Exercise the public CLI
+        run: python eval/artpipe/smoke_cli.py
+      - name: Run offline unit tests
+        working-directory: eval/artpipe
+        run: >-
+          python -m unittest
+          test_atlaspack test_atlaspack_contracts test_capability_trace_plan
+          test_catalog_cli_contracts test_cli_startup test_host_info_contracts
+          test_setup_guided
+          test_weight_pins.WeightPinTests.test_windows_path_and_handle_can_report_different_ctimes
+          test_weight_pins.WeightPinTests.test_windows_refuses_a_handle_with_a_different_file_id
+
+  windows-guided:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the Windows pseudoconsole driver
+        run: |
+          python -m pip install --only-binary=:all: pywinpty==3.1.2
+      - name: Set up ComfyUI and verify the three screen links
+        if: github.event_name != 'workflow_dispatch'
+        run: python eval/artpipe/smoke_guided_windows.py
+      - name: Set up ComfyUI and run the Cut out screen on the CPU
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 25
+        run: |
+          python -m pip install --only-binary=:all: pillow==13.0.0
+          python eval/artpipe/smoke_guided_windows.py --cutout

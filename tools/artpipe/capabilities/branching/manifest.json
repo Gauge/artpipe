@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "kind": "branching",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "branching": "trees and bushes in 3D"
+    }
+  },
+  "inputs": {
+    "foliage": {
+      "types": [
+        "image"
+      ],
+      "help": "Straight RGBA sprig, rooted at bottom centre. Replaces solid clusters with crossed, alpha-masked cards."
+    },
+    "bark": {
+      "types": [
+        "image"
+      ],
+      "help": "Optional repeating sRGB branch albedo."
+    },
+    "kit": {
+      "types": [
+        "meshinfo"
+      ],
+      "help": "Previous module.json or plant.json. Keep sibling pieces by reference."
+    }
+  },
+  "primary": "plant.glb",
+  "outputs": {
+    "plant.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "plant.json": {
+      "type": "meshinfo",
+      "deliver": true
+    },
+    "distance.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "trimesh",
+      "PIL",
+      "scipy"
+    ],
+    "solid": true
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_branching.py"
+  ],
+  "summary": "Grow trees, conifers, bushes and guided vines with full or bare crowns, separate branches, replaceable foliage and distant masks.",
+  "options": {
+    "shape": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "tree",
+        "conifer",
+        "bush"
+      ],
+      "help": "Unset: a bush up to 1.5 m and a tree above. A bush branches at the ground."
+    },
+    "leaves": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "help": "Share of the twigs that carry leaves. 0 gives a bare dead tree, 0.3 a sparse one."
+    },
+    "max_triangles": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Triangle budget. Leaves, sides and then clusters are thinned out to keep it, and the fewer clusters grow to close the crown."
+    },
+    "height": {
+      "type": "num",
+      "default": 3,
+      "min": 0,
+      "help": "Height of the plant in metres.",
+      "exclusive_min": true,
+      "unit": "m"
+    },
+    "spread": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "help": "Horizontal crown radius or vine spread.",
+      "exclusive_min": true,
+      "unit": "m"
+    },
+    "radius": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true,
+      "help": "Stem radius above the foot. Unset: 2.7 % of the plant's size, 1.8 % for a bush."
+    },
+    "guide": {
+      "type": "list",
+      "default": null,
+      "help": "Ordered stem points [x,y,z] in metres, replacing height.",
+      "example": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.15,
+          0,
+          1
+        ]
+      ]
+    },
+    "targets": {
+      "type": "list",
+      "default": null,
+      "help": "Attraction points [x,y,z], replacing generated points."
+    },
+    "count": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Number of leaf clusters or twig ends. Unset: 90 for a tree or conifer, 70 for a bush, 24 along a guide."
+    },
+    "leaf_radius": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true,
+      "help": "Mean size of a leaf cluster. Unset: large enough for the count to close the crown."
+    },
+    "sides": {
+      "type": "int",
+      "default": 7,
+      "min": 3
+    },
+    "distance_px": {
+      "type": "int",
+      "default": 64,
+      "min": 4
+    },
+    "min_iou": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1
+    },
+    "texels_per_meter": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true,
+      "help": "Nominal bark density at the base of each segment, in pixels per metre. Defaults to the kit density or 512."
+    },
+    "grid": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true,
+      "help": "Shared pivot grid in metres, inherited or 0.001. Branch tips remain unconstrained."
+    },
+    "piece": {
+      "type": "str",
+      "default": null,
+      "help": "Kit entry name, default plant. Explicitly repeat it to replace this plant."
+    }
+  },
+  "checks": {
+    "connected": {
+      "structural": true
+    },
+    "silhouette_iou": {
+      "op": ">=",
+      "option": "min_iou"
+    },
+    "triangles": {
+      "op": "<=",
+      "option": "max_triangles"
+    }
+  },
+  "example": {
+    "shape": "tree",
+    "height": 5,
+    "spread": 1.8
+  },
+  "doc": "Use metres and +Y up. Pick a shape. Trees and bushes get a closed crown of clusters that differ in size, turn and tone, conifers get tiers of needle fronds. Ask for a bare or thin plant with leaves, and for a lighter one with max_triangles (a full plant has about 8,000 to 12,000). Own targets each grow a bent shoot from the nearest existing joint. Wind pivots and parent IDs in plant.json reference GLB nodes by name. Leaf clusters inherit their shoot and are vertex coloured. Branches intersect at pivots and remain separate solids. distance.png shows +Z and +X orthographic silhouettes at distance_px per view. IoU compares direct rasterization with a 4× coverage reference at half coverage. Set min_iou to gate the weaker view. Pass the GLB to impostor for view baking.\nUse foliage to replace solid clusters with two crossed cards per tip. Each card is twice leaf_radius high with the source aspect ratio. Alpha cuts at 0.5. Keep the same seed and shape settings and swap just that input on one plant. Branch geometry and pivots stay fixed. The plant origin is [0,0,0] even for an offset guide.\nBark UVs repeat along each shoot and around its base circumference. Taper increases density near the tip. plant.json lists material IDs and card density. Use lod with preserve_materials:[\"foliage\"] for card plants, then impostor for distant views. Use foliage as a standalone kind for a grass clump with its own distant quad.\nUse kit and piece for a mixed index of plants and modular pieces. The snap grid applies to the origin, leaving the canopy unconstrained. Replace a piece by retaining its name and passing the latest kit index.",
+  "review": "Inspect distal leaves and thin shoots at the intended pixel size. Check that guides have no doubled-back sections.",
+  "results": []
+}

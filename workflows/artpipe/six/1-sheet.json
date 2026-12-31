@@ -1,0 +1,20 @@
+{
+ "steps": [
+  {
+   "id": "sheet",
+   "kind": "refsheet",
+   "character": "{root}/character.json",
+   "given": {
+    "if_there": "{root}/_given"
+   },
+   "work": "{root}/_sheet",
+   "seed": "{seed}"
+  }
+ ],
+ "deliver": [
+  {
+   "from": "@sheet/sheet",
+   "to": "."
+  }
+ ]
+}

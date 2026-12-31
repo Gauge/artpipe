@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "clap-general.preprocessor-config",
+  "path": "models/audioqa/clap-general/preprocessor_config.json",
+  "sha256": "9739f58296aa6f9ac18008fd0150fb2649bc554985fbde86d0a4041c882ac753",
+  "bytes": 541,
+  "source": {
+    "url": "https://huggingface.co/laion/larger_clap_general/resolve/ada0c23a36c4e8582805bb38fec3905903f18b41/preprocessor_config.json"
+  },
+  "terms": {
+    "id": "clap-general"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/audioqa.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "clap-general",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "clap-general.preprocessor-config",
+    "terms": "clap-general"
+  }
+}

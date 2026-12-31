@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "adaptive",
+  "group": "sound",
+  "job": {
+    "helps": "symbolic"
+  },
+  "summary": "Align stems to a common bar grid and render stereo stingers.",
+  "inputs": {
+    "stems": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "many": true
+    },
+    "stingers": {
+      "types": [
+        "audio"
+      ],
+      "many": true
+    }
+  },
+  "options": {
+    "sustain_bars": {
+      "type": "list",
+      "default": null,
+      "help": "Zero-based interior [first,end) bars to split intro, sustain and release on all tracks."
+    },
+    "bpm": {
+      "type": "num",
+      "min": 4,
+      "max": 1000,
+      "required": true
+    },
+    "meter": {
+      "type": "list",
+      "default": [
+        4,
+        4
+      ]
+    },
+    "bars": {
+      "type": "int",
+      "min": 1,
+      "required": true
+    },
+    "offsets": {
+      "type": "list",
+      "default": null,
+      "help": "Signed 48 kHz frame delays per stem."
+    },
+    "pad_mode": {
+      "type": "str",
+      "enum": [
+        "silence",
+        "loop"
+      ],
+      "default": "silence",
+      "help": "Pad short stems with silence or loop them to fill the bar grid."
+    },
+    "target_rms_db": {
+      "type": "num",
+      "default": null,
+      "min": -60,
+      "max": -3,
+      "help": "Optional per-stem target RMS level in dBFS, peak-limited to -1 dBFS."
+    },
+    "stem_gain": {
+      "type": "num",
+      "default": null,
+      "min": 0.01,
+      "max": 1,
+      "help": "Optional fixed linear gain per stem in preview.wav (default 1/len(stems)) so layered states keep identical shared-stem level."
+    }
+  },
+  "primary": "preview.wav",
+  "outputs": {
+    "preview.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "layers.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ],
+    "commands": [
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 110,
+    "disk_mib": 5,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "aligned": {
+      "structural": true
+    }
+  },
+  "example": {
+    "stems": [
+      "$base",
+      "$layer"
+    ],
+    "stingers": [
+      "$accent"
+    ],
+    "bpm": 120,
+    "bars": 3
+  },
+  "review": "Check downbeats, stem alignment and one-shot tails.",
+  "doc": "Set the bar count, tempo and meter. Optional offsets are signed frames at 48 kHz. Stems are trimmed or padded to the same length. preview.wav averages the aligned stems by default. Stingers retain their full tails. See layers.json for offsets and lengths.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_adaptive.py"
+  ],
+  "issues": [
+    "Dry stems levelled to the same RMS can gate off between notes without natural pad, intro build or release tail; audition transitions and mixes."
+  ],
+  "results": []
+}

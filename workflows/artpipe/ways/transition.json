@@ -1,0 +1,4 @@
+[
+ {"set": {"method": "crossfade"}, "good": "similar poses", "weak": "unlike poses show double edges", "quality": "mean silhouette overlap 0.866 when reconstructing 47 missing middle frames in 6 sprite clips"},
+ {"set": {"method": "flow"}, "good": "small movements between poses", "weak": "faces can blur and large jumps still show two figures", "quality": "mean silhouette overlap 0.876 when reconstructing 47 missing middle frames in 6 sprite clips"}
+]

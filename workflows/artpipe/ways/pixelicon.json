@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "pixelize"}, "good": "a picture you have, on a true grid with few colours", "weak": "needs a picture; flat borders are removed but uneven backgrounds can stay; pale thin parts can vanish", "also": "input instead of prompt", "quality": "7 of 8 icons clear", "time": {"cpu": "0.2 s"}},
+ {"set": {"engine": "nyx"}, "good": "an icon straight from words, cut out, with a dark outline", "weak": "small details can be missing; no fixed palette; output rights need a review", "time": {"cpu": "3 s"}, "quality": "8 of 8 objects right, one without its emblem"}
+]

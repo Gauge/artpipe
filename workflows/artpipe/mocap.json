@@ -1,0 +1,15 @@
+{
+  "seed": 31,
+  "steps": [
+    {
+      "id": "capture",
+      "kind": "mocap",
+      "input": "$video",
+      "rig": "$rig",
+      "fps": 8,
+      "max_frames": 16,
+      "size": 128,
+      "samples": 2
+    }
+  ]
+}

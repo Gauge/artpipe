@@ -1,0 +1,30 @@
+{
+  "name": "space-diorama",
+  "description": "Create three registered depth cards and review a small lateral camera move.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "backdrop",
+      "kind": "background",
+      "engine": "sdxl",
+      "width": 960,
+      "height": 544,
+      "prompt": "An open path between nearby trees, a meadow in the middle distance and hills on the horizon.",
+      "steps": 28,
+      "cfg": 6,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras"
+    },
+    {
+      "id": "scene",
+      "kind": "diorama",
+      "input": "@backdrop",
+      "mode": "layers",
+      "count": 3,
+      "fov": 50,
+      "fill": "inpaint",
+      "prompt": "Continue the meadow and distant hills behind the trees.",
+      "frames": 5
+    }
+  ]
+}

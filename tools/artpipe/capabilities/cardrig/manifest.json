@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "kind": "cardrig",
+  "group": "spatial",
+  "job": {"helps": "rig"},
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "cacheable": false,
+  "models": [],
+  "tests": [
+    "eval/artpipe/test_capability_cardrig.py"
+  ],
+  "summary": "Bind strokes or alpha cards to an armature and render registered action passes.",
+  "inputs": {
+    "rig": {
+      "types": [
+        "glb"
+      ]
+    },
+    "images": {
+      "types": [
+        "image"
+      ],
+      "many": true
+    }
+  },
+  "options": {
+    "template": {
+      "type": "list",
+      "default": null
+    },
+    "cards": {
+      "type": "list",
+      "required": true
+    },
+    "keys": {
+      "type": "list",
+      "default": null
+    },
+    "clip": {
+      "type": "str",
+      "default": null
+    },
+    "fps": {
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "default": 12
+    },
+    "size": {
+      "type": "int",
+      "min": 8,
+      "max": 16384,
+      "default": 128
+    },
+    "samples": {
+      "type": "int",
+      "min": 1,
+      "default": 8,
+      "help": "Smoothness of edges and light. Each counts as 16 rays per pixel."
+    },
+    "angle": {
+      "type": "num",
+      "default": 0
+    },
+    "elevation": {
+      "type": "num",
+      "default": 0,
+      "min": -90,
+      "max": 90
+    }
+  },
+  "primary": "cards.glb",
+  "outputs": {
+    "cards.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "atlas.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "atlas.json": {
+      "type": "atlas",
+      "deliver": true
+    },
+    "dirsprite.json": {
+      "type": "dirsprite",
+      "deliver": true
+    },
+    "albedo.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "normal.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "depth.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "preview.webp": {
+      "type": "image",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "example": {
+    "template": [
+      {
+        "name": "base",
+        "parent": null,
+        "head": [
+          0,
+          0,
+          0
+        ],
+        "tail": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "tip",
+        "parent": 0,
+        "head": [
+          0,
+          0,
+          1
+        ],
+        "tail": [
+          0,
+          0,
+          2
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "bone": "base",
+        "center": [
+          0,
+          0,
+          0.5
+        ],
+        "size": [
+          0.38,
+          1.12
+        ],
+        "stroke": [
+          [
+            0.5,
+            0.02
+          ],
+          [
+            0.32,
+            0.58
+          ],
+          [
+            0.5,
+            0.98
+          ]
+        ],
+        "color": "#258E83",
+        "width": 0.36
+      },
+      {
+        "bone": "tip",
+        "center": [
+          0,
+          -0.01,
+          1.5
+        ],
+        "size": [
+          0.8,
+          1.08
+        ],
+        "stroke": [
+          [
+            0.5,
+            0.98
+          ],
+          [
+            0.18,
+            0.57
+          ],
+          [
+            0.5,
+            0.1
+          ],
+          [
+            0.82,
+            0.57
+          ],
+          [
+            0.5,
+            0.98
+          ]
+        ],
+        "color": "#E89843",
+        "width": 0.14
+      }
+    ],
+    "keys": [
+      [
+        "tip",
+        0,
+        0,
+        0,
+        -25
+      ],
+      [
+        "tip",
+        2,
+        10,
+        0,
+        30
+      ],
+      [
+        "tip",
+        4,
+        0,
+        0,
+        -25
+      ]
+    ],
+    "size": 96,
+    "samples": 6
+  },
+  "doc": "Run `./art run workflows/artpipe/cardrig.json`. Choose a rig template or a skinned GLB from `rig` or `retarget`.\nUse Blender world XYZ metres (+Z up). Cards face −Y. Set bone, center and size [width,height] for each rigid card.\nGive image (zero-based index into images), or stroke (normalized top-left points), color (#RRGGBB) and width (fraction of shorter side).\nFor templates or static rigs set keys [bone, frame, local X°, Y°, Z°]. Turn Z to swing a card of an upright bone in the picture, X for a bone that points sideways, Y only twists it. Frame numbers start at zero. For animated GLBs choose clip or omit for the first.\nThe skinned GLB contains only cards and their armature. Use it with `dirsprite` for more views.\nAlbedo, camera normals and linear depth share the color atlas layout. See dirsprite.json for depth range.",
+  "review": "Check joints, alpha edges, card overlap, clip timing and tilted views."
+}

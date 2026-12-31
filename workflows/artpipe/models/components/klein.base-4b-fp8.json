@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "klein.base-4b-fp8",
+  "path": "comfyui/models/diffusion_models/flux-2-klein-base-4b-fp8.safetensors",
+  "sha256": "44bab3a86fe98b85d21dd2a4729ebdc3ae51fb8a39f76e457e18c724219e6840",
+  "bytes": 4089498488,
+  "source": {
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4b-fp8/resolve/103db268c10d4d3921101b46057671f9ac460da6/flux-2-klein-base-4b-fp8.safetensors"
+  },
+  "terms": {
+    "id": "klein"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 110,
+      "fields": {
+        "group": "klein-base-4b",
+        "vram_mib": 11214,
+        "measured_on": {
+          "vendor": "nvidia",
+          "type": "cuda",
+          "vram_gib": 16,
+          "arch": "sm_120",
+          "shared_memory": false
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "klein.base-4b-fp8",
+    "terms": "klein",
+    "parents": [
+      "klein.qwen3",
+      "klein.vae"
+    ]
+  }
+}

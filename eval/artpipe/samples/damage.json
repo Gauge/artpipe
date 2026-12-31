@@ -1,0 +1,10 @@
+{
+  "category": "sprites",
+  "for": "Shows the same object intact, worn and broken.",
+  "lead": [{"file": "intact/*/albedo.png", "say": "intact", "trim": true}, {"file": "worn/*/albedo.png", "say": "worn", "trim": true}, {"file": "broken/*/albedo.png", "say": "broken", "trim": true}],
+  "look_for": "Worn shows grime and scratches, broken shows cracks and missing pieces, both in the object's own colours. The outline stays inside the old one.",
+  "show": ["broken/*/albedo.png", "worn/*/albedo.png", "intact/*/albedo.png"],
+  "inputs": {"base": {"make": "subject", "size": {"$pick": [[512, 512], [448, 512], [512, 448]]}, "of": "prop"}, "worn": {"make": "wear", "on": "base", "part": "worn"}, "cracks": {"make": "wear", "on": "base", "part": "cracks"}, "bite": {"make": "wear", "on": "base", "part": "bite"}},
+  "steps": [{"id": "sample", "kind": "damage", "images": ["$base"], "decals": ["$worn", "$cracks", "$bite"], "stamps": [{"state": "worn", "uv": [0, 0, 1, 1], "paint": {"albedo": 0}}, {"state": "broken", "uv": [0, 0, 1, 1], "paint": {"albedo": 1}}, {"state": "broken", "uv": [0, 0, 1, 1], "erase": 2}]}],
+  "awkward": ["tiny", "large", "dark"]
+}

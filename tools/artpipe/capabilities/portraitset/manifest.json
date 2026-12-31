@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "kind": "portraitset",
+  "group": "visual",
+  "job": {
+    "2d figures": {
+      "portraitset": "one face with many expressions"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    },
+    "face": {
+      "types": [
+        "image"
+      ],
+      "help": "Optional grayscale face mask. Give at most one of face or face_box."
+    },
+    "eyes": {
+      "types": [
+        "image"
+      ],
+      "help": "Optional grayscale eyes mask. Requires blink; give at most one of eyes or eyes_box."
+    },
+    "look": {
+      "types": [
+        "look"
+      ]
+    },
+    "base": {
+      "types": [
+        "json"
+      ]
+    }
+  },
+  "backend": "comfy",
+  "cacheable": false,
+  "resources": {
+    "vram_mib": null,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "protected": {
+      "structural": true
+    },
+    "outside_mae": {
+      "option": "max_outside_mae",
+      "op": "<="
+    },
+    "similarity": {
+      "option": "min_similarity",
+      "op": ">="
+    }
+  },
+  "summary": "Batch expression edits, assembled expression sheets and a removable blink from one approved portrait.",
+  "options": {
+    "expressions": {
+      "type": "list",
+      "required": true,
+      "help": "Nonempty list of nonempty prompts or {name, prompt, seed?} objects (lowercase name up to 32 chars, not base, sheet, blink, closed or set)."
+    },
+    "blink": {
+      "type": "str",
+      "default": null,
+      "help": "Optional blink prompt; writes closed.png and blink.png."
+    },
+    "face_box": {
+      "type": "list",
+      "default": null,
+      "help": "Optional integer [x,y,width,height] in pixels (width,height >= 1). Give at most one of face or face_box; without either, face-points finds the face."
+    },
+    "eyes_box": {
+      "type": "list",
+      "default": null,
+      "help": "Optional integer [x,y,width,height] in pixels for the blink, inside the face (requires blink; give at most one of eyes or eyes_box). Without either, face-points finds the eyes."
+    },
+    "steps": {
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "default": 4
+    },
+    "model": {
+      "type": "str",
+      "default": "klein"
+    },
+    "sheet": {
+      "type": "bool",
+      "default": false
+    },
+    "consistency": {
+      "type": "bool",
+      "default": false
+    },
+    "min_similarity": {
+      "type": "num",
+      "min": -1,
+      "max": 1,
+      "default": null,
+      "help": "Requires consistency=true."
+    },
+    "max_outside_mae": {
+      "type": "num",
+      "min": 0,
+      "max": 255,
+      "default": null
+    }
+  },
+  "primary": "set.json",
+  "outputs": {
+    "set.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "base.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [
+    "klein"
+  ],
+  "needs": {
+    "packages": [
+      "PIL"
+    ],
+    "nodes": [
+      "UNETLoader",
+      "CLIPLoader",
+      "VAELoader",
+      "CLIPTextEncode",
+      "ConditioningZeroOut",
+      "EmptyFlux2LatentImage",
+      "CFGGuider",
+      "Flux2Scheduler",
+      "KSamplerSelect",
+      "RandomNoise",
+      "SamplerCustomAdvanced",
+      "VAEDecode",
+      "SaveImage",
+      "LoadImage",
+      "ImageScale",
+      "VAEEncode",
+      "ReferenceLatent"
+    ]
+  },
+  "example": {
+    "input": "$portrait",
+    "face": "$face",
+    "eyes": "$eyes",
+    "expressions": [
+      "Give the subject a small smile.",
+      "Raise both eyebrows."
+    ],
+    "blink": "Close both eyes."
+  },
+  "review": "Check registration, gaze, expression, seams and identity across base.png, expressions and sheet.png. Toggle blink.png over base.png.",
+  "doc": "Expression edits can distort the face shape, gaze, hairline, makeup or accessories; compare every take against the source across the whole set.\n\nSupply the approved input and a list of expression prompts (plain text or {name, prompt, seed?}). Each edit starts from the original with the same seed unless a per-expression seed is given, writing <name>.png (or expression-00.png onward).\nStart from a close-up. Where the face fills less than about a fifth of the picture height, the differences are hard to see, half-closed eyes come out closed or uneven, and the edge of the face can show. Things held in the hand or clothes named down to the boots make the generated portrait wider.\nThe face and the eyes are found by themselves (using face-points weights); set.json names the boxes under found. To set them yourself, use a source-sized grayscale face mask (white edits, gray blends) or face_box [x,y,width,height] in pixels.\nFor a blink supply its prompt (writing closed.png and blink.png), and eyes or eyes_box within the face if you want to set them. An eyes mask is widened to the whole lids with a soft edge, inside the face; eyes_box is used as given. The overlay affects opaque eye pixels only.\nSet sheet=true to assemble base.png and all expressions into a labeled contact sheet sheet.png.\nPass base pointing to an earlier set.json to copy matching existing expression PNGs byte-identically and render only added or changed expressions.\nSet consistency=true to score per-expression DINOv3 face similarity and Oklab palette match against base.png and flag expressions that drift.\nAn optional looklock v1 record pins the same single reference, model, style, palette and any fixed seed. Omit adapters.\nset.json flags any raw RGB change outside the face. max_outside_mae gates the worst raw mean absolute error (0–255).\nDelivered edits must preserve every protected pixel and source alpha. Recheck boxes you gave for each new portrait.",
+  "tests": [
+    "eval/artpipe/test_capability_portraitset.py"
+  ],
+  "issues": [
+    "Expression edits can turn the nose or gaze and reshape facial hair or hairlines.",
+    "Eye makeup or lid colour can fade or shift on blink edits."
+  ]
+}

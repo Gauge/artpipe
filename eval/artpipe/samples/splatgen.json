@@ -1,0 +1,11 @@
+{
+  "category": "3d",
+  "for": "Turns one picture into a cloud of coloured points that can be seen from all sides.",
+  "look_for": "The front matches the picture. Back and sides are believable, without holes, floating bits or a doubled face.",
+  "lead": [{"file": "in/picture.png", "say": "one picture"}, {"file": "preview.webp", "say": "seen from around"}],
+  "inputs": {"picture": {"make": "picture", "of": "object", "background": "plain", "prompt": "{object}, in three-quarter view, whole object large and centred, soft bright light, on a plain empty light grey background, no shadow. {style}."}},
+  "steps": [{"id": "sample", "kind": "splatgen", "input": "$picture"}],
+  "awkward": [{"name": "a creature", "inputs": {"picture": {"of": "creature", "prompt": "{creature}, standing in three-quarter view, whole body large and centred, soft bright light, on a plain empty light grey background, no shadow. {style}."}}}, {"name": "fewer splats", "set": {"gaussians": 65536}}],
+  "samples": 2,
+  "where": ["desktop"]
+}

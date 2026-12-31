@@ -1,0 +1,28 @@
+{
+  "category": "sprites",
+  "for": "A ready-made chain. Draws a figure, splits it into parts and lets it breathe and walk.",
+  "look_for": "Arms and legs move from their joints, nothing tears or doubles, the walk is even.",
+  "lead": [
+    {
+      "file": "picture/*.png",
+      "say": "the drawing"
+    },
+    {
+      "file": "sheet/atlas.png",
+      "say": "breathing and walking",
+      "on": "dark"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_2d_character",
+      "overrides": {
+        "picture": {
+          "prompt": "Full-body flat painted game character of {_age} {_job} with a warm expression, wearing a {colour} jacket, grey trousers and dark boots. Exact side view, profile facing right, caught in mid-stride with arms and legs apart, plain white background."
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

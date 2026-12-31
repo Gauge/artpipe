@@ -1,0 +1,68 @@
+{
+  "name": "copyreview",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "anchor",
+      "kind": "particles",
+      "preset": "burst",
+      "size": [
+        112,
+        112
+      ],
+      "count": 4,
+      "columns": 2,
+      "preview": false
+    },
+    {
+      "id": "small",
+      "kind": "particles",
+      "preset": "burst",
+      "size": [
+        80,
+        80
+      ],
+      "count": 4,
+      "columns": 2,
+      "preview": false
+    },
+    {
+      "id": "cool",
+      "kind": "particles",
+      "preset": "frost",
+      "size": [
+        128,
+        96
+      ],
+      "count": 4,
+      "columns": 2,
+      "preview": false
+    },
+    {
+      "id": "wide",
+      "kind": "particles",
+      "preset": "motes",
+      "size": [
+        128,
+        64
+      ],
+      "count": 4,
+      "columns": 4,
+      "preview": false
+    },
+    {
+      "id": "review",
+      "kind": "copyreview",
+      "works": [
+        "@anchor"
+      ],
+      "takes": [
+        "@anchor",
+        "@small",
+        "@cool",
+        "@wide"
+      ],
+      "max_distance": 8
+    }
+  ]
+}

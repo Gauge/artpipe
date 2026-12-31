@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "scene3d",
+  "group": "spatial",
+  "job": {"3d scenes": {"scene3d": "several 3D models in one scene"}},
+  "summary": "Place several GLB models in one scene, in a row or at given places.",
+  "inputs": {
+    "models": {
+      "types": [
+        "glb"
+      ],
+      "required": true,
+      "many": true,
+      "help": "The models to use. One can be placed many times."
+    }
+  },
+  "options": {
+    "place": {
+      "type": "list",
+      "default": [],
+      "help": "Objects {model, at, turn, scale, height, on, name}. Omit it to stand the models side by side."
+    },
+    "gap": {
+      "type": "num",
+      "default": 0.2,
+      "min": 0,
+      "help": "Space between models in a row, as a share of the widest."
+    },
+    "ground": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Add a square floor with this side length in metres.",
+      "exclusive_min": true,
+      "unit": "m"
+    },
+    "ground_color": {
+      "type": "str",
+      "default": "#8A8A84"
+    }
+  },
+  "primary": "scene.glb",
+  "outputs": {
+    "scene.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "scene.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_scene3d.py"
+  ],
+  "example": {
+    "models": [
+      "$first",
+      "$second"
+    ]
+  },
+  "doc": "model is the number of the model in models, from zero. at is [x, z] or [x, y, z] in metres with y up. With [x, z] the model stands on height zero, or on top of an earlier object when on names it, such as a jug on a table or a tree on terrain. turn is degrees around the vertical. height scales the model to metres, scale multiplies its size.\nTextures, rigs and clips are kept. Clips get the object name in front. A model placed twice shares its data.\nscene.json lists every object with its box and names pairs of boxes that overlap, which is normal for objects on uneven ground.\nExample: `\"place\":[{\"model\":0,\"at\":[0,0],\"name\":\"table\"},{\"model\":1,\"at\":[0.2,0],\"height\":0.3,\"on\":\"table\"}]`",
+  "review": "Render from above and from two sides. Check contact, scale and overlaps.",
+  "results": []
+}

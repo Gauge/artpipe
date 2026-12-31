@@ -1,0 +1,33 @@
+{
+  "category": "voice",
+  "for": "Speaks a written line.",
+  "lead": [{"file": "voice.wav", "say": "the spoken line"}],
+  "look_for": "Clear, natural speech matching every word of the prompt without dropped endings, robotic buzz or clipping.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "voice",
+      "text": "{line}",
+      "voice": {
+        "$pick": [
+          "af_heart",
+          "af_bella",
+          "af_sarah",
+          "am_fenrir",
+          "am_michael",
+          "bf_emma",
+          "bm_george"
+        ]
+      },
+      "speed": {
+        "$range": [
+          0.9,
+          1.15
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    "long_text"
+  ]
+}

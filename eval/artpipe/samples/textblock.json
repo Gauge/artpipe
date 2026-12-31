@@ -1,0 +1,21 @@
+{
+  "category": "edit",
+  "for": "Finds and reads the writing in a picture, so that it can be translated or replaced.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "masks/*.png", "all": 8, "over": "in/picture.png", "say": "the writing it found"}],
+  "look_for": "The letter masks are tight and the recognised words match the sign. Check for false text elsewhere.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "plain",
+      "prompt": "A clear sign in {style}, printed in dark plain lettering with the exact words \"{title}\"."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "textblock",
+      "input": "$picture"
+    }
+  ]
+}

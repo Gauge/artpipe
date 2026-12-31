@@ -1,0 +1,108 @@
+{
+  "schema": "artpipe.picture_construction/1",
+  "date": "2026-12-28",
+  "source": "Two blind judges, eight wishes, 4 or 5 yes-or-no facts each. Part 1: 128 pictures, 16 per model (two seeds per wish). Part 2, judged later: 8 of qwen-image-2.1 (one seed per wish) and 16 pictures of part 1 again. Percent of all facts both judges answered; unsure counts as not right. labels-build-{one,two}.jsonl, labels-build2-{one,two}.jsonl.",
+  "caveat": "These construction numbers come from eight wishes for things that are hard to build (exact part counts and joins such as a ladder, bridge, chains or pulley), two pictures per wish and model, one for qwen-image-2.1. So only the total carries a number; good and weak name kinds of things as a hint. They say nothing about beauty, faces, figures, styles of the community models or LoRAs. SDXL models with a good checkpoint and LoRAs stay the way for many liked looks. Models stand in alphabetical order. There is no set default and no order from best to worst for everything; weigh what the wish needs.",
+  "models": {
+    "chroma": {
+      "facts_pct": 39,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "sign on chains, pixel-art aqueduct",
+      "weak": "bookstand, hands holding a tool, treehouse with rope ladder and pulley; visible artefacts in most pictures",
+      "licence": "Apache-2.0 (commercial yes)"
+    },
+    "flux1": {
+      "facts_pct": 63,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "pixel-art aqueduct, arched bridge, sign on chains",
+      "weak": "treehouse with rope ladder and pulley, hands gripping a saw",
+      "licence": "FLUX.1 [dev] Non-Commercial License v1.1.1: the model may not be run for commercial work; its pictures may be used for any purpose except training a rival model"
+    },
+    "juggernaut-xl-ragnarok": {
+      "facts_pct": 30,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "arched bridge more than the other things",
+      "weak": "sign on chains, hands holding a tool, exact part counts",
+      "licence": "CreativeML Open RAIL++-M + Civitai creator terms (pictures yes with credit, no paid API service)"
+    },
+    "klein": {
+      "facts_pct": 51,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "pixel-art aqueduct, ladder",
+      "weak": "bookstand, two hands pouring from a can",
+      "licence": "Apache-2.0 (commercial yes)"
+    },
+    "klein-base-4b": {
+      "facts_pct": 49,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "sign on chains, pixel-art aqueduct",
+      "weak": "bookstand, two hands pouring from a can, treehouse with rope ladder and pulley",
+      "licence": "Apache-2.0 (commercial yes)"
+    },
+    "krea2": {
+      "facts_pct": 85,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "ladder, arched bridge, sign on chains, bookstand, treehouse with rope ladder and pulley",
+      "weak": "pixel art of a building with an exact number of arches and piers",
+      "licence": "Krea 2 Community License v1: model and pictures commercially only while the whole company earns under $1M a year, and with a content filter or human review"
+    },
+    "qwen-image-2.1": {
+      "facts_pct": 77,
+      "pictures": 8,
+      "wishes": 8,
+      "good": "ladder, sign on chains, bookstand; mostly also a held saw, arched bridge and pixel-art aqueduct",
+      "weak": "two hands pouring from a can",
+      "licence": "Qwen Research License: research and evaluation only (no commercial use)",
+      "invoke": "comfygraph: workflows/artpipe/graphs/qwen-image-2.1.api.json",
+      "memory": "15.2 GiB VRAM + 10.5 GiB RAM on 16 GiB card; 23.3 GiB VRAM on 24 GiB card"
+    },
+    "sdxl": {
+      "facts_pct": 22,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "arched bridge more than the other things; with good checkpoints and LoRAs stays the way for many liked looks",
+      "weak": "hands holding a tool, bookstand, exact part counts and joins",
+      "licence": "CreativeML Open RAIL++-M (commercial yes, use rules apply)"
+    },
+    "zimage": {
+      "facts_pct": 67,
+      "pictures": 16,
+      "wishes": 8,
+      "good": "sign on chains, two hands pouring from a can, bookstand, pixel-art aqueduct",
+      "weak": "hands gripping a saw, arched bridge with counted posts",
+      "licence": "Apache-2.0 (commercial yes)"
+    }
+  },
+  "not_measured_yet": {
+    "fibo-2.0": {
+      "status": "not measured yet",
+      "memory": "15.2 GiB VRAM + 12.3 GiB RAM on 16 GiB card; 23.9 GiB files",
+      "licence": "CC-BY-NC-4.0 (non-commercial only)",
+      "invoke": "comfygraph: workflows/artpipe/graphs/fibo-2.0.api.json"
+    },
+    "flux3-klein": {
+      "status": "not measured yet",
+      "memory": "15.2 GiB VRAM + 7.3 GiB RAM on 16 GiB card; 18.8 GiB VRAM on 24 GiB card; 18.9 GiB files",
+      "licence": "FLUX Kommunity License v1.0: commercial only while the company with affiliates earns under $5M a year, with content filters and provenance data",
+      "invoke": "comfygraph: workflows/artpipe/graphs/flux3-klein.api.json"
+    },
+    "hidream-o1": {
+      "status": "not measured yet",
+      "memory": "15.0 GiB VRAM + 5.8 GiB RAM on 16 GiB card; 15.2 GiB BF16 / 7.6 GiB FP8 files",
+      "licence": "MIT (commercial yes)",
+      "invoke": "comfygraph: workflows/artpipe/graphs/hidream-o1.api.json"
+    },
+    "klein-9b": {
+      "status": "not measured yet",
+      "memory": "15.2 GiB VRAM + 12.9 GiB RAM on 16 GiB card; 25.3 GiB BF16 / 17.2 GiB FP8 files",
+      "licence": "FLUX Non-Commercial License v2.1: the model may not be run for commercial work; its pictures may be used commercially, not to train a rival model",
+      "invoke": "model=klein-9b"
+    }
+  }
+}

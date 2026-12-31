@@ -1,0 +1,240 @@
+{
+  "platform": "linux-x86_64",
+  "comfy_download_mib": 4600,
+  "windows-x86_64": {
+    "archives": {
+      "uv": {
+        "version": "0.9.30",
+        "url": "https://files.pythonhosted.org/packages/f2/a8/e8761c8414a880d70223723946576069e042765475f73b4436d78b865dba/uv-0.9.30-py3-none-win_amd64.whl",
+        "bytes": 23432208,
+        "license": "MIT OR Apache-2.0",
+        "sha256": "88a2190810684830a1ba4bb1cf8fb06b0308988a1589559404259d295260891c",
+        "executable": "uv.exe",
+        "member": "uv-0.9.30.data/scripts/uv.exe"
+      },
+      "python": {
+        "version": "3.12.11",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20251007/cpython-3.12.11%2B20251007-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+        "bytes": 21741677,
+        "license": "PSF-2.0 and bundled notices",
+        "sha256": "d2877f74b01871c82d140a9eefe57b18185c7a84128727cbedcae45dc5c9e54f",
+        "folder": "python",
+        "executable": "python.exe"
+      },
+      "ffmpeg": {
+        "version": "n8.1.3-1018-g945159fc5b",
+        "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-win64-gpl-8.1.zip",
+        "bytes": 197534738,
+        "license": "GPL-3.0-or-later",
+        "sha256": "69f58130894c67902d03a475cc3faec8ed621118f803b32a954d430035762264",
+        "folder": "ffmpeg-n8.1.3-1018-g945159fc5b-win64-gpl-8.1",
+        "executable": "bin/ffmpeg.exe",
+        "probe": "bin/ffprobe.exe"
+      },
+      "msvc-runtime": {
+        "version": "14.52.37025",
+        "url": "https://download.visualstudio.microsoft.com/download/pr/c5d455ba-0384-409f-a5c4-c8faba4b0205/7ACA0477C32519E54D888102ECF02495C8C05F83D61858A73BF75958DDC29835/VC_redist.x64.exe",
+        "bytes": 18863152,
+        "license": "Microsoft Visual C++ Redistributable licence terms",
+        "sha256": "7aca0477c32519e54d888102ecf02495c8c05f83d61858a73bf75958ddc29835",
+        "cabinet_offset": 629944,
+        "cabinet_bytes": 18223057,
+        "x64_cabinet": "a4",
+        "dlls": ["concrt140.dll", "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll", "msvcp140_codecvt_ids.dll", "vcamp140.dll", "vccorlib140.dll", "vcomp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "vcruntime140_threads.dll"]
+      }
+    },
+    "comfy": {
+      "without_windows_wheels": ["nvidia-cufile", "nvidia-nccl-cu13", "nvidia-nvshmem-cu13", "triton"],
+      "cpu_only_skip": ["cuda-bindings", "cuda-pathfinder", "cuda-toolkit", "nvidia-cublas", "nvidia-cuda-cupti", "nvidia-cuda-nvrtc", "nvidia-cuda-runtime", "nvidia-cudnn-cu13", "nvidia-cufft", "nvidia-curand", "nvidia-cusolver", "nvidia-cusparse", "nvidia-cusparselt-cu13", "nvidia-nvjitlink", "nvidia-nvtx", "onnxruntime-gpu"],
+      "cuda": {
+        "pip_freeze_sha256": "eb3d61ab9c44aa7c21baa5840f2c0f890f035fbcd6019718dcbb5b358daa4b0c",
+        "download_mib": 5000
+      },
+      "cpu": {
+        "pip_freeze_sha256": "4da4870c67a371c6165697bf242978e7df33e777b386b4c94f8eb546dc7c0ccb",
+        "download_mib": 1400
+      }
+    }
+  },
+  "archives": {
+    "uv": {
+      "platform": "linux-x86_64",
+      "version": "0.9.30",
+      "url": "https://files.pythonhosted.org/packages/6a/57/12a67c569e69b71508ad669adad266221f0b1d374be88eaf60109f551354/uv-0.9.30-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "bytes": 22774258,
+      "license": "MIT OR Apache-2.0",
+      "sha256": "4366dd740ac9ad3ec50a58868a955b032493bb7d7e6ed368289e6ced8bbc70f3",
+      "executable": "uv",
+      "member": "uv-0.9.30.data/scripts/uv"
+    },
+    "python": {
+      "platform": "linux-x86_64",
+      "version": "3.12.11",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20251007/cpython-3.12.11%2B20251007-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "bytes": 32648621,
+      "license": "PSF-2.0 and bundled notices",
+      "sha256": "f98121eb1fb2b05a25c1f3d2fe7cf08c3a2468c350785df3d84c2516e7280d3f"
+    },
+    "worker_python": {
+      "platform": "linux-x86_64",
+      "version": "3.12.16",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "bytes": 31010528,
+      "license": "PSF-2.0 and bundled notices",
+      "sha256": "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad",
+      "folder": "python",
+      "executable": "bin/python3.12"
+    },
+    "blender": {
+      "platform": "linux-x86_64",
+      "version": "4.5.18",
+      "url": "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
+      "bytes": 377791068,
+      "license": "GPL-3.0-or-later",
+      "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
+      "executable": "blender",
+      "folder": "blender-4.5.18-linux-x64",
+      "mirror": "https://mirror.clarkson.edu/blender/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz"
+    },
+    "ffmpeg": {
+      "platform": "linux-x86_64",
+      "version": "n8.1.3-1018-g945159fc5b",
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1.tar.xz",
+      "bytes": 62407624,
+      "license": "GPL-3.0-or-later",
+      "sha256": "3bd3f0fbc19de29dc1ab395ca8539cd4f202d6a95be6a7ff7a8e2ddb966f92da",
+      "executable": "bin/ffmpeg",
+      "folder": "ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1"
+    },
+    "mvadapter": {
+      "version": "4277e0018232bac82bb2c103caf0893cedb711be",
+      "url": "https://codeload.github.com/huanngzh/MV-Adapter/tar.gz/4277e0018232bac82bb2c103caf0893cedb711be",
+      "bytes": 19886311,
+      "license": "Apache-2.0",
+      "sha256": "0a128de0438b26f0841e3376621718b6810d66872f4ca9ea4a339d213f81a3f9",
+      "folder": "MV-Adapter-4277e0018232bac82bb2c103caf0893cedb711be"
+    },
+    "unirig": {
+      "version": "6793c6640ff01c8fb389f3993434124bb43d2933",
+      "url": "https://codeload.github.com/VAST-AI-Research/UniRig/tar.gz/6793c6640ff01c8fb389f3993434124bb43d2933",
+      "bytes": 22829173,
+      "license": "MIT",
+      "sha256": "ebdda5907b520b6ccfa0524f5050c7141475d203289052e9c39024fae039c1a1",
+      "folder": "UniRig-6793c6640ff01c8fb389f3993434124bb43d2933"
+    },
+    "sox": {
+      "version": "1.5.0",
+      "url": "https://files.pythonhosted.org/packages/3d/a2/d8e0d8fd7abf509ead4a2cb0fb24e5758b5330166bf9223d5cb9f98a7e8d/sox-1.5.0.tar.gz",
+      "bytes": 63905,
+      "license": "BSD-3-Clause",
+      "sha256": "12c7be5bb1f548d891fe11e82c08cf5f1a1d74e225298f60082e5aeb2469ada0",
+      "folder": "sox-1.5.0"
+    },
+    "gltfpack": {
+      "version": "1.3",
+      "url": "https://github.com/zeux/meshoptimizer/releases/download/v1.3/gltfpack-ubuntu.zip",
+      "bytes": 1977681,
+      "license": "MIT",
+      "sha256": "0666d9dc40d60fe5b9a45f3fc24f8e6ca87112974bd5de9ca57152aa13d06017",
+      "into": "gltfpack",
+      "executable": "gltfpack"
+    },
+    "ktx": {
+      "version": "4.4.2",
+      "url": "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2",
+      "bytes": 7030325,
+      "license": "Apache-2.0 and bundled notices",
+      "sha256": "a8781bad05f9624edbf910b7f258cd0a4ba7d3e63b49ecc0a0ab440bf6a0a245",
+      "folder": "KTX-Software-4.4.2-Linux-x86_64",
+      "into": "ktx",
+      "executable": "bin/ktx"
+    },
+    "manifold": {
+      "version": "3.2.1",
+      "url": "https://files.pythonhosted.org/packages/9d/24/c63faf4c466e32345597e8a27af1151a957800a8a317dcaf126a8e17aa96/manifold3d-3.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 1215227,
+      "license": "Apache-2.0",
+      "sha256": "97980907caf39be40a9b3cf1a810abe3f51b134461652dc39d8dc3c7d29e838a",
+      "into": "manifold3d-3.2.1",
+      "executable": "manifold3d.cpython-312-x86_64-linux-gnu.so"
+    },
+    "resvg": {
+      "version": "0.5.0",
+      "url": "https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "bytes": 1405807,
+      "license": "MIT and bundled notices",
+      "sha256": "84f2378ecc7a8e38b03429efaefc816daec1b1970114909a6f973393b297c91b",
+      "into": "resvg-py-0.5.0",
+      "executable": "resvg_py/resvg_py.abi3.so"
+    },
+    "vtracer": {
+      "version": "1.0.0",
+      "url": "https://github.com/visioncortex/vtracer/releases/download/1.0.0/vtracer-x86_64-unknown-linux-musl.tar.gz",
+      "bytes": 1308405,
+      "license": "MIT OR Apache-2.0",
+      "sha256": "813381aa7daeb0423033145f8b8f95e730334fe3857bacdc338167e3af9cd4f8",
+      "into": "vtracer",
+      "executable": "vtracer"
+    }
+  },
+  "environments": {
+    "cli": {
+      "requirements": "workflows/artpipe/setup/cli.txt",
+      "venv": "."
+    },
+    "voice": {
+      "requirements": "workflows/artpipe/setup/voice.txt",
+      "venv": null
+    },
+    "audioqa": {
+      "requirements": "workflows/artpipe/setup/audioqa.txt",
+      "venv": null
+    },
+    "acestep": {
+      "requirements": "workflows/artpipe/setup/acestep.txt",
+      "venv": "."
+    },
+    "rife": {
+      "requirements": "workflows/artpipe/setup/rife.txt",
+      "venv": ".venv"
+    },
+    "unirig": {
+      "requirements": "workflows/artpipe/setup/unirig.txt",
+      "venv": ".venv"
+    },
+    "unirig-cuda": {
+      "requirements": "workflows/artpipe/setup/unirig-cuda.txt",
+      "venv": ".venv"
+    },
+    "mvadapter": {
+      "requirements": "workflows/artpipe/setup/mvadapter.txt",
+      "venv": ".venv"
+    }
+  },
+  "stage_space_mib": {
+    "msvc-runtime": 96,
+    "uv": 80,
+    "python": 200,
+    "worker_python": 200,
+    "cli": 768,
+    "comfy": 12288,
+    "blender": 1664,
+    "ffmpeg": 640,
+    "voice": 768,
+    "audioqa": 256,
+    "acestep": 256,
+    "rife": 1536,
+    "unirig": 2048,
+    "unirig-cuda": 10752,
+    "mvadapter": 9216,
+    "gltfpack": 8,
+    "ktx": 64,
+    "manifold": 8,
+    "collision": 32,
+    "fontatlas": 128,
+    "lipsync": 320,
+    "colordeliver": 64,
+    "resvg": 8,
+    "vtracer": 8
+  }
+}

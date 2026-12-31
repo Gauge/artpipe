@@ -1,0 +1,28 @@
+{
+  "name": "grain-repair",
+  "seed": 34,
+  "description": "Repair a masked patch of sky. Check that the upper-left sample rectangle is opaque and contains only the desired grain.",
+  "steps": [
+    {
+      "id": "repair",
+      "kind": "inpaint",
+      "method": "paint",
+      "engine": "sdxl",
+      "input": "$source",
+      "mask": "$mask",
+      "prompt": "Soft blue sky with a faint white cloud.",
+      "grain_patches": [
+        [
+          8,
+          8,
+          48,
+          48
+        ]
+      ],
+      "steps": 28,
+      "cfg": 6,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras"
+    }
+  ]
+}

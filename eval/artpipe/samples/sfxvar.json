@@ -1,0 +1,36 @@
+{
+  "category": "sound",
+  "for": "Makes variations of one sound, so that steps or shots do not repeat exactly.",
+  "lead": [{"file": "in/hit.wav", "say": "the sound"}, {"file": "variations/var_01.wav", "say": "variation 1"}, {"file": "variations/var_02.wav", "say": "variation 2"}],
+  "look_for": "Audibly distinct pitch and timbre variations of the source hit without clicks, time smear or clipping.",
+  "inputs": {
+    "hit": {
+      "make": "tone",
+      "seconds": 0.7,
+      "of": "hits"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "sfxvar",
+      "input": "$hit",
+      "count": {
+        "$range": [
+          3,
+          6
+        ]
+      },
+      "pitch_cents": {
+        "$range": [
+          60,
+          220
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    "quiet",
+    "clipped"
+  ]
+}

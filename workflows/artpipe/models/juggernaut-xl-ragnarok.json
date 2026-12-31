@@ -1,0 +1,30 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "juggernaut-xl-ragnarok",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "juggernaut-xl-ragnarok/juggernautXL_ragnarokBy.safetensors",
+      "precision": "fp16",
+      "component": "juggernaut-xl-ragnarok.weights",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://huggingface.co/modelzpalace/juggernautXL_ragnarok/resolve/5cd6341b309ae684e194600a7d82b17f3ca4c5be/juggernautXL_ragnarokBy.safetensors"
+  },
+  "prompt": {
+    "facts": "Sentences or tags; supports negative words, cfg, regions and control pictures like sdxl. Licence: CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)."
+  },
+  "links": {
+    "civitai_family": "sdxl_ecosystem"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

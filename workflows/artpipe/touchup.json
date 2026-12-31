@@ -1,0 +1,26 @@
+{
+  "name": "touchup",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "repair",
+      "kind": "inpaint",
+      "input": "$image",
+      "mask": "$mask",
+      "engine": "sdxl",
+      "prompt": "Restore the original surface finish, matching the surrounding light and texture.",
+      "steps": 28,
+      "cfg": 6,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras"
+    },
+    {
+      "id": "compare",
+      "kind": "layers",
+      "layers": [
+        "$image",
+        "@repair"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "a14b",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Natural-language motion and camera sentences via UMT5; supports negative and cfg (default 5.0). Dual-expert 14B scaled-FP8 text-to-video and first/last-frame image-to-video (min 2 steps); no tracks, denoise, strength, or custom weight_dtype, and guidedvideo mask applies post-decode only. Licence: Apache-2.0."
+  },
+  "engine_family": "wan",
+  "graph_components": {
+    "vae": "wan21-vae",
+    "t2v": [
+      "a14b-t2v-high",
+      "a14b-t2v-low"
+    ],
+    "i2v": [
+      "a14b-i2v-high",
+      "a14b-i2v-low"
+    ]
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 16,
+        "peak_mib": 13755,
+        "ram_delta_mib": 39807,
+        "max_frames": 49,
+        "source": "1.0 report runs up to 49 frames at 832x480 on a 16 GiB card"
+      }
+    ]
+  }
+}

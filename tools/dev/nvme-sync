@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Transfer local Git history only. Never update the content drive's main.
+set -euo pipefail
+die() { echo "nvme-sync: $*" >&2; exit 1; }
+root=${ARTPIPE_DEV_ROOT:?set ARTPIPE_DEV_ROOT to the staging directory}
+dev=$root/repo
+canonical=${ARTPIPE_CANONICAL:-$(cat "$root/runtime/ready/source" 2>/dev/null || true)}
+[[ -n $canonical ]] || die "set ARTPIPE_CANONICAL to the canonical checkout or stage a runtime first"
+canonical=$(realpath -- "$canonical")   # The old name may be an alias of a moved install.
+
+unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+[[ $canonical != "$dev" ]] || die "development and canonical roots must differ"
+for root in "$canonical" "$dev"; do
+    [[ $(git -C "$root" rev-parse --show-toplevel) == "$root" ]] || die "expected checkout at $root"
+done
+
+# Avoid changing the integrator's FETCH_HEAD, fetching tags or triggering shared GC.
+fetch=(fetch --no-tags --no-write-fetch-head --no-auto-maintenance --no-recurse-submodules)
+if [[ $# == 1 && $1 == refresh ]]; then
+    [[ $(git -C "$dev" branch --show-current) == main ]] || die "dev root must have main checked out"
+    changes=$(git -C "$dev" status --porcelain)
+    [[ -z $changes ]] || die "dev main has local changes"
+    git -C "$dev" "${fetch[@]}" "$canonical" refs/heads/main:refs/nvme/canonical
+    target=$(git -C "$dev" rev-parse refs/nvme/canonical)
+    git -C "$dev" merge-base --is-ancestor HEAD "$target" || die "dev main has extra commits"
+    git -C "$dev" merge --ff-only "$target"
+elif [[ $# == 2 && $1 == submit && $2 != main ]]; then
+    ref=refs/heads/$2
+    git check-ref-format "$ref" || die "invalid branch name"
+    git -C "$canonical" "${fetch[@]}" "$dev" "$ref:$ref"
+    git -C "$canonical" log -1 --oneline "$ref"
+else
+    die "usage: nvme-sync refresh | nvme-sync submit BRANCH (a local branch other than main)"
+fi

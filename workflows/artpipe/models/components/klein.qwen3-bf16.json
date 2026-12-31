@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "klein.qwen3-bf16",
+  "path": "comfyui/models/text_encoders/qwen_3_4b.safetensors",
+  "sha256": "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a",
+  "bytes": 8044982048,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/text_encoders/qwen_3_4b.safetensors"
+  },
+  "terms": {
+    "id": "qwen3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 109,
+      "fields": {
+        "group": "klein-bf16",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "klein.qwen3-bf16",
+    "terms": "qwen3"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "note": "Gap-filling generated rows of the shippable known-answer set. Generic subjects crossed with the 8 style descriptions of eval/artpipe/blocks/corpus/recipe.json; seeds pinned; two Apache-2.0 engines so no style row depends on one model's look. Frozen once built: changing a prompt, seed or engine needs a new case id. Every item states the failure regime it adds.",
+  "style_source": "eval/artpipe/blocks/corpus/recipe.json",
+  "style_tags": {
+    "photoreal": "photorealistic, raw photo, sharp focus",
+    "semi_real": "semi-realistic, detailed illustration, soft shading",
+    "painterly": "painterly, traditional media, brushstroke texture",
+    "cel_anime": "anime style, cel shading, clean lineart",
+    "flat_vector": "flat color, vector art, bold clean shapes",
+    "line_art": "monochrome, lineart, ink drawing, clean lines",
+    "pixel_art": "pixel art, crisp pixels, retro game sprite",
+    "toon_3d": "3d render, toon shading, stylized 3d"
+  },
+  "engines": {
+    "klein": {"model": "klein", "licence": "Apache-2.0 (FLUX.2 klein 4B weights; outputs usable commercially and redistributable)"},
+    "zimage": {"model": "zimage", "licence": "Apache-2.0 (Z-Image-Turbo weights; outputs usable commercially and redistributable)"}
+  },
+  "subjects": {
+    "object": {
+      "set": "objects",
+      "size": [1024, 1024],
+      "cutout": true,
+      "prompt": "{subject}, single object, centred, whole object in view, isolated on a plain light grey background, {style}",
+      "tags": "solo, no humans, {noun}, centered, simple grey background",
+      "items": [
+        {"item": "bottle", "engine": "klein", "seed": 5101, "subject": "a clear glass bottle with a cork stopper", "regime": "semi_transparent", "why": "see-through material: cutout alpha must stay partial, recolour and repaint must keep refraction"},
+        {"item": "bicycle", "engine": "klein", "seed": 5102, "subject": "a red bicycle seen from the side", "regime": "thin_parts_holes", "why": "1-3 px spokes and enclosed background pockets inside wheels and frame"},
+        {"item": "chest", "engine": "zimage", "seed": 5103, "subject": "a wooden treasure chest with iron bands", "regime": "hard_edges", "why": "straight hard-surface edges and repeated metal bands: resampling ringing, fringe, grid drift"},
+        {"item": "teapot", "engine": "zimage", "seed": 5104, "subject": "a ceramic teapot with a curved spout and a lid", "regime": "smooth_gradient", "why": "smooth curved shading and specular highlight: banding, quantisation and halo"}
+      ]
+    },
+    "scene": {
+      "set": "scenes",
+      "size": [1536, 864],
+      "cutout": false,
+      "prompt": "{subject}, wide establishing view, {style}",
+      "tags": "scenery, no humans, {noun}, wide shot",
+      "items": [
+        {"item": "harbour", "engine": "klein", "seed": 5201, "subject": "a harbour with fishing boats and a lighthouse", "regime": "water_reflection", "why": "mirrored reflections and many small separate objects: segmentation splits, repaint seams"},
+        {"item": "kitchen", "engine": "klein", "seed": 5202, "subject": "a cosy kitchen interior with shelves, pots and a window", "regime": "interior_clutter", "why": "indoor lighting, dense clutter and a bright window: exposure range and busy backgrounds"},
+        {"item": "canyon", "engine": "zimage", "seed": 5203, "subject": "a desert canyon at sunset with layered red rock", "regime": "warm_low_key", "why": "one dominant warm hue and long gradients: palette fit, recolour drift and banding"},
+        {"item": "pass", "engine": "zimage", "seed": 5204, "subject": "a snowy mountain pass with pine trees", "regime": "high_key", "why": "mostly near-white frame with dark thin trees: clipping, white-on-white edges"}
+      ]
+    },
+    "character": {
+      "set": "chars",
+      "set_by_style": {"pixel_art": "pixelchars"},
+      "size": [832, 1216],
+      "cutout": true,
+      "prompt": "{subject}, full body, standing, front view, whole figure in view, plain light grey background, {style}",
+      "tags": "solo, {noun}, standing, full body, front view, simple grey background",
+      "items": [
+        {"item": "blacksmith", "engine": "klein", "seed": 5301, "subject": "a broad adult blacksmith in a leather apron, long-sleeved shirt and work boots holding a hammer", "regime": "held_prop", "why": "a held tool overlapping the body: thin handle, occlusion and prop-body separation"},
+        {"item": "courier", "engine": "klein", "seed": 5302, "subject": "a young courier with long flowing hair in a hooded raincoat and trousers carrying a shoulder bag", "regime": "long_hair_gaps", "why": "long loose hair with background gaps between strands and body"},
+        {"item": "gardener", "engine": "zimage", "seed": 5303, "subject": "an elderly gardener in a wide straw hat, shirt and overalls carrying a watering can", "regime": "wide_brim_shadow", "why": "a wide hat brim casting shadow over the face and an older figure: silhouette width and dark-on-mid edges"},
+        {"item": "knight", "engine": "zimage", "seed": 5304, "subject": "a knight in full plate armour holding a round shield", "regime": "specular_metal", "why": "reflective metal and a large flat prop: specular highlights, near-background colours"}
+      ]
+    }
+  }
+}

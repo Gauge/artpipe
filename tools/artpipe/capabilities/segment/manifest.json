@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "kind": "segment",
+  "summary": "Find named parts or geometrically prompted regions and return one soft or hard mask per part with layer order and confidence.",
+  "group": "visual",
+  "job": {"split layers": {"segment": "masks for named parts, boxes or points; look at preview.png"}},
+  "engines": {
+    "sam3": {
+      "text": "native",
+      "box": "native",
+      "points": "native",
+      "soft_mask": "native",
+      "tracking": "emulated",
+      "vram_mib": 6000,
+      "notes": "Declared need 6000 MiB = measured peak 4800 MiB (4757 on an 8 GB GPU, 4796 on a 16 GB card, 4253 for six 832x1216 views with twelve prompts) plus a 1200 MiB margin for the CUDA context (about 450 MiB), the spread between workloads (543 MiB) and spare. Fits an 8 GB card with ComfyUI idle.",
+      "license": "SAM License"
+    },
+    "grounded_sam2": {
+      "text": "native",
+      "box": "native",
+      "points": "native",
+      "soft_mask": "native",
+      "tracking": "emulated",
+      "vram_mib": 8250,
+      "notes": "7502.5 MiB peak PyTorch allocation on the 88-item 16 GB segment bench, with 747.5 MiB for CUDA context and allocator slack.",
+      "license": "Apache-2.0"
+    },
+    "florence2_sam2": {
+      "text": "native",
+      "box": "native",
+      "points": "native",
+      "soft_mask": "native",
+      "tracking": "emulated",
+      "vram_mib": 3900,
+      "notes": "2717.3 MiB allocated and 2866 MiB reserved on a 16 GB GPU for an 832x1216 text-prompt image with SAM 2.1 Large. The 1182.7 MiB margin covers reserve, CUDA context and larger detector and decoder workloads.",
+      "license": "MIT + Apache-2.0"
+    },
+    "florence2": {
+      "text": "native",
+      "box": "unsupported",
+      "points": "unsupported",
+      "soft_mask": "emulated",
+      "tracking": "unsupported",
+      "vram_mib": 2600,
+      "notes": "1808.4 MiB allocated and 1846 MiB reserved on a 16 GB GPU for one 832x1216 polygon-prompt image. The 791.6 MiB margin covers reserve, about 450 MiB of CUDA context, and variation in generated tokens.",
+      "license": "MIT"
+    },
+    "vlmsam": {
+      "text": "native",
+      "box": "native",
+      "points": "native",
+      "soft_mask": "native",
+      "tracking": "emulated",
+      "vram_mib": 11000,
+      "notes": "9744.3 MiB allocated and 9920 MiB reserved on a 16 GB GPU for text and box prompts on one 832x1216 image with Qwen3-VL 4B and SAM 2.1 Large. Both grounding and mask decoding ran. The 1255.7 MiB margin covers reserve, CUDA context and variation in generated tokens.",
+      "license": "Apache-2.0"
+    },
+    "clipseg": {
+      "text": "native",
+      "box": "emulated",
+      "points": "unsupported",
+      "soft_mask": "native",
+      "tracking": "unsupported",
+      "vram_mib": 2000,
+      "notes": "1199.1 MiB allocated and 1384 MiB reserved on a 16 GB GPU for an 832x1216 image and 96 phrases in six batches of 16. The 800.9 MiB margin includes the measured reserve and 616 MiB for CUDA context and spare.",
+      "license": "Apache-2.0"
+    },
+    "sam2": {
+      "text": "unsupported",
+      "box": "native",
+      "points": "native",
+      "soft_mask": "native",
+      "tracking": "native",
+      "vram_mib": 1900,
+      "notes": "1194.7 MiB peak PyTorch allocation on the 236-item 16 GB bench. The 8 GB card used 1125.9 MiB allocated and 1380 MiB reserved for one 832x1216 box-prompt image. The 705.3 MiB margin covers the observed reserve gap and CUDA context.",
+      "license": "Apache-2.0"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image",
+        "directory"
+      ],
+      "required": true,
+      "help": "Source image, or a directory of equal-size PNG frames when track=true."
+    },
+    "depth": {
+      "types": ["image"],
+      "required": false,
+      "help": "Optional source-sized grayscale depth image for over_under on a still. Use the depth step's depth.png."
+    }
+  },
+  "options": {
+    "parts": {
+      "type": "object",
+      "default": null,
+      "help": "Mapping of part IDs to {prompt?, phrases?, box?, within?, negative_boxes?, points?, negative_points?, layer?, side?, stratum?, part?, parent?, singular?}. Several phrases are other words for one thing. When a part is made of several things, name each in `things`, and what must stay out in `without`: {\"subject\": {\"things\": [\"seated man\", \"laptop\"], \"without\": [\"cardboard box\"]}}. An entry is words or an object with its own box or points. Each thing is looked up alone and has its own finding under `things` in parts.json. A missing one stops the step and is named. `within`: [x0,y0,x1,y1] keeps to one part of the picture, for one thing or for all `things`. Use stratum front, back or none, and part and parent where you know them. Supply parts, vocabulary or both."
+    },
+    "vocabulary": {
+      "type": "list",
+      "default": null,
+      "help": "Caller-supplied part vocabulary (strings or part objects) swept and deduplicated on the image. Supply parts, vocabulary or both."
+    },
+    "engine": {
+      "type": "str",
+      "default": "sam3",
+      "enum": [
+        "sam3",
+        "grounded_sam2",
+        "florence2_sam2",
+        "florence2",
+        "vlmsam",
+        "clipseg",
+        "sam2"
+      ],
+      "help": "Segmentation engine. Unsupported prompt/engine combinations fail at plan time with facts and alternatives."
+    },
+    "sam2_variant": {
+      "type": "str",
+      "default": "large",
+      "enum": [
+        "large",
+        "small",
+        "tiny"
+      ],
+      "help": "SAM 2.1 Hiera backbone size used by sam2, grounded_sam2, florence2_sam2, vlmsam and tracking."
+    },
+    "dino_variant": {
+      "type": "str",
+      "default": "mm_large",
+      "enum": [
+        "mm_large",
+        "base"
+      ],
+      "help": "GroundingDINO detector variant for grounded_sam2 (mm_large or base, both Apache-2.0)."
+    },
+    "mask_mode": {
+      "type": "str",
+      "default": "hard",
+      "enum": [
+        "hard",
+        "soft"
+      ],
+      "help": "Output binary 0/255 masks (hard) or continuous 0..255 probability masks (soft)."
+    },
+    "overlap": {
+      "type": "str",
+      "default": "over_under",
+      "enum": [
+        "over_under",
+        "disjoint",
+        "allow"
+      ],
+      "help": "Overlap rule: over_under separates parts marked stratum front and back and measures the outline, plus depth if supplied, where order is unclear. It keeps both masks and asks where it cannot tell. disjoint carves by layer order. allow keeps raw masks."
+    },
+    "clip_foreground": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "alpha",
+        "flat",
+        "none"
+      ],
+      "help": "Foreground clipping rule: auto clips alpha or 4-edge studio backdrops while leaving full-frame scenes unclipped."
+    },
+    "threshold": {
+      "type": "num",
+      "default": 0.45,
+      "min": 0.01,
+      "max": 1.0,
+      "help": "Primary grounding confidence threshold in [0.01, 1.0]."
+    },
+    "min_threshold": {
+      "type": "num",
+      "default": 0.15,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Fallback confidence floor when no phrase reaches threshold (must not exceed threshold)."
+    },
+    "mask_threshold": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0.01,
+      "max": 0.99,
+      "help": "Pixel probability threshold for hard mask binarisation."
+    },
+    "feather": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 64,
+      "help": "Optional inward smoothstep feather radius in pixels when mask_mode='soft'."
+    },
+    "unnamed": {
+      "type": "bool",
+      "default": false,
+      "help": "Report connected foreground regions left uncovered by all detected part masks."
+    },
+    "instances": {
+      "type": "bool",
+      "default": false,
+      "help": "Also write each separate instance of a part to instances/<part>_iNN.png and list them in parts.json, even when they touch. Not used with track."
+    },
+    "min_unnamed_share": {
+      "type": "num",
+      "default": 0.01,
+      "min": 0.0005,
+      "max": 0.5,
+      "help": "Minimum foreground area share for an uncovered region to be reported when unnamed=true."
+    },
+    "yaw": {
+      "type": "num",
+      "default": 0,
+      "min": -360,
+      "max": 360,
+      "help": "Optional subject view yaw in degrees for left/right paired part selection."
+    },
+    "track": {
+      "type": "bool",
+      "default": false,
+      "help": "Propagate first-frame part boxes across an ordered PNG directory with SAM 2.1 video memory (also writes tracks.json; enabled automatically when input is a directory)."
+    },
+    "device": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "cuda",
+        "cpu"
+      ],
+      "help": "Execution device inside the isolated python -I model worker."
+    },
+    "min_parts_found": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Optional integrity floor on the number of requested parts found."
+    }
+  },
+  "primary": "parts.json",
+  "outputs": {
+    "parts.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "inputs.json": {
+      "type": "metadata",
+      "deliver": true
+    },
+    "labels.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "masks": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy",
+      "torch"
+    ]
+  },
+  "resources": {
+    "vram_mib": 6000,
+    "ram_mib": 8192,
+    "disk_mib": 8,
+    "seconds": 3,
+    "measured_on": {"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false}
+  },
+  "checks": {
+    "has_parts": {
+      "structural": true
+    },
+    "parts_found": {
+      "op": ">=",
+      "option": "min_parts_found"
+    }
+  },
+  "example": {
+    "input": "$image",
+    "parts": {
+      "shade": {
+        "prompt": "lampshade"
+      },
+      "base": {
+        "prompt": "lamp base"
+      }
+    }
+  },
+  "doc": "Run `./art doctor --job JOB` before starting. If the text engine has no installable weights, supply a source-sized mask to the next step, or use `engine: sam2`, `sam2_variant: small` with boxes or points. Install the geometric model with `./art install --component sam2.1-hiera-small`.\n\nSegment named parts, caller vocabularies or geometrically prompted regions into per-part masks (`masks/<name>.png`), a coloured `preview.png` for inspection, a raw back-to-front numeric `labels.png`, `parts.json` and `inputs.json`.\n\nSupply `parts` (a map of caller part IDs to `prompt`/`phrases`, `box` `[x0,y0,x1,y1]`, `points` `[[x,y],...]`, `negative_points`, or `layer`), a caller `vocabulary` list to sweep, or both. No fixed subject or character vocabulary is built in.\n\nAll weight loading runs inside isolated `python -I` workers using verified `.safetensors` files only and shares the GPU broker queue at priority 1. Unsupported engine/input combinations (such as text-only prompts on `engine='sam2'` or point prompts on `engine='florence2'`) fail at plan time with capability facts and supported engine alternatives.",
+  "review": "Inspect `preview.png` and per-part mask boundaries, occlusion layer order, small/thin part coverage and missing or merged parts at full resolution.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_segment.py",
+    "eval/artpipe/test_segment_things.py"
+  ]
+}

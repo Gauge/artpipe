@@ -1,0 +1,33 @@
+{
+  "name": "chain_picture",
+  "description": "Generate an illustration, enlarge it and deliver a WebP.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "picture",
+      "kind": "image",
+      "engine": "klein",
+      "prompt": "A rain gauge next to a pot of marigolds, watercolor illustration, no words.",
+      "size": [
+        768,
+        512
+      ]
+    },
+    {
+      "id": "large",
+      "kind": "upscale",
+      "method": "lanczos",
+      "input": "@picture",
+      "scale": 2
+    },
+    {
+      "id": "web",
+      "kind": "webimage",
+      "input": "@large",
+      "formats": [
+        "webp"
+      ],
+      "lossless": true
+    }
+  ]
+}

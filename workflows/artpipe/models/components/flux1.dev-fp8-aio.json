@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux1.dev-fp8-aio",
+  "path": "comfyui/models/checkpoints/flux1-dev-fp8-aio/flux.1_dev_8x8_e4m3fn-marduk191.safetensors",
+  "sha256": "2eda627c8aee140edc77e28ed8dd3c662928ae60f0f960f36824f8862dcbb713",
+  "bytes": 17078891958,
+  "source": {
+    "url": "https://civitai.com/api/download/models/691639?fileId=639902"
+  },
+  "terms": {
+    "id": "flux1-dev-nc"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2010,
+      "fields": {
+        "group": "flux1",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux1.dev-fp8-aio",
+    "terms": "flux1-dev-nc"
+  }
+}

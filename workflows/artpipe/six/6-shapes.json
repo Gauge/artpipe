@@ -1,0 +1,171 @@
+{
+ "steps": [
+  {
+   "id": "cut",
+   "kind": "objectviews",
+   "front": "{front}",
+   "left": "{left}",
+   "back": "{back}",
+   "right": "{right}",
+   "pair": "{pair}",
+   "where": {
+    "views": "four"
+   },
+   "straight": "{straight}"
+  },
+  {
+   "id": "cut",
+   "kind": "objectviews",
+   "front": "{front}",
+   "back": "{back}",
+   "pair": "{pair}",
+   "where": {
+    "views": "two"
+   }
+  },
+  {
+   "id": "cut",
+   "kind": "objectviews",
+   "front": "{front}",
+   "pair": "{pair}",
+   "where": {
+    "views": "flat"
+   },
+   "left": "{left}"
+  },
+  {
+   "id": "shape",
+   "kind": "mesh",
+   "front": "@cut/front.png",
+   "left": "@cut/left.png",
+   "back": "@cut/back.png",
+   "right": "@cut/right.png",
+   "resolution": 1024,
+   "faces": 64000,
+   "material": "pbr",
+   "seed": "{seed}",
+   "where": {
+    "views": "four"
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "mesh",
+   "front": "@cut/front.png",
+   "back": "@cut/back.png",
+   "resolution": 1024,
+   "faces": 64000,
+   "material": "pbr",
+   "seed": "{seed}",
+   "where": {
+    "views": "two"
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "mesh",
+   "front": "@cut/front.png",
+   "resolution": 1024,
+   "faces": 64000,
+   "material": "pbr",
+   "seed": "{seed}",
+   "where": {
+    "views": "flat"
+   },
+   "left": "@cut/left.png"
+  },
+  {
+   "id": "paint",
+   "kind": "charpaint",
+   "input": "@shape",
+   "front": "@cut/front.png",
+   "left": "@cut/left.png",
+   "back": "@cut/back.png",
+   "right": "@cut/right.png",
+   "body": "shaded",
+   "head": "off",
+   "seed": "{seed}",
+   "where": {
+    "views": "four"
+   }
+  },
+  {
+   "id": "open",
+   "kind": "openends",
+   "input": "@paint",
+   "ends": "{ends}",
+   "height": "{height}",
+   "wall": "{wall}",
+   "where": {
+    "form": "limb"
+   }
+  }
+ ],
+ "deliver": [
+  {
+   "from": "@shape/surface.glb",
+   "to": "surface.glb",
+   "where": {
+    "form": "object"
+   }
+  },
+  {
+   "from": "@open/surface.glb",
+   "to": "surface.glb",
+   "where": {
+    "form": "limb"
+   }
+  },
+  {
+   "from": "@open/openends.json",
+   "to": "openends.json",
+   "where": {
+    "form": "limb"
+   }
+  },
+  {
+   "from": "@shape/mesh.json",
+   "to": "mesh.json"
+  },
+  {
+   "from": "@cut/views.json",
+   "to": "shape.json"
+  },
+  {
+   "from": "@paint/painted.glb",
+   "to": "color.glb",
+   "where": {
+    "views": "four",
+    "form": "object"
+   }
+  },
+  {
+   "from": "@open/open.glb",
+   "to": "color.glb",
+   "where": {
+    "form": "limb"
+   }
+  },
+  {
+   "from": "@paint/views.png",
+   "to": "views.png",
+   "where": {
+    "views": "four"
+   }
+  },
+  {
+   "from": "@shape",
+   "to": "color.glb",
+   "where": {
+    "views": "two"
+   }
+  },
+  {
+   "from": "@shape",
+   "to": "color.glb",
+   "where": {
+    "views": "flat"
+   }
+  }
+ ]
+}

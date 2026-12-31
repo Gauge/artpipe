@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "kokoro"}, "good": "plain English speech, one cue for each sentence", "weak": "English only, no acting", "quality": "3.9 % word errors (5 of 129 words, 10 English lines); 0 clipped, 0.03 to 0.08 s silence at the ends", "time": {"cpu": "1.8 s for 4 s of speech"}},
+ {"set": {"engine": "qwen"}, "good": "10 languages, acting by instruction (shout and whisper followed in blind check)", "weak": "one cue for the whole take, no speed number", "quality": "4.1 % word errors (6 of 148 words, 12 lines in 3 languages); 0 clipped, 0 to 0.08 s silence at the ends", "time": {"16": "18 s for 4 s of speech", "8": "14 s for 4 s of speech"}, "also": "name a voice of this engine, such as voice=Ryan"}
+]

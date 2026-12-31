@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "pixelmatte.prx-7b",
+  "path": "models/matting/pixelmatte-prx-7b/model.safetensors",
+  "sha256": "9bf155f619616f373ec8585d0cf04b6bb804fe01b930ad37f61926e9af604ef1",
+  "bytes": 14012835444,
+  "source": {
+    "url": "https://huggingface.co/WhiteYC/PixelMatte/resolve/556b2ab6a67390412c35e4ee2dee431c49feed57/PRX-7B/model.safetensors"
+  },
+  "terms": {
+    "id": "pixelmatte"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 12,
+      "fields": {
+        "group": "pixelmatte",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "pixelmatte.prx-7b",
+    "terms": "pixelmatte"
+  }
+}

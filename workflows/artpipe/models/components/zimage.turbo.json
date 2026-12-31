@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "zimage.turbo",
+  "path": "comfyui/models/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+  "sha256": "be517ebd47c912a5626a588e1aeea43e6be4a43c0cdcd2b48a2a780d9f358635",
+  "bytes": 6201001296,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "zimage"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "zimage",
+        "license": "Apache-2.0",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "zimage.turbo",
+    "terms": "zimage",
+    "parents": [
+      "klein.qwen3",
+      "zimage.vae"
+    ]
+  }
+}

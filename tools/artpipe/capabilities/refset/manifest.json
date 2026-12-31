@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "kind": "refset",
+  "group": "visual",
+  "job": {"2d figures": {"refset": "character turnaround"}},
+  "summary": "Reference images for 3D character modelling and rigging from any character reference, generated in a chosen target style.",
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "help": "Character reference in any style, ideally a full-body front view."
+    },
+    "input_three_quarter": {
+      "types": [
+        "image"
+      ],
+      "help": "Optional reference of the same character at yaw 45 (turned to face image-left)."
+    },
+    "input_side": {
+      "types": [
+        "image"
+      ],
+      "help": "Optional reference at yaw 90 (the character's left side, facing image-left)."
+    },
+    "input_back": {
+      "types": [
+        "image"
+      ],
+      "help": "Optional reference from the back."
+    },
+    "spec": {
+      "types": [
+        "json"
+      ],
+      "help": "Another artpipe.refset.v1 spec. Default: workflows/artpipe/refset/modelsheet.json."
+    },
+    "style_file": {
+      "types": [
+        "json"
+      ],
+      "help": "An artpipe.refstyle.v1 style definition; overrides style."
+    },
+    "canon_body": {
+      "types": [
+        "image"
+      ],
+      "help": "An accepted body_front from an earlier set: used instead of generating it."
+    },
+    "canon_head": {
+      "types": [
+        "image"
+      ],
+      "help": "An accepted head_front from an earlier set: used instead of generating it."
+    },
+    "canon_side": {
+      "types": [
+        "image"
+      ],
+      "help": "An accepted body_side. With turn_method direct_edit, the back-facing turns (135, 180 and 225 degrees) become Klein edits of the front with this side view as a second image, so hanging hair keeps its length."
+    },
+    "brief": {
+      "types": [
+        "json"
+      ],
+      "help": "A character brief (artpipe.character_brief/1, ./art brief). With front_method generate, body_front is made from it: input (the pose and outfit source) and the brief's other source images, each told which roles it gives, plus the brief's items, palette, proportions and style, render, lighting and expression text in the prompt. Without style or style_file the front uses engine (default klein)."
+    }
+  },
+  "options": {
+    "style": {
+      "type": "str",
+      "default": null,
+      "help": "Name of a style file in workflows/artpipe/refset/styles."
+    },
+    "engine": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "klein",
+        "qwenedit"
+      ],
+      "help": "Edit engine for generated images; overrides the style's."
+    },
+    "cutout_engine": {"type": "str", "default": "birefnet", "help": "Cutout engine for background removal in refset views (default birefnet)."},
+    "steps": {"type": "int", "default": null, "min": 1, "max": 200, "help": "Sampling steps override for generated refset views."},
+    "sampler": {"type": "str", "default": null, "help": "ComfyUI sampler override for generated refset views."},
+    "scheduler": {"type": "str", "default": null, "help": "ComfyUI scheduler override for generated refset views."},
+    "cfg": {"type": "num", "default": null, "min": 0.1, "max": 30, "help": "CFG override for generated refset views."},
+    "images": {
+      "type": "list",
+      "default": null,
+      "help": "Image names, group:NAME or tag:NAME. Default: every core image."
+    },
+    "description": {
+      "type": "str",
+      "default": null,
+      "help": "Plain facts about the character that the images must keep: age, skin or surface colour, hair, kind of being. Without it and without a brief, the describe role reads one sentence from input; plan shows it or names the endpoint, and your own words replace it."
+    },
+    "items": {
+      "type": "list",
+      "default": null,
+      "help": "Accessories and props to isolate (item_* images)."
+    },
+    "layers": {
+      "type": "list",
+      "default": null,
+      "help": "Clothing layers from innermost to outermost (layer_* images)."
+    },
+    "materials": {
+      "type": "list",
+      "default": null,
+      "help": "Materials for swatch_* images."
+    },
+    "proportions": {
+      "type": "object",
+      "default": null,
+      "help": "Skeleton proportions (heads, shoulder_width, hip_width, upper_arm, forearm, hand, foot); overrides the style's."
+    },
+    "view_lora": {
+      "type": "bool",
+      "default": false,
+      "help": "Use the style's view LoRA and its trigger words for turned views."
+    },
+    "front_method": {
+      "type": "str",
+      "default": "generate",
+      "enum": [
+        "generate",
+        "arms_edit",
+        "keep"
+      ],
+      "help": "How body_front is made. generate: edit the input into the posed view. arms_edit: re-pose only the arms of an input that is already the approved front (masked Klein edit), keeping every other pixel; the pose check then takes head, hips, legs and feet from the input. keep: the input is the front as it is (its detected joints are the requested pose; hands it hides are not required)."
+    },
+    "standing_pose": {
+      "type": "str",
+      "default": "apose",
+      "help": "Rig pose of the standing body views (a refrig pose name). Use relaxed with front_method keep for an arms-down front, so the pose checks expect the arms it keeps."
+    },
+    "hand_pass": {
+      "type": "bool",
+      "default": true,
+      "help": "With front_method arms_edit: generate each hand anew in a 1024 px close-up masked Klein edit and paste it back, because the full-figure edit gives fists or stumps."
+    },
+    "hand_engine": {
+      "type": "str",
+      "default": "klein",
+      "enum": [
+        "qwenedit",
+        "klein"
+      ],
+      "help": "Edit engine of the hand close-ups. Klein gives open hands with separate fingers more reliably than Qwen-Image-Edit, though digit counts still need visual review."
+    },
+    "turn_method": {
+      "type": "str",
+      "default": "generate",
+      "enum": [
+        "generate",
+        "direct_edit"
+      ],
+      "help": "How the turned standing body views are made. generate: the plugin's posed-view job (references, skeleton). direct_edit: one edit of the accepted front per view, Klein for 45/90/135/225/270/315 degrees and Qwen-Image-Edit for 180; with canon_side the back-facing turns are Klein edits that also take the side view."
+    },
+    "matte": {
+      "type": "bool",
+      "default": true,
+      "help": "Cut each generated figure out with the cutout model, set it on the spec's flat background_rgb and save its mask under masks/."
+    },
+    "control": {
+      "type": "bool",
+      "default": true,
+      "help": "Give the edit model the posed skeleton image."
+    },
+    "input_views": {
+      "type": "bool",
+      "default": true,
+      "help": "Pass supplied input views as extra references for matching yaws."
+    },
+    "sheet": {
+      "type": "bool",
+      "default": true,
+      "help": "Write sheet.png with guide lines and palette.png."
+    },
+    "candidates": {
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "max": 8,
+      "help": "Candidates per image with pinned seeds (seed+k), kept under candidates/NAME/ for the acceptance gate. NAME.png is candidate 0."
+    },
+    "seed_offset": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 100000,
+      "help": "Shift every image's pinned seeds, for regenerating gate failures."
+    },
+    "canon_scale": {
+      "type": "num",
+      "default": null,
+      "min": 0.01,
+      "max": 100,
+      "help": "Raw-to-canvas scale of the accepted body_front (its placement.scale), so ROM poses keep the front's scale."
+    },
+    "proportions_from": {
+      "type": "str",
+      "default": "input",
+      "enum": [
+        "input",
+        "style"
+      ],
+      "help": "Fit the skeleton to the character (DWPose on the input, then on the canonical front) or use the style's proportions."
+    },
+    "turnaround_sheet": {
+      "type": "bool",
+      "default": false,
+      "help": "Make body_side, body_side_right and body_back candidates from one turnaround-sheet edit per candidate (the style's sheet_lora), split into figures and assigned by measured facing. Views the sheet does not supply fall back to single-view edits."
+    },
+    "brief_images": {
+      "type": "bool",
+      "default": true,
+      "help": "With brief: pass the reference images. false makes body_front from the prompt and targets alone (no images, no skeleton)."
+    },
+    "brief_crops": {
+      "type": "list",
+      "default": null,
+      "help": "With brief: close-up crops added as images after the sources, by key: face, expression, style:hair, style:cloth, style:hand."
+    },
+    "brief_hands": {
+      "type": "bool",
+      "default": false,
+      "help": "With brief and front_method arms_edit: pass each hand's crop from the brief's pose source as image 2. Reduces dark gloved hands, but close-up hand colour still drifts against flat design sheets."
+    },
+    "front_settings": {
+      "type": "object",
+      "default": null,
+      "help": "With brief and front_method generate: sampler settings put on the front's image edit, e.g. {\"variant\":\"qwenedit-lightning8\",\"steps\":8} or {\"distill\":false} (qwenedit without its speed LoRA: 40 steps, cfg 4). Keys: variant, distill, steps, cfg."
+    },
+    "brief_hex": {
+      "type": "bool",
+      "default": true,
+      "help": "With brief: write palette hex codes after the colour names in the prompt."
+    }
+  },
+  "primary": "refset.json",
+  "outputs": {
+    "refset.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [
+    "qwenedit",
+    "cutout",
+    "klein"
+  ],
+  "backend": "comfy",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2"
+    ],
+    "nodes": [
+      "UNETLoader",
+      "CLIPLoader",
+      "VAELoader",
+      "LoraLoaderModelOnly",
+      "ModelSamplingAuraFlow",
+      "CFGNorm",
+      "FluxKontextImageScale",
+      "TextEncodeQwenImageEditPlus",
+      "FluxKontextMultiReferenceLatentMethod",
+      "EmptySD3LatentImage",
+      "KSampler",
+      "VAEDecode",
+      "SaveImage",
+      "LoadImage"
+    ]
+  },
+  "resources": {
+    "vram_mib": null,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "example": {
+    "input": "$character",
+    "style": "anime_realistic",
+    "images": [
+      "group:body",
+      "head_front",
+      "expr_happy"
+    ],
+    "description": "short silver hair, red scarf on the left shoulder"
+  },
+  "review": "Open sheet.png at full size: every body view must stand on the ground line with the guide lines crossing the same body parts. Check each image against its purpose in refset.json, one-sided items, hands and the target style.",
+  "tests": [
+    "eval/artpipe/test_refset.py"
+  ],
+  "doc": "Turning a character across views is still unreliable; inspect every view before accepting.\nGenerates the images listed in a refset spec (default workflows/artpipe/refset/modelsheet.json) for one character, in the style named by style or style_file.\nEach image is an edit of the canonical front (body_front, made first from input) with the spec's camera, pose, expression, outfit, flat delit lighting and plain background, plus a whole-body pose skeleton from refrig (body, feet and both hands).\nBody, base, layer and ROM views share one canvas, ground line and centre axis; standing views share the figure height and ROM poses keep the front's scale.\nHead views and expressions derive from head_front. Without description the configured describe role reads one sentence about the character from input. Plan shows it under prompt_additions if the endpoint is recorded as free (metered=false). For any other endpoint plan names it, and only the run sends the picture. refset.json keeps it as description with description_from, and your own description replaces it. Without that role plan warns, because the edit model can then change skin colour, age or the kind of being.\nThe result warns when a face came back much lighter or darker than in input. It cannot judge faces that the pose finder does not see, such as a robot's, or a wrong age.\nPass images to pick a subset by name, group:NAME or tag:NAME; dependencies are added.\nrefset.json lists every image with its camera, requested keypoints in output pixels, prompt, seed, references and placement, for checks and later 3D steps.\nBase views use a plain form-fitting full bodysuit, a neutral body that garments layer over.\nMeasure a finished set with eval/artpipe/refset/measure.py.\nFor gated builds pass candidates=N and feed the gate's accepted body_front and head_front back as canon_body and canon_head (eval/artpipe/refset/build.py does this).",
+  "cacheable": false
+}

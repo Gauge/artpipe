@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "cast",
+  "group": "sound",
+  "job": {
+    "helps": "voice"
+  },
+  "inputs": {
+    "anchor": {
+      "types": [
+        "audio"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "speaker": {
+      "type": "str",
+      "required": true
+    },
+    "transcript": {
+      "type": "str",
+      "required": true
+    },
+    "language": {
+      "type": "str",
+      "default": "English"
+    },
+    "lines": {
+      "type": "list",
+      "required": true
+    },
+    "device": {
+      "type": "str",
+      "default": "cpu",
+      "enum": [
+        "cpu",
+        "cuda"
+      ]
+    },
+    "min_similarity": {
+      "type": "num",
+      "default": null,
+      "min": -1,
+      "max": 1
+    },
+    "max_phone_error": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy"
+    ],
+    "commands": [
+      "espeak-ng",
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 8192,
+    "disk_mib": 3,
+    "seconds": null,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "similarity": {
+      "option": "min_similarity",
+      "op": ">="
+    },
+    "phone_error": {
+      "option": "max_phone_error",
+      "op": "<="
+    }
+  },
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_cast.py"
+  ],
+  "summary": "Render a recurring synthetic speaker and compare lines to the approved anchor.",
+  "outputs": {
+    "cast.json": {
+      "type": "cast",
+      "deliver": true
+    },
+    "lines": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "example": {
+    "speaker": "attendant",
+    "anchor": "$audio",
+    "transcript": "The ferry leaves at noon. Please have your ticket ready when you board.",
+    "lines": [
+      {
+        "id": "arrival",
+        "text": "The next ferry arrives at noon.",
+        "language": "English"
+      }
+    ]
+  },
+  "review": "Audition each WAV against the anchor at normal speed. Check names, phrasing, delivery and locale.",
+  "doc": "Use an approved synthetic PCM anchor (e.g. `@sample` from `voice`), its transcript, language and stable speaker ID. Supply lines with unique `id`, `text` and optional `language` from Qwen voice. Keep anchor and seed fixed to recur. See `workflows/artpipe/cast.json`.\n\nInstall with `./art setup --tools cast`, then `./art install cast` (4.1 GB). CPU by default. `device=cuda` locks the GPU for TTS.\n\n`cast.json` compares speaker embedding cosine, pitch, level, pace and eSpeak phonemes of intended vs Whisper-recognized text. Japanese uses character distance. This is an intelligibility proxy, sensitive to ASR and language. Optional gates apply to the worst generated line.",
+  "primary": "cast.json",
+  "results": []
+}

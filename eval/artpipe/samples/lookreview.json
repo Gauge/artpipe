@@ -1,0 +1,13 @@
+{
+  "category": "check",
+  "for": "Measures how far a new picture strays from the look of a project.",
+  "look_for": "The smaller copy of the reference scores little drift, the other character a lot, and the text describes what is really there.",
+  "say": "The copy: drift {takes.0.drift}, confidence {takes.0.confidence}. The other character: drift {takes.1.drift}, confidence {takes.1.confidence}. {takes.1.text}",
+  "inputs": {
+    "reference": {"make": "subject", "background": "plain", "of": "character"},
+    "other": {"make": "subject", "background": "plain", "of": "character"}},
+  "steps": [
+    {"id": "copy", "kind": "transform", "input": "$reference", "ops": [{"op": "scale", "factor": {"$pick": [0.5, 0.75]}}]},
+    {"id": "sample", "kind": "lookreview", "device": "cuda", "reference": "$reference", "takes": ["@copy", "$other"], "brief": "One character, full body, on a plain background."}],
+  "awkward": ["tiny", "large", "dark"]
+}

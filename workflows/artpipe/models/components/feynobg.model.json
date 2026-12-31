@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "feynobg.model",
+  "path": "models/FeyNobg/model.safetensors",
+  "sha256": "7ee181389acf07c6dcf3d72caba2d169224caacdde8bb837ecf7aa3e22e0c3aa",
+  "bytes": 1051353168,
+  "source": {
+    "url": "https://huggingface.co/feyninc/FeyNobg/resolve/c1fd67fbefe3efeb78fe2a003270fb5350a0bb1c/model.safetensors"
+  },
+  "terms": {
+    "id": "feynobg"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "FeyNobg",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "feynobg.model",
+    "terms": "feynobg"
+  }
+}

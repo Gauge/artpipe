@@ -1,0 +1,32 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Saves a layered picture for Photoshop, Krita or a game engine.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "layers/*.png", "all": 6, "trim": true, "say": "saved layers"}, {"file": "composite.png", "say": "all layers together"}],
+  "look_for": "The PSD, ORA and trimmed parts keep the order, offsets and composite.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "kind": "layerfind",
+      "id": "find",
+      "input": "$picture"
+    },
+    {
+      "kind": "layerorder",
+      "id": "order",
+      "input": "$picture",
+      "elements": "@find/elements"
+    },
+    {
+      "id": "sample",
+      "kind": "layerexport",
+      "layerset": "@order/layerset"
+    }
+  ]
+}

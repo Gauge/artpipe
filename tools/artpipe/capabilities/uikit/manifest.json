@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "kind": "uikit",
+  "summary": "Export interactive HUD widget states, nine-slice metadata, packed state atlas and scaled label-box previews.",
+  "group": "delivery",
+  "job": {"game sprites": {"uikit": "buttons, panels and bars for a game interface"}},
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "help": "Base normal-state UI widget raster (PNG preferred for alpha)."
+    },
+    "optical_inputs": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true,
+      "help": "Ordered foreground overrides, backgrounds or masks; nonempty optical_inputs require a nonempty optical_sizes list."
+    }
+  },
+  "options": {
+    "margins": {
+      "type": "list",
+      "required": true,
+      "help": "Nine-slice margins [left, top, right, bottom] in nonnegative integer pixels; they must leave a positive center in the base image."
+    },
+    "states": {
+      "type": "list",
+      "default": [
+        "normal",
+        "hover",
+        "pressed",
+        "focus",
+        "disabled"
+      ],
+      "help": "Nonempty unique subset of normal, hover, pressed, focus, disabled."
+    },
+    "scales": {
+      "type": "list",
+      "default": [
+        1,
+        2
+      ],
+      "help": "Nonempty finite UI scale factors in (0, 16], evaluated for stretched boxes and labels."
+    },
+    "sizes": {
+      "type": "list",
+      "default": null,
+      "help": "Optional nonempty logical target [[width, height], ...] boxes; each dimension is an integer in 4..4096. Defaults to base size and a second box at least twice as wide (width max(2*width, width+64)).",
+      "example": [
+        [
+          128,
+          128
+        ]
+      ]
+    },
+    "label": {
+      "type": "str",
+      "default": null,
+      "help": "Optional text wrapped and fitted inside each nine-slice label box."
+    },
+    "label_padding": {
+      "type": "list",
+      "default": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "help": "Four nonnegative integer pixels [left, top, right, bottom] of extra label inset inside the nine-slice center box."
+    },
+    "font_size": {
+      "type": "int",
+      "default": 16,
+      "min": 6,
+      "max": 256,
+      "help": "Logical label size before scale. Fit can shrink to 10 logical pixels or the requested size if smaller."
+    },
+    "focus_color": {
+      "type": "str",
+      "default": "#4DA3FF",
+      "help": "Hex color as #RRGGBB or #RRGGBBAA for the focus state outline."
+    },
+    "focus_width": {
+      "type": "int",
+      "default": 2,
+      "min": 1,
+      "max": 32,
+      "help": "Focus outline thickness in pixels."
+    },
+    "resample": {
+      "type": "str",
+      "default": "lanczos",
+      "enum": [
+        "lanczos",
+        "nearest"
+      ],
+      "help": "Resampling filter for scaled nine-slice previews."
+    },
+    "padding": {
+      "type": "int",
+      "default": 2,
+      "min": 0,
+      "max": 64,
+      "help": "Atlas edge-extrusion gutter in pixels; 0 disables edge extrusion."
+    },
+    "max_overflow_ratio": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Optional gate: fail when max(label_w/box_w, label_h/box_h) exceeds this ratio."
+    },
+    "layout_only": {
+      "type": "bool",
+      "default": false,
+      "help": "Write the panel and nine-slice metadata without widget states; cannot be combined with max_overflow_ratio."
+    },
+    "optical_sizes": {
+      "type": "list",
+      "default": null,
+      "help": "Nonempty list of unique square sizes in 4..2048 or {size,inset?,offset?:[x,y],foreground?,background?,mask?}; inset must be nonnegative with 2*inset < size, offsets must be two integer shifts with absolute value smaller than size, and layer numbers index optical_inputs from 1."
+    }
+  },
+  "primary": "uikit.json",
+  "outputs": {
+    "uikit.json": {
+      "type": "uikit",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "states_complete": {
+      "structural": true
+    },
+    "valid_label_boxes": {
+      "structural": true
+    },
+    "overflow_ratio": {
+      "op": "<=",
+      "option": "max_overflow_ratio"
+    }
+  },
+  "example": {
+    "input": "$panel",
+    "margins": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "label": "Confirm"
+  },
+  "review": "Inspect state contrast, nine-slice corner preservation, focus ring clarity and label fit in preview.png at target scales.",
+  "doc": "Set layout_only for panel.png and uikit.json with nine pixel rectangles and normalized UVs. By default, synthesizes normal, hover, pressed, focus and disabled widget states from a base raster while preserving nine-slice borders.\nPacks all state images into `atlas.png` and `atlas.json` via `atlaspack` with edge extrusion when `padding` is positive, and writes individual PNGs under `states/`. The page grows past 2048 px where the states need it, and a note says so.\nWraps labels inside the padded nine-slice center at each scale. If wrapping needs more room, the preview tries a smaller font down to 10 logical pixels or the requested size if smaller. An unfit label is omitted from the preview, kept in the metadata, and reported with the panel name.\nOther fonts fill in for characters the preview font lacks. Arabic shaping requires Pillow's RAQM layout; without it, a warning says Arabic is neither joined nor drawn right to left. A warning names characters no font here has; the preview shows their codes.\nSupply `max_overflow_ratio` (e.g. `1.0`) to enforce a pass/fail gate when fitted text still exceeds any label box; it cannot be combined with `layout_only`; use `resample: \"nearest\"` for pixel-art HUD widgets.\nUse `\"optical_sizes\":[16,{\"size\":32,\"inset\":2}]` for registered PNG layers and metrics in optical/. See [optical sizes](../../../../docs/artpipe/VISUAL.md).",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_uikit.py"
+  ],
+  "results": [
+    "6/7 showcase examples marked `works` and 1 marked `limitation` on 2026-12-16 (`output/showcase/uikit/showcase.json`).",
+    "“The circular mask takes a sliver off the ears at both framed sizes.” (`output/showcase/uikit/showcase.json`, `boxbear`)",
+    "“The layer files keep those edges available for repositioning.” (`output/showcase/uikit/showcase.json`, `boxbear`)"
+  ]
+}

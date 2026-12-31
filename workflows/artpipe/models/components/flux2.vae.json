@@ -1,0 +1,27 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux2.vae",
+  "path": "comfyui/models/vae/flux2-vae.safetensors",
+  "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+  "bytes": 336211292,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/4742d4bec410034142c8e65559e5f00c6f29eccb/vae/flux2-vae.safetensors"
+  },
+  "terms": {
+    "id": "klein"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 73,
+      "fields": {
+        "group": "fibo-2.0",
+        "license": "Apache-2.0",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

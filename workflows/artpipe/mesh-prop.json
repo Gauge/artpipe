@@ -1,0 +1,19 @@
+{
+  "goal": "model",
+  "id": "v121527",
+  "seed": 121527,
+  "engine": "klein",
+  "steps": 12,
+  "sampler": "euler",
+  "scheduler": "normal",
+  "size": [
+    1024,
+    1024
+  ],
+  "prompt": "One wooden shipping crate with diagonal planks and iron corner caps, slightly weathered, centered on a white background. A single three-quarter product view from just above the box, full object with clear margins and no ground shadow.",
+  "mesh": {
+    "faces": 12000,
+    "resolution": 512,
+    "material": "pbr"
+  }
+}

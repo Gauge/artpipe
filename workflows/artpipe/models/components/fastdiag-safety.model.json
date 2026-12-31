@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "fastdiag-safety.model",
+  "path": "models/fastdiag-safety/model.onnx",
+  "sha256": "971a219a105edea0f219bcf471d5d14452022d621e0f59e160ef6c9cf2358f1d",
+  "bytes": 86939557,
+  "source": {
+    "url": "https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/resolve/7b38a3b35c797361399bcabbea95aa6f4ca87908/nsfw_classifier/model.onnx",
+    "revision": "7b38a3b35c797361399bcabbea95aa6f4ca87908"
+  },
+  "terms": {
+    "id": "fastdiag-safety"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 92,
+      "fields": {
+        "group": "fastdiag-safety",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "fastdiag-safety.model",
+    "terms": "fastdiag-safety"
+  }
+}

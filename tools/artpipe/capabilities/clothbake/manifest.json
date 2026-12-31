@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "kind": "clothbake",
+  "summary": "Bake pinned triangle cloth against moving spheres into mesh frames and directional sprites.",
+  "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+  "group": "spatial",
+  "job": {
+    "3d motion": {
+      "clothbake": "animate fabric in 3D"
+    }
+  },
+  "inputs": {
+    "mesh": {
+      "types": [
+        "json"
+      ],
+      "required": false,
+      "help": "JSON with vertices and triangles. Overrides grid."
+    }
+  },
+  "options": {
+    "grid": {
+      "type": "list",
+      "default": [
+        9,
+        9
+      ],
+      "help": "Columns, rows, optional width and height in metres."
+    },
+    "pins": {
+      "type": "list",
+      "required": true,
+      "help": "Fixed zero-based vertex indices."
+    },
+    "proxies": {
+      "type": "list",
+      "default": [],
+      "help": "Spheres with radius and centers sampled uniformly over the clip."
+    },
+    "acceleration": {
+      "type": "list",
+      "default": [
+        0,
+        -9.81,
+        0
+      ],
+      "help": "Metres per second squared. Gravity alone; a sideways part is a steady wind."
+    },
+    "frames": {
+      "type": "int",
+      "default": 12,
+      "min": 2
+    },
+    "fps": {
+      "type": "int",
+      "default": 24,
+      "min": 1,
+      "max": 1000
+    },
+    "substeps": {
+      "type": "int",
+      "default": 4,
+      "min": 1
+    },
+    "iterations": {
+      "type": "int",
+      "default": 8,
+      "min": 1
+    },
+    "damping": {
+      "type": "num",
+      "default": 0.01,
+      "min": 0,
+      "max": 1,
+      "help": "Velocity loss per substep."
+    },
+    "memory": {
+      "type": "num",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "help": "Pull back to the rest shape per substep. 0.02 keeps the cut of a wide skirt that would fall together."
+    },
+    "angles": {
+      "type": "list",
+      "default": [
+        0,
+        45
+      ],
+      "help": "Camera yaw degrees from +Z toward +X."
+    },
+    "elevation": {
+      "type": "num",
+      "default": 0,
+      "min": -80,
+      "max": 80,
+      "help": "Camera height in degrees. Above 0 it looks down."
+    },
+    "size": {
+      "type": "int",
+      "default": 96,
+      "min": 2
+    },
+    "max_stretch": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    },
+    "max_intersections": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    },
+    "max_shown_through": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "Largest share of the visible cloth where a sphere may come out through it."
+    },
+    "max_loop_jump": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    },
+    "color": {
+      "type": "str",
+      "default": null,
+      "help": "Cloth colour #rrggbb in the sheet. White without it, ready for tinting."
+    },
+    "draw_proxies": {
+      "type": "bool",
+      "default": false,
+      "help": "Also draw the spheres in the sheet, to show what the cloth meets."
+    },
+    "solver": {
+      "type": "str",
+      "default": "pbd",
+      "enum": [
+        "pbd",
+        "newton"
+      ],
+      "help": "Cloth solver: pbd (built-in position-based dynamics) or newton (Newton Style3D cloth on CPU; needs its own environment, see the guide)."
+    }
+  },
+  "primary": "cloth.json",
+  "outputs": {
+    "cloth.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "sheet.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL",
+      "trimesh",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "fixed_indices": {
+      "structural": true
+    },
+    "stretch": {
+      "op": "<=",
+      "option": "max_stretch"
+    },
+    "intersections": {
+      "op": "<=",
+      "option": "max_intersections"
+    },
+    "shown_through": {
+      "op": "<=",
+      "option": "max_shown_through"
+    },
+    "loop_jump": {
+      "op": "<=",
+      "option": "max_loop_jump"
+    }
+  },
+  "example": {
+    "pins": [
+      0,
+      4,
+      8
+    ],
+    "proxies": [
+      {
+        "radius": 0.24,
+        "centers": [
+          [
+            -0.3,
+            0.5,
+            -0.32
+          ],
+          [
+            0.3,
+            0.5,
+            0.02
+          ]
+        ]
+      }
+    ]
+  },
+  "review": "Watch the sheet at the requested fps. Check proxy crossings, pin drift, edge-on visibility and wrap displacement.",
+  "doc": "Use metres, +Y up. The default unit grid runs left to right then top to bottom from (-0.5,1,0). Mesh indices are zero-based.\nThe position-based solver constrains triangle edges and projects free vertices off spheres. Pins stay fixed even during contact.\nStretch is peak positive fractional edge growth. Intersections count penetrating sphere-triangle pairs across exported frames. `shown_through` is the largest share of the visible cloth, in any picture of the sheet, where a sphere comes out through it. `solver: \"newton\"` is optional and `./art setup` does not install it. On Linux run `python3 -m venv packages/newton-cpu/.venv`, then `packages/newton-cpu/.venv/bin/pip install newton==1.9.0 warp-lang==1.20.1` (about 160 MB plus NumPy) in the project folder. Loop jump is peak last-to-first vertex distance in metres. `movement` is the furthest any point gets from its start, as a share of the cloth's size; a cloth pinned along its top with nothing but gravity hangs still, and the step warns.\nEach sheet row holds one camera angle. Clips play once. Frames share one orthographic scale and centre.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_clothbake.py"
+  ],
+  "issues": [
+    "Fast motion or tight clearance can still produce triangle intersections; check collision counts in the report.",
+    "Thin or loosely constrained panels can over-stretch for stiff fabrics such as canvas."
+  ],
+  "results": []
+}

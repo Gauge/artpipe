@@ -1,0 +1,5 @@
+{
+ "category": "image",
+ "look_for": "Not sampled.",
+ "skip": "It runs a graph the caller supplies, so a sample would only show that graph."
+}

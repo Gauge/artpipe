@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living picture</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-content: center;
+    justify-items: center; background: #11161a; color: #f2f3f1;
+    font: 1rem system-ui, sans-serif;
+  }
+  canvas, img { display: block; max-width: 100%; max-height: calc(100vh - 4rem); object-fit: contain; }
+  [hidden] { display: none !important; }
+  nav { display: flex; align-items: center; gap: .5rem; padding: .65rem; }
+  button {
+    padding: .45rem .75rem; font: inherit; color: inherit; background: #202a31;
+    border: 1px solid #627581; border-radius: .35rem; cursor: pointer;
+  }
+  #error { margin: 0 .5rem; }
+</style>
+<main>
+  <img id="still" src="still.png" alt="Still picture for comparison">
+  <canvas id="picture" aria-label="Animated layered picture" role="img" hidden></canvas>
+</main>
+<nav aria-label="Playback">
+  <button id="play" type="button" disabled>Pause</button>
+  <button id="compare" type="button" aria-pressed="false" disabled>Show still</button>
+  <p id="error" role="status" hidden></p>
+</nav>
+<script>
+"use strict";
+const scene = /* ARTPIPE_SCENE */;
+const canvas = document.getElementById("picture");
+const still = document.getElementById("still");
+const play = document.getElementById("play");
+const compare = document.getElementById("compare");
+const error = document.getElementById("error");
+canvas.width = scene.width;
+canvas.height = scene.height;
+let ctx = canvas.getContext("2d");
+const period = {wave: 3.4, drift: 12, glow: 4.8, breathe: 4.2};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let playing = !reduce.matches;
+let showingStill = false;
+let time = 0;
+let previous = null;
+let request = null;
+let parts = [];
+
+function drawDrift(part, angle) {
+  const {image, x, y, drift, mask, texture, surface, width, height} = part;
+  const offset = drift.pixels * Math.sin(angle);
+  if (!mask || !offset) {
+    ctx.drawImage(image, x + offset, y);
+    return;
+  }
+  texture.clearRect(0, 0, width, height);
+  texture.drawImage(image, offset, 0);
+  texture.save();
+  texture.globalCompositeOperation = "destination-in";
+  texture.drawImage(mask, 0, 0);
+  texture.restore();
+  surface.clearRect(0, 0, width, height);
+  surface.drawImage(image, 0, 0);
+  surface.drawImage(texture.canvas, 0, 0);
+  ctx.drawImage(surface.canvas, x, y);
+}
+
+// One picture triangle to one canvas triangle. Neighbours that add up their shares ("lighter") meet without a seam.
+function drawTri(target, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
+  const sdet = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
+  const ddet = (dx1 - dx0) * (dy2 - dy0) - (dx2 - dx0) * (dy1 - dy0);
+  if (Math.abs(sdet) < 1e-6 || Math.abs(ddet) < 1e-4) return;
+  const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / sdet;
+  const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / sdet;
+  const c = ((sx1 - sx0) * (dx2 - dx0) - (sx2 - sx0) * (dx1 - dx0)) / sdet;
+  const d = ((sx1 - sx0) * (dy2 - dy0) - (sx2 - sx0) * (dy1 - dy0)) / sdet;
+  target.save();
+  target.beginPath();
+  target.moveTo(dx0, dy0);
+  target.lineTo(dx1, dy1);
+  target.lineTo(dx2, dy2);
+  target.closePath();
+  target.clip();
+  target.transform(a, b, c, d, dx0 - a * sx0 - c * sy0, dy0 - b * sx0 - d * sy0);
+  target.drawImage(img, 0, 0);
+  target.restore();
+}
+
+function newBuffer(width, height) {
+  const made = document.createElement("canvas");
+  made.width = width;
+  made.height = height;
+  return made.getContext("2d");
+}
+
+// The mesh comes together in a buffer first, so that clear parts darken nothing twice where triangles touch.
+let gather = null;
+function drawMesh(target, img, cols, rows, uv, xy) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < xy.length; i += 2) {
+    x0 = Math.min(x0, xy[i]); x1 = Math.max(x1, xy[i]);
+    y0 = Math.min(y0, xy[i + 1]); y1 = Math.max(y1, xy[i + 1]);
+  }
+  x0 = Math.max(0, Math.floor(x0) - 1); y0 = Math.max(0, Math.floor(y0) - 1);
+  x1 = Math.min(canvas.width, Math.ceil(x1) + 1); y1 = Math.min(canvas.height, Math.ceil(y1) + 1);
+  if (!(x1 > x0 && y1 > y0)) return;
+  gather ||= newBuffer(canvas.width, canvas.height);
+  gather.clearRect(x0, y0, x1 - x0, y1 - y0);
+  gather.globalCompositeOperation = "lighter";
+  for (let r = 0; r < rows - 1; r++) {
+    for (let c = 0; c < cols - 1; c++) {
+      const i0 = (r * cols + c) * 2, i1 = i0 + 2, i2 = ((r + 1) * cols + c) * 2, i3 = i2 + 2;
+      drawTri(gather, img, uv[i0], uv[i0 + 1], uv[i1], uv[i1 + 1], uv[i3], uv[i3 + 1],
+              xy[i0], xy[i0 + 1], xy[i1], xy[i1 + 1], xy[i3], xy[i3 + 1]);
+      drawTri(gather, img, uv[i0], uv[i0 + 1], uv[i3], uv[i3 + 1], uv[i2], uv[i2 + 1],
+              xy[i0], xy[i0 + 1], xy[i3], xy[i3 + 1], xy[i2], xy[i2 + 1]);
+    }
+  }
+  target.drawImage(gather.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+}
+
+// Seen small or nearly from the edge, a picture is drawn from a copy made narrower first. Else fine lines break into dashes.
+const narrower = new WeakMap();
+function fitted(img, width, height, kx, ky) {
+  const nx = Math.min(5, Math.max(0, Math.round(Math.log2(1 / Math.max(kx, 1e-3)))));
+  const ny = Math.min(5, Math.max(0, Math.round(Math.log2(1 / Math.max(ky, 1e-3)))));
+  if (!nx && !ny || !(img instanceof HTMLImageElement)) return img;
+  if (!narrower.has(img)) narrower.set(img, {});
+  const kept = narrower.get(img);
+  function level(i, j) {
+    if (!i && !j) return img;
+    const key = i + "," + j;
+    if (!kept[key]) {
+      const from = i ? level(i - 1, j) : level(i, j - 1);
+      const w = Math.max(1, Math.round(width / 2 ** i)), h = Math.max(1, Math.round(height / 2 ** j));
+      const to = newBuffer(w, h);
+      to.drawImage(from, 0, 0, w, h);
+      kept[key] = to.canvas;
+    }
+    return kept[key];
+  }
+  return level(nx, ny);
+}
+
+// Two neighbouring key poses of a loop and the way between them. A period below 0 runs backwards.
+function between(count, period, seconds) {
+  const pos = (((seconds / period) % 1) + 1) % 1 * count;
+  const k = Math.floor(pos) % count;
+  return [k, (k + 1) % count, pos - Math.floor(pos)];
+}
+
+function times(a, b) {
+  const out = [];
+  for (let r = 0; r < 9; r += 3)
+    for (let c = 0; c < 3; c++) out.push(a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6]);
+  return out;
+}
+
+// The motion of all carriers of a part, outermost first, the side that shows, and any opacity scale.
+function carried(chain, seconds) {
+  let m = [1, 0, 0, 0, 1, 0, 0, 0, 1], side = "f", alpha = 1;
+  for (const name of chain) {
+    const move = scene.moves[name];
+    const [k0, k1, t] = between(move.matrices.length, move.period, seconds);
+    const f0 = move.facing ? move.facing[k0] : "f", f1 = move.facing ? move.facing[k1] : "f";
+    const a = move.matrices[k0], b = move.matrices[k1];
+    m = times(m, f0 === f1 ? a.map((v, i) => v + (b[i] - v) * t) : a);
+    if (move.opacities) {
+      const o0 = move.opacities[k0], o1 = move.opacities[k1];
+      if (move.restOnly) {
+        alpha *= t > 0 ? Math.min(o0, o1) : o0;
+      } else {
+        alpha *= f0 === f1 ? o0 + (o1 - o0) * t : o0;
+      }
+    }
+    if (f0 !== "f") side = f0;
+  }
+  return [m, side, alpha];
+}
+
+function drawMatrixImage(target, whole, px, py, pw, ph, m) {
+  const mx = px + pw / 2, my = py + ph / 2, mw = m[6] * mx + m[7] * my + m[8];
+  if (mw <= 1e-6) return;
+  const cx = (m[0] * mx + m[1] * my + m[2]) / mw, cy = (m[3] * mx + m[4] * my + m[5]) / mw;
+  const img = fitted(whole, pw, ph, Math.hypot(m[0] - cx * m[6], m[3] - cy * m[6]) / mw,
+                     Math.hypot(m[1] - cx * m[7], m[4] - cy * m[7]) / mw);
+  // Fast native affine path when projective terms vanish.
+  if (Math.abs(m[6]) < 1e-7 && Math.abs(m[7]) < 1e-7 && Math.abs(m[8] - 1) < 1e-6) {
+    target.save();
+    target.transform(m[0], m[3], m[1], m[4], m[2], m[5]);
+    target.drawImage(img, px, py, pw, ph);
+    target.restore();
+    return;
+  }
+  const cols = 9, rows = 9;
+  const uv = new Float64Array(cols * rows * 2);
+  const xy = new Float64Array(cols * rows * 2);
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    const wy = py + ph * r / (rows - 1);
+    for (let c = 0; c < cols; c++) {
+      const wx = px + pw * c / (cols - 1);
+      const w = m[6] * wx + m[7] * wy + m[8];
+      if (w <= 1e-6) return;
+      uv[idx] = img.width * c / (cols - 1); uv[idx + 1] = img.height * r / (rows - 1);
+      xy[idx] = (m[0] * wx + m[1] * wy + m[2]) / w;
+      xy[idx + 1] = (m[3] * wx + m[4] * wy + m[5]) / w;
+      idx += 2;
+    }
+  }
+  drawMesh(target, img, cols, rows, uv, xy);
+}
+
+function drawMatrix(part, seconds) {
+  const [m, side, alpha] = carried(part.chain, seconds);
+  // Seen from behind, a part shows its back. One without a back is hidden by what carries it.
+  if (side === "e" || (side === "b" && !part.backImage) || alpha <= 1e-4) return;
+  ctx.globalAlpha *= alpha;
+  const face = side === "b" ? part.back : part;
+  const img = side === "b" ? part.backImage : part.image;
+  if (part.clipImage && part.clipBuf) {
+    const cb = part.clipBuf, cl = part.clip;
+    cb.clearRect(0, 0, cl.width, cl.height);
+    cb.save();
+    cb.translate(-cl.x, -cl.y);
+    drawMatrixImage(cb, img, face.x, face.y, face.width, face.height, m);
+    cb.restore();
+    cb.save();
+    cb.globalCompositeOperation = "destination-in";
+    cb.drawImage(part.clipImage, 0, 0);
+    cb.restore();
+    ctx.drawImage(cb.canvas, cl.x, cl.y);
+    return;
+  }
+  drawMatrixImage(ctx, img, face.x, face.y, face.width, face.height, m);
+}
+
+function bendPose(part, seconds) {
+  const [k0, k1, t] = between(part.frames_xy.length, part.period, seconds);
+  const [m, side, alpha] = carried(part.chain, seconds);
+  if (side !== "f" || alpha <= 1e-4) return;
+  const a = part.frames_xy[k0], b = part.frames_xy[k1];
+  const xy = part.xy ||= new Float32Array(a.length);
+  for (let i = 0; i < a.length; i += 2) {
+    const x = a[i] + (b[i] - a[i]) * t, y = a[i + 1] + (b[i + 1] - a[i + 1]) * t;
+    const w = m[6] * x + m[7] * y + m[8];
+    if (w <= 1e-6) return;
+    xy[i] = (m[0] * x + m[1] * y + m[2]) / w;
+    xy[i + 1] = (m[3] * x + m[4] * y + m[5]) / w;
+  }
+  return {xy, alpha};
+}
+
+function drawBendMesh(part, seconds) {
+  const pose = bendPose(part, seconds);
+  if (!pose) return;
+  ctx.globalAlpha *= pose.alpha;
+  drawMesh(ctx, part.image, part.grid[0], part.grid[1], part.uv, pose.xy);
+}
+
+function makeBendRenderer() {
+  const surface = document.createElement("canvas");
+  surface.width = canvas.width;
+  surface.height = canvas.height;
+  const gl = surface.getContext("webgl", {premultipliedAlpha: true, antialias: false});
+  if (!gl) return null;
+  // A card that cannot hold the picture gives a smaller surface or an empty texture without any error.
+  const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  if (gl.drawingBufferWidth !== surface.width || gl.drawingBufferHeight !== surface.height) return null;
+  const compile = (type, text) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, text);
+    gl.compileShader(shader);
+    return shader;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, `
+    attribute vec2 xy, uv;
+    uniform vec2 size;
+    varying vec2 texel;
+    void main() {
+      gl_Position = vec4(xy / size * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+      texel = uv;
+    }`));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `
+    precision mediump float;
+    uniform sampler2D picture;
+    uniform float opacity;
+    varying vec2 texel;
+    void main() {
+      if (any(lessThan(texel, vec2(0.))) || any(greaterThan(texel, vec2(1.)))) discard;
+      gl_FragColor = texture2D(picture, texel) * opacity;
+    }`));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  gl.viewport(0, 0, surface.width, surface.height);
+  gl.uniform2f(gl.getUniformLocation(program, "size"), surface.width, surface.height);
+  const opacity = gl.getUniformLocation(program, "opacity");
+  const xy = gl.getAttribLocation(program, "xy"), uv = gl.getAttribLocation(program, "uv");
+  gl.enableVertexAttribArray(xy);
+  gl.enableVertexAttribArray(uv);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.enable(gl.BLEND);
+  gl.enable(gl.CULL_FACE);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const cache = new WeakMap();
+  function buffers(part) {
+    if (cache.has(part)) return cache.get(part);
+    const texture = gl.createTexture(), positions = gl.createBuffer(),
+          texels = gl.createBuffer(), elements = gl.createBuffer();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, part.image);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, texels);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(part.uv.map((v, i) => v / (i % 2 ? part.height : part.width))),
+                  gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(part.triangles), gl.STATIC_DRAW);
+    const data = {texture, positions, texels, elements};
+    cache.set(part, data);
+    return data;
+  }
+  return {
+    surface,
+    begin: () => gl.clear(gl.COLOR_BUFFER_BIT),
+    takes: part => part?.triangles && part.blend === "normal" && !gl.isContextLost()
+                   && part.image.naturalWidth <= limit && part.image.naturalHeight <= limit,
+    draw(part, seconds) {
+      const pose = bendPose(part, seconds);
+      if (!pose) return;
+      const data = buffers(part);
+      gl.bindTexture(gl.TEXTURE_2D, data.texture);
+      gl.bindBuffer(gl.ARRAY_BUFFER, data.positions);
+      gl.bufferData(gl.ARRAY_BUFFER, pose.xy, gl.STREAM_DRAW);
+      gl.vertexAttribPointer(xy, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, data.texels);
+      gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, data.elements);
+      gl.uniform1f(opacity, pose.alpha * part.opacity);
+      gl.drawElements(gl.TRIANGLES, part.triangles.length, gl.UNSIGNED_SHORT, 0);
+    }
+  };
+}
+
+// The still ground of a flowing part, and on it the running detail: what is brighter adds up, what is darker goes off.
+function drawFlow(part, seconds) {
+  const {flow, flowBuf, width, height, x, y, image} = part;
+  const tw = flow.tile_w, th = flow.tile_h;
+  const shiftS = (((flow.speed * flow.s_scale * seconds) % tw) + tw) % tw;
+  flowBuf.globalCompositeOperation = "source-over";
+  if (part.flowBase) flowBuf.drawImage(part.flowBase, 0, 0);
+  else {
+    flowBuf.fillStyle = "#000";
+    flowBuf.fillRect(0, 0, width, height);
+  }
+  for (const [tile, how] of [[part.flowMore, "lighter"], [part.flowLess, "difference"]]) {
+    if (!tile) continue;
+    flowBuf.globalCompositeOperation = how;
+    if (flow.straight) {
+      const long = tw / flow.s_scale, high = th / flow.t_scale;
+      flowBuf.save();
+      flowBuf.translate(flow.ox, flow.oy);
+      flowBuf.rotate(flow.angle);
+      for (let sx = flow.s_min + shiftS / flow.s_scale - long; sx <= flow.s_max + 1; sx += long)
+        flowBuf.drawImage(tile, 0, 0, tw, th, sx, flow.t_min, long, high);
+      flowBuf.restore();
+      continue;
+    }
+    const c = flow.curve;
+    for (let i = 0; i < c.s.length - 1; i++) {
+      const s0 = c.s[i] * flow.s_scale, s1 = c.s[i + 1] * flow.s_scale;
+      if (s1 - s0 <= 1e-4) continue;
+      const u0 = (((s0 - shiftS) % tw) + tw) % tw, u1 = u0 + s1 - s0;
+      const p0 = c.p[i], p1 = c.p[i + 1], n0 = c.n[i], n1 = c.n[i + 1];
+      const x0a = p0[0] + c.t_min * n0[0], y0a = p0[1] + c.t_min * n0[1];
+      const x0b = p0[0] + c.t_max * n0[0], y0b = p0[1] + c.t_max * n0[1];
+      const x1a = p1[0] + c.t_min * n1[0], y1a = p1[1] + c.t_min * n1[1];
+      const x1b = p1[0] + c.t_max * n1[0], y1b = p1[1] + c.t_max * n1[1];
+      drawTri(flowBuf, tile, u0, 0, u1, 0, u1, th, x0a, y0a, x1a, y1a, x1b, y1b);
+      drawTri(flowBuf, tile, u0, 0, u1, th, u0, th, x0a, y0a, x1b, y1b, x0b, y0b);
+    }
+  }
+  flowBuf.save();
+  flowBuf.globalCompositeOperation = "destination-in";
+  flowBuf.drawImage(image, 0, 0);
+  flowBuf.restore();
+  if (part.chain && part.chain.length) {
+    const [m, side, alpha] = carried(part.chain, seconds);
+    if (side !== "f" || alpha <= 1e-4) return;
+    ctx.globalAlpha *= alpha;
+    drawMatrixImage(ctx, flowBuf.canvas, x, y, width, height, m);
+  } else {
+    ctx.drawImage(flowBuf.canvas, x, y);
+  }
+}
+
+function drawRestDelta(part, seconds) {
+  const r = part.restDelta;
+  if (!r) return;
+  const [cx, cy] = r.anchor;
+  const [m] = carried(part.chain || [], seconds);
+  function at(x, y) {
+    const w = m[6] * x + m[7] * y + m[8];
+    return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w];
+  }
+  let first = [cx, cy], second = [cx + 1, cy];
+  if (part.restMotion) {
+    const [k0, k1, t] = between(part.restMotion.length, part.period, seconds);
+    const b = part.restMotion[k0].map((v, i) => v + t * (part.restMotion[k1][i] - v));
+    first = b.slice(0, 2);
+    second = b.slice(2);
+  }
+  const [x, y] = at(...first), [rx, ry] = at(...second);
+  const dist = Math.hypot(x - cx, y - cy), deg = Math.abs(Math.atan2(ry - y, rx - x) * 180 / Math.PI);
+  const px = r.fade.px ?? Math.max(1, (r.fade.width ?? .03) * r.limbWidth);
+  const u = Math.min(1, Math.max(dist / Math.max(1e-6, px), deg / Math.max(1e-6, r.fade.deg ?? 3)));
+  const weight = (1 - u * u * (3 - 2 * u)) * part.opacity;
+  if (!weight) return;
+  const pixels = ctx.getImageData(r.x, r.y, r.width, r.height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    if (!pixels.data[i + 3]) continue;
+    for (let c = 0; c < 3; c++) pixels.data[i + c] += (part.restPlus[i + c] - part.restMinus[i + c]) * weight;
+  }
+  ctx.putImageData(pixels, r.x, r.y);
+}
+
+function drawPart(part, seconds) {
+  const {image, motion, x, y, width, height, blend, opacity} = part;
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.globalCompositeOperation = ({normal: "source-over", add: "lighter"})[blend] || blend;
+  if (motion === "matrix") {
+    drawMatrix(part, seconds);
+  } else if (motion === "mesh") {
+    drawBendMesh(part, seconds);
+  } else if (motion === "flow") {
+    drawFlow(part, seconds);
+  } else if (motion === "wave") {
+    const angle = seconds * 2 * Math.PI / period.wave;
+    const strip = Math.max(1, Math.ceil(width / 96));
+    const amplitude = Math.min(14, height * .28);
+    for (let col = 0; col < width; col += strip) {
+      const extent = Math.min(strip, width - col);
+      const reach = col / width;
+      const offset = amplitude * reach ** 1.4 * Math.sin(angle - reach * 3.2);
+      ctx.drawImage(image, col, 0, extent, height, x + col, y + offset, extent, height);
+    }
+  } else if (motion === "drift") {
+    drawDrift(part, seconds * 2 * Math.PI / period.drift);
+  } else if (motion === "breathe") {
+    const angle = seconds * 2 * Math.PI / period.breathe;
+    const swell = (1 - Math.cos(angle)) / 2;
+    const wide = width * .024 * swell;
+    const high = height * .055 * swell;
+    ctx.drawImage(image, x - wide / 2, y - high, width + wide, height + high);
+  } else {
+    const angle = motion ? seconds * 2 * Math.PI / period[motion] : 0;
+    const swell = (1 - Math.cos(angle)) / 2;
+    const pulseOpacity = motion === "glow" && (blend === "screen" || blend === "add");
+    if (pulseOpacity) ctx.globalAlpha *= .2 + .8 * swell;
+    ctx.drawImage(image, x, y);
+    if (motion === "glow" && !pulseOpacity && swell > 0) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = opacity * .24 * swell;
+      ctx.drawImage(image, x, y);
+    }
+  }
+  ctx.restore();
+}
+
+let clippedImage, clipAlpha;
+function drawClipped(part, seconds) {
+  if (!part.clipTo.image) return;
+  clippedImage ||= newBuffer(canvas.width, canvas.height);
+  clipAlpha ||= newBuffer(canvas.width, canvas.height);
+  const output = ctx;
+  try {
+    ctx = clipAlpha;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawPart({...part.clipTo, blend: "normal"}, seconds);
+    ctx = clippedImage;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawPart({...part, blend: "normal"}, seconds);
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.drawImage(clipAlpha.canvas, 0, 0);
+    ctx.restore();
+  } finally {
+    ctx = output;
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = ({normal: "source-over", add: "lighter"})[part.blend] || part.blend;
+  ctx.drawImage(clippedImage.canvas, 0, 0);
+  ctx.restore();
+}
+
+let bendRenderer;
+function draw(seconds) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = scene.background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!part.clipTo && !part.restDelta && part.triangles && part.blend === "normal") {
+      if (bendRenderer === undefined) bendRenderer = makeBendRenderer();
+      if (bendRenderer?.takes(part)) {
+        bendRenderer.begin();
+        do {
+          bendRenderer.draw(parts[i++], seconds);
+        } while (!parts[i]?.clipTo && !parts[i]?.restDelta && bendRenderer.takes(parts[i]));
+        i--;
+        ctx.drawImage(bendRenderer.surface, 0, 0);
+        continue;
+      }
+    }
+    if (part.clipTo) drawClipped(part, seconds);
+    else drawPart(part, seconds);
+    drawRestDelta(part, seconds);
+  }
+}
+
+function sync() {
+  if (request !== null) cancelAnimationFrame(request);
+  request = null;
+  previous = null;
+  canvas.hidden = showingStill;
+  still.hidden = !showingStill;
+  play.disabled = showingStill;
+  play.textContent = playing ? "Pause" : "Play";
+  compare.textContent = showingStill ? "Show animation" : "Show still";
+  compare.setAttribute("aria-pressed", String(showingStill));
+  if (playing && !showingStill) request = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  if (previous !== null) time += (now - previous) / 1000;
+  previous = now;
+  draw(time);
+  request = requestAnimationFrame(tick);
+}
+
+function loadImage(path) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("A layer could not load. Keep the parts folder beside this page."));
+    image.src = path;
+  });
+}
+
+async function loadPart(part) {
+  const image = await loadImage(part.mesh_image || part.image);
+  const out = {...part, image};
+  if (part.restDelta) {
+    const r = part.restDelta;
+    for (const [key, path] of [["restPlus", r.positive], ["restMinus", r.negative]]) {
+      const buffer = newBuffer(r.width, r.height);
+      buffer.drawImage(await loadImage(path), 0, 0);
+      out[key] = buffer.getImageData(0, 0, r.width, r.height).data;
+    }
+  }
+  if (part.clipTo?.image) out.clipTo = await loadPart(part.clipTo);
+  if (part.back?.image) out.backImage = await loadImage(part.back.image);
+  if (part.clip?.image) {
+    out.clipImage = await loadImage(part.clip.image);
+    out.clipBuf = newBuffer(part.clip.width, part.clip.height);
+  }
+  if (part.flow) {
+    out.flowBuf = newBuffer(part.width, part.height);
+    if (part.flow.base) out.flowBase = await loadImage(part.flow.base);
+    for (const [key, file] of [["flowMore", part.flow.more], ["flowLess", part.flow.less]]) {
+      if (!file) continue;
+      const tile = await loadImage(file);
+      if (part.flow.straight) {
+        out[key] = tile;
+        continue;
+      }
+      const twice = newBuffer(tile.width * 2, tile.height);  // a piece across the join is one piece here
+      twice.drawImage(tile, 0, 0);
+      twice.drawImage(tile, tile.width, 0);
+      out[key] = twice.canvas;
+    }
+  }
+  if (!part.drift?.mask) return out;
+  const mask = await loadImage(part.drift.mask);
+  return {...out, mask, texture: newBuffer(part.width, part.height), surface: newBuffer(part.width, part.height)};
+}
+
+Promise.all(scene.parts.map(loadPart)).then(loaded => {
+  parts = loaded;
+  draw(time);
+  play.addEventListener("click", () => { playing = !playing; sync(); });
+  compare.addEventListener("click", () => { showingStill = !showingStill; sync(); });
+  reduce.addEventListener("change", event => { playing = !event.matches; sync(); });
+  compare.disabled = false;
+  canvas.dataset.ready = "true";
+  sync();
+}).catch(reason => {
+  error.textContent = reason.message;
+  error.hidden = false;
+});
+</script>
+</html>

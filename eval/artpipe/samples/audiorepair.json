@@ -1,0 +1,9 @@
+{
+  "category": "sound",
+  "for": "Removes crackle, hum and hiss from a recording.",
+  "lead": [{"file": "in/take.wav", "say": "before: with hum, hiss and clicks"}, {"file": "repaired.wav", "say": "after"}],
+  "look_for": "Clicks, hum and broadband hiss drop cleanly while speech transients keep natural clarity without re-clipping.",
+  "inputs": {"take": {"make": "damaged_speech", "text": "{line}", "hum_hz": 60}},
+  "steps": [{"id": "sample", "kind": "audiorepair", "input": "$take", "declip": true, "declick": true, "denoise_db": {"$range": [10.0, 16.0]}, "hum_hz": 60, "highpass_hz": {"$pick": [70, 80, 90]}}],
+  "awkward": [{"name": "clipped", "inputs": {"take": {"awkward": "clipped"}}}, {"name": "quiet", "inputs": {"take": {"awkward": "quiet"}}, "set": {"normalize": true}}]
+}

@@ -1,0 +1,10 @@
+{
+  "category": "check",
+  "for": "Finds what a game or a viewer would refuse in a model file.",
+  "look_for": "ok is true and size, triangles and materials fit the model.",
+  "lead": [{"file": "in/model.glb", "say": "checked: {geometry.triangles} triangles, {materials.count} materials, {#errors} errors"}],
+  "say": "Verdict ok: {ok}. Codes: {codes}. {geometry.triangles} triangles in {geometry.meshes} meshes.",
+  "inputs": {"model": {"make": "model"}},
+  "steps": [{"id": "sample", "kind": "glbcheck", "input": "$model"}],
+  "awkward": [{"name": "dirty geometry", "inputs": {"model": {"is": ["dirty"]}}}, "thin"]
+}

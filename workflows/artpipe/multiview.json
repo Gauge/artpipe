@@ -1,0 +1,52 @@
+{
+  "name": "multiview",
+  "description": "Generate one reference and pack four transparent directions with a shared ground anchor.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "reference",
+      "kind": "character",
+      "engine": "klein",
+      "cutout": true,
+      "prompt": "One full-length adult courier with a shoulder bag, standing facing forward, plain background.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "views",
+      "kind": "multiview",
+      "input": "@reference",
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "resolution": 768,
+      "elevation": 0,
+      "strength": 1,
+      "unload_idle": true,
+      "steps": 28,
+      "cfg": 6
+    },
+    {
+      "id": "cutouts",
+      "kind": "vid2sheet",
+      "input": "@views/frames",
+      "alpha": "matte",
+      "anchor": "bottom-center"
+    },
+    {
+      "id": "sheet",
+      "kind": "atlas",
+      "input": "@cutouts/frames.json",
+      "columns": 4,
+      "preview": false
+    }
+  ]
+}

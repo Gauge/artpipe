@@ -1,0 +1,53 @@
+{
+  "name": "space-rig",
+  "description": "Rig an original character and prepare an in-place walk for orthographic rendering.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "design",
+      "kind": "character",
+      "engine": "klein",
+      "prompt": "One original simple humanoid training mannequin standing upright in a symmetrical T-pose, straight horizontal arms, feet slightly apart, front view, fully visible against plain white.",
+      "cutout": true,
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "body",
+      "kind": "mesh",
+      "input": "@design",
+      "resolution": 512,
+      "faces": 14000,
+      "material": "pbr"
+    },
+    {
+      "id": "bound",
+      "kind": "rig",
+      "input": "@body",
+      "skeleton": "unirig",
+      "max_influences": 4,
+      "max_fallback_fraction": 0.05
+    },
+    {
+      "id": "walk",
+      "kind": "retarget",
+      "input": "@bound",
+      "library": "walk",
+      "root_motion": false,
+      "loop": true,
+      "fps": 24
+    },
+    {
+      "id": "check",
+      "kind": "glbcheck",
+      "input": "@walk",
+      "require_skin": true,
+      "require_animation": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "glbcheck",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "inspection",
+      "kind": "glbcheck",
+      "input": "$mesh",
+      "max_triangles": 16000
+    }
+  ]
+}

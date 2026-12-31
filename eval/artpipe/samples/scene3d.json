@@ -1,0 +1,18 @@
+{
+  "category": "3d",
+  "for": "Puts several models together into one scene.",
+  "look_for": "Each thing stands on the floor, or on the furniture below it, in its real size. Nothing floats or sinks in.",
+  "lead": [{"file": "in/[!r]*.glb", "all": 7, "say": "the single models"}, {"file": "scene.glb", "yaw": 28, "pitch": 20, "say": "put together"}],
+  "inputs": {
+    "room": {"make": "corner"},
+    "sofa": {"make": "model", "is": ["sofa"]},
+    "drawers": {"make": "model", "is": ["drawers"]},
+    "table": {"make": "model", "is": ["low-table"]},
+    "seat": {"make": "model", "is": ["seat"], "not": ["thin"]},
+    "plant": {"make": "model", "is": ["house-plant"]},
+    "thing": {"make": "model", "of": ["prop", "food"], "is": ["ornament"]},
+    "second": {"make": "model", "of": ["prop"], "is": ["ornament"]}},
+  "steps": [
+    {"id": "sample", "kind": "scene3d", "models": ["$room", "$sofa", "$drawers", "$table", "$seat", "$plant", "$thing", "$second"], "place": [{"model": 0, "at": [-0.06, -0.04, -0.06], "name": "room"}, {"model": 1, "at": [0.5, -1.12], "name": "sofa"}, {"model": 2, "at": [-1.62, 0.35], "turn": 90, "name": "drawers"}, {"model": 3, "at": [0.5, 0.012, 0.1], "height": {"$range": [0.44, 0.5]}, "name": "table"}, {"model": 4, "at": [1.6, 0.012, {"$range": [0.2, 0.5]}], "turn": {"$range": [-110, -80]}, "name": "chair"}, {"model": 5, "at": [-1.55, -1.2], "name": "plant"}, {"model": 6, "at": [{"$range": [0.3, 0.7]}, {"$range": [0.0, 0.2]}], "turn": {"$range": [-40, 40]}, "on": "table"}, {"model": 7, "at": [-1.62, {"$range": [0.2, 0.5]}], "turn": {"$range": [60, 120]}, "on": "drawers"}]}],
+  "awkward": [{"name": "side by side", "inputs": {"room": {"make": "model", "of": ["furniture"], "is": ["seat"], "not": ["thin"]}}, "set": {"place": []}}]
+}

@@ -1,0 +1,14 @@
+{
+  "category": "3d",
+  "for": "Crops drawings of one object from several sides to one shared scale, ready for a 3D shape.",
+  "look_for": "Only one boot of the pair is left, and it has the same height in every picture.",
+  "lead": [{"file": "in/front.png", "say": "the pair, front"}, {"file": "front.png", "say": "one boot, front"}, {"file": "left.png", "say": "the same boot, side"}],
+  "show": ["front.png", "left.png", "back.png", "right.png"],
+  "inputs": {
+    "front": {"make": "boot_view", "side": "front"},
+    "left": {"make": "boot_view", "side": "left"},
+    "back": {"make": "boot_view", "side": "back"},
+    "right": {"make": "boot_view", "side": "right"}
+  },
+  "steps": [{"id": "sample", "kind": "objectviews", "front": "$front", "left": "$left", "back": "$back", "right": "$right", "pair": true}]
+}

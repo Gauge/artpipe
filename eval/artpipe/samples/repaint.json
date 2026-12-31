@@ -1,0 +1,23 @@
+{
+  "category": "edit",
+  "where": ["laptop", "desktop"],
+  "for": "Paints a chosen part of a picture anew.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "mask.png", "over": "in/picture.png", "say": "the part to paint"}, {"file": "retouched.png", "say": "after"}],
+  "look_for": "The object gets the requested material and colour, and everything around it stays exact.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "prompt": "One {thing} {setting}, whole and large in the picture. {style}."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "repaint",
+      "input": "$picture",
+      "element": "{thing}",
+      "prompt": "One {thing} made of solid {material}, all of it coloured {colour}, matching the surrounding light. {style}."
+    }
+  ]
+}

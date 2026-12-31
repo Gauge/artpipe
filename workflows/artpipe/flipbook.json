@@ -1,0 +1,38 @@
+{
+  "name": "Particle flipbook export",
+  "description": "Generate a burst particle atlas and export compact engine-neutral UV and timeline metadata.",
+  "seed": 497,
+  "steps": [
+    {
+      "id": "spark",
+      "kind": "particles",
+      "effect": "burst",
+      "palette": [
+        "#3a50ff",
+        "#17eadc",
+        "#eaffff"
+      ],
+      "loop": false,
+      "size": [
+        256,
+        256
+      ],
+      "count": 24,
+      "columns": 6,
+      "fps": 30,
+      "amount": 96
+    },
+    {
+      "id": "spark_tl",
+      "kind": "flipbook",
+      "input": "@spark/atlas.json",
+      "origin": "top-left"
+    },
+    {
+      "id": "spark_bl",
+      "kind": "flipbook",
+      "input": "@spark/atlas.json",
+      "origin": "bottom-left"
+    }
+  ]
+}

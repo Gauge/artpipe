@@ -1,0 +1,12 @@
+{
+  "category": "3d",
+  "for": "Draws a thing from more sides out of one picture.",
+  "look_for": "The same thing from each side. No second front, no change of colour or parts.",
+  "lead": [{"file": "cut/pass-01.png", "say": "one picture"}, {"file": "frames/*.png", "all": 4, "say": "front, side, back and side"}],
+  "inputs": {
+    "picture": {"make": "picture", "of": "object", "background": "plain", "prompt": "{object}, in three-quarter view, whole object large and centred, soft bright light, on a plain empty light grey background, no shadow. {style}."}},
+  "steps": [{"id": "cut", "kind": "cutout", "input": "$picture"}, {"id": "sample", "kind": "multiview", "input": "@cut"}],
+  "awkward": [
+    {"name": "a creature", "inputs": {"picture": {"of": "creature", "prompt": "{creature}, standing in three-quarter view, whole body large and centred, soft bright light, on a plain empty light grey background, no shadow. {style}."}}}],
+  "samples": 2
+}

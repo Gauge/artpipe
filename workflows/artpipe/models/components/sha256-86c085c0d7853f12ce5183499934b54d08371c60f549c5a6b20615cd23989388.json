@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "sha256-86c085c0d7853f12ce5183499934b54d08371c60f549c5a6b20615cd23989388",
+  "path": "comfyui/models/model_patches/Z-Image-Turbo-Fun-Controlnet-Union.safetensors",
+  "sha256": "86c085c0d7853f12ce5183499934b54d08371c60f549c5a6b20615cd23989388",
+  "bytes": 3101572408,
+  "source": {
+    "url": "https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union/resolve/01c794d57ff16844b24d0580471fa9d686e7a465/Z-Image-Turbo-Fun-Controlnet-Union.safetensors"
+  },
+  "terms": {
+    "id": "zimage-control-v1"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 57,
+      "fields": {
+        "group": "zimage-control",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "sha256-86c085c0d7853f12ce5183499934b54d08371c60f549c5a6b20615cd23989388",
+    "terms": "zimage-control-v1"
+  }
+}

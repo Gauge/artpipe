@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "birefnet.dynamic-matting",
+  "path": "models/matting/birefnet-dynamic-matting/model.safetensors",
+  "sha256": "ae177d331c79dcb849ef5b8aea39cea6effd6ca0df36b5a41431658f990e9ee7",
+  "bytes": 444473596,
+  "source": {
+    "url": "https://huggingface.co/ZhengPeng7/BiRefNet_dynamic-matting/resolve/facfa6f385b2031e50501b4ea941017f0950fd23/model.safetensors"
+  },
+  "terms": {
+    "id": "birefnet"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 11,
+      "fields": {
+        "group": "birefnet_dynamic",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "birefnet.dynamic-matting",
+    "terms": "birefnet"
+  }
+}

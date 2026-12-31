@@ -1,0 +1,50 @@
+{
+  "category": "3d",
+  "look_for": "Edges, straps, scales or folds are crisper than in the input mesh, and the overall shape is the same. No holes, no bumps that the picture does not show.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "plain"
+    }
+  },
+  "steps": [
+    {
+      "id": "mesh",
+      "kind": "mesh",
+      "input": "$picture"
+    },
+    {
+      "id": "sample",
+      "kind": "meshdetail",
+      "mesh": "@mesh",
+      "picture": "$picture"
+    }
+  ],
+  "awkward": [
+    {
+      "name": "a creature",
+      "inputs": {
+        "picture": {
+          "of": "creature"
+        }
+      }
+    },
+    {
+      "name": "kept close to the mesh",
+      "set": {
+        "strength": 0.75
+      }
+    },
+    {
+      "name": "the quick grid",
+      "set": {
+        "resolution": "512"
+      }
+    }
+  ],
+  "samples": 1,
+  "where": [
+    "desktop"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "moss",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Natural-language acoustic scene and foley sentences; classifier-free cfg (default 4.0) with internal unconditional pass (no negative field). Detailed 48 kHz mono foley and ambience; sfx only, 30 s max including loop crossfade, ~12 GiB VRAM on CUDA. Licence: Apache-2.0 + MIT."
+  }
+}

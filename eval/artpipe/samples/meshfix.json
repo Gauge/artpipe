@@ -1,0 +1,12 @@
+{
+  "category": "3d",
+  "for": "Repairs a broken model: closes holes, removes crumbs and doubled faces.",
+  "look_for": "Holes are closed with a fitting piece of the texture, crumbs are gone, the rest of the model is as before.",
+  "lead": [{"file": "in/model.glb", "say": "broken: {before.open_edges} open edges"}, {"file": "model.glb", "say": "repaired: {after.open_edges} open edges"}],
+  "inputs": {"model": {"make": "damaged", "of": ["food", "prop", "furniture"], "not": ["thin"]}},
+  "steps": [{"id": "sample", "kind": "meshfix", "input": "$model"}],
+  "awkward": [
+    {"name": "large hole", "inputs": {"model": {"holes": 1, "widest": 0.4}}},
+    {"name": "solid rebuild", "set": {"solid": true, "resolution": {"$range": [96, 192, 32]}}},
+    {"name": "only small holes", "set": {"max_hole": 0.15}}]
+}

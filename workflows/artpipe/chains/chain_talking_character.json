@@ -1,0 +1,38 @@
+{
+  "name": "chain_talking_character",
+  "description": "Generate a character and turn voiced lines into dialogue, subtitles and a synced 2D preview.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "face",
+      "kind": "image",
+      "engine": "klein",
+      "prompt": "Head and shoulders portrait of a friendly librarian with dark hair and round glasses, mouth closed, looking at the viewer, soft painted illustration, plain pale blue background.",
+      "size": [
+        768,
+        768
+      ],
+      "tries": 1
+    },
+    {
+      "id": "voice",
+      "kind": "voice",
+      "text": "The last lantern is by the door. I will meet you at the bridge."
+    },
+    {
+      "id": "subtitles",
+      "kind": "subtitles",
+      "input": "@voice/cues.json",
+      "format": "vtt"
+    },
+    {
+      "id": "talk",
+      "kind": "lipsync",
+      "input": "@voice",
+      "cues": "@voice/cues.json",
+      "preview": true,
+      "preview_max_edge": 768,
+      "face": "@face"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "audioqa",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "line",
+      "kind": "voice",
+      "text": "The beacon is online. Check the signal before departure."
+    },
+    {
+      "id": "qa",
+      "kind": "audioqa",
+      "input": "@line",
+      "text": "The beacon is online. Check the signal before departure.",
+      "language": "en",
+      "spectrogram": true,
+      "max_wer": 0.15,
+      "min_lufs": -35.0,
+      "max_lufs": -6.0,
+      "max_true_peak_dbtp": -1.0
+    }
+  ]
+}

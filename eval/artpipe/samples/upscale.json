@@ -1,0 +1,35 @@
+{
+  "category": "image",
+  "where": ["laptop", "desktop"],
+  "for": "Makes a picture larger and keeps its edges sharp.",
+  "lead": [{"file": "in/picture.png", "say": "before: a part of the small picture", "crop": [0.35, 0.3, 0.25, 0.25]}, {"file": "upscaled.png", "say": "after: the same part, enlarged", "crop": [0.35, 0.3, 0.25, 0.25]}, {"file": "upscaled.png", "say": "the whole result"}],
+  "look_for": "Fine edges stay aligned. Check for halos, invented texture and excessive sharpening.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any",
+      "background": "scene",
+      "from": "new",
+      "size": [768, 768],
+      "prompt": {"$as": ["look", {"$pick": ["{any}, {light}, {view}. realistic photograph.", "{any}, {light}, {view}. detailed fantasy painting.", "{any}, {light}, {view}. oil painting with thick strokes.", "{any}, {light}, {view}. clean cel-shaded cartoon.", "{any}, {light}, {view}. flat vector illustration with bold shapes.", "{any}, {light}, {view}. black ink line drawing with hatching.", "{any}, {light}, {view}. glossy 3D toy render."]}]}
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "upscale",
+      "input": "$picture",
+      "$with": {"$as": ["look", {"$pick": [{}, {}, {}, {}, {}, {"style": "line_art"}, {}]}]},
+      "scale": {
+        "$pick": [
+          2,
+          3
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    "odd_size",
+    "tiny"
+  ]
+}

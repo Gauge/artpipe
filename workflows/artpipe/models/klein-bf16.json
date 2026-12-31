@@ -1,0 +1,38 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "klein-bf16",
+  "family": "klein",
+  "files": {
+    "denoiser": {
+      "file": "flux-2-klein-4b.safetensors",
+      "precision": "bf16",
+      "component": "klein.4b-bf16",
+      "pin_from_component": true
+    },
+    "encoder": {
+      "file": "qwen_3_4b.safetensors",
+      "precision": "bf16",
+      "component": "klein.qwen3-bf16",
+      "pin_from_component": true
+    },
+    "vae": {
+      "file": "klein-4b-vae.safetensors",
+      "precision": "fp32",
+      "component": "klein.vae"
+    }
+  },
+  "terms": {
+    "license": "apache-2.0"
+  },
+  "origin": "shipped",
+  "variant_of": "klein",
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/tree/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files"
+  },
+  "links": {
+    "civitai_family": "klein_4b"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

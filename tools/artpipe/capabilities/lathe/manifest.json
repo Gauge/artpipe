@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "kind": "lathe",
+  "summary": "Turn a profile into an editable solid prop.",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "lathe": "a turned solid: vase, lamp, column"
+    }
+  },
+  "inputs": {},
+  "options": {
+    "profile": {
+      "type": "list",
+      "default": null,
+      "help": "Revolved [height,radius] pairs spanning height 0 to 1 with positive radii."
+    },
+    "parts": {
+      "type": "list",
+      "default": null,
+      "help": "Multi-part geometry list of lathe, band, bosses, and tube objects. Each part accepts at [x,y,z] in height units and axis [x,y,z] for the direction of local Z. Defaults are [0,0,0] and [0,0,1]. Tube sides default to at least 12, keeping each flat within 0.5% of height. Set sides on the tube to override with an integer of at least 12."
+    },
+    "materials": {
+      "type": "object",
+      "default": null,
+      "help": "Optional named material overrides with color, name, metallic, roughness, and emission. A named color takes precedence over body, metal or glow."
+    },
+    "height": {
+      "type": "num",
+      "default": 0.5,
+      "help": "Positive height in metres."
+    },
+    "sides": {
+      "type": "int",
+      "default": 40,
+      "min": 8,
+      "max": 96
+    },
+    "body": {
+      "type": "str",
+      "default": "#808080"
+    },
+    "metal": {
+      "type": "str",
+      "default": "#B0B0B0"
+    },
+    "glow": {
+      "type": "str",
+      "default": "#FFFFFF"
+    },
+    "shape": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "vase",
+        "flask",
+        "lantern",
+        "custom"
+      ],
+      "help": "Deprecated; supply profile or parts directly (see workflows/artpipe/lathe-vase.json, lathe-flask.json, lathe-lantern.json)."
+    }
+  },
+  "primary": "prop.glb",
+  "outputs": {
+    "prop.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "mesh.json": {
+      "type": "meshinfo",
+      "deliver": false
+    },
+    "prop.blend": {
+      "type": "blend",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ],
+    "solid": true
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 8,
+    "seconds": 3,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "example": {
+    "profile": [
+      [
+        0,
+        0.16
+      ],
+      [
+        0.35,
+        0.31
+      ],
+      [
+        0.7,
+        0.1
+      ],
+      [
+        0.9,
+        0.11
+      ],
+      [
+        1,
+        0.09
+      ]
+    ]
+  },
+  "review": "Check scale, silhouette and the ground pivot.",
+  "doc": "Supply profile ([[height,radius], ...] spanning 0 to 1) or parts (lathe, band, bosses, tube entries with optional materials). Example multi-part profiles are in workflows/artpipe/lathe-vase.json, lathe-flask.json, and lathe-lantern.json. The shape option is deprecated for one release. Use hex RGB for material colors (neutral grey/white defaults). The editable Blender source stays in the run. The review bundle includes the GLB.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_lathe.py"
+  ],
+  "results": []
+}

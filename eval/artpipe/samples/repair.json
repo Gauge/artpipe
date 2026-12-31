@@ -1,0 +1,25 @@
+{
+  "category": "edit",
+  "where": ["laptop", "desktop"],
+  "for": "Repairs a flaw in a picture so that nobody sees the patch.",
+  "lead": [{"file": "in/flawed.png", "say": "before"}, {"file": "in/patch.png", "over": "in/flawed.png", "say": "the part to repair"}, {"file": "retouched.png", "say": "after"}],
+  "look_for": "The tear and the scratches are gone and nothing new stands in their place. The marked patch fits the source lighting and texture. Check for a rim at the selection edge.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "scene"
+    },
+    "flawed": {"make": "flaw", "on": "picture"},
+    "patch": {"make": "patch", "on": "picture"}
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "repair",
+      "input": "$flawed",
+      "mask": "$patch",
+      "prompt": "Plain continuation of the clothing, same material and colour, nothing new. {style}."
+    }
+  ]
+}

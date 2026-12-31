@@ -1,0 +1,13 @@
+{
+  "category": "check",
+  "for": "Prepares pictures and their descriptions for training a style.",
+  "lead": [{"file": "samples/train/*.png", "all": 4, "say": "the prepared pictures"}],
+  "look_for": "Each picture is listed once with its caption, size and rights record.",
+  "show": ["samples/train/*.png"],
+  "say": "{splits.train.count} pictures for {base}, sizes {buckets}.",
+  "inputs": {
+    "one": {"make": "subject", "size": [512, 512], "background": "plain", "of": "character"},
+    "two": {"make": "subject", "size": [512, 512], "background": "plain", "of": "character"}},
+  "steps": [{"id": "sample", "kind": "loraprep", "images": ["$one", "$two"], "rights": {"$list": {"n": 2, "of": {"approved": true, "license": "Made by the sample tool", "consent": "No person shown"}}}, "base": {"$pick": ["klein", "sdxl"]}}],
+  "awkward": ["tiny", "large", "dark"]
+}

@@ -1,0 +1,26 @@
+{
+ "schema": "artpipe.picture_models/1",
+ "note": "What our own tests say about each model that generates a picture from words. first_try is [own percent right, percent of klein on the same briefs, briefs]. null where klein was not run on them. styles are the asked styles a model was made or tested for, and only means that other styles are not its work. recommended marks the twelve checkpoints that lead their styles among 53,291 liked pictures; whether they do so here is not measured yet.",
+ "models": {
+  "klein": {"good": "most styles from plain sentences, plain backdrops", "weak": "no negative words or cfg", "first_try": [77, 77, 293], "quality": "77 % right on the first try, 87 % within 4 seeds (293 new briefs)"},
+  "zimage": {"good": "lettering on posters (6 of 6)", "weak": "words only: no input picture, regions or pose", "styles": ["lettering", "photo", "painting"], "first_try": [47, 56, 36], "quality": "47 % on the first try where klein had 56 % (36 hard briefs)", "recommended": true},
+  "sdxl": {"good": "regions, negative words, cfg, LoRAs", "weak": "plain backdrops, following the words", "first_try": [44, 70, 64], "quality": "44 % on the first try where klein had 70 % (64 briefs)"},
+  "anime": {"good": "anime and cel pictures from tags", "weak": "other styles; no commercial or production use", "styles": ["anime"], "only": true, "first_try": [62, null, 16], "quality": "62 % on the first try (16 anime briefs)"},
+  "animagine": {"good": "anime and cel pictures from tags; regions, negative words, cfg", "weak": "other styles, plain sentences", "styles": ["anime"], "only": true},
+  "illustrious-xl-v11": {"good": "anime and cel pictures from tags; regions, negative words, cfg", "weak": "other styles, plain sentences", "styles": ["anime"], "only": true},
+  "hassaku-xl-illustrious-v34": {"good": "anime and cel pictures from tags; regions, negative words, cfg", "weak": "other styles, plain sentences", "styles": ["anime"], "only": true},
+  "noobai-xl-v11": {"good": "anime and cel pictures from tags; regions, negative words, cfg", "weak": "other styles, plain sentences", "styles": ["anime"], "only": true, "recommended": true},
+  "klein-base-4b": {"good": "klein with negative words and cfg", "weak": "several times slower than klein"},
+  "klein-9b": {"good": "a larger klein", "weak": "no negative words or cfg; the model may not be run for commercial or production work"},
+  "flux1": {"good": "photos and 3D look from plain sentences, many LoRAs", "weak": "guidance instead of cfg; the model may not be run for commercial work", "styles": ["photo", "3d"], "recommended": true},
+  "krea2": {"good": "painted, pixel, photo and 3D scenes from plain sentences in 8 steps", "weak": "no negative words at cfg 1; commercial use only under $1M annual revenue and with content filter", "styles": ["painting", "pixel art"], "recommended": true},
+  "chroma": {"good": "painted scenes from plain sentences with negative words and cfg", "weak": "25 to 30 steps with two passes each", "styles": ["painting"], "recommended": true},
+  "sd15": {"good": "photos and anime from tags on small cards, many LoRAs", "weak": "made for 512 to 768 pixels", "styles": ["photo", "anime"], "recommended": true},
+  "wai-illustrious-v14": {"good": "anime from tags; regions, negative words, cfg", "weak": "other styles, plain sentences", "styles": ["anime"], "only": true, "recommended": true},
+  "anima-base-v1": {"good": "anime from tags or short phrases", "weak": "other styles; no commercial or production use of the model", "styles": ["anime"], "only": true, "recommended": true},
+  "pony-diffusion-v6-xl": {"good": "anime from tags that start with score_9, score_8_up, score_7_up; regions, cfg", "weak": "other styles, plain sentences", "styles": ["anime"], "only": true, "recommended": true},
+  "juggernaut-xl-ragnarok": {"good": "photos and general scenes; regions, negative words, cfg", "weak": "plain backdrops, following long sentences", "styles": ["photo"], "recommended": true},
+  "wildcardx-xl-fusion": {"good": "painted and 3D scenes; regions, negative words, cfg", "weak": "pictures may not be sold", "styles": ["painting", "3d"], "recommended": true},
+  "juggernaut-xl-v9-lightning": {"good": "photos and general scenes in 5 to 8 steps", "weak": "little effect of cfg and negative words", "styles": ["photo"], "recommended": true}
+ }
+}

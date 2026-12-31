@@ -1,0 +1,167 @@
+{
+  "name": "chain_music",
+  "description": "Write chord-aligned lead, bass, accompaniment and urgent rhythm stems, then mix calm and tense loops on one bar grid.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "music",
+      "kind": "symbolic",
+      "bpm": 120,
+      "meter": [4, 4],
+      "instruments": {
+        "lead": {"program": 11, "gain": 0.34},
+        "bass": {"program": 32, "gain": 0.24},
+        "chords": {"program": 46, "gain": 0.22}
+      },
+      "sections": [
+        {
+          "name": "Dm",
+          "bars": 1,
+          "notes": {
+            "lead": [[0, 1, 62, 82], [1, 1, 65, 78], [2, 1.9, 69, 86]],
+            "bass": [[0, 1.9, 38, 82], [2, 1.9, 45, 76]],
+            "chords": [[0, 0.95, 50, 70], [1, 0.95, 53, 66], [2, 0.95, 57, 72], [3, 0.95, 53, 64]]
+          }
+        },
+        {
+          "name": "Bb",
+          "bars": 1,
+          "notes": {
+            "lead": [[0, 1.5, 70, 82], [1.5, 0.5, 69, 76], [2, 1.9, 65, 80]],
+            "bass": [[0, 1.9, 46, 82], [2, 1.9, 41, 76]],
+            "chords": [[0, 0.95, 58, 70], [1, 0.95, 62, 66], [2, 0.95, 65, 72], [3, 0.95, 62, 64]]
+          }
+        },
+        {
+          "name": "F",
+          "bars": 1,
+          "notes": {
+            "lead": [[0, 1, 65, 80], [1, 1, 69, 78], [2, 1.9, 72, 86]],
+            "bass": [[0, 1.9, 41, 82], [2, 1.9, 48, 76]],
+            "chords": [[0, 0.95, 53, 70], [1, 0.95, 57, 66], [2, 0.95, 60, 72], [3, 0.95, 57, 64]]
+          }
+        },
+        {
+          "name": "C",
+          "bars": 1,
+          "notes": {
+            "lead": [[0, 2, 67, 80], [2, 1.9, 64, 78]],
+            "bass": [[0, 1.9, 48, 82], [2, 1.9, 43, 78]],
+            "chords": [[0, 0.95, 55, 70], [1, 0.95, 60, 66], [2, 0.95, 64, 72], [3, 0.95, 60, 66]]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tension",
+      "kind": "symbolic",
+      "bpm": 120,
+      "meter": [4, 4],
+      "instruments": {
+        "pulse": {"program": 45, "gain": 0.3},
+        "drums": {"drums": true, "gain": 0.22}
+      },
+      "sections": [
+        {
+          "name": "Dm",
+          "bars": 1,
+          "notes": {
+            "pulse": [[0, 0.45, 50, 90], [0.5, 0.45, 57, 76], [1, 0.45, 62, 84], [1.5, 0.45, 57, 76], [2, 0.45, 50, 90], [2.5, 0.45, 57, 76], [3, 0.45, 65, 84], [3.5, 0.45, 57, 76]],
+            "drums": [[0, 0.4, 36, 84], [0.5, 0.25, 70, 58], [1, 0.3, 37, 70], [1.5, 0.25, 70, 58], [2, 0.4, 36, 80], [2.5, 0.25, 70, 62], [3, 0.3, 37, 72], [3.5, 0.25, 70, 58]]
+          }
+        },
+        {
+          "name": "Bb",
+          "bars": 1,
+          "notes": {
+            "pulse": [[0, 0.45, 46, 90], [0.5, 0.45, 53, 76], [1, 0.45, 58, 84], [1.5, 0.45, 53, 76], [2, 0.45, 46, 90], [2.5, 0.45, 53, 76], [3, 0.45, 62, 84], [3.5, 0.45, 53, 76]],
+            "drums": [[0, 0.4, 36, 84], [0.5, 0.25, 70, 58], [1, 0.3, 37, 70], [1.5, 0.25, 70, 58], [2, 0.4, 36, 80], [2.5, 0.25, 70, 62], [3, 0.3, 37, 72], [3.5, 0.25, 70, 58]]
+          }
+        },
+        {
+          "name": "F",
+          "bars": 1,
+          "notes": {
+            "pulse": [[0, 0.45, 41, 90], [0.5, 0.45, 48, 76], [1, 0.45, 57, 84], [1.5, 0.45, 48, 76], [2, 0.45, 41, 90], [2.5, 0.45, 48, 76], [3, 0.45, 60, 84], [3.5, 0.45, 48, 76]],
+            "drums": [[0, 0.4, 36, 84], [0.5, 0.25, 70, 58], [1, 0.3, 37, 70], [1.5, 0.25, 70, 58], [2, 0.4, 36, 80], [2.5, 0.25, 70, 62], [3, 0.3, 37, 72], [3.5, 0.25, 70, 58]]
+          }
+        },
+        {
+          "name": "C",
+          "bars": 1,
+          "notes": {
+            "pulse": [[0, 0.45, 48, 90], [0.5, 0.45, 55, 76], [1, 0.45, 64, 84], [1.5, 0.45, 55, 76], [2, 0.45, 48, 90], [2.5, 0.45, 55, 76], [3, 0.45, 60, 86], [3.5, 0.45, 55, 78]],
+            "drums": [[0, 0.4, 36, 84], [0.5, 0.25, 70, 58], [1, 0.3, 37, 70], [1.5, 0.25, 70, 58], [2, 0.4, 36, 80], [2.5, 0.3, 36, 68], [3, 0.3, 37, 74], [3.5, 0.25, 70, 62]]
+          }
+        }
+      ]
+    },
+    {
+      "id": "calm",
+      "kind": "adaptive",
+      "stems": [
+        "@music/stems/lead.wav",
+        "@music/stems/bass.wav",
+        "@music/stems/chords.wav"
+      ],
+      "bpm": 120,
+      "bars": 4,
+      "pad_mode": "loop",
+      "stem_gain": 0.2
+    },
+    {
+      "id": "tense",
+      "kind": "adaptive",
+      "stems": [
+        "@music/stems/lead.wav",
+        "@music/stems/bass.wav",
+        "@music/stems/chords.wav",
+        "@tension/stems/pulse.wav",
+        "@tension/stems/drums.wav"
+      ],
+      "bpm": 120,
+      "bars": 4,
+      "pad_mode": "loop",
+      "stem_gain": 0.2
+    },
+    {
+      "id": "calm_master",
+      "kind": "audiopack",
+      "input": "@calm",
+      "reference": "@tense",
+      "class": "music",
+      "true_peak_dbtp": -1.0,
+      "formats": [
+        "wav"
+      ]
+    },
+    {
+      "id": "tense_master",
+      "kind": "audiopack",
+      "input": "@tense",
+      "reference": "@calm",
+      "class": "music",
+      "true_peak_dbtp": -1.0,
+      "formats": [
+        "wav"
+      ]
+    },
+    {
+      "id": "calm_review",
+      "kind": "wavcheck",
+      "input": "@calm_master/master.wav",
+      "bpm": 120,
+      "loop": true,
+      "true_peak_dbtp": -1.0
+    },
+    {
+      "id": "tense_review",
+      "kind": "wavcheck",
+      "input": "@tense_master/master.wav",
+      "reference": "@calm_master/master.wav",
+      "bpm": 120,
+      "loop": true,
+      "true_peak_dbtp": -1.0
+    }
+  ]
+}

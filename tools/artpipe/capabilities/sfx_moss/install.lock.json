@@ -1,0 +1,314 @@
+[
+  {
+    "group": "moss",
+    "path": "models/moss/model_index.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/model_index.json",
+    "license": "Apache-2.0",
+    "bytes": 504,
+    "sha256": "28ed3d19217bf774394bd5992d1a6dfd1ffab2863117423c3fe4945dadabb3be"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/scheduler/scheduler_config.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/scheduler/scheduler_config.json",
+    "license": "Apache-2.0",
+    "bytes": 134,
+    "sha256": "060d9ee9ea73310ff1a47e589a5e37d3e03d99711a6277646b3f679030606977"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/text_encoder/config.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/text_encoder/config.json",
+    "license": "Apache-2.0",
+    "bytes": 726,
+    "sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/text_encoder/generation_config.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/text_encoder/generation_config.json",
+    "license": "Apache-2.0",
+    "bytes": 239,
+    "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/text_encoder/model-00001-of-00002.safetensors",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/text_encoder/model-00001-of-00002.safetensors",
+    "license": "Apache-2.0",
+    "bytes": 3441185608,
+    "sha256": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/text_encoder/model-00002-of-00002.safetensors",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/text_encoder/model-00002-of-00002.safetensors",
+    "license": "Apache-2.0",
+    "bytes": 622329984,
+    "sha256": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/text_encoder/model.safetensors.index.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/text_encoder/model.safetensors.index.json",
+    "license": "Apache-2.0",
+    "bytes": 25605,
+    "sha256": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/tokenizer/merges.txt",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/tokenizer/merges.txt",
+    "license": "Apache-2.0",
+    "bytes": 1671853,
+    "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/tokenizer/tokenizer.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/tokenizer/tokenizer.json",
+    "license": "Apache-2.0",
+    "bytes": 11422654,
+    "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/tokenizer/tokenizer_config.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/tokenizer/tokenizer_config.json",
+    "license": "Apache-2.0",
+    "bytes": 9732,
+    "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/tokenizer/vocab.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/tokenizer/vocab.json",
+    "license": "Apache-2.0",
+    "bytes": 2776833,
+    "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/transformer/config.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/transformer/config.json",
+    "license": "Apache-2.0",
+    "bytes": 311,
+    "sha256": "168ed701ba50c85d15a4a052a29038b81a8dbde0590cda3c5672b3cb1a263906"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/transformer/diffusion_pytorch_model.safetensors",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/transformer/diffusion_pytorch_model.safetensors",
+    "license": "Apache-2.0",
+    "bytes": 5664274560,
+    "sha256": "bda86e4d6730ff47cea47851d219880191e9d21d4d264b21a6ffe7cb2db9dfb0"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/vae/config.json",
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/vae/config.json",
+    "license": "Apache-2.0",
+    "bytes": 169,
+    "sha256": "92cdfc4c26b7f88efc15316e70faa6c53695f933ebaf1300c636b040d8e69d04"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/vae/diffusion_pytorch_model.json",
+    "url": "https://huggingface.co/AEmotionStudio/moss-soundeffect-models/resolve/41a7f2b0b829dfc8a043dd644a38d7fc71827470/vae/config.json",
+    "license": "Apache-2.0",
+    "bytes": 661,
+    "sha256": "d80341bb61a8e1c7562fde7c2a14c630252afc0755303136a8cdb657980837dc"
+  },
+  {
+    "group": "moss",
+    "path": "models/moss/vae/diffusion_pytorch_model.safetensors",
+    "url": "https://huggingface.co/AEmotionStudio/moss-soundeffect-models/resolve/41a7f2b0b829dfc8a043dd644a38d7fc71827470/vae/diffusion_pytorch_model.safetensors",
+    "license": "Apache-2.0",
+    "bytes": 1486388976,
+    "sha256": "2a083b245fae0c76c61dc40d13726b879b31a1b1f8c979644423aa967b5b2f28"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/LICENSE",
+    "bytes": 11375,
+    "sha256": "e83b87b4c86fc39a3e3278705e02f3599d63b0a9fd006a6ec7aa721d38d4086d",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/LICENSE"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/descript_audiotools-0.7.2-py2.py3-none-any.whl",
+    "bytes": 106704,
+    "sha256": "bb7a4e837f92395e43894d99a89406485325b88c6f158caf59e18876cf5b06ea",
+    "license": "MIT",
+    "url": "https://files.pythonhosted.org/packages/68/b8/72a58cb3b241d869811be4f9328a37f1563dc9c48af8c0467cb681f9ed46/descript_audiotools-0.7.2-py2.py3-none-any.whl"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/diffusers-0.43.0-py3-none-any.whl",
+    "bytes": 6518637,
+    "sha256": "8afb8ff1b09d693854de0412d8bdc94fc9e6e6e4efefb2386c616f64a4dc9ac6",
+    "license": "Apache-2.0",
+    "url": "https://files.pythonhosted.org/packages/6f/11/c07b85f2de44a3b554531e8f6d227082faf4cbd2715b0d35fbe64ae202be/diffusers-0.43.0-py3-none-any.whl"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/ftfy-6.3.1-py3-none-any.whl",
+    "bytes": 44821,
+    "sha256": "7c70eb532015cd2f9adb53f101fb6c7945988d023a085d127d1573dc49dd0083",
+    "license": "Apache-2.0",
+    "url": "https://files.pythonhosted.org/packages/ab/6e/81d47999aebc1b155f81eca4477a616a70f238a2549848c38983f3c22a82/ftfy-6.3.1-py3-none-any.whl"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/__init__.py",
+    "bytes": 190,
+    "sha256": "9f0fe704a13fd1a95e33bdcdec109d441b44f1d652e6bebe987639f0a2d2796c",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/__init__.py",
+    "bytes": 42,
+    "sha256": "1898957e711f84dd4680828d9ee8623b140d2150c8ef4c5d0c23394a9bdd57be",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/__init__.py",
+    "bytes": 35,
+    "sha256": "66d5d9a61e757dd2050518f40b38fd3327730c671de81ab69557c023018248ba",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/dac_vae.py",
+    "bytes": 34498,
+    "sha256": "2daf0150fd60d06b4f18c54148dcc831674fe551306482c96a746b410a9382dd",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/dac_vae.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/qwen3_text_encoder.py",
+    "bytes": 1338,
+    "sha256": "59fda414aeaa2a8d57ef1576508f823040bdeec9c9bb0793a196efaa9579ad8f",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/qwen3_text_encoder.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/utils.py",
+    "bytes": 7306,
+    "sha256": "cd2bfeacc129f0cefef88040cf6c32eefc8c89c5c0e112f0ec8e688bd741522f",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/utils.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/wan_audio_dit.py",
+    "bytes": 23136,
+    "sha256": "50bcf69de26619d3526b6069be8c5b0495e0d15049e6a327bef6631fd7665fbe",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/wan_audio_dit.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/wan_video_camera_controller.py",
+    "bytes": 7442,
+    "sha256": "4982d23f6874a39da0d663bb64ffc555bc34f62fe88339c88cbe234ddf0bc617",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/wan_video_camera_controller.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/models/wan_video_dit.py",
+    "bytes": 29893,
+    "sha256": "7cadd1cdef05078167f5845f033ecac018b4d850be35e4e320c83cd2e93a7dc1",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/models/wan_video_dit.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/pipelines/__init__.py",
+    "bytes": 40,
+    "sha256": "c2043828856a85f8e0402ca3f27ae9a04d887275aa295318af49038b75b97de8",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/pipelines/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/pipelines/wan_audio.py",
+    "bytes": 39140,
+    "sha256": "e06743849afd875a59e6c26fd9137236bdca4777030b9b9a6b258708ec7f95eb",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/pipelines/wan_audio.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/prompters/__init__.py",
+    "bytes": 38,
+    "sha256": "f9279b45306949746d3134dc889e9440b635bee91ec76f9f76c630dd5797915a",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/prompters/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/prompters/base_prompter.py",
+    "bytes": 2195,
+    "sha256": "1ce4da511d1e519884089d82345203c19f3c6af791ebd6110ffec0496085d8f7",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/prompters/base_prompter.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/prompters/wan_prompter.py",
+    "bytes": 3558,
+    "sha256": "a792b255a21b2d27bd5dad851dd91219c645e4bd39d1ffa466922a36f1b30a6f",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/prompters/wan_prompter.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/schedulers/__init__.py",
+    "bytes": 43,
+    "sha256": "269bdb5d0a20c1507459f786c2a3b894faee5e048cb51716df1ad0c8844e709f",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/schedulers/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/schedulers/flow_match.py",
+    "bytes": 5646,
+    "sha256": "3c3dd794c2fdbf88923601249a7249313969cbdbbb1b37791c818526cd43636c",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/schedulers/flow_match.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/diffsynth/utils/__init__.py",
+    "bytes": 9606,
+    "sha256": "d9bb956bc7698d4382e4de2e9e19e64b88cbfce6161c5a0b9672fc9fd0d67e7e",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/diffsynth/utils/__init__.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/moss_soundeffect_v2/pipeline_moss_soundeffect.py",
+    "bytes": 8802,
+    "sha256": "31561ecae33e32f06ab0125d1507ee589e188edaf861f05e06a63c8d5884d678",
+    "license": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0/moss_soundeffect_v2/pipeline_moss_soundeffect.py"
+  },
+  {
+    "group": "moss",
+    "path": "packages/moss/wcwidth-0.9.6-py3-none-any.whl",
+    "bytes": 329650,
+    "sha256": "a1e564ff7fc57c735e8d798048c2be7ccad6f6e8caa5e2e44979ec56b98aa85c",
+    "license": "MIT",
+    "url": "https://files.pythonhosted.org/packages/d0/fa/11b9b721d6e4026b4552b5f344e1c115b08684bfb42824d790c060434799/wcwidth-0.9.6-py3-none-any.whl"
+  }
+]

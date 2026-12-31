@@ -1,0 +1,10 @@
+{
+  "name": "litsprite",
+  "description": "Relight a short sequence of floating particles and pack a matching normal atlas.",
+  "seed": 17,
+  "steps": [
+    {"id": "dots", "kind": "particles", "size": [128, 128], "amount": 9, "radius": 2, "count": 8, "fps": 8, "columns": 4},
+    {"id": "lit", "kind": "litsprite", "input": "@dots/frames", "method": "bevel", "bevel": 5, "strength": 3, "stability": 0.5},
+    {"id": "normals", "kind": "atlas", "input": "@lit/normal", "fps": 8, "columns": 4, "preview": false}
+  ]
+}

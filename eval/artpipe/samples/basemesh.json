@@ -1,0 +1,15 @@
+{
+  "category": "3d",
+  "for": "Makes one closed body with the figure's own face from four drawings of its plain base.",
+  "look_for": "The grey model below matches the drawing above it from every side: nose, eyes, lips, ears, shoulders and hands.",
+  "lead": [{"file": "in/front.png", "say": "front drawing"}, {"file": "head.png", "say": "head beside the drawings"}, {"file": "model.glb", "turn": true, "say": "base model"}],
+  "show": ["model.glb", "sheet.png", "head.png"],
+  "inputs": {
+    "camera": {"make": "sheet_camera"},
+    "front": {"make": "base_view", "on": "camera", "angle": 0},
+    "left": {"make": "base_view", "on": "camera", "angle": 90},
+    "back": {"make": "base_view", "on": "camera", "angle": 180},
+    "right": {"make": "base_view", "on": "camera", "angle": 270}
+  },
+  "steps": [{"id": "sample", "kind": "basemesh", "front": "$front", "left": "$left", "back": "$back", "right": "$right", "camera": "$camera", "words": "A grown man", "age": 40}]
+}

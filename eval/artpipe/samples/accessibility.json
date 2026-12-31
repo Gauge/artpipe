@@ -1,0 +1,9 @@
+{
+  "category": "check",
+  "for": "Checks that the writing on buttons fits and can be read well.",
+  "lead": [{"file": "preview.png", "say": "contrast {metrics.contrast} to 1, labels that overflow: {metrics.overflow}"}],
+  "look_for": "Every label fits its box at the stated text growth, and the contrast verdict matches what you see.",
+  "say": "Contrast {metrics.contrast} to 1. Labels that overflow: {metrics.overflow}. Missing letters: {metrics.missing}.",
+  "steps": [{"id": "sample", "kind": "accessibility", "labels": {"$list": {"n": [2, 5], "of": "{_menu}"}}, "width": {"$range": [180, 420]}, "height": {"$range": [44, 96]}, "expand_pct": {"$range": [0, 40, 5]}, "foreground": {"$colour": "ui_light"}, "background": {"$colour": "ui_dark"}}],
+  "awkward": [{"name": "pale writing in a narrow box", "set": {"width": 90, "height": 24, "foreground": "#A7ADB3", "background": "#D2D6DA"}}]
+}

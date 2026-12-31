@@ -1,0 +1,49 @@
+{
+  "category": "music",
+  "for": "Composes a piece of music from a description.",
+  "lead": [{"file": "music.wav"}],
+  "look_for": "Coherent musical phrase matching genre, instrument, tempo and any sung lyrics without harsh distortion, sudden dropout or cut-off final words.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "music",
+      "engine": {
+        "$pick": [
+          "acestep_base",
+          "acestep",
+          "stable_audio"
+        ]
+      },
+      "prompt": "Instrumental {genre} featuring {instrument}, {mood} mood, {tempo}, clean studio mix.",
+      "seconds": {
+        "$range": [
+          10,
+          16
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    {
+      "name": "sung verse with lyrics",
+      "set": {
+        "engine": "acestep_base",
+        "prompt": "Melodic {mood} acoustic song featuring {instrument} and clear lead vocals, clean studio mix.",
+        "lyrics": "[Verse]\n{_la} {_lb}\n{_le}\n{_lc}",
+        "bpm": {
+          "$range": [
+            96,
+            116
+          ]
+        },
+        "seconds": {
+          "$range": [
+            24,
+            28
+          ]
+        }
+      }
+    }
+  ],
+  "samples": 3
+}

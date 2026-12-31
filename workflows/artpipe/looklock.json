@@ -1,0 +1,51 @@
+{
+  "name": "portrait-expressions",
+  "description": "Use the first portrait as the shared reference for two expressions.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "portrait",
+      "kind": "portrait",
+      "model": "klein",
+      "width": 512,
+      "height": 512,
+      "prompt": "A front-facing adult in a plain shirt, neutral expression, head and shoulders.",
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple"
+    },
+    {
+      "id": "subject",
+      "kind": "looklock",
+      "name": "subject",
+      "model": "klein",
+      "references": [
+        "@portrait"
+      ],
+      "style": "Preserve the portrait's identity, framing, colors, clothing and lighting.",
+      "seed_policy": "fixed"
+    },
+    {
+      "id": "smile",
+      "kind": "edit",
+      "look": "@subject",
+      "prompt": "Give the subject a slight smile."
+    },
+    {
+      "id": "brow",
+      "kind": "edit",
+      "look": "@subject",
+      "prompt": "Raise one eyebrow."
+    },
+    {
+      "id": "sheet",
+      "kind": "atlas",
+      "frames": [
+        "@smile",
+        "@brow"
+      ],
+      "columns": 2,
+      "preview": false
+    }
+  ]
+}

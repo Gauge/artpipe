@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "feynobg.preprocessor",
+  "path": "models/FeyNobg/preprocessor_config.json",
+  "sha256": "ecd4050a0e22ff56310484c3618f4361fbd63b9c4ccfd941816fa3346c2cff90",
+  "bytes": 370,
+  "source": {
+    "url": "https://huggingface.co/feyninc/FeyNobg/resolve/c1fd67fbefe3efeb78fe2a003270fb5350a0bb1c/preprocessor_config.json"
+  },
+  "terms": {
+    "id": "feynobg"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 1,
+      "fields": {
+        "group": "FeyNobg",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "feynobg.preprocessor",
+    "terms": "feynobg"
+  }
+}

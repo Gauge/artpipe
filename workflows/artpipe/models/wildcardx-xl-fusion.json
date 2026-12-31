@@ -1,0 +1,30 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "wildcardx-xl-fusion",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "freshset-wildcardx-xl-fusion-fusion-og/WildCardX-XL-Fusion OG.safetensors",
+      "precision": "fp16",
+      "component": "wildcardx-xl-fusion.weights",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "Civitai creator terms (RentCivit)"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://civitai.com/api/download/models/345685?fileId=275016"
+  },
+  "prompt": {
+    "facts": "Sentences or tags; supports negative words, cfg, regions and control pictures like sdxl. Licence: Civitai creator terms (RentCivit)."
+  },
+  "links": {
+    "civitai_family": "sdxl_ecosystem"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

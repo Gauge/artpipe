@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "mini-bs-roformer.config",
+  "path": "models/mini_bs_roformer/config.json",
+  "sha256": "9f1d048588743992bb4aaec0f978d40bae3e635e7a48b8445b570e86b8480562",
+  "bytes": 1426,
+  "source": {
+    "url": "https://huggingface.co/HiDolen/Mini-BS-RoFormer-18M/resolve/d3ff400db0c72c236775ecc82e038f3117e52bf8/config.json"
+  },
+  "terms": {
+    "id": "mini-bs-roformer"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/isolate/install.lock.json": {
+      "order": 4,
+      "fields": {
+        "group": "bsroformer",
+        "install_id": "mini-bs-roformer.config",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "mini-bs-roformer.config",
+    "terms": "mini-bs-roformer"
+  }
+}

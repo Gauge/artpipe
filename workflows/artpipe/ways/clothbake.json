@@ -1,0 +1,4 @@
+[
+ {"set": {"solver": "pbd"}, "good": "built-in position-based cloth solver on CPU with no extra install", "weak": "can stretch or let fast spheres poke through on stiff cloth", "time": {"cpu": "seconds on CPU"}},
+ {"set": {"solver": "newton"}, "good": "Newton Style3D cloth solver on CPU with tighter stretch and contact handling", "weak": "needs its own Python environment (about 160 MB plus NumPy) and compiles CPU kernels on first run", "time": {"cpu": "seconds after first-run kernel compile"}}
+]

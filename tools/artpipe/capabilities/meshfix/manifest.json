@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "meshfix",
+  "group": "spatial",
+  "job": {"helps": "mesh"},
+  "summary": "Repair a static GLB: weld seams, drop loose bits and double faces, close holes, or rebuild it as one solid.",
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "fill_holes": {
+      "type": "bool",
+      "default": true,
+      "help": "Close open borders with a patch that takes a fitting piece of the texture, or the typical colour of the rim."
+    },
+    "max_hole": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "help": "Leave holes open when their widest span is above this share of the model size. 1 closes all."
+    },
+    "min_part": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "Drop loose parts smaller than this share of the model size. 0 keeps all. Default 0.01, and 0.1 for pieces that float free after solid."
+    },
+    "solid": {
+      "type": "bool",
+      "default": false,
+      "help": "Rebuild the surface as one closed skin with voxels, and paint it with the colours it had, on one new picture."
+    },
+    "resolution": {
+      "type": "int",
+      "default": 256,
+      "min": 16,
+      "max": 512,
+      "help": "Voxels along the longest side for solid. Walls thinner than one voxel can vanish."
+    },
+    "texture_size": {
+      "type": "int",
+      "default": 2048,
+      "min": 256,
+      "max": 4096,
+      "help": "Width of the new colour picture for solid."
+    },
+    "smooth": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 50,
+      "help": "Smoothing passes, for noisy scans."
+    },
+    "max_triangles": {
+      "type": "int",
+      "default": null,
+      "min": 4,
+      "help": "Reduce to about this count."
+    }
+  },
+  "primary": "model.glb",
+  "outputs": {
+    "model.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "fix.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL",
+      "scipy",
+      "cv2"
+    ]
+  },
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": null,
+    "seconds": 4,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_meshfix.py"
+  ],
+  "example": {
+    "input": "$glb"
+  },
+  "doc": "The default repair keeps materials, UVs and all sound faces. fix.json compares open edges, non-manifold edges, parts and triangles before and after, and lists what was dropped or filled. Problems that remain are listed under remaining and do not stop the step.\nA patch is flat and has one colour. Repaint a large one with a texture step.\nUse solid for crossing or doubled shells that the default leaves non-manifold, for example before fracture or printing. It keeps the base colour only: relief, gloss and glow maps are lost.\nUse max_hole for a model with wanted openings, such as a cup or a room.",
+  "review": "Look into former holes from several sides and check that thin parts are still there.",
+  "results": []
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.kimodo.model.safetensors",
+  "path": "models/kimodo/model.safetensors",
+  "sha256": "fdcef624140a12c0a4840192ce0b75cafb4e73228a893da3864b4a990d3e919e",
+  "bytes": 1133177724,
+  "source": {
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2/resolve/0e3c89024d896064b6851201373f7834784a386b/model.safetensors"
+  },
+  "terms": {
+    "id": "kimodo-soma"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/textmotion/install.lock.json": {
+      "order": 4,
+      "fields": {
+        "group": "kimodo",
+        "install_id": "plugin.models.kimodo.model.safetensors",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.kimodo.model.safetensors",
+    "terms": "kimodo-soma"
+  }
+}

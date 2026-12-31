@@ -1,0 +1,1196 @@
+{"version":1,"fixtures":{
+  "data/artpipe/battery/fonts/pressstart2p.ttf": "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d",
+  "data/artpipe/battery/fonts/lato.ttf": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+  "data/artpipe/battery/fonts/librebaskerville.ttf": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d",
+  "data/artpipe/battery/face.glb": "3e3ad844d7a8899dd818b2367b3b9a4ea622171e52c3545a27e029aa9604e249",
+  "packages/splat-fixtures/measuring-tape.ply": "1f6323c7ac68c8a4076789fdf0d67d6a7459412de4971c2f1e6a4b7470feff10",
+  "packages/splat-fixtures/seashell.ply": "25a217ed562d3973d3b4dbe6f15394b635b8a48ee16520ea2ffb9647eab63964",
+  "packages/splat-fixtures/sparkling_water.ply": "7b8902ef5787ffaa40586176ad7db64a4dd8429cf0e50447241302e59106d363",
+  "models/motions/kaykit-1.glb": "cf898585da33fab50c724d31605fb931eb2912e6d2280092141e98ca81ad507d"
+},"cases":[
+    {"id":"battery-p32","tags":["battery","p32","character"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"p32","seed":8100,"steps":[
+      {"id":"character","kind":"character","prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps of a stout adult courier in a blue cap and yellow overalls, full body standing front view, empty hands apart. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@character","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@character","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@character"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-p96","tags":["battery","p96","creature"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"p96","seed":8101,"steps":[
+      {"id":"illustration","kind":"illustration","prompt":"Detailed 96 pixel game sprite with deliberate dithering of a cute round red panda with a big striped tail, sitting in three quarter view. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@illustration"},
+      {"id":"depth","kind":"depth","input":"@illustration","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@illustration","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@illustration"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":96,"colors":24},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-vector","tags":["battery","vector","icon"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"vector","seed":8102,"steps":[
+      {"id":"icon","kind":"icon","prompt":"Flat vector UI icon, clean bold outline of a teal travel bag with a gold buckle and a thin loop handle. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@icon"},
+      {"id":"depth","kind":"depth","input":"@icon","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@icon","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@icon"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-cel","tags":["battery","cel","character"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"cel","seed":8103,"steps":[
+      {"id":"character","kind":"character","prompt":"Anime cel shading, crisp line work and flat shadow of an adult mechanic in orange coveralls and goggles, full body front view standing with feet apart and arms out. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@character","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@character","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@character"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-paint","tags":["battery","paint","backdrop"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"paint","seed":8104,"steps":[
+      {"id":"background","kind":"background","prompt":"Dark gritty oil painting, dramatic brush strokes of a stone bridge across a deep ravine at dusk, ferns in foreground, cliffs in mist.","width":448,"height":320,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@background"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@background","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@background"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-wash","tags":["battery","wash","backdrop"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"wash","seed":8105,"steps":[
+      {"id":"background","kind":"background","prompt":"Watercolour on textured paper, translucent pastel washes of a red lighthouse on a headland with surf, nearby rocks, distant hills.","width":448,"height":320,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@background"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@background","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@background"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-ink","tags":["battery","ink","effect"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"ink","seed":8106,"steps":[
+      {"id":"illustration","kind":"illustration","prompt":"Black ink line art on white paper, no color, energetic hatching of a single swirling spiral of wind carrying three maple leaves, isolated. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@illustration"},
+      {"id":"depth","kind":"depth","input":"@illustration","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@illustration","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@illustration"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-photo","tags":["battery","photo","prop"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"photo","seed":8107,"steps":[
+      {"id":"prop","kind":"prop","prompt":"Photorealistic product photograph, soft studio light of a worn copper kettle with a curved spout and thin arch handle, three quarter view. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"depth","kind":"depth","input":"@prop","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@prop","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@prop"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-poly","tags":["battery","poly","prop"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"poly","seed":8108,"steps":[
+      {"id":"prop","kind":"prop","prompt":"Isometric low poly 3D render, flat faceted planes of a mossy stone well with a wood crossbar and a rope bucket. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"depth","kind":"depth","input":"@prop","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@prop","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@prop"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-cute","tags":["battery","cute","creature"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"cute","seed":8109,"steps":[
+      {"id":"illustration","kind":"illustration","prompt":"Cute chibi cartoon illustration, pastel colors of a plump mint green baby dragon with tiny orange wings, smiling, standing on hind feet, whole silhouette. One subject centered, fully visible, plain white background.","width":384,"height":384,"engine":"klein"},
+      {"id":"cutout","kind":"cutout","input":"@illustration"},
+      {"id":"depth","kind":"depth","input":"@illustration","resolution":392},
+      {"id":"upscale","kind":"upscale","input":"@illustration","scale":1.5},
+      {"id":"tile","kind":"tile","input":"@illustration"},
+      {"id":"normalmap","kind":"normalmap","input":"@depth","preview":true,"tileable":false},
+      {"id":"pixelize","kind":"pixelize","input":"@cutout","size":32,"colors":12},
+      {"id":"litsprite","kind":"litsprite","input":"@cutout","method":"bevel"}
+    ]}},
+    {"id":"battery-fx-dust","tags":["battery","dust","loop"],"backend":"python","seconds":30,"sample":true,"job":{"name":"battery","description":"fx-dust","seed":8200,"steps":[
+      {"id":"particles","kind":"particles","size":[96,96],"fps":8,"count":8,"amount":12,"radius":1.45,"loop":true,"palette":["#372344","#ebba52","#fffff2"],"columns":4,"effect":"motes"},
+      {"id":"vid2sheet","kind":"vid2sheet","input":"@particles/frames","fps":8,"loop":true,"alpha":"max","anchor":"centroid"},
+      {"id":"qacheck","kind":"qacheck","media":"frames","takes":{"original":"@particles/frames","tracked":"@vid2sheet/frames"},"checks":{"jitter_px":{"max":2},"edge_coverage":{"max":0.05}}},
+      {"id":"atlas","kind":"atlas","input":"@vid2sheet/frames.json","columns":4},
+      {"id":"atlaspack","kind":"atlaspack","input":"@vid2sheet/frames.json","max_size":[512,512],"extrude":1,"padding":2},
+      {"id":"flipbook","kind":"flipbook","input":"@atlaspack/atlas.json"},
+      {"id":"animexport","kind":"animexport","input":"@atlas/atlas.json","name":"Glow"},
+      {"id":"interpolate","kind":"interpolate","input":"@vid2sheet/frames.json","multiplier":2},
+      {"id":"tween","kind":"atlas","input":"@interpolate/frames.json","columns":4},
+      {"id":"animqa","kind":"animqa","input":"@tween/atlas.json","check_contacts":false},
+      {"id":"billboardfx","kind":"billboardfx","input":"@atlas/atlas.json","sheet":"@atlas/atlas.png","thickness_px":3},
+      {"id":"atlasmips","kind":"atlasmips","input":"@atlas/atlas.png","levels":3}
+    ]}},
+    {"id":"battery-fx-coal","tags":["battery","coal","loop"],"backend":"python","seconds":14,"sample":false,"job":{"name":"battery","description":"fx-coal","seed":8201,"steps":[
+      {"id":"particles","kind":"particles","size":[96,96],"fps":12,"count":8,"amount":20,"radius":1.45,"loop":true,"palette":["#372344","#ff5820","#fffff2"],"columns":4,"effect":"embers"},
+      {"id":"vid2sheet","kind":"vid2sheet","input":"@particles/frames","fps":12,"loop":true,"alpha":"max","anchor":"centroid"},
+      {"id":"atlas","kind":"atlas","input":"@vid2sheet/frames.json","columns":4},
+      {"id":"atlaspack","kind":"atlaspack","input":"@vid2sheet/frames.json","max_size":[512,512],"extrude":1,"padding":2},
+      {"id":"flipbook","kind":"flipbook","input":"@atlaspack/atlas.json"},
+      {"id":"animexport","kind":"animexport","input":"@atlas/atlas.json","name":"Glow"},
+      {"id":"interpolate","kind":"interpolate","input":"@vid2sheet/frames.json","multiplier":2},
+      {"id":"tween","kind":"atlas","input":"@interpolate/frames.json","columns":4},
+      {"id":"animqa","kind":"animqa","input":"@tween/atlas.json","check_contacts":false}
+    ]}},
+    {"id":"battery-fx-ice","tags":["battery","ice","loop"],"backend":"python","seconds":29,"sample":true,"job":{"name":"battery","description":"fx-ice","seed":8202,"steps":[
+      {"id":"particles","kind":"particles","size":[96,96],"fps":8,"count":8,"amount":18,"radius":1.45,"loop":true,"palette":["#372344","#70daff","#fffff2"],"columns":4,"effect":"frost"},
+      {"id":"vid2sheet","kind":"vid2sheet","input":"@particles/frames","fps":8,"loop":true,"alpha":"max","anchor":"centroid"},
+      {"id":"atlas","kind":"atlas","input":"@vid2sheet/frames.json","columns":4},
+      {"id":"atlaspack","kind":"atlaspack","input":"@vid2sheet/frames.json","max_size":[512,512],"extrude":1,"padding":2},
+      {"id":"flipbook","kind":"flipbook","input":"@atlaspack/atlas.json"},
+      {"id":"animexport","kind":"animexport","input":"@atlas/atlas.json","name":"Glow"},
+      {"id":"interpolate","kind":"interpolate","input":"@vid2sheet/frames.json","multiplier":2},
+      {"id":"tween","kind":"atlas","input":"@interpolate/frames.json","columns":4},
+      {"id":"animqa","kind":"animqa","input":"@tween/atlas.json","check_contacts":false},
+      {"id":"billboardfx","kind":"billboardfx","input":"@atlas/atlas.json","sheet":"@atlas/atlas.png","thickness_px":6},
+      {"id":"atlasmips","kind":"atlasmips","input":"@atlas/atlas.png","levels":3}
+    ]}},
+    {"id":"battery-fx-spark","tags":["battery","spark","one-shot"],"backend":"python","seconds":29,"sample":true,"job":{"name":"battery","description":"fx-spark","seed":8203,"steps":[
+      {"id":"particles","kind":"particles","size":[96,96],"fps":16,"count":8,"amount":35,"radius":1.45,"loop":false,"palette":["#372344","#ffef78","#fffff2"],"columns":4,"effect":"burst"},
+      {"id":"vid2sheet","kind":"vid2sheet","input":"@particles/frames","fps":16,"loop":false,"alpha":"max","anchor":"centroid"},
+      {"id":"atlas","kind":"atlas","input":"@vid2sheet/frames.json","columns":4},
+      {"id":"atlaspack","kind":"atlaspack","input":"@vid2sheet/frames.json","max_size":[512,512],"extrude":1,"padding":2},
+      {"id":"flipbook","kind":"flipbook","input":"@atlaspack/atlas.json"},
+      {"id":"animexport","kind":"animexport","input":"@atlas/atlas.json","name":"Glow"},
+      {"id":"interpolate","kind":"interpolate","input":"@vid2sheet/frames.json","multiplier":2},
+      {"id":"tween","kind":"atlas","input":"@interpolate/frames.json","columns":4},
+      {"id":"animqa","kind":"animqa","input":"@tween/atlas.json","check_contacts":false},
+      {"id":"billboardfx","kind":"billboardfx","input":"@atlas/atlas.json","sheet":"@atlas/atlas.png","thickness_px":10},
+      {"id":"atlasmips","kind":"atlasmips","input":"@atlas/atlas.png","levels":3}
+    ]}},
+    {"id":"battery-fx-magic","tags":["battery","magic","one-shot"],"backend":"python","seconds":14,"sample":false,"job":{"name":"battery","description":"fx-magic","seed":8204,"steps":[
+      {"id":"particles","kind":"particles","size":[96,96],"fps":10,"count":8,"amount":12,"radius":1.45,"loop":false,"palette":["#372344","#c144eb","#fffff2"],"columns":4,"effect":"burst"},
+      {"id":"vid2sheet","kind":"vid2sheet","input":"@particles/frames","fps":10,"loop":false,"alpha":"max","anchor":"centroid"},
+      {"id":"atlas","kind":"atlas","input":"@vid2sheet/frames.json","columns":4},
+      {"id":"atlaspack","kind":"atlaspack","input":"@vid2sheet/frames.json","max_size":[512,512],"extrude":1,"padding":2},
+      {"id":"flipbook","kind":"flipbook","input":"@atlaspack/atlas.json"},
+      {"id":"animexport","kind":"animexport","input":"@atlas/atlas.json","name":"Glow"},
+      {"id":"interpolate","kind":"interpolate","input":"@vid2sheet/frames.json","multiplier":2},
+      {"id":"tween","kind":"atlas","input":"@interpolate/frames.json","columns":4},
+      {"id":"animqa","kind":"animqa","input":"@tween/atlas.json","check_contacts":false}
+    ]}},
+    {"id":"battery-fx-firefly","tags":["battery","firefly","loop"],"backend":"python","seconds":14,"sample":false,"job":{"name":"battery","description":"fx-firefly","seed":8205,"steps":[
+      {"id":"particles","kind":"particles","size":[96,96],"fps":6,"count":8,"amount":7,"radius":1.45,"loop":true,"palette":["#372344","#8cee64","#fffff2"],"columns":4,"effect":"motes"},
+      {"id":"vid2sheet","kind":"vid2sheet","input":"@particles/frames","fps":6,"loop":true,"alpha":"max","anchor":"centroid"},
+      {"id":"atlas","kind":"atlas","input":"@vid2sheet/frames.json","columns":4},
+      {"id":"atlaspack","kind":"atlaspack","input":"@vid2sheet/frames.json","max_size":[512,512],"extrude":1,"padding":2},
+      {"id":"flipbook","kind":"flipbook","input":"@atlaspack/atlas.json"},
+      {"id":"animexport","kind":"animexport","input":"@atlas/atlas.json","name":"Glow"},
+      {"id":"interpolate","kind":"interpolate","input":"@vid2sheet/frames.json","multiplier":2},
+      {"id":"tween","kind":"atlas","input":"@interpolate/frames.json","columns":4},
+      {"id":"animqa","kind":"animqa","input":"@tween/atlas.json","check_contacts":false}
+    ]}},
+    {"id":"battery-voice-warm","tags":["battery","warm","speech"],"backend":"kokoro","seconds":97,"sample":true,"job":{"name":"battery","description":"voice-warm","seed":8300,"steps":[
+      {"id":"voice","kind":"voice","voice":"af_heart","text":"Nora, your train leaves from platform 6.","engine":"kokoro","speed":1},
+      {"id":"subtitles","kind":"subtitles","input":"@voice/cues.json"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@voice"},
+      {"id":"lipsync","kind":"lipsync","input":"@voice","preview":true,"transcript":"Nora, your train leaves from platform 6."},
+      {"id":"audioqa","kind":"audioqa","input":"@voice","spectrogram":true,"device":"cpu","text":"Nora, your train leaves from platform 6.","language":"en"},
+      {"id":"faceanim","kind":"faceanim","input":"data/artpipe/battery/face.glb","audio":"@voice","cues":"@lipsync","mapping":{"A":{},"B":{"Jaw":0.23},"C":{"Jaw":0.55},"D":{"Jaw":0.97},"E":{"Jaw":0.49},"F":{"Jaw":0.16},"G":{"Jaw":0.22},"H":{"Jaw":0.5},"X":{}},"expressions":{"Blink":[[0,0],[0.4,0],[0.48,1],[0.64,0]],"Smile":[[0,0],[0.5,0.6],[2,0]]},"jaw":"Jaw","blink":"Blink","ramp_ms":30},
+      {"id":"glbcheck","kind":"glbcheck","input":"@faceanim","require_animation":true},
+      {"id":"views","kind":"dirsprite","input":"@faceanim","start":0,"frames":25,"columns":5,"fps":8,"loop":false,"size":80,"samples":2,"elevation":0,"directions":1,"require_animation":true},
+      {"id":"isolate","kind":"isolate","input":"@voice"},
+      {"id":"voicefx","kind":"voicefx","input":"@voice","cues":"@voice/cues.json","highpass_hz":140,"lowpass_hz":7500,"drive":1,"ring_hz":0,"wet":0.5},
+      {"id":"qacheck","kind":"qacheck","media":"audio","takes":{"original":"@voice","processed":"@voicefx"},"checks":{"clipped_samples":{"max":0,"hard":true},"peak":{"max":0.98}}},
+      {"id":"transcriptalign","kind":"transcriptalign","input":"@voice","text":"Nora, your train leaves from platform 6.","language":"en","engine":"whisper","device":"cpu"},
+      {"id":"dialoguebank","kind":"dialoguebank","speakers":{"host":{"voice":"af_heart","speed":1},"guest":{"voice":"am_michael"}},"placeholder_values":{"answer":"The ferry leaves at noon."},"lines":[{"id":"call","speaker":"host","text":"Nora, your train leaves from platform 6."},
+      {"id":"reply","speaker":"guest","text":"{answer}"}]},
+      {"id":"cast","kind":"cast","speaker":"warm","anchor":"@voice","transcript":"Nora, your train leaves from platform 6.","lines":[{"id":"cue","text":"The ferry leaves at noon.","language":"English"}],"device":"cpu"}
+    ]}},
+    {"id":"battery-voice-formal","tags":["battery","formal","speech"],"backend":"kokoro","seconds":99,"sample":true,"job":{"name":"battery","description":"voice-formal","seed":8301,"steps":[
+      {"id":"voice","kind":"voice","voice":"bm_george","text":"Mr Green, room 304 is ready.","engine":"kokoro","speed":0.95},
+      {"id":"subtitles","kind":"subtitles","input":"@voice/cues.json"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@voice"},
+      {"id":"lipsync","kind":"lipsync","input":"@voice","preview":true,"transcript":"Mr Green, room 304 is ready."},
+      {"id":"audiopack","kind":"audiopack","input":"@voice","formats":["wav","opus"],"bits":24,"sample_rate":48000,"target_lufs":-19},
+      {"id":"audioqa","kind":"audioqa","input":"@voice","spectrogram":true,"device":"cpu","text":"Mr Green, room 304 is ready.","language":"en"},
+      {"id":"faceanim","kind":"faceanim","input":"data/artpipe/battery/face.glb","audio":"@voice","cues":"@lipsync","mapping":{"A":{},"B":{"Jaw":0.23},"C":{"Jaw":0.55},"D":{"Jaw":0.97},"E":{"Jaw":0.49},"F":{"Jaw":0.16},"G":{"Jaw":0.22},"H":{"Jaw":0.5},"X":{}},"expressions":{"Blink":[[0,0],[0.4,0],[0.48,1],[0.64,0]],"Smile":[[0,0],[0.5,0.2],[2,0]]},"jaw":"Jaw","blink":"Blink","ramp_ms":55},
+      {"id":"glbcheck","kind":"glbcheck","input":"@faceanim","require_animation":true},
+      {"id":"views","kind":"dirsprite","input":"@faceanim","start":0,"frames":35,"columns":5,"fps":8,"loop":false,"size":80,"samples":2,"elevation":0,"directions":1,"require_animation":true},
+      {"id":"isolate","kind":"isolate","input":"@voice"},
+      {"id":"voicefx","kind":"voicefx","input":"@voice","cues":"@voice/cues.json","highpass_hz":350,"lowpass_hz":3100,"drive":3,"ring_hz":0,"wet":1},
+      {"id":"transcriptalign","kind":"transcriptalign","input":"@voice","text":"Mr Green, room 304 is ready.","language":"en","engine":"whisper","device":"cpu"},
+      {"id":"dialoguebank","kind":"dialoguebank","speakers":{"host":{"voice":"bm_george","speed":0.95},"guest":{"voice":"am_michael"}},"placeholder_values":{"answer":"Room 81 is open."},"lines":[{"id":"call","speaker":"host","text":"Mr Green, room 304 is ready."},
+      {"id":"reply","speaker":"guest","text":"{answer}"}]},
+      {"id":"cast","kind":"cast","speaker":"formal","anchor":"@voice","transcript":"Mr Green, room 304 is ready.","lines":[{"id":"cue","text":"Room 81 is open.","language":"English"}],"device":"cpu"}
+    ]}},
+    {"id":"battery-voice-urgent","tags":["battery","urgent","speech"],"backend":"kokoro","seconds":96,"sample":true,"job":{"name":"battery","description":"voice-urgent","seed":8302,"steps":[
+      {"id":"voice","kind":"voice","voice":"af_bella","text":"Hurry, Theo! Only 12 seconds left!","engine":"kokoro","speed":1.12},
+      {"id":"subtitles","kind":"subtitles","input":"@voice/cues.json"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@voice"},
+      {"id":"lipsync","kind":"lipsync","input":"@voice","preview":true,"recognizer":"phonetic"},
+      {"id":"audioqa","kind":"audioqa","input":"@voice","spectrogram":true,"device":"cpu","text":"Hurry, Theo! Only 12 seconds left!","language":"en"},
+      {"id":"faceanim","kind":"faceanim","input":"data/artpipe/battery/face.glb","audio":"@voice","cues":"@lipsync","mapping":{"A":{},"B":{"Jaw":0.23},"C":{"Jaw":0.55},"D":{"Jaw":0.97},"E":{"Jaw":0.49},"F":{"Jaw":0.16},"G":{"Jaw":0.22},"H":{"Jaw":0.5},"X":{}},"expressions":{"Blink":[[0,0],[0.4,0],[0.48,1],[0.64,0]],"Smile":[[0,0],[0.5,0],[2,0]]},"jaw":"Jaw","blink":"Blink","ramp_ms":15},
+      {"id":"glbcheck","kind":"glbcheck","input":"@faceanim","require_animation":true},
+      {"id":"views","kind":"dirsprite","input":"@faceanim","start":0,"frames":31,"columns":5,"fps":8,"loop":false,"size":80,"samples":2,"elevation":0,"directions":1,"require_animation":true},
+      {"id":"isolate","kind":"isolate","input":"@voice"},
+      {"id":"voicefx","kind":"voicefx","input":"@voice","cues":"@voice/cues.json","highpass_hz":60,"lowpass_hz":5300,"drive":2,"ring_hz":28,"wet":0.4},
+      {"id":"transcriptalign","kind":"transcriptalign","input":"@voice","text":"Hurry, Theo! Only 12 seconds left!","language":"en","engine":"whisper","device":"cpu"},
+      {"id":"dialoguebank","kind":"dialoguebank","speakers":{"host":{"voice":"af_bella","speed":1.12},"guest":{"voice":"am_michael"}},"placeholder_values":{"answer":"The bridge is closing!"},"lines":[{"id":"call","speaker":"host","text":"Hurry, Theo! Only 12 seconds left!"},
+      {"id":"reply","speaker":"guest","text":"{answer}"}]},
+      {"id":"cast","kind":"cast","speaker":"urgent","anchor":"@voice","transcript":"Hurry, Theo! Only 12 seconds left!","lines":[{"id":"cue","text":"The bridge is closing!","language":"English"}],"device":"cpu"}
+    ]}},
+    {"id":"battery-voice-relieved","tags":["battery","relieved","speech"],"backend":"qwen-cpu","seconds":28,"sample":true,"job":{"name":"battery","description":"voice-relieved","seed":8303,"steps":[
+      {"id":"voice","kind":"voice","voice":"Ryan","text":"Mira, we found all 17 keys.","engine":"qwen","instruction":"Speak with a relieved sigh.","device":"cpu"},
+      {"id":"subtitles","kind":"subtitles","input":"@voice/cues.json"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@voice"},
+      {"id":"audioqa","kind":"audioqa","input":"@voice","spectrogram":true,"device":"cpu","text":"Mira, we found all 17 keys.","language":"en"}
+    ]}},
+    {"id":"battery-voice-excited","tags":["battery","excited","speech"],"backend":"qwen-cpu","seconds":28,"sample":false,"job":{"name":"battery","description":"voice-excited","seed":8304,"steps":[
+      {"id":"voice","kind":"voice","voice":"Serena","text":"We did it, Ash! First place!","engine":"qwen","instruction":"Joyful, excited celebration.","device":"cpu"},
+      {"id":"subtitles","kind":"subtitles","input":"@voice/cues.json"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@voice"},
+      {"id":"audioqa","kind":"audioqa","input":"@voice","spectrogram":true,"device":"cpu","text":"We did it, Ash! First place!","language":"en"}
+    ]}},
+    {"id":"battery-voice-worried","tags":["battery","worried","speech"],"backend":"qwen-cpu","seconds":28,"sample":false,"job":{"name":"battery","description":"voice-worried","seed":8305,"steps":[
+      {"id":"voice","kind":"voice","voice":"Aiden","text":"Eli? It is 2 AM. Are you there?","engine":"qwen","instruction":"Whisper with anxious pauses.","device":"cpu"},
+      {"id":"subtitles","kind":"subtitles","input":"@voice/cues.json"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@voice"},
+      {"id":"audioqa","kind":"audioqa","input":"@voice","spectrogram":true,"device":"cpu","text":"Eli? It is 2 AM. Are you there?","language":"en"}
+    ]}},
+    {"id":"battery-turn-faceted","tags":["battery","faceted","vase"],"backend":"blender","seconds":226,"sample":true,"job":{"name":"battery","description":"turn-faceted","seed":8400,"steps":[
+      {"id":"lathe","kind":"lathe","shape":"vase","sides":8,"body":"#729471"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@lathe"},
+      {"id":"views","kind":"dirsprite","input":"@lathe","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"dirsprite","kind":"dirsprite","input":"@lathe","directions":4,"size":96,"columns":2,"samples":2,"passes":["albedo","normal","depth"],"toon":false},
+      {"id":"voxstack","kind":"voxstack","input":"@lathe","size":24,"slices":16,"colors":16,"preview_angles":[0,45,90,135],"preview_scale":2},
+      {"id":"dircheck","kind":"dircheck","input":"@dirsprite/atlas.json","directions":4},
+      {"id":"pixelize","kind":"pixelize","input":"@views/clips/00/00/frames/0000.png","size":32,"colors":16},
+      {"id":"normalmap","kind":"normalmap","input":"@views/clips/00/00/frames/0000.png","tileable":false},
+      {"id":"litsprite","kind":"litsprite","input":"@views/clips/00/00/frames/0000.png","method":"bevel"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@views/clips/00/00/frames/0000.png","normal":"@normalmap","decal_mode":"alpha","decal_size":96,"proxy":"hull"},
+      {"id":"layers","kind":"layers","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"]},
+      {"id":"parallax","kind":"parallax","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"],"crop":0.94},
+      {"id":"animate","kind":"animate","size":[112,112],"count":8,"columns":4,"fps":8,"loop":true,"parts":[{"name":"body","input":"@views/clips/00/00/frames/0000.png","at":[56,56],"keys":[{"frame":0,"angle":-6,"y":-5},{"frame":4,"angle":6,"y":5}]}]},
+      {"id":"flipbook","kind":"flipbook","input":"@animate/atlas.json"},
+      {"id":"tile","kind":"tile","input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"panel","kind":"uikit","input":"@tile","margins":[16,16,16,16],"layout_only":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":96,"pixels_per_unit":96,"tiles":[0,{"tile":0,"role":"ramp"}]},
+      {"id":"tilecheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"tileview","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35,"size":160,"samples":2,"preview":false,"directions":1},
+      {"id":"diorama","kind":"diorama","input":"@dirsprite/atlas.png","mode":"relief","depth":"@dirsprite/depth.png","invert":true,"max_triangles":3500,"frames":4,"fps":8},
+      {"id":"meshprep","kind":"meshprep","input":"@lathe","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"qacheck","kind":"qacheck","media":"glb","takes":{"original":"@lathe","prepared":"@meshprep"},"checks":{"triangles":{"max":1000},"nonmanifold_edges":{"max":0,"hard":true}}},
+      {"id":"propcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"prepared","kind":"dirsprite","input":"@meshprep","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"impostor","kind":"impostor","input":"@lathe","mode":"full","grid":3,"size":64,"samples":2},
+      {"id":"collision","kind":"collision","input":"@lathe","mode":"convex","samples":256},
+      {"id":"hullcheck","kind":"glbcheck","input":"@collision"},
+      {"id":"hull","kind":"dirsprite","input":"@collision","size":128,"samples":2,"preview":false,"directions":1},
+      {"id":"lod","kind":"lod","input":"@lathe","levels":[[0.55,5],[0.22,12]]},
+      {"id":"lodcheck","kind":"glbcheck","input":"@lod/lod2.glb"},
+      {"id":"pixelanim","kind":"pixelanim","input":"@dirsprite","atlas":"@dirsprite/atlas.json","views":"@dirsprite/dirsprite.json","normal":"@dirsprite/normal.png","size":32,"colors":16,"outline":"#1A1928","facet_angle":55},
+      {"id":"trace","kind":"trace","input":"@views/clips/00/00/frames/0000.png","mode":"spline","preview_sizes":[32,64,96]},
+      {"id":"uikit","kind":"uikit","input":"@views/clips/00/00/frames/0000.png","margins":[10,10,10,10],"label":"Use","scales":[1]},
+      {"id":"litscene","kind":"litscene","size":[144,112],"samples":2,"light":[-1,1,2],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"foliage","kind":"foliage","input":"@views/clips/00/00/frames/0000.png","views":4,"planes":2,"size":64,"samples":2},
+      {"id":"damage","kind":"damage","images":["@views/clips/00/00/frames/0000.png"],"decals":["@views/clips/00/01/frames/0000.png"],"stamps":[{"state":"worn","uv":[0.25,0.25,0.55,0.55],"paint":{"albedo":0}},{"state":"broken","uv":[0.35,0.35,0.55,0.65],"erase":0}]},
+      {"id":"inkpaint","kind":"inkpaint","input":"@views/clips/00/00/frames/0000.png","key_ink":"@views/clips/00/01/frames/0000.png","key_paint":"@views/clips/00/00/frames/0000.png"},
+      {"id":"loraprep","kind":"loraprep","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"rights":[{"approved":true,"license":"Original procedural test render. Local evaluation only.","consent":"No person or external reference. The battery author approves this test image for local evaluation."},{"approved":true,"license":"Original procedural test render. Local evaluation only.","consent":"No person or external reference. The battery author approves this test image for local evaluation."}],"base":"klein","max_tokens":18},
+      {"id":"cutoutrig","kind":"cutoutrig","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"layers":{"body":{"image":0},"charm":{"image":1}},"bones":{"root":{"pivot":[48,48]},"hinge":{"parent":"root","pivot":[48,18],"keys":[{"frame":0,"angle":-12},{"frame":3,"angle":18}]}},"parts":{"base":{"layer":"body","bone":"root"},"charm":{"layer":"charm","bone":"hinge"}},"facings":{"front":{"order":["base","charm"]}},"count":6,"fps":8,"loop":true},
+      {"id":"modsprite","kind":"modsprite","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"size":[96,96],"sockets":{"root":[48,48],"charm":[66,51]},"order":["body","cover"],"items":{"base":{"image":0,"slot":"body","socket":"root","anchor":[48,48]},"extra":{"image":1,"slot":"cover","socket":"charm","anchor":[48,48]}},"looks":{"plain":{"items":["base"]},"stacked":{"items":["base","extra"]}}},
+      {"id":"maskparts","kind":"maskparts","input":"@views/clips/00/00/frames/0000.png","parts":{"body":{"box":[16,8,80,88]}}},
+      {"id":"fracture","kind":"fracture","input":"@collision","cells":4,"frames":6,"fps":8},
+      {"id":"side","kind":"litscene","size":[144,112],"samples":2,"light":[1,1,2],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"over","kind":"litscene","size":[144,112],"samples":2,"light":[0,2,1],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"recover","kind":"litsprite","lights":[[-1,1,2],[1,1,2],[0,2,1]],"method":"photometric","input":["@litscene/lit.png","@side/lit.png","@over/lit.png"]},
+      {"id":"tpjson","kind":"tpjson","input":"@views/atlas.json","layout":"hash"},
+      {"id":"webimage","kind":"webimage","input":"@views/clips/00/00/frames/0000.png","formats":["webp"]},
+      {"id":"ktx2","kind":"ktx2","input":"@views/clips/00/00/frames/0000.png","codec":"etc1s"},
+      {"id":"glbpack","kind":"glbpack","input":"@lathe","compression":"meshopt"},
+      {"id":"pixelicon","kind":"pixelicon","input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"copyreview","kind":"copyreview","takes":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"works":["@views/clips/00/00/frames/0000.png"],"max_distance":6,"device":"cpu"},
+      {"id":"videodepth","kind":"videodepth","input":"@animate/frames","engine":"vda_small","resolution":140},
+      {"id":"lookreview","kind":"lookreview","reference":"@views/clips/00/00/frames/0000.png","takes":["@views/clips/00/01/frames/0000.png"],"brief":"A second view of a faceted green vase with gold trim on transparent ground.","device":"cpu","max_edge":128}
+    ]}},
+    {"id":"battery-turn-brass","tags":["battery","brass","lantern"],"backend":"blender","seconds":225,"sample":true,"job":{"name":"battery","description":"turn-brass","seed":8401,"steps":[
+      {"id":"lathe","kind":"lathe","shape":"lantern","sides":32,"body":"#5c4026"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@lathe"},
+      {"id":"views","kind":"dirsprite","input":"@lathe","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"dirsprite","kind":"dirsprite","input":"@lathe","directions":4,"size":96,"columns":2,"samples":2,"passes":["albedo","normal","depth"],"toon":false},
+      {"id":"voxstack","kind":"voxstack","input":"@lathe","size":24,"slices":16,"colors":16,"preview_angles":[0,45,90,135],"preview_scale":2},
+      {"id":"dircheck","kind":"dircheck","input":"@dirsprite/atlas.json","directions":4},
+      {"id":"pixelize","kind":"pixelize","input":"@views/clips/00/00/frames/0000.png","size":48,"colors":16},
+      {"id":"normalmap","kind":"normalmap","input":"@views/clips/00/00/frames/0000.png","tileable":false},
+      {"id":"litsprite","kind":"litsprite","input":"@views/clips/00/00/frames/0000.png","method":"bevel"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@views/clips/00/00/frames/0000.png","normal":"@normalmap","decal_mode":"alpha","decal_size":96,"proxy":"hull"},
+      {"id":"layers","kind":"layers","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"]},
+      {"id":"parallax","kind":"parallax","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"],"crop":0.94},
+      {"id":"animate","kind":"animate","size":[112,112],"count":8,"columns":4,"fps":8,"loop":true,"parts":[{"name":"body","input":"@views/clips/00/00/frames/0000.png","at":[56,56],"keys":[{"frame":0,"angle":-6,"y":-5},{"frame":4,"angle":6,"y":5}]}]},
+      {"id":"flipbook","kind":"flipbook","input":"@animate/atlas.json"},
+      {"id":"tile","kind":"tile","input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"panel","kind":"uikit","input":"@tile","margins":[16,16,16,16],"layout_only":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":96,"pixels_per_unit":96,"tiles":[0,{"tile":0,"role":"ramp"}]},
+      {"id":"tilecheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"tileview","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35,"size":160,"samples":2,"preview":false,"directions":1},
+      {"id":"diorama","kind":"diorama","input":"@dirsprite/atlas.png","mode":"relief","depth":"@dirsprite/depth.png","invert":true,"max_triangles":3500,"frames":4,"fps":8},
+      {"id":"meshprep","kind":"meshprep","input":"@lathe","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"propcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"prepared","kind":"dirsprite","input":"@meshprep","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"impostor","kind":"impostor","input":"@lathe","mode":"hemi","grid":3,"size":64,"samples":2},
+      {"id":"collision","kind":"collision","input":"@lathe","mode":"box","samples":256},
+      {"id":"hullcheck","kind":"glbcheck","input":"@collision"},
+      {"id":"hull","kind":"dirsprite","input":"@collision","size":128,"samples":2,"preview":false,"directions":1},
+      {"id":"lod","kind":"lod","input":"@lathe","levels":[[0.55,5],[0.22,12]]},
+      {"id":"lodcheck","kind":"glbcheck","input":"@lod/lod2.glb"},
+      {"id":"pixelanim","kind":"pixelanim","input":"@dirsprite","atlas":"@dirsprite/atlas.json","views":"@dirsprite/dirsprite.json","normal":"@dirsprite/normal.png","size":48,"colors":16,"outline":"#1A1928","facet_angle":55},
+      {"id":"trace","kind":"trace","input":"@views/clips/00/00/frames/0000.png","mode":"spline","preview_sizes":[32,64,96]},
+      {"id":"uikit","kind":"uikit","input":"@views/clips/00/00/frames/0000.png","margins":[10,10,10,10],"label":"Light","scales":[1]},
+      {"id":"litscene","kind":"litscene","size":[144,112],"samples":2,"light":[-1,1,2],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"foliage","kind":"foliage","input":"@views/clips/00/00/frames/0000.png","views":4,"planes":2,"size":64,"samples":2},
+      {"id":"damage","kind":"damage","images":["@views/clips/00/00/frames/0000.png"],"decals":["@views/clips/00/01/frames/0000.png"],"stamps":[{"state":"worn","uv":[0.25,0.25,0.55,0.55],"paint":{"albedo":0}},{"state":"broken","uv":[0.35,0.35,0.55,0.65],"erase":0}]},
+      {"id":"inkpaint","kind":"inkpaint","input":"@views/clips/00/00/frames/0000.png","key_ink":"@views/clips/00/01/frames/0000.png","key_paint":"@views/clips/00/00/frames/0000.png"},
+      {"id":"loraprep","kind":"loraprep","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"rights":[{"approved":true,"license":"Original procedural test render. Local evaluation only.","consent":"No person or external reference. The battery author approves this test image for local evaluation."},{"approved":true,"license":"Original procedural test render. Local evaluation only.","consent":"No person or external reference. The battery author approves this test image for local evaluation."}],"base":"klein","max_tokens":18},
+      {"id":"cutoutrig","kind":"cutoutrig","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"layers":{"body":{"image":0},"charm":{"image":1}},"bones":{"root":{"pivot":[48,48]},"hinge":{"parent":"root","pivot":[48,18],"keys":[{"frame":0,"angle":-12},{"frame":3,"angle":18}]}},"parts":{"base":{"layer":"body","bone":"root"},"charm":{"layer":"charm","bone":"hinge"}},"facings":{"front":{"order":["base","charm"]}},"count":6,"fps":8,"loop":true},
+      {"id":"modsprite","kind":"modsprite","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"size":[96,96],"sockets":{"root":[48,48],"charm":[66,51]},"order":["body","cover"],"items":{"base":{"image":0,"slot":"body","socket":"root","anchor":[48,48]},"extra":{"image":1,"slot":"cover","socket":"charm","anchor":[48,48]}},"looks":{"plain":{"items":["base"]},"stacked":{"items":["base","extra"]}}},
+      {"id":"maskparts","kind":"maskparts","input":"@views/clips/00/00/frames/0000.png","parts":{"body":{"box":[16,8,80,88]}}},
+      {"id":"fracture","kind":"fracture","input":"@collision","cells":4,"frames":6,"fps":8},
+      {"id":"side","kind":"litscene","size":[144,112],"samples":2,"light":[1,1,2],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"over","kind":"litscene","size":[144,112],"samples":2,"light":[0,2,1],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"recover","kind":"litsprite","lights":[[-1,1,2],[1,1,2],[0,2,1]],"method":"photometric","input":["@litscene/lit.png","@side/lit.png","@over/lit.png"]},
+      {"id":"tpjson","kind":"tpjson","input":"@views/atlas.json","layout":"array"},
+      {"id":"webimage","kind":"webimage","input":"@views/clips/00/00/frames/0000.png","formats":["webp"]},
+      {"id":"ktx2","kind":"ktx2","input":"@views/clips/00/00/frames/0000.png","codec":"uastc"},
+      {"id":"glbpack","kind":"glbpack","input":"@lathe","compression":"none"},
+      {"id":"pixelicon","kind":"pixelicon","input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"copyreview","kind":"copyreview","takes":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"works":["@views/clips/00/00/frames/0000.png"],"max_distance":6,"device":"cpu"},
+      {"id":"videodepth","kind":"videodepth","input":"@animate/frames","engine":"vda_small","resolution":140},
+      {"id":"lookreview","kind":"lookreview","reference":"@views/clips/00/00/frames/0000.png","takes":["@views/clips/00/01/frames/0000.png"],"brief":"A second view of a brass lantern with a cyan light on transparent ground.","device":"cpu","max_edge":128}
+    ]}},
+    {"id":"battery-turn-glass","tags":["battery","glass","flask"],"backend":"blender","seconds":20,"sample":false,"job":{"name":"battery","description":"turn-glass","seed":8402,"steps":[
+      {"id":"lathe","kind":"lathe","shape":"flask","sides":48,"body":"#68c4ce"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@lathe"},
+      {"id":"views","kind":"dirsprite","input":"@lathe","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"dirsprite","kind":"dirsprite","input":"@lathe","directions":4,"size":96,"columns":2,"samples":2,"passes":["albedo","normal","depth"],"toon":false},
+      {"id":"voxstack","kind":"voxstack","input":"@lathe","size":24,"slices":16,"colors":16,"preview_angles":[0,45,90,135],"preview_scale":2},
+      {"id":"dircheck","kind":"dircheck","input":"@dirsprite/atlas.json","directions":4},
+      {"id":"pixelize","kind":"pixelize","input":"@views/clips/00/00/frames/0000.png","size":64,"colors":16},
+      {"id":"normalmap","kind":"normalmap","input":"@views/clips/00/00/frames/0000.png","tileable":false},
+      {"id":"litsprite","kind":"litsprite","input":"@views/clips/00/00/frames/0000.png","method":"bevel"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@views/clips/00/00/frames/0000.png","normal":"@normalmap","decal_mode":"alpha","decal_size":96,"proxy":"hull"},
+      {"id":"layers","kind":"layers","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"]},
+      {"id":"parallax","kind":"parallax","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"],"crop":0.94},
+      {"id":"animate","kind":"animate","size":[112,112],"count":8,"columns":4,"fps":8,"loop":true,"parts":[{"name":"body","input":"@views/clips/00/00/frames/0000.png","at":[56,56],"keys":[{"frame":0,"angle":-6,"y":-5},{"frame":4,"angle":6,"y":5}]}]},
+      {"id":"flipbook","kind":"flipbook","input":"@animate/atlas.json"}
+    ]}},
+    {"id":"battery-turn-slender","tags":["battery","slender","custom"],"backend":"blender","seconds":210,"sample":true,"job":{"name":"battery","description":"turn-slender","seed":8403,"steps":[
+      {"id":"lathe","kind":"lathe","shape":"custom","sides":12,"body":"#af9888","profile":[[0,0.24],[0.08,0.24],[0.12,0.08],[0.78,0.04],[1,0.11]]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@lathe"},
+      {"id":"views","kind":"dirsprite","input":"@lathe","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"dirsprite","kind":"dirsprite","input":"@lathe","directions":4,"size":96,"columns":2,"samples":2,"passes":["albedo","normal","depth"],"toon":false},
+      {"id":"voxstack","kind":"voxstack","input":"@lathe","size":24,"slices":16,"colors":16,"preview_angles":[0,45,90,135],"preview_scale":2},
+      {"id":"dircheck","kind":"dircheck","input":"@dirsprite/atlas.json","directions":4},
+      {"id":"pixelize","kind":"pixelize","input":"@views/clips/00/00/frames/0000.png","size":32,"colors":16},
+      {"id":"normalmap","kind":"normalmap","input":"@views/clips/00/00/frames/0000.png","tileable":false},
+      {"id":"litsprite","kind":"litsprite","input":"@views/clips/00/00/frames/0000.png","method":"bevel"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@views/clips/00/00/frames/0000.png","normal":"@normalmap","decal_mode":"alpha","decal_size":96,"proxy":"hull"},
+      {"id":"layers","kind":"layers","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"]},
+      {"id":"parallax","kind":"parallax","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"],"crop":0.94},
+      {"id":"animate","kind":"animate","size":[112,112],"count":8,"columns":4,"fps":8,"loop":true,"parts":[{"name":"body","input":"@views/clips/00/00/frames/0000.png","at":[56,56],"keys":[{"frame":0,"angle":-6,"y":-5},{"frame":4,"angle":6,"y":5}]}]},
+      {"id":"flipbook","kind":"flipbook","input":"@animate/atlas.json"},
+      {"id":"tile","kind":"tile","input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"panel","kind":"uikit","input":"@tile","margins":[16,16,16,16],"layout_only":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":96,"pixels_per_unit":96,"tiles":[0,{"tile":0,"role":"ramp"}]},
+      {"id":"tilecheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"tileview","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35,"size":160,"samples":2,"preview":false,"directions":1},
+      {"id":"diorama","kind":"diorama","input":"@dirsprite/atlas.png","mode":"relief","depth":"@dirsprite/depth.png","invert":true,"max_triangles":3500,"frames":4,"fps":8},
+      {"id":"impostor","kind":"impostor","input":"@lathe","mode":"cylindrical","grid":3,"size":64,"samples":2},
+      {"id":"collision","kind":"collision","input":"@lathe","mode":"capsule","samples":256},
+      {"id":"hullcheck","kind":"glbcheck","input":"@collision"},
+      {"id":"hull","kind":"dirsprite","input":"@collision","size":128,"samples":2,"preview":false,"directions":1},
+      {"id":"lod","kind":"lod","input":"@lathe","levels":[[0.55,5],[0.22,12]]},
+      {"id":"lodcheck","kind":"glbcheck","input":"@lod/lod2.glb"},
+      {"id":"pixelanim","kind":"pixelanim","input":"@dirsprite","atlas":"@dirsprite/atlas.json","views":"@dirsprite/dirsprite.json","normal":"@dirsprite/normal.png","size":40,"colors":16,"outline":"#1A1928","facet_angle":55},
+      {"id":"trace","kind":"trace","input":"@views/clips/00/00/frames/0000.png","mode":"spline","preview_sizes":[32,64,96]},
+      {"id":"uikit","kind":"uikit","input":"@views/clips/00/00/frames/0000.png","margins":[10,10,10,10],"label":"Fill","scales":[1]},
+      {"id":"litscene","kind":"litscene","size":[144,112],"samples":2,"light":[-1,1,2],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"foliage","kind":"foliage","input":"@views/clips/00/00/frames/0000.png","views":4,"planes":2,"size":64,"samples":2},
+      {"id":"damage","kind":"damage","images":["@views/clips/00/00/frames/0000.png"],"decals":["@views/clips/00/01/frames/0000.png"],"stamps":[{"state":"worn","uv":[0.25,0.25,0.55,0.55],"paint":{"albedo":0}},{"state":"broken","uv":[0.35,0.35,0.55,0.65],"erase":0}]},
+      {"id":"inkpaint","kind":"inkpaint","input":"@views/clips/00/00/frames/0000.png","key_ink":"@views/clips/00/01/frames/0000.png","key_paint":"@views/clips/00/00/frames/0000.png"},
+      {"id":"loraprep","kind":"loraprep","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"rights":[{"approved":true,"license":"Original procedural test render. Local evaluation only.","consent":"No person or external reference. The battery author approves this test image for local evaluation."},{"approved":true,"license":"Original procedural test render. Local evaluation only.","consent":"No person or external reference. The battery author approves this test image for local evaluation."}],"base":"klein","max_tokens":18},
+      {"id":"cutoutrig","kind":"cutoutrig","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"layers":{"body":{"image":0},"charm":{"image":1}},"bones":{"root":{"pivot":[48,48]},"hinge":{"parent":"root","pivot":[48,18],"keys":[{"frame":0,"angle":-12},{"frame":3,"angle":18}]}},"parts":{"base":{"layer":"body","bone":"root"},"charm":{"layer":"charm","bone":"hinge"}},"facings":{"front":{"order":["base","charm"]}},"count":6,"fps":8,"loop":true},
+      {"id":"modsprite","kind":"modsprite","images":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"size":[96,96],"sockets":{"root":[48,48],"charm":[66,51]},"order":["body","cover"],"items":{"base":{"image":0,"slot":"body","socket":"root","anchor":[48,48]},"extra":{"image":1,"slot":"cover","socket":"charm","anchor":[48,48]}},"looks":{"plain":{"items":["base"]},"stacked":{"items":["base","extra"]}}},
+      {"id":"maskparts","kind":"maskparts","input":"@views/clips/00/00/frames/0000.png","parts":{"body":{"box":[16,8,80,88]}}},
+      {"id":"fracture","kind":"fracture","input":"@collision","cells":4,"frames":6,"fps":8},
+      {"id":"side","kind":"litscene","size":[144,112],"samples":2,"light":[1,1,2],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"over","kind":"litscene","size":[144,112],"samples":2,"light":[0,2,1],"camera":[0,1.2,6],"ambient":0,"input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"recover","kind":"litsprite","lights":[[-1,1,2],[1,1,2],[0,2,1]],"method":"photometric","input":["@litscene/lit.png","@side/lit.png","@over/lit.png"]},
+      {"id":"tpjson","kind":"tpjson","input":"@views/atlas.json","layout":"both"},
+      {"id":"webimage","kind":"webimage","input":"@views/clips/00/00/frames/0000.png","formats":["webp"]},
+      {"id":"ktx2","kind":"ktx2","input":"@views/clips/00/00/frames/0000.png","codec":"etc1s"},
+      {"id":"glbpack","kind":"glbpack","input":"@lathe","compression":"meshopt"},
+      {"id":"pixelicon","kind":"pixelicon","input":"@views/clips/00/00/frames/0000.png"},
+      {"id":"copyreview","kind":"copyreview","takes":["@views/clips/00/00/frames/0000.png","@views/clips/00/01/frames/0000.png"],"works":["@views/clips/00/00/frames/0000.png"],"max_distance":6,"device":"cpu"},
+      {"id":"videodepth","kind":"videodepth","input":"@animate/frames","engine":"vda_small","resolution":140},
+      {"id":"lookreview","kind":"lookreview","reference":"@views/clips/00/00/frames/0000.png","takes":["@views/clips/00/01/frames/0000.png"],"brief":"A second view of a long narrow metal post with a broad foot on transparent ground.","device":"cpu","max_edge":128}
+    ]}},
+    {"id":"battery-turn-cartoon","tags":["battery","cartoon","lantern"],"backend":"blender","seconds":20,"sample":false,"job":{"name":"battery","description":"turn-cartoon","seed":8404,"steps":[
+      {"id":"lathe","kind":"lathe","shape":"lantern","sides":8,"body":"#f45f39"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@lathe"},
+      {"id":"views","kind":"dirsprite","input":"@lathe","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"dirsprite","kind":"dirsprite","input":"@lathe","directions":4,"size":96,"columns":2,"samples":2,"passes":["albedo","normal","depth"],"toon":true},
+      {"id":"voxstack","kind":"voxstack","input":"@lathe","size":24,"slices":16,"colors":16,"preview_angles":[0,45,90,135],"preview_scale":2},
+      {"id":"dircheck","kind":"dircheck","input":"@dirsprite/atlas.json","directions":4},
+      {"id":"pixelize","kind":"pixelize","input":"@views/clips/00/00/frames/0000.png","size":48,"colors":16},
+      {"id":"normalmap","kind":"normalmap","input":"@views/clips/00/00/frames/0000.png","tileable":false},
+      {"id":"litsprite","kind":"litsprite","input":"@views/clips/00/00/frames/0000.png","method":"bevel"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@views/clips/00/00/frames/0000.png","normal":"@normalmap","decal_mode":"alpha","decal_size":96,"proxy":"hull"},
+      {"id":"layers","kind":"layers","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"]},
+      {"id":"parallax","kind":"parallax","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"],"crop":0.94},
+      {"id":"animate","kind":"animate","size":[112,112],"count":8,"columns":4,"fps":8,"loop":true,"parts":[{"name":"body","input":"@views/clips/00/00/frames/0000.png","at":[56,56],"keys":[{"frame":0,"angle":-6,"y":-5},{"frame":4,"angle":6,"y":5}]}]},
+      {"id":"flipbook","kind":"flipbook","input":"@animate/atlas.json"}
+    ]}},
+    {"id":"battery-turn-smooth","tags":["battery","smooth","vase"],"backend":"blender","seconds":20,"sample":false,"job":{"name":"battery","description":"turn-smooth","seed":8405,"steps":[
+      {"id":"lathe","kind":"lathe","shape":"vase","sides":64,"body":"#366ade"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@lathe"},
+      {"id":"views","kind":"dirsprite","input":"@lathe","size":96,"columns":3,"samples":2,"fps":6,"directions":6},
+      {"id":"dirsprite","kind":"dirsprite","input":"@lathe","directions":4,"size":96,"columns":2,"samples":2,"passes":["albedo","normal","depth"],"toon":false},
+      {"id":"voxstack","kind":"voxstack","input":"@lathe","size":24,"slices":16,"colors":16,"preview_angles":[0,45,90,135],"preview_scale":2},
+      {"id":"dircheck","kind":"dircheck","input":"@dirsprite/atlas.json","directions":4},
+      {"id":"pixelize","kind":"pixelize","input":"@views/clips/00/00/frames/0000.png","size":64,"colors":16},
+      {"id":"normalmap","kind":"normalmap","input":"@views/clips/00/00/frames/0000.png","tileable":false},
+      {"id":"litsprite","kind":"litsprite","input":"@views/clips/00/00/frames/0000.png","method":"bevel"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@views/clips/00/00/frames/0000.png","normal":"@normalmap","decal_mode":"alpha","decal_size":96,"proxy":"hull"},
+      {"id":"layers","kind":"layers","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"]},
+      {"id":"parallax","kind":"parallax","layers":["@shadowproxy/contact_shadow.png","@views/clips/00/00/frames/0000.png"],"crop":0.94},
+      {"id":"animate","kind":"animate","size":[112,112],"count":8,"columns":4,"fps":8,"loop":true,"parts":[{"name":"body","input":"@views/clips/00/00/frames/0000.png","at":[56,56],"keys":[{"frame":0,"angle":-6,"y":-5},{"frame":4,"angle":6,"y":5}]}]},
+      {"id":"flipbook","kind":"flipbook","input":"@animate/atlas.json"}
+    ]}},
+    {"id":"battery-music-orchestral","tags":["battery","orchestral","music"],"backend":"comfy","seconds":43,"sample":false,"job":{"name":"battery","description":"music-orchestral","seed":8500,"steps":[
+      {"id":"music","kind":"music","prompt":"Instrumental orchestral music, triumphant brass fanfare, rising strings and timpani. Steady 120 BPM in 4/4. Two bar loop, no vocals.","seconds":4.0,"loop":true,"engine":"acestep","bpm":120,"key":"C major"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@music","bpm":120,"loop":true},
+      {"id":"audiopack","kind":"audiopack","input":"@music","formats":["wav","ogg"],"bits":16,"sample_rate":44100,"target_lufs":-16},
+      {"id":"audioloop","kind":"audioloop","input":"@music","mode":"music","bpm":120,"bars":1,"crossfade_ms":60},
+      {"id":"audioqa","kind":"audioqa","input":"@music","spectrogram":true,"device":"cpu","prompt":"Instrumental orchestral music, triumphant brass fanfare, rising strings and timpani. Steady 120 BPM in 4/4. Two bar loop, no vocals.","loop":true,"bpm":120}
+    ]}},
+    {"id":"battery-music-chiptune","tags":["battery","chiptune","music"],"backend":"comfy","seconds":43,"sample":true,"job":{"name":"battery","description":"music-chiptune","seed":8501,"steps":[
+      {"id":"music","kind":"music","prompt":"Instrumental chiptune music, bright playful square wave melody, tight pulse bass and arpeggios. Steady 150 BPM in 4/4. Two bar loop, no vocals.","seconds":3.2,"loop":true},
+      {"id":"wavcheck","kind":"wavcheck","input":"@music","bpm":150,"loop":true},
+      {"id":"audiopack","kind":"audiopack","input":"@music","formats":["wav","ogg"],"bits":16,"sample_rate":44100,"target_lufs":-16},
+      {"id":"audioloop","kind":"audioloop","input":"@music","mode":"music","bpm":150,"bars":1,"crossfade_ms":60},
+      {"id":"audioqa","kind":"audioqa","input":"@music","spectrogram":true,"device":"cpu","prompt":"Instrumental chiptune music, bright playful square wave melody, tight pulse bass and arpeggios. Steady 150 BPM in 4/4. Two bar loop, no vocals.","loop":true,"bpm":150}
+    ]}},
+    {"id":"battery-music-ambient","tags":["battery","ambient","music"],"backend":"comfy","seconds":40,"sample":true,"job":{"name":"battery","description":"music-ambient","seed":8502,"steps":[
+      {"id":"music","kind":"music","prompt":"Instrumental ambient music, calm sustained glassy pads and distant bells, no drums. Steady 80 BPM in 4/4. Two bar loop, no vocals.","seconds":6.0,"loop":true},
+      {"id":"wavcheck","kind":"wavcheck","input":"@music","bpm":80,"loop":true},
+      {"id":"audioloop","kind":"audioloop","input":"@music","mode":"music","bpm":80,"bars":1,"crossfade_ms":60},
+      {"id":"audioqa","kind":"audioqa","input":"@music","spectrogram":true,"device":"cpu","prompt":"Instrumental ambient music, calm sustained glassy pads and distant bells, no drums. Steady 80 BPM in 4/4. Two bar loop, no vocals.","loop":true,"bpm":80}
+    ]}},
+    {"id":"battery-music-rock","tags":["battery","rock","music"],"backend":"comfy","seconds":40,"sample":true,"job":{"name":"battery","description":"music-rock","seed":8503,"steps":[
+      {"id":"music","kind":"music","prompt":"Instrumental rock music, urgent distorted guitar riff with driving drums and electric bass. Steady 128 BPM in 4/4. Two bar loop, no vocals.","seconds":3.75,"loop":true,"engine":"acestep","bpm":128,"key":"A minor"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@music","bpm":128,"loop":true},
+      {"id":"audioloop","kind":"audioloop","input":"@music","mode":"music","bpm":128,"bars":1,"crossfade_ms":60},
+      {"id":"audioqa","kind":"audioqa","input":"@music","spectrogram":true,"device":"cpu","prompt":"Instrumental rock music, urgent distorted guitar riff with driving drums and electric bass. Steady 128 BPM in 4/4. Two bar loop, no vocals.","loop":true,"bpm":128}
+    ]}},
+    {"id":"battery-music-lo-fi","tags":["battery","lo-fi","music"],"backend":"comfy","seconds":40,"sample":false,"job":{"name":"battery","description":"music-lo-fi","seed":8504,"steps":[
+      {"id":"music","kind":"music","prompt":"Instrumental lo-fi music, sleepy electric piano chords over dusty hip hop drums. Steady 84 BPM in 4/4. Two bar loop, no vocals.","seconds":5.714285714285714,"loop":true},
+      {"id":"wavcheck","kind":"wavcheck","input":"@music","bpm":84,"loop":true},
+      {"id":"audioloop","kind":"audioloop","input":"@music","mode":"music","bpm":84,"bars":1,"crossfade_ms":60},
+      {"id":"audioqa","kind":"audioqa","input":"@music","spectrogram":true,"device":"cpu","prompt":"Instrumental lo-fi music, sleepy electric piano chords over dusty hip hop drums. Steady 84 BPM in 4/4. Two bar loop, no vocals.","loop":true,"bpm":84}
+    ]}},
+    {"id":"battery-music-folk","tags":["battery","folk","music"],"backend":"comfy","seconds":43,"sample":false,"job":{"name":"battery","description":"music-folk","seed":8505,"steps":[
+      {"id":"music","kind":"music","prompt":"Instrumental folk music, wistful acoustic guitar with a gentle fiddle melody. Steady 100 BPM in 4/4. Two bar loop, no vocals.","seconds":4.8,"loop":true,"engine":"acestep","bpm":100,"key":"G major"},
+      {"id":"wavcheck","kind":"wavcheck","input":"@music","bpm":100,"loop":true},
+      {"id":"audiopack","kind":"audiopack","input":"@music","formats":["wav","ogg"],"bits":16,"sample_rate":44100,"target_lufs":-16},
+      {"id":"audioloop","kind":"audioloop","input":"@music","mode":"music","bpm":100,"bars":1,"crossfade_ms":60},
+      {"id":"audioqa","kind":"audioqa","input":"@music","spectrogram":true,"device":"cpu","prompt":"Instrumental folk music, wistful acoustic guitar with a gentle fiddle melody. Steady 100 BPM in 4/4. Two bar loop, no vocals.","loop":true,"bpm":100}
+    ]}},
+    {"id":"battery-sfx-impact","tags":["battery","impact","sfx"],"backend":"comfy","seconds":41,"sample":true,"job":{"name":"battery","description":"sfx-impact","seed":8600,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"One heavy wooden crate drops with a low thump on a stone floor, dry close recording.","seconds":2,"loop":false},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":false},
+      {"id":"audiopack","kind":"audiopack","input":"@sfx","formats":["wav","opus","ogg"],"bits":16,"sample_rate":48000,"target_lufs":-18},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"One heavy wooden crate drops with a low thump on a stone floor, dry close recording.","loop":false}
+    ]}},
+    {"id":"battery-sfx-ui","tags":["battery","ui","sfx"],"backend":"comfy","seconds":38,"sample":true,"job":{"name":"battery","description":"sfx-ui","seed":8601,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"A short bright two note electronic confirmation blip, clean and dry.","seconds":1.2,"loop":false},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":false},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"A short bright two note electronic confirmation blip, clean and dry.","loop":false}
+    ]}},
+    {"id":"battery-sfx-magic","tags":["battery","magic","sfx"],"backend":"comfy","seconds":41,"sample":false,"job":{"name":"battery","description":"sfx-magic","seed":8602,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"A rising sparkling magical shimmer fading into a soft chime.","seconds":3,"loop":false},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":false},
+      {"id":"audiopack","kind":"audiopack","input":"@sfx","formats":["wav","opus","ogg"],"bits":16,"sample_rate":48000,"target_lufs":-18},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"A rising sparkling magical shimmer fading into a soft chime.","loop":false}
+    ]}},
+    {"id":"battery-sfx-footsteps","tags":["battery","footsteps","sfx"],"backend":"comfy","seconds":38,"sample":false,"job":{"name":"battery","description":"sfx-footsteps","seed":8603,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"Four distinct steady boot steps on crunchy gravel, no music.","seconds":3,"loop":false},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":false},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"Four distinct steady boot steps on crunchy gravel, no music.","loop":false}
+    ]}},
+    {"id":"battery-sfx-creature","tags":["battery","creature","sfx"],"backend":"comfy","seconds":38,"sample":false,"job":{"name":"battery","description":"sfx-creature","seed":8604,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"A small fantasy creature chirps twice, then trills, isolated.","seconds":3,"loop":false},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":false},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"A small fantasy creature chirps twice, then trills, isolated.","loop":false}
+    ]}},
+    {"id":"battery-sfx-mechanical","tags":["battery","mechanical","sfx"],"backend":"comfy","seconds":41,"sample":false,"job":{"name":"battery","description":"sfx-mechanical","seed":8605,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"Metal gears crank, then a spring latch clicks shut, close recording.","seconds":2.5,"loop":false},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":false},
+      {"id":"audiopack","kind":"audiopack","input":"@sfx","formats":["wav","opus","ogg"],"bits":16,"sample_rate":48000,"target_lufs":-18},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"Metal gears crank, then a spring latch clicks shut, close recording.","loop":false}
+    ]}},
+    {"id":"battery-sfx-ambience","tags":["battery","ambience","sfx"],"backend":"comfy","seconds":40,"sample":true,"job":{"name":"battery","description":"sfx-ambience","seed":8606,"steps":[
+      {"id":"sfx","kind":"sfx","prompt":"Steady rain hitting canvas, quiet distant wind in trees, continuous ambience.","seconds":5,"loop":true},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx","loop":true},
+      {"id":"audioloop","kind":"audioloop","input":"@sfx","mode":"ambience","crossfade_ms":160},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx","spectrogram":true,"device":"cpu","prompt":"Steady rain hitting canvas, quiet distant wind in trees, continuous ambience.","loop":true}
+    ]}},
+    {"id":"battery-face-p32","tags":["battery","p32","portrait"],"backend":"comfy","seconds":50,"sample":false,"job":{"name":"battery","description":"face-p32","seed":8700,"steps":[
+      {"id":"portrait","kind":"portrait","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. Shoulders up, neutral expression, a courier wearing a blue cap, adult with short dark hair."},
+      {"id":"edit","kind":"edit","input":"@portrait","prompt":"Make the person smile. Keep the same face, outfit, style and framing.","width":384,"height":384},
+      {"id":"pose","kind":"pose","pose":"walk","reference":"@portrait","reference_stage":"initial","steps":16,"width":448,"height":512,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. A courier wearing a blue cap, adult, front view, full body, walking with a long stride and arms swinging, on pure white."},
+      {"id":"img2img","kind":"img2img","input":"@portrait","prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. A courier wearing a blue cap in cool blue light.","engine":"sdxl","steps":14,"denoise":0.48},
+      {"id":"outpaint","kind":"outpaint","input":"@portrait","pad":[64,0,64,0],"overlap":16,"feather":12,"engine":"sdxl","steps":16,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. Continue the background behind a courier wearing a blue cap."},
+      {"id":"inpaint","kind":"inpaint","input":"@outpaint","mask":"@outpaint/mask.png","prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. A frame of ivy at both sides of the portrait.","engine":"sdxl","steps":16}
+    ]}},
+    {"id":"battery-floor-p32","tags":["battery","p32","texture"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"floor-p32","seed":8800,"steps":[
+      {"id":"texture","kind":"texture","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. Seamless square texture, overhead view of red brick paving, even lighting."},
+      {"id":"tile","kind":"tile","input":"@texture"},
+      {"id":"normalmap","kind":"normalmap","input":"@tile","tileable":true,"preview":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":192,"pixels_per_unit":192,"tiles":[{"tile":1,"role":"wall"},{"tile":2,"role":"ramp"},{"tile":3,"role":"wall"},0]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"views","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35.26,"size":192,"samples":4,"preview":false,"directions":1}
+    ]}},
+    {"id":"battery-scene-p32","tags":["battery","p32","landscape"],"backend":"comfy","seconds":130,"sample":true,"job":{"name":"battery","description":"scene-p32","seed":8900,"steps":[
+      {"id":"background","kind":"background","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. Wide view of a hillside post office with a winding road, foreground trees, distant skyline."},
+      {"id":"character","kind":"character","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. A courier wearing a blue cap, adult, front view, full body, upright in a symmetrical T-pose with horizontal arms and feet apart, on pure white."},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"layers","kind":"layers","layers":["@background","@cutout"]},
+      {"id":"parallax","kind":"parallax","layers":["@background","@cutout"],"crop":0.9},
+      {"id":"glbcheck","kind":"glbcheck","input":"@parallax"},
+      {"id":"diorama","kind":"diorama","input":"@background","mode":"layers","depth":"@depth","fill":"cpu","count":3,"frames":5,"fps":8},
+      {"id":"mesh","kind":"mesh","input":"@cutout","resolution":512,"material":"pbr","faces":12000},
+      {"id":"rig","kind":"rig","input":"@mesh","skeleton":"humanoid","proxy_resolution":64,"skinning":"heat","max_influences":4},
+      {"id":"retarget","kind":"retarget","input":"@rig","library":"idle","loop":true,"root_motion":false,"fps":12},
+      {"id":"skincheck","kind":"glbcheck","input":"@retarget","require_animation":true,"require_skin":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","frames":8,"fps":12,"size":112,"columns":4,"samples":3,"loop":true,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json","check_contacts":false}
+    ]}},
+    {"id":"battery-ui-p32","tags":["battery","p32","ui"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"ui-p32","seed":9000,"steps":[
+      {"id":"icon","kind":"icon","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. One square UI button, plain wide frame, a centered gold mail emblem, no letters."},
+      {"id":"panel","kind":"uikit","input":"@icon","margins":[64,64,64,64],"layout_only":true},
+      {"id":"illustration","kind":"illustration","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. A luminous mail symbol surrounded by a halo of sparks on pure black."},
+      {"id":"pixelize","kind":"pixelize","input":"@illustration","size":48,"colors":16},
+      {"id":"animate","kind":"animate","size":[80,80],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"emblem","input":"@pixelize","at":[40,40],"keys":[{"frame":0,"angle":-8,"y":-4},{"frame":4,"angle":8,"y":4}]}]},
+      {"id":"atlas","kind":"atlas","input":"@animate/frames","fps":8,"columns":4},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-mesh-p32","tags":["battery","p32","object"],"backend":"comfy","seconds":90,"sample":false,"job":{"name":"battery","description":"mesh-p32","seed":9100,"steps":[
+      {"id":"prop","kind":"prop","engine":"klein","width":384,"height":384,"prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. One red postbox with short legs, three-quarter view, complete silhouette isolated on white."},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@cutout","proxy":"hull","decal_mode":"alpha"},
+      {"id":"mesh","kind":"mesh","input":"@cutout","faces":8000,"material":"pbr","resolution":512,"texture_size":1024},
+      {"id":"meshprep","kind":"meshprep","input":"@mesh","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"glbcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"views","kind":"dirsprite","input":"@meshprep","size":128,"samples":4,"columns":3,"fps":6,"directions":6}
+    ]}},
+    {"id":"battery-face-vector","tags":["battery","vector","portrait"],"backend":"comfy","seconds":50,"sample":false,"job":{"name":"battery","description":"face-vector","seed":8701,"steps":[
+      {"id":"portrait","kind":"portrait","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. Shoulders up, neutral expression, a sailor wearing a green scarf, adult with short dark hair."},
+      {"id":"edit","kind":"edit","input":"@portrait","prompt":"Make the person smile. Keep the same face, outfit, style and framing.","width":384,"height":384},
+      {"id":"pose","kind":"pose","pose":"wave","reference":"@portrait","reference_stage":"initial","steps":16,"width":448,"height":512,"prompt":"Flat vector illustration, clean bold outline. A sailor wearing a green scarf, adult, front view, full body, waving with one arm overhead and the other down, on pure white."},
+      {"id":"img2img","kind":"img2img","input":"@portrait","prompt":"Flat vector illustration, clean bold outline. A sailor wearing a green scarf in cool blue light.","engine":"sdxl","steps":14,"denoise":0.48},
+      {"id":"outpaint","kind":"outpaint","input":"@portrait","pad":[64,0,64,0],"overlap":16,"feather":12,"engine":"sdxl","steps":16,"prompt":"Flat vector illustration, clean bold outline. Continue the background behind a sailor wearing a green scarf."},
+      {"id":"inpaint","kind":"inpaint","input":"@outpaint","mask":"@outpaint/mask.png","prompt":"Flat vector illustration, clean bold outline. A frame of ivy at both sides of the portrait.","engine":"sdxl","steps":16}
+    ]}},
+    {"id":"battery-floor-vector","tags":["battery","vector","texture"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"floor-vector","seed":8801,"steps":[
+      {"id":"texture","kind":"texture","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. Seamless square texture, overhead view of green fish scale tiles, even lighting."},
+      {"id":"tile","kind":"tile","input":"@texture"},
+      {"id":"normalmap","kind":"normalmap","input":"@tile","tileable":true,"preview":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":192,"pixels_per_unit":192,"tiles":[{"tile":1,"role":"wall"},{"tile":2,"role":"ramp"},{"tile":3,"role":"wall"},0]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"views","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35.26,"size":192,"samples":4,"preview":false,"directions":1}
+    ]}},
+    {"id":"battery-scene-vector","tags":["battery","vector","landscape"],"backend":"comfy","seconds":130,"sample":true,"job":{"name":"battery","description":"scene-vector","seed":8901,"steps":[
+      {"id":"background","kind":"background","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. Wide view of a fishing village at the edge of a lake, foreground trees, distant skyline."},
+      {"id":"character","kind":"character","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. A sailor wearing a green scarf, adult, front view, full body, upright in a symmetrical T-pose with horizontal arms and feet apart, on pure white."},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"layers","kind":"layers","layers":["@background","@cutout"]},
+      {"id":"parallax","kind":"parallax","layers":["@background","@cutout"],"crop":0.9},
+      {"id":"glbcheck","kind":"glbcheck","input":"@parallax"},
+      {"id":"diorama","kind":"diorama","input":"@background","mode":"layers","depth":"@depth","fill":"cpu","count":3,"frames":5,"fps":8},
+      {"id":"mesh","kind":"mesh","input":"@cutout","resolution":512,"material":"pbr","faces":12000},
+      {"id":"rig","kind":"rig","input":"@mesh","skeleton":"humanoid","proxy_resolution":64,"skinning":"heat","max_influences":4},
+      {"id":"retarget","kind":"retarget","input":"@rig","library":"walk","loop":true,"root_motion":false,"fps":12},
+      {"id":"skincheck","kind":"glbcheck","input":"@retarget","require_animation":true,"require_skin":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","frames":8,"fps":12,"size":112,"columns":4,"samples":3,"loop":true,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json","check_contacts":true}
+    ]}},
+    {"id":"battery-ui-vector","tags":["battery","vector","ui"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"ui-vector","seed":9001,"steps":[
+      {"id":"icon","kind":"icon","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. One square UI button, plain wide frame, a centered gold fish emblem, no letters."},
+      {"id":"panel","kind":"uikit","input":"@icon","margins":[64,64,64,64],"layout_only":true},
+      {"id":"illustration","kind":"illustration","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. A luminous fish symbol surrounded by a halo of sparks on pure black."},
+      {"id":"pixelize","kind":"pixelize","input":"@illustration","size":48,"colors":16},
+      {"id":"animate","kind":"animate","size":[80,80],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"emblem","input":"@pixelize","at":[40,40],"keys":[{"frame":0,"angle":-8,"y":-4},{"frame":4,"angle":8,"y":4}]}]},
+      {"id":"atlas","kind":"atlas","input":"@animate/frames","fps":8,"columns":4},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-mesh-vector","tags":["battery","vector","object"],"backend":"comfy","seconds":145,"sample":true,"job":{"name":"battery","description":"mesh-vector","seed":9101,"steps":[
+      {"id":"prop","kind":"prop","engine":"klein","width":384,"height":384,"prompt":"Flat vector illustration, clean bold outline. One yellow submarine toy with a slim periscope, three-quarter view, complete silhouette isolated on white."},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@cutout","proxy":"hull","decal_mode":"alpha"},
+      {"id":"mesh","kind":"mesh","input":"@cutout","faces":8000,"material":"pbr","resolution":512,"texture_size":1024},
+      {"id":"meshprep","kind":"meshprep","input":"@mesh","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"glbcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"views","kind":"dirsprite","input":"@meshprep","size":128,"samples":4,"columns":3,"fps":6,"directions":6},
+      {"id":"multiview","kind":"multiview","input":"@cutout","views":4,"resolution":320,"steps":14,"prompt":"Flat vector illustration, clean bold outline. One yellow toy submarine with a slim periscope, isolated on white.","unload_idle":false}
+    ]}},
+    {"id":"battery-face-cel","tags":["battery","cel","portrait"],"backend":"comfy","seconds":170,"sample":true,"job":{"name":"battery","description":"face-cel","seed":8702,"steps":[
+      {"id":"portrait","kind":"portrait","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. Shoulders up, neutral expression, a mechanic in orange goggles, adult with short dark hair."},
+      {"id":"looklock","kind":"looklock","name":"subject","model":"klein","references":["@portrait"],"seed_policy":"fixed"},
+      {"id":"edit","kind":"edit","prompt":"Make the person smile. Keep the same face, outfit, style and framing.","width":384,"height":384,"look":"@looklock"},
+      {"id":"pose","kind":"pose","pose":"hands_on_hips","reference":"@portrait","reference_stage":"initial","steps":16,"width":448,"height":512,"prompt":"Anime cel shading, crisp line work and flat shadow. A mechanic in orange goggles, adult, front view, full body, both hands on hips, on pure white."},
+      {"id":"img2img","kind":"img2img","input":"@portrait","prompt":"Anime cel shading, crisp line work and flat shadow. A mechanic in orange goggles in cool blue light.","engine":"sdxl","steps":14,"denoise":0.48},
+      {"id":"outpaint","kind":"outpaint","input":"@portrait","pad":[64,0,64,0],"overlap":16,"feather":12,"engine":"sdxl","steps":16,"prompt":"Anime cel shading, crisp line work and flat shadow. Continue the background behind a mechanic in orange goggles."},
+      {"id":"inpaint","kind":"inpaint","input":"@outpaint","mask":"@outpaint/mask.png","prompt":"Anime cel shading, crisp line work and flat shadow. A frame of ivy at both sides of the portrait.","engine":"sdxl","steps":16},
+      {"id":"portraitset","kind":"portraitset","input":"@portrait","face_box":[48,36,288,294],"expressions":["Make the mechanic wink with one eye and grin."]},
+      {"id":"guidedvideo","kind":"guidedvideo","width":256,"height":256,"steps":12,"frames":9,"fps":8,"prompt":"Anime cel shading, crisp line work and flat shadow. The mechanic breaks into a grin with a slight nod. Keep the orange goggles.","engine":"vace","first":"@portrait","last":"@edit"}
+    ]}},
+    {"id":"battery-floor-cel","tags":["battery","cel","texture"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"floor-cel","seed":8802,"steps":[
+      {"id":"texture","kind":"texture","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. Seamless square texture, overhead view of blue hexagon plates, even lighting."},
+      {"id":"tile","kind":"tile","input":"@texture"},
+      {"id":"normalmap","kind":"normalmap","input":"@tile","tileable":true,"preview":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":192,"pixels_per_unit":192,"tiles":[{"tile":1,"role":"wall"},{"tile":2,"role":"ramp"},{"tile":3,"role":"wall"},0]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"views","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35.26,"size":192,"samples":4,"preview":false,"directions":1}
+    ]}},
+    {"id":"battery-scene-cel","tags":["battery","cel","landscape"],"backend":"comfy","seconds":130,"sample":true,"job":{"name":"battery","description":"scene-cel","seed":8902,"steps":[
+      {"id":"background","kind":"background","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. Wide view of a busy garage courtyard with a high walkway, foreground trees, distant skyline."},
+      {"id":"character","kind":"character","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. A mechanic in orange goggles, adult, front view, full body, upright in a symmetrical T-pose with horizontal arms and feet apart, on pure white."},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"layers","kind":"layers","layers":["@background","@cutout"]},
+      {"id":"parallax","kind":"parallax","layers":["@background","@cutout"],"crop":0.9},
+      {"id":"glbcheck","kind":"glbcheck","input":"@parallax"},
+      {"id":"diorama","kind":"diorama","input":"@background","mode":"layers","depth":"@depth","fill":"cpu","count":3,"frames":5,"fps":8},
+      {"id":"mesh","kind":"mesh","input":"@cutout","resolution":512,"material":"pbr","faces":12000},
+      {"id":"rig","kind":"rig","input":"@mesh","skeleton":"humanoid","proxy_resolution":64,"skinning":"heat","max_influences":4},
+      {"id":"retarget","kind":"retarget","input":"@rig","library":"run","loop":true,"root_motion":false,"fps":12},
+      {"id":"skincheck","kind":"glbcheck","input":"@retarget","require_animation":true,"require_skin":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","frames":8,"fps":12,"size":112,"columns":4,"samples":3,"loop":true,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json","check_contacts":true}
+    ]}},
+    {"id":"battery-ui-cel","tags":["battery","cel","ui"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"ui-cel","seed":9002,"steps":[
+      {"id":"icon","kind":"icon","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. One square UI button, plain wide frame, a centered gold cog emblem, no letters."},
+      {"id":"panel","kind":"uikit","input":"@icon","margins":[64,64,64,64],"layout_only":true},
+      {"id":"illustration","kind":"illustration","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. A luminous cog symbol surrounded by a halo of sparks on pure black."},
+      {"id":"pixelize","kind":"pixelize","input":"@illustration","size":48,"colors":16},
+      {"id":"animate","kind":"animate","size":[80,80],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"emblem","input":"@pixelize","at":[40,40],"keys":[{"frame":0,"angle":-8,"y":-4},{"frame":4,"angle":8,"y":4}]}]},
+      {"id":"atlas","kind":"atlas","input":"@animate/frames","fps":8,"columns":4},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-mesh-cel","tags":["battery","cel","object"],"backend":"comfy","seconds":90,"sample":false,"job":{"name":"battery","description":"mesh-cel","seed":9102,"steps":[
+      {"id":"prop","kind":"prop","engine":"klein","width":384,"height":384,"prompt":"Anime cel shading, crisp line work and flat shadow. One miniature green robot with two arms and feet apart, three-quarter view, complete silhouette isolated on white."},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@cutout","proxy":"hull","decal_mode":"alpha"},
+      {"id":"mesh","kind":"mesh","input":"@cutout","faces":8000,"material":"pbr","resolution":512,"texture_size":1024},
+      {"id":"meshprep","kind":"meshprep","input":"@mesh","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"glbcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"views","kind":"dirsprite","input":"@meshprep","size":128,"samples":4,"columns":3,"fps":6,"directions":6}
+    ]}},
+    {"id":"battery-face-wash","tags":["battery","wash","portrait"],"backend":"comfy","seconds":171,"sample":true,"job":{"name":"battery","description":"face-wash","seed":8703,"steps":[
+      {"id":"portrait","kind":"portrait","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. Shoulders up, neutral expression, an adult florist with silver hair."},
+      {"id":"looklock","kind":"looklock","name":"subject","model":"klein","references":["@portrait"],"seed_policy":"fixed"},
+      {"id":"edit","kind":"edit","prompt":"Make the person smile. Keep the same face, outfit, style and framing.","width":384,"height":384,"look":"@looklock"},
+      {"id":"qacheck","kind":"qacheck","media":"image","takes":{"original":"@portrait","smile":"@edit"},"checks":{"stddev":{"min":0.05,"hard":true},"clipped_rgb":{"max":0.05}}},
+      {"id":"pose","kind":"pose","pose":"point","reference":"@portrait","reference_stage":"initial","steps":16,"width":448,"height":512,"prompt":"Watercolour on textured paper, translucent pastel washes. A florist with silver hair, adult, front view, full body, one arm pointing to the right side of the image and the other down, on pure white."},
+      {"id":"img2img","kind":"img2img","input":"@portrait","prompt":"Watercolour on textured paper, translucent pastel washes. A florist with silver hair in cool blue light.","engine":"sdxl","steps":14,"denoise":0.48},
+      {"id":"outpaint","kind":"outpaint","input":"@portrait","pad":[64,0,64,0],"overlap":16,"feather":12,"engine":"sdxl","steps":16,"prompt":"Watercolour on textured paper, translucent pastel washes. Continue the background behind a florist with silver hair."},
+      {"id":"inpaint","kind":"inpaint","input":"@outpaint","mask":"@outpaint/mask.png","prompt":"Watercolour on textured paper, translucent pastel washes. A frame of ivy at both sides of the portrait.","engine":"sdxl","steps":16},
+      {"id":"portraitset","kind":"portraitset","input":"@portrait","face_box":[116,67,149,184],"eyes_box":[131,99,122,55],"expressions":["Raise both eyebrows in surprise."],"blink":"Close both eyes naturally."},
+      {"id":"guidedvideo","kind":"guidedvideo","width":256,"height":256,"steps":12,"frames":9,"fps":8,"prompt":"Watercolour on textured paper, translucent pastel washes. The florist begins to smile, keeping the same framing and hair.","engine":"ti2v","first":"@portrait","last":"@edit"}
+    ]}},
+    {"id":"battery-floor-wash","tags":["battery","wash","texture"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"floor-wash","seed":8803,"steps":[
+      {"id":"texture","kind":"texture","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. Seamless square texture, overhead view of pink pebbles, even lighting."},
+      {"id":"tile","kind":"tile","input":"@texture"},
+      {"id":"normalmap","kind":"normalmap","input":"@tile","tileable":true,"preview":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":192,"pixels_per_unit":192,"tiles":[{"tile":1,"role":"wall"},{"tile":2,"role":"ramp"},{"tile":3,"role":"wall"},0]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"views","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35.26,"size":192,"samples":4,"preview":false,"directions":1}
+    ]}},
+    {"id":"battery-scene-wash","tags":["battery","wash","landscape"],"backend":"comfy","seconds":130,"sample":false,"job":{"name":"battery","description":"scene-wash","seed":8903,"steps":[
+      {"id":"background","kind":"background","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. Wide view of a little flower market on a canal, foreground trees, distant skyline."},
+      {"id":"character","kind":"character","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. A florist with silver hair, adult, front view, full body, upright in a symmetrical T-pose with horizontal arms and feet apart, on pure white."},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"layers","kind":"layers","layers":["@background","@cutout"]},
+      {"id":"parallax","kind":"parallax","layers":["@background","@cutout"],"crop":0.9},
+      {"id":"glbcheck","kind":"glbcheck","input":"@parallax"},
+      {"id":"diorama","kind":"diorama","input":"@background","mode":"layers","depth":"@depth","fill":"cpu","count":3,"frames":5,"fps":8},
+      {"id":"mesh","kind":"mesh","input":"@cutout","resolution":512,"material":"pbr","faces":12000},
+      {"id":"rig","kind":"rig","input":"@mesh","skeleton":"humanoid","proxy_resolution":64,"skinning":"heat","max_influences":4},
+      {"id":"retarget","kind":"retarget","input":"@rig","library":"cheer","loop":false,"root_motion":false,"fps":12},
+      {"id":"skincheck","kind":"glbcheck","input":"@retarget","require_animation":true,"require_skin":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","frames":8,"fps":12,"size":112,"columns":4,"samples":3,"loop":false,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json","check_contacts":false}
+    ]}},
+    {"id":"battery-ui-wash","tags":["battery","wash","ui"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"ui-wash","seed":9003,"steps":[
+      {"id":"icon","kind":"icon","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. One square UI button, plain wide frame, a centered gold rose emblem, no letters."},
+      {"id":"panel","kind":"uikit","input":"@icon","margins":[64,64,64,64],"layout_only":true},
+      {"id":"illustration","kind":"illustration","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. A luminous rose symbol surrounded by a halo of sparks on pure black."},
+      {"id":"pixelize","kind":"pixelize","input":"@illustration","size":48,"colors":16},
+      {"id":"animate","kind":"animate","size":[80,80],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"emblem","input":"@pixelize","at":[40,40],"keys":[{"frame":0,"angle":-8,"y":-4},{"frame":4,"angle":8,"y":4}]}]},
+      {"id":"atlas","kind":"atlas","input":"@animate/frames","fps":8,"columns":4},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-mesh-wash","tags":["battery","wash","object"],"backend":"comfy","seconds":145,"sample":true,"job":{"name":"battery","description":"mesh-wash","seed":9103,"steps":[
+      {"id":"prop","kind":"prop","engine":"klein","width":384,"height":384,"prompt":"Watercolour on textured paper, translucent pastel washes. One round rabbit with tall ears and pink fur, three-quarter view, complete silhouette isolated on white."},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@cutout","proxy":"hull","decal_mode":"alpha"},
+      {"id":"mesh","kind":"mesh","input":"@cutout","faces":8000,"material":"pbr","resolution":512,"texture_size":1024},
+      {"id":"meshprep","kind":"meshprep","input":"@mesh","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"glbcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"views","kind":"dirsprite","input":"@meshprep","size":128,"samples":4,"columns":3,"fps":6,"directions":6},
+      {"id":"multiview","kind":"multiview","input":"@cutout","views":4,"resolution":320,"steps":14,"prompt":"Watercolour on textured paper, translucent pastel washes. One pink rabbit with long ears, isolated on white.","unload_idle":false}
+    ]}},
+    {"id":"battery-face-ink","tags":["battery","ink","portrait"],"backend":"comfy","seconds":50,"sample":false,"job":{"name":"battery","description":"face-ink","seed":8704,"steps":[
+      {"id":"portrait","kind":"portrait","engine":"klein","width":384,"height":384,"prompt":"Black ink line art on white paper, no color, energetic hatching. Shoulders up, neutral expression, a librarian with round glasses, adult with short dark hair."},
+      {"id":"edit","kind":"edit","input":"@portrait","prompt":"Make the person smile. Keep the same face, outfit, style and framing.","width":384,"height":384},
+      {"id":"pose","kind":"pose","pose":"stand_apy","reference":"@portrait","reference_stage":"initial","steps":16,"width":448,"height":512,"prompt":"Black ink line art on white paper, no color, energetic hatching. A librarian with round glasses, adult, front view, full body, standing with arms held slightly out to the sides, on pure white."},
+      {"id":"img2img","kind":"img2img","input":"@portrait","prompt":"Black ink line art on white paper, no color, energetic hatching. A librarian with round glasses under dramatic side lighting.","engine":"sdxl","steps":14,"denoise":0.48},
+      {"id":"outpaint","kind":"outpaint","input":"@portrait","pad":[64,0,64,0],"overlap":16,"feather":12,"engine":"sdxl","steps":16,"prompt":"Black ink line art on white paper, no color, energetic hatching. Continue the background behind a librarian with round glasses."},
+      {"id":"inpaint","kind":"inpaint","input":"@outpaint","mask":"@outpaint/mask.png","prompt":"Black ink line art on white paper, no color, energetic hatching. A frame of ivy at both sides of the portrait.","engine":"sdxl","steps":16}
+    ]}},
+    {"id":"battery-floor-ink","tags":["battery","ink","texture"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"floor-ink","seed":8804,"steps":[
+      {"id":"texture","kind":"texture","engine":"klein","width":384,"height":384,"prompt":"Black ink line art on white paper, no color, energetic hatching. Seamless square texture, overhead view of spiral woodcuts, even lighting."},
+      {"id":"tile","kind":"tile","input":"@texture"},
+      {"id":"normalmap","kind":"normalmap","input":"@tile","tileable":true,"preview":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":192,"pixels_per_unit":192,"tiles":[{"tile":1,"role":"wall"},{"tile":2,"role":"ramp"},{"tile":3,"role":"wall"},0]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"views","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35.26,"size":192,"samples":4,"preview":false,"directions":1}
+    ]}},
+    {"id":"battery-scene-ink","tags":["battery","ink","landscape"],"backend":"comfy","seconds":130,"sample":false,"job":{"name":"battery","description":"scene-ink","seed":8904,"steps":[
+      {"id":"background","kind":"background","engine":"klein","width":384,"height":384,"prompt":"Black ink line art on white paper, no color, energetic hatching. Wide view of a vaulted library with oak shelves, foreground reading desks, high windows in the distance."},
+      {"id":"character","kind":"character","engine":"klein","width":384,"height":384,"prompt":"Black ink line art on white paper, no color, energetic hatching. A librarian with round glasses, adult, front view, full body, upright in a symmetrical T-pose with horizontal arms and feet apart, on pure white."},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"layers","kind":"layers","layers":["@background","@cutout"]},
+      {"id":"parallax","kind":"parallax","layers":["@background","@cutout"],"crop":0.9},
+      {"id":"glbcheck","kind":"glbcheck","input":"@parallax"},
+      {"id":"diorama","kind":"diorama","input":"@background","mode":"layers","depth":"@depth","fill":"cpu","count":3,"frames":5,"fps":8},
+      {"id":"mesh","kind":"mesh","input":"@cutout","resolution":512,"material":"pbr","faces":12000},
+      {"id":"rig","kind":"rig","input":"@mesh","skeleton":"humanoid","proxy_resolution":64,"skinning":"heat","max_influences":4},
+      {"id":"retarget","kind":"retarget","input":"@rig","library":"walk","loop":true,"root_motion":false,"fps":12},
+      {"id":"skincheck","kind":"glbcheck","input":"@retarget","require_animation":true,"require_skin":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","frames":8,"fps":12,"size":112,"columns":4,"samples":3,"loop":true,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json","check_contacts":true}
+    ]}},
+    {"id":"battery-ui-ink","tags":["battery","ink","ui"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"ui-ink","seed":9004,"steps":[
+      {"id":"icon","kind":"icon","engine":"klein","width":384,"height":384,"prompt":"Black ink line art on white paper, no color, energetic hatching. One square UI button, plain wide frame, a centered black book emblem, no letters."},
+      {"id":"panel","kind":"uikit","input":"@icon","margins":[64,64,64,64],"layout_only":true},
+      {"id":"illustration","kind":"illustration","engine":"klein","width":384,"height":384,"prompt":"White ink line art, energetic hatching. A luminous book symbol surrounded by a halo of sparks on pure black."},
+      {"id":"pixelize","kind":"pixelize","input":"@illustration","size":48,"colors":16},
+      {"id":"animate","kind":"animate","size":[80,80],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"emblem","input":"@pixelize","at":[40,40],"keys":[{"frame":0,"angle":-8,"y":-4},{"frame":4,"angle":8,"y":4}]}]},
+      {"id":"atlas","kind":"atlas","input":"@animate/frames","fps":8,"columns":4},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-mesh-ink","tags":["battery","ink","object"],"backend":"comfy","seconds":90,"sample":false,"job":{"name":"battery","description":"mesh-ink","seed":9104,"steps":[
+      {"id":"prop","kind":"prop","engine":"klein","width":384,"height":384,"prompt":"Black ink line art on white paper, no color, energetic hatching. One small stylised owl with wings open, three-quarter view, complete silhouette isolated on white."},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@cutout","proxy":"hull","decal_mode":"alpha"},
+      {"id":"mesh","kind":"mesh","input":"@cutout","faces":8000,"material":"pbr","resolution":512,"texture_size":1024},
+      {"id":"meshprep","kind":"meshprep","input":"@mesh","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"glbcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"views","kind":"dirsprite","input":"@meshprep","size":128,"samples":4,"columns":3,"fps":6,"directions":6}
+    ]}},
+    {"id":"battery-face-photo","tags":["battery","photo","portrait"],"backend":"comfy","seconds":170,"sample":true,"job":{"name":"battery","description":"face-photo","seed":8705,"steps":[
+      {"id":"portrait","kind":"portrait","engine":"klein","width":384,"height":384,"prompt":"Photorealistic, soft natural light. Shoulders up, neutral expression, a cyclist with red helmet, adult with short dark hair."},
+      {"id":"looklock","kind":"looklock","name":"subject","model":"klein","references":["@portrait"],"seed_policy":"fixed"},
+      {"id":"edit","kind":"edit","prompt":"Make the person smile. Keep the same face, outfit, style and framing.","width":384,"height":384,"look":"@looklock"},
+      {"id":"pose","kind":"pose","pose":"victory","reference":"@portrait","reference_stage":"initial","steps":16,"width":448,"height":512,"prompt":"Photorealistic, soft natural light. A cyclist with red helmet, adult, front view, full body, both arms raised in a V, on pure white."},
+      {"id":"img2img","kind":"img2img","input":"@portrait","prompt":"Photorealistic, soft natural light. A cyclist with red helmet in cool blue light.","engine":"sdxl","steps":14,"denoise":0.48},
+      {"id":"outpaint","kind":"outpaint","input":"@portrait","pad":[64,0,64,0],"overlap":16,"feather":12,"engine":"sdxl","steps":16,"prompt":"Photorealistic, soft natural light. Continue the background behind a cyclist with red helmet."},
+      {"id":"inpaint","kind":"inpaint","input":"@outpaint","mask":"@outpaint/mask.png","prompt":"Photorealistic, soft natural light. A frame of ivy at both sides of the portrait.","engine":"sdxl","steps":16},
+      {"id":"portraitset","kind":"portraitset","input":"@portrait","face_box":[48,36,288,294],"expressions":["Make the cyclist look worried, drawing the eyebrows together."]},
+      {"id":"guidedvideo","kind":"guidedvideo","width":256,"height":256,"steps":12,"frames":9,"fps":8,"prompt":"Photorealistic, soft natural light. The cyclist looks left briefly, then turns back to camera.","engine":"vace","first":"@portrait","loop":true}
+    ]}},
+    {"id":"battery-floor-photo","tags":["battery","photo","texture"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"floor-photo","seed":8805,"steps":[
+      {"id":"texture","kind":"texture","engine":"klein","width":384,"height":384,"prompt":"Photorealistic product photograph, soft studio light. Seamless square texture, overhead view of dark wet cobblestones, even lighting."},
+      {"id":"tile","kind":"tile","input":"@texture"},
+      {"id":"normalmap","kind":"normalmap","input":"@tile","tileable":true,"preview":true},
+      {"id":"tile3d","kind":"tile3d","input":"@tile","tile_size":192,"pixels_per_unit":192,"tiles":[{"tile":1,"role":"wall"},{"tile":2,"role":"ramp"},{"tile":3,"role":"wall"},0]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@tile3d"},
+      {"id":"views","kind":"dirsprite","input":"@tile3d","angle":45,"elevation":35.26,"size":192,"samples":4,"preview":false,"directions":1}
+    ]}},
+    {"id":"battery-scene-photo","tags":["battery","photo","landscape"],"backend":"comfy","seconds":130,"sample":false,"job":{"name":"battery","description":"scene-photo","seed":8905,"steps":[
+      {"id":"background","kind":"background","engine":"klein","width":384,"height":384,"prompt":"Photorealistic, soft natural light. Wide view of a plaza of old warehouses in the rain, foreground trees, distant skyline."},
+      {"id":"character","kind":"character","engine":"klein","width":384,"height":384,"prompt":"Photorealistic, soft natural light. A cyclist with red helmet, adult, front view, full body, upright in a symmetrical T-pose with horizontal arms and feet apart, on pure white."},
+      {"id":"cutout","kind":"cutout","input":"@character"},
+      {"id":"depth","kind":"depth","input":"@background","resolution":392},
+      {"id":"layers","kind":"layers","layers":["@background","@cutout"]},
+      {"id":"parallax","kind":"parallax","layers":["@background","@cutout"],"crop":0.9},
+      {"id":"glbcheck","kind":"glbcheck","input":"@parallax"},
+      {"id":"diorama","kind":"diorama","input":"@background","mode":"layers","depth":"@depth","fill":"cpu","count":3,"frames":5,"fps":8},
+      {"id":"mesh","kind":"mesh","input":"@cutout","resolution":512,"material":"pbr","faces":12000},
+      {"id":"rig","kind":"rig","input":"@mesh","skeleton":"humanoid","proxy_resolution":64,"skinning":"heat","max_influences":4},
+      {"id":"retarget","kind":"retarget","input":"@rig","library":"run","loop":true,"root_motion":false,"fps":12},
+      {"id":"skincheck","kind":"glbcheck","input":"@retarget","require_animation":true,"require_skin":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","frames":8,"fps":12,"size":112,"columns":4,"samples":3,"loop":true,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json","check_contacts":true}
+    ]}},
+    {"id":"battery-ui-photo","tags":["battery","photo","ui"],"backend":"comfy","seconds":30,"sample":false,"job":{"name":"battery","description":"ui-photo","seed":9005,"steps":[
+      {"id":"icon","kind":"icon","engine":"klein","width":384,"height":384,"prompt":"Photorealistic product photograph, soft studio light. One square UI button, plain wide frame, a centered gold wheel emblem, no letters."},
+      {"id":"panel","kind":"uikit","input":"@icon","margins":[64,64,64,64],"layout_only":true},
+      {"id":"illustration","kind":"illustration","engine":"klein","width":384,"height":384,"prompt":"Photorealistic product photograph, soft studio light. A luminous wheel symbol surrounded by a halo of sparks on pure black."},
+      {"id":"pixelize","kind":"pixelize","input":"@illustration","size":48,"colors":16},
+      {"id":"animate","kind":"animate","size":[80,80],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"emblem","input":"@pixelize","at":[40,40],"keys":[{"frame":0,"angle":-8,"y":-4},{"frame":4,"angle":8,"y":4}]}]},
+      {"id":"atlas","kind":"atlas","input":"@animate/frames","fps":8,"columns":4},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-mesh-photo","tags":["battery","photo","object"],"backend":"comfy","seconds":145,"sample":true,"job":{"name":"battery","description":"mesh-photo","seed":9105,"steps":[
+      {"id":"prop","kind":"prop","engine":"klein","width":384,"height":384,"prompt":"Photorealistic product photograph, soft studio light. One red desk lamp with an articulated metal arm and round base, three-quarter view, complete silhouette isolated on white."},
+      {"id":"cutout","kind":"cutout","input":"@prop"},
+      {"id":"shadowproxy","kind":"shadowproxy","input":"@cutout","proxy":"hull","decal_mode":"alpha"},
+      {"id":"mesh","kind":"mesh","input":"@cutout","faces":8000,"material":"pbr","resolution":512,"texture_size":1024},
+      {"id":"meshprep","kind":"meshprep","input":"@mesh","max_triangles":1800,"texture_size":256,"samples":2},
+      {"id":"glbcheck","kind":"glbcheck","input":"@meshprep","max_triangles":1800},
+      {"id":"views","kind":"dirsprite","input":"@meshprep","size":128,"samples":4,"columns":3,"fps":6,"directions":6},
+      {"id":"multiview","kind":"multiview","input":"@cutout","views":4,"resolution":320,"steps":14,"prompt":"Photorealistic product photograph, soft studio light. One red articulated desk lamp, isolated on white.","unload_idle":false}
+    ]}},
+    {"id":"battery-clip-p32","tags":["battery","p32","idle"],"backend":"comfy","seconds":88,"sample":true,"job":{"name":"battery","description":"clip-p32","seed":9200,"steps":[
+      {"id":"video","kind":"video","prompt":"Chunky 32 pixel game sprite, four flat colors, crisp stair steps. An adult courier in yellow overalls breathes slowly in place. Fixed camera, plain background.","negative":"camera movement","width":320,"height":256,"frames":9,"fps":12,"steps":14},
+      {"id":"atlas","kind":"atlas","input":"@video/frames.json","columns":3},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"},
+      {"id":"tap","kind":"uisound","style":"sfxr","cues":["click"]},
+      {"id":"videofoley","kind":"videofoley","video":"@video","samples":["@tap/cues/click.wav"],"zones":[{"rect":[0.15,0.2,0.7,0.72],"clips":[0]}]},
+      {"id":"mocap","kind":"mocap","input":"@video","rig":"models/motions/kaykit-1.glb","fps":8,"max_frames":8,"size":96,"samples":2}
+    ]}},
+    {"id":"battery-clip-vector","tags":["battery","vector","walk"],"backend":"comfy","seconds":70,"sample":false,"job":{"name":"battery","description":"clip-vector","seed":9201,"steps":[
+      {"id":"video","kind":"video","prompt":"Flat vector illustration, clean bold outline. Side view of a teal toy robot walking in place. Fixed camera, plain background.","negative":"camera movement","width":320,"height":256,"frames":9,"fps":12,"steps":14},
+      {"id":"atlas","kind":"atlas","input":"@video/frames.json","columns":3},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-clip-cel","tags":["battery","cel","fast"],"backend":"comfy","seconds":88,"sample":true,"job":{"name":"battery","description":"clip-cel","seed":9202,"steps":[
+      {"id":"video","kind":"video","prompt":"Anime cel shading, crisp line work and flat shadow. An adult runner in an orange tracksuit dashes from left to right. Fixed camera, plain background.","negative":"camera movement","width":320,"height":256,"frames":9,"fps":12,"steps":14},
+      {"id":"atlas","kind":"atlas","input":"@video/frames.json","columns":3},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"},
+      {"id":"tap","kind":"uisound","style":"fm","cues":["click"]},
+      {"id":"videofoley","kind":"videofoley","video":"@video","samples":["@tap/cues/click.wav"],"zones":[{"rect":[0.15,0.2,0.7,0.72],"clips":[0]}]},
+      {"id":"mocap","kind":"mocap","input":"@video","rig":"models/motions/kaykit-1.glb","fps":8,"max_frames":8,"size":96,"samples":2}
+    ]}},
+    {"id":"battery-clip-wash","tags":["battery","wash","loop"],"backend":"comfy","seconds":88,"sample":true,"job":{"name":"battery","description":"clip-wash","seed":9203,"steps":[
+      {"id":"video","kind":"video","prompt":"Watercolour on paper. One adult dancer in a green coat waves a red scarf from side to side. Full body front view. Fixed camera, plain background.","negative":"camera movement","width":320,"height":256,"frames":9,"fps":12,"steps":14},
+      {"id":"atlas","kind":"atlas","input":"@video/frames.json","columns":3},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"},
+      {"id":"tap","kind":"uisound","style":"modal","cues":["click"]},
+      {"id":"videofoley","kind":"videofoley","video":"@video","samples":["@tap/cues/click.wav"],"zones":[{"rect":[0.15,0.2,0.7,0.72],"clips":[0]}]},
+      {"id":"mocap","kind":"mocap","input":"@video","rig":"models/motions/kaykit-1.glb","fps":8,"max_frames":8,"size":96,"samples":2}
+    ]}},
+    {"id":"battery-clip-ink","tags":["battery","ink","one-shot"],"backend":"comfy","seconds":70,"sample":false,"job":{"name":"battery","description":"clip-ink","seed":9204,"steps":[
+      {"id":"video","kind":"video","prompt":"Black ink line art on white paper, no color, energetic hatching. A spiral of dark leaves bursts outwards on white and disappears. Fixed camera, plain background.","negative":"camera movement","width":320,"height":256,"frames":9,"fps":12,"steps":14},
+      {"id":"atlas","kind":"atlas","input":"@video/frames.json","columns":3},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-clip-photo","tags":["battery","photo","idle"],"backend":"comfy","seconds":70,"sample":false,"job":{"name":"battery","description":"clip-photo","seed":9205,"steps":[
+      {"id":"video","kind":"video","prompt":"Photorealistic product photograph, soft studio light. A copper kettle emits one small puff of steam. Fixed camera, plain background.","negative":"camera movement","width":320,"height":256,"frames":9,"fps":12,"steps":14},
+      {"id":"atlas","kind":"atlas","input":"@video/frames.json","columns":3},
+      {"id":"flipbook","kind":"flipbook","input":"@atlas/atlas.json"}
+    ]}},
+    {"id":"battery-font-pixel","tags":["battery","pixel","type"],"backend":"python","seconds":2,"sample":true,"job":{"name":"battery","description":"font-pixel","seed":9300,"steps":[
+      {"id":"fontatlas","kind":"fontatlas","input":"data/artpipe/battery/fonts/pressstart2p.ttf","mode":"bitmap","size":16,"charset":" SCORE0123456789!"}
+    ]}},
+    {"id":"battery-font-sans","tags":["battery","sans","type"],"backend":"python","seconds":2,"sample":true,"job":{"name":"battery","description":"font-sans","seed":9301,"steps":[
+      {"id":"fontatlas","kind":"fontatlas","input":"data/artpipe/battery/fonts/lato.ttf","mode":"msdf","size":32,"charset":" AVTo\u00f6\u00e9\u00df\u03a9\u0416#014"}
+    ]}},
+    {"id":"battery-font-serif","tags":["battery","serif","type"],"backend":"python","seconds":2,"sample":true,"job":{"name":"battery","description":"font-serif","seed":9302,"steps":[
+      {"id":"fontatlas","kind":"fontatlas","input":"data/artpipe/battery/fonts/librebaskerville.ttf","mode":"mtsdf","size":40,"charset":" \u00c0VToZ\u00e6?!123"}
+    ]}},
+    {"id":"battery-score-pulse","tags":["battery","pulse","music"],"backend":"python","seconds":13,"sample":true,"job":{"name":"battery","description":"score-pulse","seed":9500,"steps":[
+      {"id":"symbolic","kind":"symbolic","bpm":144,"meter":[4,4],"instruments":{"low":{"harmonics":[1,0,0.34,0,0.2]},"high":{"harmonics":[1,0.3,0.14],"release_ms":14}},"sections":[{"name":"theme","bars":1,"repeat":2,"notes":{"low":[[0,0.4,40,84],[1,0.4,47,88],[2,0.4,40,84],[3,0.4,47,88]],"high":[[0,0.25,64,96],[0.5,0.25,67,84],[1,0.5,71,84],[2,0.25,74,96],[2.5,0.25,71,84],[3,0.5,67,88]]}}]},
+      {"id":"adaptive","kind":"adaptive","stems":["@symbolic/stems/low.wav","@symbolic/stems/high.wav"],"bpm":144,"meter":[4,4],"bars":2},
+      {"id":"wavcheck","kind":"wavcheck","input":"@adaptive","bpm":144,"beats_per_bar":4},
+      {"id":"spatialsound","kind":"spatialsound","input":"@symbolic/stems/high.wav","rt60":0.24,"wet":0.3,"source_pos":[1.5,4.0,1.4]},
+      {"id":"ambience","kind":"ambience","samples":["@symbolic/stems/low.wav","@symbolic/stems/high.wav"],"seconds":6,"layers":[{"clips":[0],"pan":-0.25},{"clips":[1],"pan":0.35,"interval_s":[2.5,4.0]}]},
+      {"id":"mixpreview","kind":"mixpreview","music":["@adaptive"],"effects":["@spatialsound"],"bus_gains_db":{"music":-3,"effects":-6},"limiter":true,"ceiling_dbfs":-1.5},
+      {"id":"audio2midi","kind":"audio2midi","input":"@symbolic/stems/high.wav","bpm":144}
+    ]}},
+    {"id":"battery-score-waltz","tags":["battery","waltz","music"],"backend":"python","seconds":13,"sample":true,"job":{"name":"battery","description":"score-waltz","seed":9501,"steps":[
+      {"id":"symbolic","kind":"symbolic","bpm":108,"meter":[3,4],"instruments":{"low":{"harmonics":[1,0.3]},"high":{"harmonics":[1,0.14,0.08],"release_ms":80}},"sections":[{"name":"theme","bars":1,"repeat":2,"notes":{"low":[[0,0.8,43,92],[1,0.6,50,64],[2,0.6,50,64]],"high":[[0,1,71,90],[1,0.5,74,84],[1.5,0.5,72,78],[2,0.9,69,92]]}}]},
+      {"id":"adaptive","kind":"adaptive","stems":["@symbolic/stems/low.wav","@symbolic/stems/high.wav"],"bpm":108,"meter":[3,4],"bars":2},
+      {"id":"wavcheck","kind":"wavcheck","input":"@adaptive","bpm":108,"beats_per_bar":3},
+      {"id":"spatialsound","kind":"spatialsound","input":"@symbolic/stems/high.wav","rt60":0.55,"wet":0.3,"source_pos":[3.0,4.0,1.4]},
+      {"id":"ambience","kind":"ambience","samples":["@symbolic/stems/low.wav","@symbolic/stems/high.wav"],"seconds":6,"layers":[{"clips":[0],"pan":-0.25},{"clips":[1],"pan":0.35,"interval_s":[2.5,4.0]}]},
+      {"id":"mixpreview","kind":"mixpreview","music":["@adaptive"],"effects":["@spatialsound"],"bus_gains_db":{"music":-3,"effects":-6},"limiter":true,"ceiling_dbfs":-1.5},
+      {"id":"audio2midi","kind":"audio2midi","input":"@symbolic/stems/high.wav","bpm":108}
+    ]}},
+    {"id":"battery-score-drone","tags":["battery","drone","music"],"backend":"python","seconds":13,"sample":true,"job":{"name":"battery","description":"score-drone","seed":9502,"steps":[
+      {"id":"symbolic","kind":"symbolic","bpm":68,"meter":[6,8],"instruments":{"low":{"harmonics":[1,0.1]},"high":{"harmonics":[1,0,0.2],"release_ms":330}},"sections":[{"name":"theme","bars":1,"repeat":2,"notes":{"low":[[0,3,38,72],[0,3,45,64]],"high":[[0,1.5,62,72],[1.5,1.5,69,62]]}}]},
+      {"id":"adaptive","kind":"adaptive","stems":["@symbolic/stems/low.wav","@symbolic/stems/high.wav"],"bpm":68,"meter":[6,8],"bars":2},
+      {"id":"wavcheck","kind":"wavcheck","input":"@adaptive","bpm":68,"beats_per_bar":3},
+      {"id":"spatialsound","kind":"spatialsound","input":"@symbolic/stems/high.wav","rt60":1.2,"wet":0.3,"source_pos":[4.5,4.0,1.4]},
+      {"id":"ambience","kind":"ambience","samples":["@symbolic/stems/low.wav","@symbolic/stems/high.wav"],"seconds":6,"layers":[{"clips":[0],"pan":-0.25},{"clips":[1],"pan":0.35,"interval_s":[2.5,4.0]}]},
+      {"id":"mixpreview","kind":"mixpreview","music":["@adaptive"],"effects":["@spatialsound"],"bus_gains_db":{"music":-3,"effects":-6},"limiter":true,"ceiling_dbfs":-1.5},
+      {"id":"audio2midi","kind":"audio2midi","input":"@symbolic/stems/high.wav","bpm":68}
+    ]}},
+    {"id":"battery-kit-sfxr","tags":["battery","sfxr","sfx"],"backend":"python","seconds":9,"sample":true,"job":{"name":"battery","description":"kit-sfxr","seed":9400,"steps":[
+      {"id":"uisound","kind":"uisound","style":"sfxr","key":"C5","scale":"major","cues":["confirm","cancel"]},
+      {"id":"wavcheck","kind":"wavcheck","input":"@uisound/cues/confirm.wav"},
+      {"id":"sfxvar","kind":"sfxvar","input":"@uisound/cues/confirm.wav","count":3,"no_repeat":1,"pitch_cents":90,"start_offset_ms":[0,4]},
+      {"id":"variantcheck","kind":"wavcheck","input":"@sfxvar/variations/var_01.wav"},
+      {"id":"sampleedit","kind":"sampleedit","input":"@uisound/cues/confirm.wav","mode":"oneshot","min_clip_ms":25}
+    ]}},
+    {"id":"battery-kit-fm","tags":["battery","fm","sfx"],"backend":"python","seconds":9,"sample":true,"job":{"name":"battery","description":"kit-fm","seed":9401,"steps":[
+      {"id":"uisound","kind":"uisound","style":"fm","key":"A4","scale":"minor","cues":["error","back"]},
+      {"id":"wavcheck","kind":"wavcheck","input":"@uisound/cues/error.wav"},
+      {"id":"sfxvar","kind":"sfxvar","input":"@uisound/cues/error.wav","count":3,"no_repeat":1,"pitch_cents":90,"start_offset_ms":[0,4]},
+      {"id":"variantcheck","kind":"wavcheck","input":"@sfxvar/variations/var_01.wav"},
+      {"id":"sampleedit","kind":"sampleedit","input":"@uisound/cues/error.wav","mode":"oneshot","min_clip_ms":25}
+    ]}},
+    {"id":"battery-kit-modal","tags":["battery","modal","sfx"],"backend":"python","seconds":9,"sample":true,"job":{"name":"battery","description":"kit-modal","seed":9402,"steps":[
+      {"id":"uisound","kind":"uisound","style":"modal","key":"D5","scale":"pentatonic_major","cues":["notification","hover"]},
+      {"id":"wavcheck","kind":"wavcheck","input":"@uisound/cues/notification.wav"},
+      {"id":"sfxvar","kind":"sfxvar","input":"@uisound/cues/notification.wav","count":3,"no_repeat":1,"pitch_cents":90,"start_offset_ms":[0,4]},
+      {"id":"variantcheck","kind":"wavcheck","input":"@sfxvar/variations/var_01.wav"},
+      {"id":"sampleedit","kind":"sampleedit","input":"@uisound/cues/notification.wav","mode":"oneshot","min_clip_ms":25}
+    ]}},
+    {"id":"battery-scan-industrial","tags":["battery","industrial","tool"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"scan-industrial","seed":9600,"steps":[
+      {"id":"splat","kind":"splat","input":"packages/splat-fixtures/measuring-tape.ply","size":144,"frames":5,"fps":8,"arc":24,"proxy":"box"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@splat/collision.glb"}
+    ]}},
+    {"id":"battery-scan-organic","tags":["battery","organic","shell"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"scan-organic","seed":9601,"steps":[
+      {"id":"splat","kind":"splat","input":"packages/splat-fixtures/seashell.ply","size":144,"frames":5,"fps":8,"arc":18,"proxy":"oriented"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@splat/collision.glb"}
+    ]}},
+    {"id":"battery-scan-glossy","tags":["battery","glossy","can"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"scan-glossy","seed":9602,"steps":[
+      {"id":"splat","kind":"splat","input":"packages/splat-fixtures/sparkling_water.ply","size":144,"frames":5,"fps":8,"arc":32,"proxy":"oriented"},
+      {"id":"glbcheck","kind":"glbcheck","input":"@splat/collision.glb"}
+    ]}},
+    {"id":"battery-light-dawn","tags":["battery","dawn","sky"],"backend":"blender","seconds":5,"sample":true,"job":{"name":"battery","description":"light-dawn","seed":9700,"steps":[
+      {"id":"environment","kind":"environment","width":256,"elevation":4,"rotation":30,"samples":2,"filter_width":16}
+    ]}},
+    {"id":"battery-light-noon","tags":["battery","noon","sky"],"backend":"blender","seconds":5,"sample":true,"job":{"name":"battery","description":"light-noon","seed":9701,"steps":[
+      {"id":"environment","kind":"environment","width":256,"elevation":78,"rotation":210,"samples":2,"filter_width":16}
+    ]}},
+    {"id":"battery-sky-wash","tags":["battery","wash","panorama"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"sky-wash","seed":9800,"steps":[
+      {"id":"skybox","kind":"skybox","prompt":"Watercolour coastal cliffs under pink clouds, soft pastel washes. Full 360 degree equirectangular sky panorama. Level horizon through the middle, continuous landscape.","width":512},
+      {"id":"environment","kind":"environment","input":"@skybox","width":256,"filter_width":16}
+    ]}},
+    {"id":"battery-sky-ink","tags":["battery","ink","panorama"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"sky-ink","seed":9801,"steps":[
+      {"id":"skybox","kind":"skybox","prompt":"Black ink drawing of a snowy ridge with hatched clouds. Full 360 degree equirectangular sky panorama. Level horizon through the middle, continuous landscape.","width":512},
+      {"id":"environment","kind":"environment","input":"@skybox","width":256,"filter_width":16}
+    ]}},
+    {"id":"battery-sky-photo","tags":["battery","photo","panorama"],"backend":"comfy","seconds":30,"sample":true,"job":{"name":"battery","description":"sky-photo","seed":9802,"steps":[
+      {"id":"skybox","kind":"skybox","prompt":"Photoreal rolling prairie and distant woods in late afternoon light. Full 360 degree equirectangular sky panorama. Level horizon through the middle, continuous landscape.","width":512},
+      {"id":"environment","kind":"environment","input":"@skybox","width":256,"filter_width":16}
+    ]}},
+    {"id":"battery-fit-wood","tags":["battery","wood","mannequin"],"backend":"blender","seconds":67,"sample":true,"job":{"name":"battery","description":"fit-wood","seed":9900,"steps":[
+      {"id":"body","kind":"lathe","shape":"custom","height":1,"profile":[[0,0.12],[0.25,0.16],[0.35,0.15],[0.45,0.13],[0.4601,0.13],[0.55,0.13],[0.65,0.15],[0.73,0.17],[0.78,0.06],[0.8,0.08],[0.88,0.12],[0.97,0.08],[1,0.03]],"body":"#996039","sides":8},
+      {"id":"rig","kind":"rig","input":"@body","template":[{"name":"Root","parent":null,"head":[0,0,0],"tail":[0,0,0.5]},{"name":"Spine","parent":0,"head":[0,0,0.5],"tail":[0,0,0.82]},{"name":"Head","parent":1,"head":[0,0,0.82],"tail":[0,0,1]}],"skinning":"distance"},
+      {"id":"cloth","kind":"lathe","shape":"custom","height":0.46,"profile":[[0,0.52],[0.3,0.45],[0.8,0.37],[1,0.315]],"body":"#4D6F4C","sides":8},
+      {"id":"charfit","kind":"charfit","input":"@rig","garment":"@cloth","mask_distance":0,"styles":[{"name":"contrast","sockets":{"Badge":"Spine"},"color":[0.65,0.19,0.05]}]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@charfit","require_skin":true},
+      {"id":"fitted","kind":"dirsprite","input":"@charfit","size":96,"angle":0,"elevation":10,"preview":false,"samples":2,"directions":1},
+      {"id":"retarget","kind":"retarget","input":"@charfit/style1.glb","library":"idle","bone_map":{"hips":"Root","spine":"Spine","head":"Head"},"auto_map":false,"fps":8,"loop":true,"root_motion":false},
+      {"id":"motioncheck","kind":"glbcheck","input":"@retarget","require_skin":true,"require_animation":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","size":96,"frames":8,"columns":4,"fps":8,"loop":true,"samples":2,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json"},
+      {"id":"poses","kind":"dirsprite","input":"@charfit","poses":{"rest":{},"tilt":{"Head":[16,0,0]}},"clips":[{"name":"look","keys":["rest","tilt","tilt","rest"]}],"fps":8,"directions":2,"size":72,"samples":2},
+      {"id":"animmeta","kind":"animmeta","input":"@views/atlas.json","frame_tags":[{"name":"cycle","from":0,"to":3,"direction":"forward","loop":true}],"events":[{"frame":1,"tag":"contact"}]},
+      {"id":"sockettrack","kind":"sockettrack","input":"@views/atlas.json","anchors":{"center":[{"frame":0,"x":0.5,"y":0.5}]},"fb_px":1},
+      {"id":"animate","kind":"animate","size":[96,96],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"figure","input":"@fitted/clips/00/00/frames/0000.png","at":[48,48],"keys":[{"frame":0,"y":0},{"frame":4,"y":-6}]}]},
+      {"id":"transition","kind":"transition","clips":["@views/atlas.json","@animate/atlas.json"],"window":3,"count":2},
+      {"id":"pairedanim","kind":"pairedanim","a":"@views/atlas.json","b":"@animate/atlas.json","contacts":[{"a":2,"b":1,"points":[[[0.5,0.5],[0.5,0.5]]]}]},
+      {"id":"motionlayer","kind":"motionlayer","input":"@charfit","fps":8,"layers":[{"name":"Bow","rotations":{"Spine":[[0,0,0,0],[0.5,23,0,0],[1,0,0,0]],"Head":[[0,0,0,0],[0.5,12,0,0],[1,0,0,0]]}}]},
+      {"id":"layercheck","kind":"glbcheck","input":"@motionlayer","require_skin":true,"require_animation":true},
+      {"id":"layerclip","kind":"dirsprite","input":"@motionlayer","size":96,"frames":8,"columns":4,"fps":8,"loop":true,"samples":2,"directions":2,"angle":45,"require_animation":true},
+      {"id":"layerqa","kind":"animqa","input":"@layerclip/atlas.json","directions":2}
+    ]}},
+    {"id":"battery-fit-enamel","tags":["battery","enamel","mannequin"],"backend":"blender","seconds":67,"sample":true,"job":{"name":"battery","description":"fit-enamel","seed":9901,"steps":[
+      {"id":"body","kind":"lathe","shape":"custom","height":1,"profile":[[0,0.12],[0.25,0.16],[0.35,0.15],[0.45,0.13],[0.4601,0.13],[0.55,0.13],[0.65,0.15],[0.73,0.17],[0.78,0.06],[0.8,0.08],[0.88,0.12],[0.97,0.08],[1,0.03]],"body":"#5DBAC3","sides":24},
+      {"id":"rig","kind":"rig","input":"@body","template":[{"name":"Root","parent":null,"head":[0,0,0],"tail":[0,0,0.5]},{"name":"Spine","parent":0,"head":[0,0,0.5],"tail":[0,0,0.82]},{"name":"Head","parent":1,"head":[0,0,0.82],"tail":[0,0,1]}],"skinning":"distance"},
+      {"id":"cloth","kind":"lathe","shape":"custom","height":0.46,"profile":[[0,0.48],[0.3,0.45],[0.8,0.37],[1,0.315]],"body":"#E0AC3C","sides":24},
+      {"id":"charfit","kind":"charfit","input":"@rig","garment":"@cloth","mask_distance":0.002,"styles":[{"name":"contrast","sockets":{"Badge":"Spine"},"color":[0.04,0.11,0.7]}]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@charfit","require_skin":true},
+      {"id":"fitted","kind":"dirsprite","input":"@charfit","size":96,"angle":0,"elevation":10,"preview":false,"samples":2,"directions":1},
+      {"id":"retarget","kind":"retarget","input":"@charfit/style1.glb","library":"walk","bone_map":{"hips":"Root","spine":"Spine","head":"Head"},"auto_map":false,"fps":8,"loop":true,"root_motion":false},
+      {"id":"motioncheck","kind":"glbcheck","input":"@retarget","require_skin":true,"require_animation":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","size":96,"frames":8,"columns":4,"fps":8,"loop":true,"samples":2,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json"},
+      {"id":"poses","kind":"dirsprite","input":"@charfit","poses":{"rest":{},"tilt":{"Head":[0,0,-18]}},"clips":[{"name":"look","keys":["rest","tilt","tilt","rest"]}],"fps":8,"directions":2,"size":72,"samples":2},
+      {"id":"animmeta","kind":"animmeta","input":"@views/atlas.json","frame_tags":[{"name":"cycle","from":0,"to":3,"direction":"forward","loop":true}],"events":[{"frame":1,"tag":"contact"}]},
+      {"id":"sockettrack","kind":"sockettrack","input":"@views/atlas.json","anchors":{"center":[{"frame":0,"x":0.5,"y":0.5}]},"fb_px":1},
+      {"id":"animate","kind":"animate","size":[96,96],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"figure","input":"@fitted/clips/00/00/frames/0000.png","at":[48,48],"keys":[{"frame":0,"y":0},{"frame":4,"y":-6}]}]},
+      {"id":"transition","kind":"transition","clips":["@views/atlas.json","@animate/atlas.json"],"window":3,"count":2},
+      {"id":"pairedanim","kind":"pairedanim","a":"@views/atlas.json","b":"@animate/atlas.json","contacts":[{"a":2,"b":1,"points":[[[0.5,0.5],[0.5,0.5]]]}]},
+      {"id":"motionlayer","kind":"motionlayer","input":"@charfit","fps":8,"layers":[{"name":"Dodge","rotations":{"Spine":[[0,0,0,0],[0.25,0,0,24],[0.625,0,0,-8],[1,0,0,0]]}}]},
+      {"id":"layercheck","kind":"glbcheck","input":"@motionlayer","require_skin":true,"require_animation":true},
+      {"id":"layerclip","kind":"dirsprite","input":"@motionlayer","size":96,"frames":8,"columns":4,"fps":8,"loop":true,"samples":2,"directions":2,"angle":45,"require_animation":true},
+      {"id":"layerqa","kind":"animqa","input":"@layerclip/atlas.json","directions":2}
+    ]}},
+    {"id":"battery-fit-pastel","tags":["battery","pastel","mannequin"],"backend":"blender","seconds":67,"sample":true,"job":{"name":"battery","description":"fit-pastel","seed":9902,"steps":[
+      {"id":"body","kind":"lathe","shape":"custom","height":1,"profile":[[0,0.12],[0.25,0.16],[0.35,0.15],[0.45,0.13],[0.4601,0.13],[0.55,0.13],[0.65,0.15],[0.73,0.17],[0.78,0.06],[0.8,0.08],[0.88,0.12],[0.97,0.08],[1,0.03]],"body":"#E9BC9B","sides":40},
+      {"id":"rig","kind":"rig","input":"@body","template":[{"name":"Root","parent":null,"head":[0,0,0],"tail":[0,0,0.5]},{"name":"Spine","parent":0,"head":[0,0,0.5],"tail":[0,0,0.82]},{"name":"Head","parent":1,"head":[0,0,0.82],"tail":[0,0,1]}],"skinning":"distance"},
+      {"id":"cloth","kind":"lathe","shape":"custom","height":0.46,"profile":[[0,0.6],[0.3,0.45],[0.8,0.37],[1,0.315]],"body":"#9B68BE","sides":40},
+      {"id":"charfit","kind":"charfit","input":"@rig","garment":"@cloth","mask_distance":0.006,"styles":[{"name":"contrast","sockets":{"Badge":"Spine"},"color":[0.12,0.6,0.45]}]},
+      {"id":"glbcheck","kind":"glbcheck","input":"@charfit","require_skin":true},
+      {"id":"fitted","kind":"dirsprite","input":"@charfit","size":96,"angle":0,"elevation":10,"preview":false,"samples":2,"directions":1},
+      {"id":"retarget","kind":"retarget","input":"@charfit/style1.glb","library":"cheer","bone_map":{"hips":"Root","spine":"Spine","head":"Head"},"auto_map":false,"fps":8,"loop":false,"root_motion":false},
+      {"id":"motioncheck","kind":"glbcheck","input":"@retarget","require_skin":true,"require_animation":true},
+      {"id":"views","kind":"dirsprite","input":"@retarget","size":96,"frames":8,"columns":4,"fps":8,"loop":false,"samples":2,"directions":1,"require_animation":true},
+      {"id":"animqa","kind":"animqa","input":"@views/atlas.json"},
+      {"id":"poses","kind":"dirsprite","input":"@charfit","poses":{"rest":{},"tilt":{"Head":[0,24,0]}},"clips":[{"name":"look","keys":["rest","tilt","tilt","rest"]}],"fps":8,"directions":2,"size":72,"samples":2},
+      {"id":"animmeta","kind":"animmeta","input":"@views/atlas.json","frame_tags":[{"name":"cycle","from":0,"to":3,"direction":"forward","loop":true}],"events":[{"frame":1,"tag":"contact"}]},
+      {"id":"sockettrack","kind":"sockettrack","input":"@views/atlas.json","anchors":{"center":[{"frame":0,"x":0.5,"y":0.5}]},"fb_px":1},
+      {"id":"animate","kind":"animate","size":[96,96],"count":8,"fps":8,"loop":true,"columns":4,"parts":[{"name":"figure","input":"@fitted/clips/00/00/frames/0000.png","at":[48,48],"keys":[{"frame":0,"y":0},{"frame":4,"y":-6}]}]},
+      {"id":"transition","kind":"transition","clips":["@views/atlas.json","@animate/atlas.json"],"window":3,"count":2},
+      {"id":"pairedanim","kind":"pairedanim","a":"@views/atlas.json","b":"@animate/atlas.json","contacts":[{"a":2,"b":1,"points":[[[0.5,0.5],[0.5,0.5]]]}]},
+      {"id":"motionlayer","kind":"motionlayer","input":"@charfit","fps":8,"layers":[{"name":"Nod","rotations":{"Head":[[0,-5,0,0],[0.375,21,0,0],[0.75,-5,0,0],[1,-5,0,0]]}}]},
+      {"id":"layercheck","kind":"glbcheck","input":"@motionlayer","require_skin":true,"require_animation":true},
+      {"id":"layerclip","kind":"dirsprite","input":"@motionlayer","size":96,"frames":8,"columns":4,"fps":8,"loop":true,"samples":2,"directions":2,"angle":45,"require_animation":true},
+      {"id":"layerqa","kind":"animqa","input":"@layerclip/atlas.json","directions":2}
+    ]}},
+    {"id":"battery-map-harbour","tags":["battery","harbour","terrain"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"map-harbour","seed":10100,"steps":[
+      {"id":"terrain","kind":"terrain","size":64,"world_size":60,"height_scale":6,"ridge":0.1,"hydraulic_iterations":350,"thermal_iterations":4},
+      {"id":"branching","kind":"branching","count":12,"height":1.2,"spread":0.9},
+      {"id":"modular","kind":"modular","part":"wall","width":3,"height":2.6,"depth":0.25,"bays":2}
+    ]}},
+    {"id":"battery-map-forest","tags":["battery","forest","terrain"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"map-forest","seed":10101,"steps":[
+      {"id":"terrain","kind":"terrain","size":64,"world_size":60,"height_scale":15,"ridge":0.4,"hydraulic_iterations":350,"thermal_iterations":4},
+      {"id":"branching","kind":"branching","count":20,"height":2.7,"spread":1.3},
+      {"id":"modular","kind":"modular","part":"door","width":3,"height":2.8,"depth":0.3,"bays":1}
+    ]}},
+    {"id":"battery-map-mesa","tags":["battery","mesa","terrain"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"map-mesa","seed":10102,"steps":[
+      {"id":"terrain","kind":"terrain","size":64,"world_size":60,"height_scale":22,"ridge":0.85,"hydraulic_iterations":350,"thermal_iterations":4},
+      {"id":"branching","kind":"branching","count":14,"height":1.7,"spread":0.7},
+      {"id":"modular","kind":"modular","part":"stairs","width":3,"height":1.5,"depth":3,"bays":4}
+    ]}},
+    {"id":"battery-move-still","tags":["battery","still","movement"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"move-still","seed":10200,"steps":[
+      {"id":"secmotion","kind":"secmotion","count":16,"fps":24,"bones":[{"name":"root","at":[128,104],"length":28,"angle":90,"keys":[{"frame":0,"y":0},{"frame":8,"y":10}]},{"name":"thigh","parent":"root","at":[28,0],"length":44,"angle":20},{"name":"shin","parent":"thigh","at":[44,0],"length":44,"angle":-20}],"ik_chains":[{"name":"leg","upper":"thigh","lower":"shin","bend":1,"target_keys":[{"frame":0,"x":110,"y":210},{"frame":8,"x":146,"y":210},{"frame":12,"x":130,"y":182}]}],"foot_locks":[{"name":"stance","chain":"leg","ground_y":210,"lock_frames":[[0,7]],"blend_frames":2}],"springs":[{"name":"cape","parent":"root","attach":[4,0],"links":4,"link_length":18,"rest_angle":115,"stiffness":200,"damping":12,"gravity":220}]},
+      {"id":"clothbake","kind":"clothbake","pins":[0,4,8],"proxies":[{"radius":0.24,"centers":[[-0.3,0.5,-0.32],[0.3,0.5,0.02]]}],"frames":8,"fps":8,"size":96,"acceleration":[0,-9,0]},
+      {"id":"haircards","kind":"haircards","cards":1,"width":0.14,"guides":[[[0,0.6,0],[0.02,0.3,0.1],[0.1,0,0.07]],[[0.03,0.6,0],[0.06,0.1,0.1]],[[0.15,0.6,0],[0.17,0.3,0.08],[0.12,0.1,0.14]]]}
+    ]}},
+    {"id":"battery-move-breeze","tags":["battery","breeze","movement"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"move-breeze","seed":10201,"steps":[
+      {"id":"secmotion","kind":"secmotion","count":16,"fps":24,"bones":[{"name":"root","at":[128,104],"length":28,"angle":90,"keys":[{"frame":0,"y":0},{"frame":8,"y":10}]},{"name":"thigh","parent":"root","at":[28,0],"length":44,"angle":20},{"name":"shin","parent":"thigh","at":[44,0],"length":44,"angle":-20}],"ik_chains":[{"name":"leg","upper":"thigh","lower":"shin","bend":1,"target_keys":[{"frame":0,"x":110,"y":210},{"frame":8,"x":146,"y":210},{"frame":12,"x":130,"y":182}]}],"foot_locks":[{"name":"stance","chain":"leg","ground_y":210,"lock_frames":[[0,7]],"blend_frames":2}],"springs":[{"name":"cape","parent":"root","attach":[4,0],"links":4,"link_length":18,"rest_angle":115,"stiffness":145,"damping":12,"gravity":220}]},
+      {"id":"clothbake","kind":"clothbake","pins":[0,4,8],"proxies":[{"radius":0.24,"centers":[[-0.3,0.5,-0.32],[0.3,0.5,0.02]]}],"frames":8,"fps":8,"size":96,"acceleration":[2,-9,-2]},
+      {"id":"haircards","kind":"haircards","cards":2,"width":0.21,"guides":[[[0,0.6,0],[0.02,0.3,0.1],[0.1,0,0.07]],[[0.03,0.6,0],[0.06,0.1,0.1]],[[0.15,0.6,0],[0.17,0.3,0.08],[0.12,0.1,0.14]]]}
+    ]}},
+    {"id":"battery-move-gust","tags":["battery","gust","movement"],"backend":"python","seconds":8,"sample":true,"job":{"name":"battery","description":"move-gust","seed":10202,"steps":[
+      {"id":"secmotion","kind":"secmotion","count":16,"fps":24,"bones":[{"name":"root","at":[128,104],"length":28,"angle":90,"keys":[{"frame":0,"y":0},{"frame":8,"y":10}]},{"name":"thigh","parent":"root","at":[28,0],"length":44,"angle":20},{"name":"shin","parent":"thigh","at":[44,0],"length":44,"angle":-20}],"ik_chains":[{"name":"leg","upper":"thigh","lower":"shin","bend":1,"target_keys":[{"frame":0,"x":110,"y":210},{"frame":8,"x":146,"y":210},{"frame":12,"x":130,"y":182}]}],"foot_locks":[{"name":"stance","chain":"leg","ground_y":210,"lock_frames":[[0,7]],"blend_frames":2}],"springs":[{"name":"cape","parent":"root","attach":[4,0],"links":4,"link_length":18,"rest_angle":115,"stiffness":90,"damping":12,"gravity":220}]},
+      {"id":"clothbake","kind":"clothbake","pins":[0,4,8],"proxies":[{"radius":0.24,"centers":[[-0.3,0.5,-0.32],[0.3,0.5,0.02]]}],"frames":8,"fps":8,"size":96,"acceleration":[-5,-8,4]},
+      {"id":"haircards","kind":"haircards","cards":3,"width":0.1,"guides":[[[0,0.6,0],[0.02,0.3,0.1],[0.1,0,0.07]],[[0.03,0.6,0],[0.06,0.1,0.1]],[[0.15,0.6,0],[0.17,0.3,0.08],[0.12,0.1,0.14]]]}
+    ]}},
+    {"id":"battery-copy-compact","tags":["battery","compact","text"],"backend":"python","seconds":25,"sample":true,"job":{"name":"battery","description":"copy-compact","seed":10300,"steps":[
+      {"id":"accessibility","kind":"accessibility","labels":["Start","Map"],"font":"monospace","size":14,"width":116,"height":54,"expand_pct":30,"foreground":"#EFE98A","background":"#182858"}
+    ]}},
+    {"id":"battery-copy-formal","tags":["battery","formal","text"],"backend":"python","seconds":25,"sample":true,"job":{"name":"battery","description":"copy-formal","seed":10301,"steps":[
+      {"id":"accessibility","kind":"accessibility","labels":["Resume journey","Audio preferences"],"font":"serif","size":18,"width":172,"height":54,"expand_pct":30,"foreground":"#222244","background":"#EEEAE0"}
+    ]}},
+    {"id":"battery-copy-playful","tags":["battery","playful","text"],"backend":"python","seconds":25,"sample":true,"job":{"name":"battery","description":"copy-playful","seed":10302,"steps":[
+      {"id":"accessibility","kind":"accessibility","labels":["Go again!","Shiny things"],"font":"sans:bold","size":22,"width":190,"height":54,"expand_pct":30,"foreground":"#5CCCE0","background":"#365092"}
+    ]}},
+    {"id":"battery-surface-bricks","tags":["battery","bricks","material"],"backend":"python","seconds":25,"sample":true,"job":{"name":"battery","description":"surface-bricks","seed":10400,"steps":[
+      {"id":"materialset","kind":"materialset","mode":"pbr","pattern":"bricks","size":128,"scale":4,"base_color":"#A05D4F","accent_color":"#634330"},
+      {"id":"mapatlas","kind":"mapatlas","albedo":["@materialset/albedo.png"],"normal":["@materialset/normal.png"],"orm":["@materialset/orm.png"]},
+      {"id":"surfaceflow","kind":"surfaceflow","input":"@materialset/albedo.png","arrows":[[32,32,8,4]],"count":6,"fps":8},
+      {"id":"phototile","kind":"phototile","input":"@materialset/albedo.png","corners":[[0,4],[115,4],[115,91],[0,91]],"metres":[0.23,0.174],"ppm":500},
+      {"id":"right","kind":"phototile","input":"@materialset/albedo.png","corners":[[8,4],[123,4],[123,91],[8,91]],"metres":[0.23,0.174],"ppm":500},
+      {"id":"stereorelief","kind":"stereorelief","left":"@phototile","right":"@right","calibration":{"focal_px":120,"baseline_m":0.06},"disparities":32},
+      {"id":"camfit","kind":"camfit","input":"@materialset/albedo.png","lines":{"x":[[64,64,120.88888,74.66666],[64,32,120.88888,21.33334]],"z":[[64,64,9.14286,82.28572],[64,32,9.14286,13.71428]]},"anchors":[[0,0,0,64,64],[4,0,0,120.88888,74.66666],[0,0,4,9.14286,82.28572],[0,3,0,64,32],[4,3,0,120.88888,21.33334],[0,3,4,9.14286,13.71428]],"proxies":[[[0,3,0],[5,0,0],[0,-3,0]],[[0,3,0],[0,0,5],[0,-3,0]],[[0,0,0],[5,0,0],[0,0,5]],[[0,3,0],[5,0,0],[0,0,5]]]},
+      {"id":"colordeliver","kind":"colordeliver","input":"@materialset/albedo.png","source":"sRGB Encoded Rec.709 (sRGB)","working":"ACEScg","display":"sRGB - Display","view":"Un-tone-mapped","cube_size":9},
+      {"id":"edge","kind":"materialset","mode":"pbr","pattern":"bricks","size":128,"scale":4,"base_color":"#6C755D","accent_color":"#2E4730"},
+      {"id":"autotile","kind":"autotile","input":"@materialset/albedo.png","transition":"@edge/albedo.png","mode":"blob47","corner_rule":"round","tile_size":32,"feather":"smooth"},
+      {"id":"rostrum","kind":"animate","size":[96,80],"count":4,"columns":2,"fps":4,"loop":false,"parts":[{"name":"plane","input":"@materialset/albedo.png","at":[48,40],"keys":[{"frame":0,"x":12},{"frame":1,"x":0},{"frame":2,"x":-12},{"frame":3,"x":-6}]}]},
+      {"id":"photoscan","kind":"photoscan","views":["@rostrum/frames/0000.png","@rostrum/frames/0001.png","@rostrum/frames/0002.png"],"holdout":"@rostrum/frames/0003.png","intrinsics":[120,120,48,40],"anchors":[[-0.35,0.3,0],[0.35,0.3,0],[0.35,-0.3,0],[-0.35,-0.3,0]],"pixels":[[[32,16],[88,16],[88,64],[32,64]],[[20,16],[76,16],[76,64],[20,64]],[[8,16],[64,16],[64,64],[8,64]],[[14,16],[70,16],[70,64],[14,64]]],"bounds":[[-0.54,-0.42,-0.12],[0.54,0.42,0.12]],"distances":[[30,40,62,40,0.4]],"resolution":64,"planes":32},
+      {"id":"scancheck","kind":"glbcheck","input":"@photoscan"}
+    ]}},
+    {"id":"battery-surface-planks","tags":["battery","planks","material"],"backend":"python","seconds":25,"sample":true,"job":{"name":"battery","description":"surface-planks","seed":10401,"steps":[
+      {"id":"materialset","kind":"materialset","mode":"pbr","pattern":"planks","size":128,"scale":6,"base_color":"#B48552","accent_color":"#513528"},
+      {"id":"mapatlas","kind":"mapatlas","albedo":["@materialset/albedo.png"],"normal":["@materialset/normal.png"],"orm":["@materialset/orm.png"]},
+      {"id":"surfaceflow","kind":"surfaceflow","input":"@materialset/albedo.png","arrows":[[32,32,8,-4]],"count":6,"fps":8},
+      {"id":"phototile","kind":"phototile","input":"@materialset/albedo.png","corners":[[0,4],[115,4],[115,91],[0,91]],"metres":[0.23,0.174],"ppm":500},
+      {"id":"right","kind":"phototile","input":"@materialset/albedo.png","corners":[[8,4],[123,4],[123,91],[8,91]],"metres":[0.23,0.174],"ppm":500},
+      {"id":"stereorelief","kind":"stereorelief","left":"@phototile","right":"@right","calibration":{"focal_px":120,"baseline_m":0.06},"disparities":32},
+      {"id":"camfit","kind":"camfit","input":"@materialset/albedo.png","lines":{"x":[[64,64,120.88888,74.66666],[64,32,120.88888,21.33334]],"z":[[64,64,9.14286,82.28572],[64,32,9.14286,13.71428]]},"anchors":[[0,0,0,64,64],[4,0,0,120.88888,74.66666],[0,0,4,9.14286,82.28572],[0,3,0,64,32],[4,3,0,120.88888,21.33334],[0,3,4,9.14286,13.71428]],"proxies":[[[0,3,0],[5,0,0],[0,-3,0]],[[0,3,0],[0,0,5],[0,-3,0]],[[0,0,0],[5,0,0],[0,0,5]],[[0,3,0],[5,0,0],[0,0,5]]]},
+      {"id":"colordeliver","kind":"colordeliver","input":"@materialset/albedo.png","source":"sRGB Encoded Rec.709 (sRGB)","working":"ACEScg","display":"sRGB - Display","view":"Un-tone-mapped","cube_size":9},
+      {"id":"edge","kind":"materialset","mode":"pbr","pattern":"planks","size":128,"scale":6,"base_color":"#42688A","accent_color":"#243C48"},
+      {"id":"autotile","kind":"autotile","input":"@materialset/albedo.png","transition":"@edge/albedo.png","mode":"edge16","corner_rule":"square","tile_size":32,"feather":"hard"},
+      {"id":"rostrum","kind":"animate","size":[96,80],"count":4,"columns":2,"fps":4,"loop":false,"parts":[{"name":"plane","input":"@materialset/albedo.png","at":[48,40],"keys":[{"frame":0,"x":12},{"frame":1,"x":0},{"frame":2,"x":-12},{"frame":3,"x":-6}]}]},
+      {"id":"photoscan","kind":"photoscan","views":["@rostrum/frames/0000.png","@rostrum/frames/0001.png","@rostrum/frames/0002.png"],"holdout":"@rostrum/frames/0003.png","intrinsics":[120,120,48,40],"anchors":[[-0.35,0.3,0],[0.35,0.3,0],[0.35,-0.3,0],[-0.35,-0.3,0]],"pixels":[[[32,16],[88,16],[88,64],[32,64]],[[20,16],[76,16],[76,64],[20,64]],[[8,16],[64,16],[64,64],[8,64]],[[14,16],[70,16],[70,64],[14,64]]],"bounds":[[-0.54,-0.42,-0.12],[0.54,0.42,0.12]],"distances":[[30,40,62,40,0.4]],"resolution":64,"planes":32},
+      {"id":"scancheck","kind":"glbcheck","input":"@photoscan"}
+    ]}},
+    {"id":"battery-surface-voronoi","tags":["battery","voronoi","material"],"backend":"python","seconds":25,"sample":true,"job":{"name":"battery","description":"surface-voronoi","seed":10402,"steps":[
+      {"id":"materialset","kind":"materialset","mode":"pbr","pattern":"voronoi","size":128,"scale":3,"base_color":"#788091","accent_color":"#294768"},
+      {"id":"mapatlas","kind":"mapatlas","albedo":["@materialset/albedo.png"],"normal":["@materialset/normal.png"],"orm":["@materialset/orm.png"]},
+      {"id":"surfaceflow","kind":"surfaceflow","input":"@materialset/albedo.png","arrows":[[32,32,8,2]],"count":6,"fps":8},
+      {"id":"phototile","kind":"phototile","input":"@materialset/albedo.png","corners":[[0,4],[115,4],[115,91],[0,91]],"metres":[0.23,0.174],"ppm":500},
+      {"id":"right","kind":"phototile","input":"@materialset/albedo.png","corners":[[8,4],[123,4],[123,91],[8,91]],"metres":[0.23,0.174],"ppm":500},
+      {"id":"stereorelief","kind":"stereorelief","left":"@phototile","right":"@right","calibration":{"focal_px":120,"baseline_m":0.06},"disparities":32},
+      {"id":"camfit","kind":"camfit","input":"@materialset/albedo.png","lines":{"x":[[64,64,120.88888,74.66666],[64,32,120.88888,21.33334]],"z":[[64,64,9.14286,82.28572],[64,32,9.14286,13.71428]]},"anchors":[[0,0,0,64,64],[4,0,0,120.88888,74.66666],[0,0,4,9.14286,82.28572],[0,3,0,64,32],[4,3,0,120.88888,21.33334],[0,3,4,9.14286,13.71428]],"proxies":[[[0,3,0],[5,0,0],[0,-3,0]],[[0,3,0],[0,0,5],[0,-3,0]],[[0,0,0],[5,0,0],[0,0,5]],[[0,3,0],[5,0,0],[0,0,5]]]},
+      {"id":"colordeliver","kind":"colordeliver","input":"@materialset/albedo.png","source":"sRGB Encoded Rec.709 (sRGB)","working":"ACEScg","display":"sRGB - Display","view":"Un-tone-mapped","cube_size":9},
+      {"id":"edge","kind":"materialset","mode":"pbr","pattern":"voronoi","size":128,"scale":3,"base_color":"#955933","accent_color":"#DB9C72"},
+      {"id":"autotile","kind":"autotile","input":"@materialset/albedo.png","transition":"@edge/albedo.png","mode":"blob47","corner_rule":"bevel","tile_size":32,"feather":"linear"},
+      {"id":"rostrum","kind":"animate","size":[96,80],"count":4,"columns":2,"fps":4,"loop":false,"parts":[{"name":"plane","input":"@materialset/albedo.png","at":[48,40],"keys":[{"frame":0,"x":12},{"frame":1,"x":0},{"frame":2,"x":-12},{"frame":3,"x":-6}]}]},
+      {"id":"photoscan","kind":"photoscan","views":["@rostrum/frames/0000.png","@rostrum/frames/0001.png","@rostrum/frames/0002.png"],"holdout":"@rostrum/frames/0003.png","intrinsics":[120,120,48,40],"anchors":[[-0.35,0.3,0],[0.35,0.3,0],[0.35,-0.3,0],[-0.35,-0.3,0]],"pixels":[[[32,16],[88,16],[88,64],[32,64]],[[20,16],[76,16],[76,64],[20,64]],[[8,16],[64,16],[64,64],[8,64]],[[14,16],[70,16],[70,64],[14,64]]],"bounds":[[-0.54,-0.42,-0.12],[0.54,0.42,0.12]],"distances":[[30,40,62,40,0.4]],"resolution":64,"planes":32},
+      {"id":"scancheck","kind":"glbcheck","input":"@photoscan"}
+    ]}},
+    {"id":"battery-cards-curl","tags":["battery","curl","plant"],"backend":"blender","seconds":12,"sample":true,"job":{"name":"battery","description":"cards-curl","seed":10500,"steps":[
+      {"id":"cardrig","kind":"cardrig","template":[{"name":"base","parent":null,"head":[0,0,0],"tail":[0,0,1]},{"name":"tip","parent":0,"head":[0,0,1],"tail":[0,0,2]}],"cards":[{"bone":"base","center":[0,0,0.5],"size":[0.38,1.12],"stroke":[[0.5,0.02],[0.32,0.58],[0.5,0.98]],"color":"#258E83","width":0.36},{"bone":"tip","center":[0,-0.01,1.5],"size":[0.8,1.08],"stroke":[[0.5,0.98],[0.18,0.57],[0.5,0.1],[0.82,0.57],[0.5,0.98]],"color":"#E89843","width":0.14}],"keys":[["tip",0,0,0,-25],["tip",2,10,0,30],["tip",4,0,0,-25]],"size":80,"samples":2,"fps":8},
+      {"id":"glbcheck","kind":"glbcheck","input":"@cardrig","require_animation":true,"require_skin":true}
+    ]}},
+    {"id":"battery-cards-reed","tags":["battery","reed","plant"],"backend":"blender","seconds":12,"sample":true,"job":{"name":"battery","description":"cards-reed","seed":10501,"steps":[
+      {"id":"cardrig","kind":"cardrig","template":[{"name":"base","parent":null,"head":[0,0,0],"tail":[0,0,1]},{"name":"tip","parent":0,"head":[0,0,1],"tail":[0,0,2]}],"cards":[{"bone":"base","center":[0,0,0.5],"size":[0.38,1.12],"stroke":[[0.5,0.02],[0.32,0.58],[0.5,0.98]],"color":"#258E83","width":0.36},{"bone":"tip","center":[0,-0.01,1.5],"size":[0.8,1.08],"stroke":[[0.5,0.98],[0.18,0.57],[0.5,0.1],[0.82,0.57],[0.5,0.98]],"color":"#5DC0A3","width":0.14}],"keys":[["tip",0,0,0,-25],["tip",2,10,0,12],["tip",4,0,0,-25]],"size":80,"samples":2,"fps":8},
+      {"id":"glbcheck","kind":"glbcheck","input":"@cardrig","require_animation":true,"require_skin":true}
+    ]}},
+    {"id":"battery-cards-bud","tags":["battery","bud","plant"],"backend":"blender","seconds":12,"sample":true,"job":{"name":"battery","description":"cards-bud","seed":10502,"steps":[
+      {"id":"cardrig","kind":"cardrig","template":[{"name":"base","parent":null,"head":[0,0,0],"tail":[0,0,1]},{"name":"tip","parent":0,"head":[0,0,1],"tail":[0,0,2]}],"cards":[{"bone":"base","center":[0,0,0.5],"size":[0.38,1.12],"stroke":[[0.5,0.02],[0.32,0.58],[0.5,0.98]],"color":"#258E83","width":0.36},{"bone":"tip","center":[0,-0.01,1.5],"size":[0.8,1.08],"stroke":[[0.5,0.98],[0.18,0.57],[0.5,0.1],[0.82,0.57],[0.5,0.98]],"color":"#CE6691","width":0.14}],"keys":[["tip",0,0,0,-25],["tip",2,10,0,50],["tip",4,0,0,-25]],"size":80,"samples":2,"fps":8},
+      {"id":"glbcheck","kind":"glbcheck","input":"@cardrig","require_animation":true,"require_skin":true}
+    ]}},
+    {"id":"battery-vertex-faceted","tags":["battery","faceted","prop"],"backend":"blender","seconds":12,"sample":true,"job":{"name":"battery","description":"vertex-faceted","seed":10600,"steps":[
+      {"id":"start","kind":"lathe","shape":"vase","height":0.5,"sides":8},
+      {"id":"end","kind":"lathe","shape":"vase","height":0.65,"sides":8},
+      {"id":"vat","kind":"vat","meshes":["@start","@end"],"fps":4}
+    ]}},
+    {"id":"battery-vertex-brass","tags":["battery","brass","prop"],"backend":"blender","seconds":12,"sample":true,"job":{"name":"battery","description":"vertex-brass","seed":10601,"steps":[
+      {"id":"start","kind":"lathe","shape":"flask","height":0.5,"sides":24},
+      {"id":"end","kind":"lathe","shape":"flask","height":0.42,"sides":24},
+      {"id":"vat","kind":"vat","meshes":["@start","@end"],"fps":4}
+    ]}},
+    {"id":"battery-vertex-slender","tags":["battery","slender","prop"],"backend":"blender","seconds":12,"sample":true,"job":{"name":"battery","description":"vertex-slender","seed":10602,"steps":[
+      {"id":"start","kind":"lathe","shape":"vase","height":0.5,"sides":16},
+      {"id":"end","kind":"lathe","shape":"vase","height":0.8,"sides":16},
+      {"id":"vat","kind":"vat","meshes":["@start","@end"],"fps":4}
+    ]}},
+    {"id":"battery-vfx-sparks","tags":["battery","sparks","effect"],"backend":"blender","seconds":8,"sample":true,"job":{"name":"battery","description":"vfx-sparks","seed":15340,"steps":[
+      {"id":"vfx3d","kind":"vfx3d","frames":6,"resolution":64,"columns":3,"color":"#F59C37","fps":8,"loop":false,"motion_vectors":true,"effect":"sparks"},
+      {"id":"flipbook","kind":"flipbook","input":"@vfx3d/atlas.json","loop":false,"blend":"additive-src-alpha"}
+    ]}},
+    {"id":"battery-vfx-magic-ring","tags":["battery","magic-ring","effect"],"backend":"blender","seconds":8,"sample":true,"job":{"name":"battery","description":"vfx-magic-ring","seed":15341,"steps":[
+      {"id":"vfx3d","kind":"vfx3d","frames":6,"resolution":64,"columns":3,"color":"#7AD9FF","fps":8,"loop":true,"motion_vectors":true,"effect":"magic_ring"},
+      {"id":"flipbook","kind":"flipbook","input":"@vfx3d/atlas.json","loop":true,"blend":"additive-src-alpha"}
+    ]}},
+    {"id":"battery-vfx-smoke","tags":["battery","smoke","effect"],"backend":"blender","seconds":28,"sample":true,"job":{"name":"battery","description":"vfx-smoke","seed":15342,"steps":[
+      {"id":"vfx3d","kind":"vfx3d","frames":6,"resolution":64,"columns":3,"color":"#D5D5D5","fps":8,"loop":false,"sim_resolution":24,"effect":"smoke"},
+      {"id":"flipbook","kind":"flipbook","input":"@vfx3d/atlas.json","loop":false,"blend":"normal"}
+    ]}},
+    {"id":"battery-moss-impact","tags":["battery","impact","sfx"],"backend":"python","seconds":95,"sample":true,"job":{"name":"battery","description":"moss-impact","seed":16470,"steps":[
+      {"id":"sfx_moss","kind":"sfx_moss","prompt":"One heavy wooden crate drops with a low thump on a stone floor, dry close recording.","seconds":2,"loop":false,"device":"cpu","steps":8},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx_moss","loop":false},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx_moss","spectrogram":true,"device":"cpu","prompt":"One heavy wooden crate drops with a low thump on a stone floor, dry close recording.","loop":false}
+    ]}},
+    {"id":"battery-moss-ui","tags":["battery","ui","sfx"],"backend":"python","seconds":95,"sample":true,"job":{"name":"battery","description":"moss-ui","seed":16471,"steps":[
+      {"id":"sfx_moss","kind":"sfx_moss","prompt":"A short bright two note electronic confirmation blip, clean and dry.","seconds":1.2,"loop":false,"device":"cpu","steps":8},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx_moss","loop":false},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx_moss","spectrogram":true,"device":"cpu","prompt":"A short bright two note electronic confirmation blip, clean and dry.","loop":false}
+    ]}},
+    {"id":"battery-moss-ambience","tags":["battery","ambience","sfx"],"backend":"python","seconds":95,"sample":true,"job":{"name":"battery","description":"moss-ambience","seed":16472,"steps":[
+      {"id":"sfx_moss","kind":"sfx_moss","prompt":"Steady rain hitting canvas, quiet distant wind in trees, continuous ambience.","seconds":5,"loop":true,"device":"cpu","steps":8},
+      {"id":"wavcheck","kind":"wavcheck","input":"@sfx_moss","loop":true},
+      {"id":"audioqa","kind":"audioqa","input":"@sfx_moss","spectrogram":true,"device":"cpu","prompt":"Steady rain hitting canvas, quiet distant wind in trees, continuous ambience.","loop":true}
+    ]}},
+    {"id":"battery-wear-wood","tags":["battery","wood","collar"],"backend":"blender","seconds":20,"sample":true,"job":{"name":"battery","description":"wear-wood","seed":17100,"steps":[
+      {"id":"meshparts","kind":"meshparts","parts":{"Collar":{"color":"#A86D42","rings":[[0,0,0,0.245,0.2],[0,0.07,0,0.17,0.14],[0,0.09,0,0.155,0.13]],"sides":8},"Binding":{"color":"#81783C","rings":[[0,0.08,0,0.166,0.14],[0,0.1,0,0.16,0.135]],"sides":8}}},
+      {"id":"charlook","kind":"charlook","input":"@meshparts","materials":{"Collar":{"shade":"#643D2B","ramp_softness":0.12},"Binding":{"base":"#568551","shade":"#273D27","outline_width":0.001}},"preview":{"size":192,"views":[{"yaw":0},{"yaw":60},{"yaw":150}]}},
+      {"id":"glbcheck","kind":"glbcheck","input":"@charlook"}
+    ]}},
+    {"id":"battery-wear-enamel","tags":["battery","enamel","cuff"],"backend":"blender","seconds":20,"sample":true,"job":{"name":"battery","description":"wear-enamel","seed":17101,"steps":[
+      {"id":"meshparts","kind":"meshparts","parts":{"Cuff":{"color":"#268382","rings":[[0,0,0,0.077,0.066],[0,0.07,0,0.075,0.064],[0,0.13,0,0.087,0.072]],"sides":24},"Trim":{"color":"#A65922","rings":[[0,0.117,0,0.087,0.072],[0,0.13,0,0.089,0.074]],"sides":24}}},
+      {"id":"charlook","kind":"charlook","input":"@meshparts","materials":{"Cuff":{"shade":"#103D54","rim_color":"#62CADD","specular":0.85},"Trim":{"base":"#EBAD49","shade":"#854A12","specular":0.7}},"preview":{"size":192,"views":[{"yaw":0},{"yaw":60},{"yaw":150}]}},
+      {"id":"glbcheck","kind":"glbcheck","input":"@charlook"}
+    ]}},
+    {"id":"battery-wear-pastel","tags":["battery","pastel","hat"],"backend":"blender","seconds":20,"sample":true,"job":{"name":"battery","description":"wear-pastel","seed":17102,"steps":[
+      {"id":"meshparts","kind":"meshparts","parts":{"Crown":{"color":"#EEABBE","rings":[[0,0,0,0.125,0.135],[0,0.07,0,0.11,0.12],[0.01,0.12,0,0.02,0.02]],"sides":20},"Brim":{"color":"#DAC7ED","rings":[[0,-0.01,0,0.215,0.23],[0,0.008,0,0.124,0.134]],"sides":24}}},
+      {"id":"charlook","kind":"charlook","input":"@meshparts","materials":{"Crown":{"shade":"#A56188","ramp_softness":0.72,"normal_smoothing":0.7},"Brim":{"shade":"#9975B6","outline_color":"#862E73","outline_width":0.002}},"preview":{"size":192,"views":[{"yaw":0},{"yaw":60},{"yaw":150}]}},
+      {"id":"glbcheck","kind":"glbcheck","input":"@charlook"}
+    ]}}
+]}

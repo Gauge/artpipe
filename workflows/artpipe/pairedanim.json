@@ -1,0 +1,134 @@
+{
+  "name": "pairedanim",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "spot",
+      "kind": "particles",
+      "effect": "burst",
+      "count": 1,
+      "padding": 0,
+      "size": [
+        32,
+        32
+      ],
+      "preview": false
+    },
+    {
+      "id": "move",
+      "kind": "animate",
+      "size": [
+        64,
+        64
+      ],
+      "count": 6,
+      "fps": 12,
+      "loop": false,
+      "preview": false,
+      "parts": [
+        {
+          "name": "light",
+          "input": "@spot",
+          "at": [
+            32,
+            32
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "frame": 5,
+              "x": 10,
+              "y": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "kind": "animate",
+      "size": [
+        64,
+        64
+      ],
+      "count": 4,
+      "fps": 12,
+      "loop": false,
+      "preview": false,
+      "parts": [
+        {
+          "name": "light",
+          "input": "@spot",
+          "at": [
+            32,
+            32
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "frame": 3,
+              "x": 0,
+              "y": -8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tracked",
+      "kind": "sockettrack",
+      "input": "@move/atlas.json",
+      "anchors": {
+        "center": [
+          {
+            "frame": 0,
+            "x": 0.5,
+            "y": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "sync",
+      "kind": "pairedanim",
+      "a": "@tracked",
+      "b": "@lift/atlas.json",
+      "contacts": [
+        {
+          "a": 0,
+          "b": 0,
+          "points": [
+            [
+              "center",
+              [
+                0.33,
+                0.5
+              ]
+            ]
+          ]
+        },
+        {
+          "a": 4,
+          "b": 2,
+          "points": [
+            [
+              "center",
+              [
+                0.33,
+                0.5
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[
+ {"set": {"engine": "auto"}, "good": "in-place shadow removal or Multiply split found by SAM 3 from the picture alone", "weak": "busy ground; finds 1 of 8 there; not a movable shadow", "quality": "shadow found in 12 of 20 real pictures"},
+ {"set": {"engine": "support"}, "good": "in-place shadow removal from masks you mark yourself (role=shadow)", "weak": "finds nothing by itself"},
+ {"set": {"engine": "cpu"}, "good": "one plain shadow on even ground, no model", "weak": "looks for darker ground only and misses most shadows", "quality": "shadow found in 0 of 20 real pictures"},
+ {"set": {"engine": "difference"}, "good": "measures attenuation in a supplied shadow-free edit", "weak": "requires an aligned clean_plate with unchanged surfaces", "also": "clean_plate: aligned image without the cast shadow"},
+ {"set": {"engine": "joined_edit"}, "good": "the one way for a movable cast shadow (with plain_plate), or reflection and glow from a bounded removal edit", "weak": "fails most on soft pale shadows, a shadow crossing two grounds of different colour, a touching neighbour, or a cutout that is not whole", "quality": "3 to 6 of 10 usable in a blind test; look at each result before you use it", "also": "clean_plate, plain_plate, elements (parts.json or elements.json), removed_caster and caster_matte"}
+]

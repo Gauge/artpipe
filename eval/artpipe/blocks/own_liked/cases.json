@@ -1,0 +1,32 @@
+{
+  "pony": [
+    ["clocktower", "Empty clocktower landing, limestone steps, arched windows, bright morning", "A squat mechanical owl with brass wings standing on the middle step", "A red-painted rail across the near edge of the step, covering the owl's talons"],
+    ["tidepool", "Empty rocky tidepool, quiet shallow water, pale pebbles, low camera angle", "A teal fantasy crab with three rounded orange spots, in the middle of the shallow pool", "A low slate shelf in the near foreground, partly hiding its front claws"],
+    ["railpass", "Empty mountain pass, flagstone trail, spruce silhouettes, afternoon light", "A clothed 48-year-old trail surveyor in a canvas coat, trousers and work boots, standing in the middle of the trail", "A stone trail marker beside the camera, overlapping the surveyor's lower legs"]
+  ],
+  "illustrious": [
+    ["tile-shop", "A street-level view into an empty tile shop with pale sunlight and rows of ceramic drawers along the side walls.", "A round cobalt delivery cart with two large wooden wheels stands in the middle.", "A shallow stack of cream tiles at the front of the shop partly covers one wheel."],
+    ["turf-roof", "An empty turf-roofed courtyard under diffused evening light, with clean paving and bushes along each side.", "A rust-coloured red fox stands broadside in the middle on the paving.", "A shallow timber trough near the camera partly hides its paws."],
+    ["paper-mill", "An empty papermaker's room, viewed straight on, with slatted benches and drying sheets along the back wall.", "A 50-year-old artisan in a heavy green apron over a shirt and trousers stands by the middle bench.", "A crate of rolled paper beside the camera partly obscures the artisan's lower legs."]
+  ],
+  "noobai": [
+    ["snow-antenna", "An empty courtyard between snow-covered observatory buildings and a clear footpath leading to the centre.", "A short orange antenna maintenance robot stands in the middle of the footpath.", "A pile of coiled black cable in front of the robot hides one crawler tread."],
+    ["orchid-stairs", "An empty courtyard under a striped awning, orchid trellises at either side and steps under the centre arch.", "A green salamander-like creature with dark blue spots sits on the middle step.", "A shallow basin on the near edge of the steps partly hides its front feet."],
+    ["kiln", "An empty pottery kiln room, soot-dark beams and a row of terracotta bowls along the back wall.", "A large porcelain jug decorated with faded blue leaves sits on a low table at the centre.", "A rolled cloth in front of the jug partly hides the jug's foot."]
+  ],
+  "sdxl": [
+    ["wet-market", "Empty covered flower market, damp cobbles, stacks of buckets against the back wall, eye-level view", "A 43-year-old florist wearing a buttoned brown coat, jeans and sturdy leather shoes holds a small bunch of white flowers in the middle of the walkway", "A wooden planter in the foreground overlaps the florist's left shoe"],
+    ["museum", "Empty transport museum, clean concrete floor, label stands against the sides, cool daylight", "A brass clockwork tractor with two broad wheels and a narrow iron chassis sits in the middle of the floor", "A short velvet rope barrier crosses the near side of the tractor's wheels"],
+    ["heather", "An empty upland garden, low mossy walls, heather, open gravel path in the centre", "A grey speckled rooster stands in the middle of the path, seen in profile", "A small overturned terra-cotta tub sits in the foreground and covers one foot"]
+  ],
+  "flux": [
+    ["aqueduct", "An empty underpass below a red brick aqueduct, with cobblestones and a little water on the floor.", "A pale blue field robot with a large sealed inspection camera stands in the centre.", "A low orange safety cone in the foreground partly hides a robot wheel."],
+    ["reading-room", "An empty reading room seen at table height, with a wall of dark shelves and a broad oak tabletop at centre.", "A large, bell-shaped glass terrarium with a miniature quartz mound sits on the oak tabletop.", "A closed book with a red dust jacket sits toward the camera and overlaps its base."],
+    ["pine-deck", "An empty pine observation deck with a bright lake and dunes in the background.", "A 55-year-old birdwatcher in a zipped raincoat, long corduroy trousers and hiking boots stands on the deck.", "A shallow canvas gear bag in the foreground partly hides the birdwatcher's boots."]
+  ],
+  "chroma": [
+    ["soda-shop", "Empty roadside soda shop, red booths at sides, checked tile floor, midday.", "A waist-high copper drink trolley stands in the middle of the room.", "An open cardboard box in the near foreground partly hides its wheels."],
+    ["painted-cave", "Empty dry sandstone cave, open sandy patch at centre, shafts of daylight.", "A four-legged creature with a broad head and a brown mineral shell stands at the centre.", "A slab of orange rock in the near foreground partly hides its front feet."],
+    ["wharf", "Empty fishing wharf, pilings and neatly stowed crates along the sides, overcast.", "A grey pelican with a folded bill stands on the open planks at centre.", "A low basket in the near foreground partly obscures the pelican's feet."]
+  ]
+}

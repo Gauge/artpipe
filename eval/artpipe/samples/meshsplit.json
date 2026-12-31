@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Takes a model apart into its pieces.",
+  "look_for": "Every piece is there once, with its own colour, and together they give the whole.",
+  "lead": [{"file": "in/figure.glb", "say": "whole"}, {"file": "pieces/*.glb", "all": 16, "apart": true, "say": "{#parts} pieces, pulled apart a little"}],
+  "inputs": {"figure": {"make": "figure"}},
+  "steps": [{"id": "sample", "kind": "meshsplit", "input": "$figure", "by": "material"}],
+  "awkward": [{"name": "cut by a plane", "set": {"by": "plane", "axis": {"$pick": ["x", "y"]}, "at": {"$range": [0.35, 0.65]}}}]
+}

@@ -1,0 +1,9 @@
+{
+  "category": "rig",
+  "for": "Makes a figure walk, run, wait or cheer with a movement from the library or another file.",
+  "look_for": "The whole body moves, the feet stay on the ground, arms and clothes do not tear.",
+  "lead": [{"file": "animated.glb", "clip": "walk", "yaw": 35, "say": "the figure moves"}],
+  "inputs": {"figure": {"make": "figure", "rigged": true}},
+  "steps": [{"id": "sample", "kind": "retarget", "input": "$figure", "library": {"$pick": ["walk", "run", "idle", "cheer"]}}],
+  "awkward": [{"name": "in place", "set": {"root_motion": false, "library": "walk"}}, {"name": "small figure", "inputs": {"figure": {"height": 0.3}}}]
+}

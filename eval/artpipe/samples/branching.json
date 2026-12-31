@@ -1,0 +1,14 @@
+{
+  "category": "3d",
+  "for": "Grows trees, conifers, bushes and vines as models for a game or a scene.",
+  "look_for": "A tree, conifer or bush with a closed crown and a trunk that widens at the foot. No loose leaves or broken stems. Bare or thin only where asked.",
+  "lead": [{"file": "in/spray.png", "say": "a drawn twig"}, {"file": "plant.glb", "say": "the plant grown with it"}],
+  "inputs": {"spray": {"make": "spray"}},
+  "steps": [
+    {"id": "sample", "kind": "branching", "foliage": "$spray", "$with": {"$pick": [{"shape": "tree", "height": {"$range": [3.0, 6.0]}, "spread": {"$range": [1.2, 2.2]}, "count": 160}, {"shape": "bush", "height": {"$range": [1.0, 1.5]}, "spread": {"$range": [0.7, 1.0]}, "count": 110}]}}],
+  "awkward": [
+    {"name": "conifer without a picture", "set": {"foliage": null, "shape": "conifer", "height": {"$range": [3.0, 6.0]}, "spread": {"$range": [1.0, 1.8]}, "count": null}},
+    {"name": "dead tree", "set": {"shape": "tree", "leaves": 0}},
+    {"name": "vine along a line", "set": {"shape": null, "height": null, "guide": [[0, 0, 0], [{"$range": [0.1, 0.4]}, 0.4, 0], [{"$range": [0.0, 0.3]}, 0.8, {"$range": [0.0, 0.3]}], [0, 1.1, 0.2], [{"$range": [-0.4, -0.1]}, 1.6, 0.1]], "spread": 0.28, "count": {"$range": [24, 40]}}},
+    {"name": "small triangle budget", "set": {"foliage": null, "shape": "tree", "max_triangles": 1200, "count": null}}]
+}

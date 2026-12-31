@@ -1,0 +1,10 @@
+{
+  "name": "mapatlas", "seed": 17,
+  "steps": [
+    {"id": "dots", "kind": "particles", "size": [96, 96], "count": 4, "preview": false},
+    {"id": "n0", "kind": "normalmap", "input": "@dots/frames/0000.png", "preview": false},
+    {"id": "n1", "kind": "normalmap", "input": "@dots/frames/0001.png", "preview": false},
+    {"id": "packed", "kind": "mapatlas", "albedo": ["@dots/frames/0000.png", "@dots/frames/0001.png"],
+     "normal": ["@n0", "@n1"], "max_size": [128, 128]}
+  ]
+}

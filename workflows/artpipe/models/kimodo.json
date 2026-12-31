@@ -1,0 +1,9 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "kimodo",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "One person, one or two actions in plain English (\"A person walks forward and waves with the right hand\"). 1 to 10 s at 30 frames per second, body only without fingers or face. Licence: NVIDIA Open Model License for the motion model, Meta Llama 3 Community License for the text model."
+  }
+}

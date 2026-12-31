@@ -1,0 +1,10 @@
+[
+  {
+    "group": "sam3d_body",
+    "path": "models/detection/sam-3d-body-dinov3/sam_3d_body_dinov3_int8_convrot.safetensors",
+    "url": "https://huggingface.co/Comfy-Org/sam-3d-body/resolve/7c974aea58e062252a6cb5b6f9b7f639d545b729/detection/sam-3d-body-dinov3/sam_3d_body_dinov3_int8_convrot.safetensors",
+    "license": "SAM License",
+    "bytes": 1994073596,
+    "sha256": "ba8d4c34a81bc072b3f53db5241074d370b26e3b72ae793630be5344efd28934"
+  }
+]

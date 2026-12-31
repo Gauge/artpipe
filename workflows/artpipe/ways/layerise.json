@@ -1,0 +1,5 @@
+[
+  {"set": {"fill": "auto"}, "good": "any picture: shared fill with FLUX.2 Klein sees the whole picture and generates it anew without the subject"},
+  {"set": {"fill": "source"}, "good": "a picture that carries its own generation settings, routed to the shared fill with its recipe", "weak": "its model must be installed"},
+  {"set": {"fill": "cpu"}, "good": "plain, flat backgrounds; the fill itself uses no model or card", "weak": "a smooth smear in place of detail; detection can still need a GPU"}
+]

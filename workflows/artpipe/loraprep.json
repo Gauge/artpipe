@@ -1,0 +1,38 @@
+{
+  "name": "loraprep",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "effect",
+      "kind": "particles",
+      "size": [
+        64,
+        64
+      ],
+      "count": 16
+    },
+    {
+      "kind": "loraprep",
+      "id": "set1",
+      "base": "klein",
+      "images": [
+        "@effect"
+      ],
+      "rights": [
+        {
+          "approved": true,
+          "license": "Project procedural fixture",
+          "consent": "No human subject, local example only"
+        }
+      ],
+      "buckets": [
+        [
+          256,
+          256
+        ]
+      ],
+      "holdout": 0,
+      "max_tokens": 30
+    }
+  ]
+}

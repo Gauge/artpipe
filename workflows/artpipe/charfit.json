@@ -1,0 +1,159 @@
+{
+  "name": "charfit",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "body",
+      "kind": "lathe",
+      "height": 1,
+      "profile": [
+        [
+          0,
+          0.12
+        ],
+        [
+          0.25,
+          0.16
+        ],
+        [
+          0.35,
+          0.15
+        ],
+        [
+          0.45,
+          0.13
+        ],
+        [
+          0.4601,
+          0.13
+        ],
+        [
+          0.55,
+          0.13
+        ],
+        [
+          0.65,
+          0.15
+        ],
+        [
+          0.73,
+          0.17
+        ],
+        [
+          0.78,
+          0.06
+        ],
+        [
+          0.8,
+          0.08
+        ],
+        [
+          0.88,
+          0.12
+        ],
+        [
+          0.97,
+          0.08
+        ],
+        [
+          1,
+          0.03
+        ]
+      ]
+    },
+    {
+      "id": "bound",
+      "kind": "rig",
+      "input": "@body",
+      "template": [
+        {
+          "name": "Root",
+          "parent": null,
+          "head": [
+            0,
+            0,
+            0
+          ],
+          "tail": [
+            0,
+            0,
+            0.5
+          ]
+        },
+        {
+          "name": "Spine",
+          "parent": 0,
+          "head": [
+            0,
+            0,
+            0.5
+          ],
+          "tail": [
+            0,
+            0,
+            0.82
+          ]
+        },
+        {
+          "name": "Head",
+          "parent": 1,
+          "head": [
+            0,
+            0,
+            0.82
+          ],
+          "tail": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "skinning": "distance"
+    },
+    {
+      "id": "cloth",
+      "kind": "lathe",
+      "height": 0.46,
+      "profile": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.3,
+          0.45
+        ],
+        [
+          0.8,
+          0.37
+        ],
+        [
+          1,
+          0.315
+        ]
+      ],
+      "body": "#387FA0"
+    },
+    {
+      "id": "outfit",
+      "kind": "charfit",
+      "input": "@bound",
+      "garment": "@cloth",
+      "mask_distance": 0,
+      "styles": [
+        {
+          "name": "contrast",
+          "sockets": {
+            "Badge": "Spine"
+          },
+          "color": [
+            0.74,
+            0.28,
+            0.1
+          ]
+        }
+      ]
+    }
+  ]
+}

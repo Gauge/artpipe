@@ -1,0 +1,32 @@
+{
+  "category": "edit",
+  "for": "Changes the colours of a picture and keeps light and shading.",
+  "lead": [{"file": "in/picture.png", "say": "before"}, {"file": "recoloured.png", "say": "after"}],
+  "look_for": "The hue shifts while shading and edges still read. Check protected neutrals for banding.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "scene",
+      "from": "new",
+      "prompt": {"$pick": ["{object} {setting}, {light}, everything in strong clear colours, with much {colour}. gouache poster.", "{building} {setting}, {light}, everything in strong clear colours, with much {colour}. glossy 3D toy render.", "{object} {setting}, {light}, everything in strong clear colours, with much {colour}. stained-glass look.", "{building} {setting}, {light}, everything in strong clear colours, with much {colour}. flat vector illustration with bold shapes.", "{object} {setting}, {light}, everything in strong clear colours, with much {colour}. realistic photograph.", "{building} {setting}, {light}, everything in strong clear colours, with much {colour}. stop-motion clay look."]}
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "recolour",
+      "input": "$picture",
+      "hue": {
+        "$range": [
+          70,
+          180
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    "dark",
+    "tiny"
+  ]
+}

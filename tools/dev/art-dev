@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+    dir="$(cd -P "$(dirname "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" != /* ]] && src="$dir/$src"
+done
+ROOT="$(cd -P "$(dirname "$src")/../.." && pwd)"
+# Relative path arguments (docs --history-report) resolve against the directory the caller ran from.
+export ARTPIPE_CALLER_CWD="${ARTPIPE_CALLER_CWD:-$PWD}"
+cd "$ROOT"
+
+# Bootstrap the stdlib dev launcher. Bash prefers the runtime over an active venv.
+for py in "${ARTPIPE_PYTHON:-}" python3 python "${ARTPIPE_HOME:-$ROOT}"/{comfyui/,}.venv/{bin/python,Scripts/python.exe}; do
+    if command -v "$py" >/dev/null 2>&1; then
+        exec "$py" -I -B -S -c '
+import sys
+sys.path.insert(0, "tools/dev")
+sys.path.insert(0, ".")
+import art_dev
+raise SystemExit(art_dev.main(in_venv=False))
+' "$@"
+    fi
+done
+echo "art-dev: Python not found. Set ARTPIPE_PYTHON." >&2
+exit 1

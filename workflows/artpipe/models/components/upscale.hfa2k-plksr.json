@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "upscale.hfa2k-plksr",
+  "path": "comfyui/models/upscale_models/4xHFA2k_ludvae_realplksr_dysample.safetensors",
+  "sha256": "392c1e812c1092ec3947a45d04c62f5a1b07c2e5c317b7796cd8d6f095e5a03b",
+  "bytes": 29641748,
+  "source": {
+    "url": "https://huggingface.co/Phips/4xHFA2k_ludvae_realplksr_dysample/resolve/96c2a2e13fee3f9926a13c8d80c6923fcc9d15bc/4xHFA2k_ludvae_realplksr_dysample.safetensors"
+  },
+  "terms": {
+    "id": "hfa2k-plksr"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 87,
+      "fields": {
+        "group": "hfa2k-plksr",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "upscale.hfa2k-plksr",
+    "terms": "hfa2k-plksr"
+  }
+}

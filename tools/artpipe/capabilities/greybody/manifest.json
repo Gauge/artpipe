@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "kind": "greybody",
+ "group": "spatial",
+ "job": {
+  "helps": "basemesh"
+ },
+ "summary": "Find the grey body under the clothes of a drawn figure from its four dressed views.",
+ "limitations": "Results vary from one input to the next. Look at each one before you use it.",
+ "inputs": {
+  "character": {
+   "types": [
+    "json"
+   ],
+   "required": true,
+   "help": "character.json with id, words, age, seed, trunk (own or block) and layers with name, kind and form."
+  },
+  "sheet": {
+   "types": [
+    "directory"
+   ],
+   "required": true,
+   "help": "The folder 1-sheet with view_ and cut_000, 090, 180, 270.png and camera.json."
+  }
+ },
+ "options": {
+  "work": {
+   "type": "str",
+   "required": true,
+   "help": "Folder under output/ where finished drawings stay, so that a stopped run goes on."
+  },
+  "seeds": {
+   "type": "int",
+   "min": 1,
+   "max": 4,
+   "default": 2,
+   "help": "Drawings per view and round. The front gets one more."
+  }
+ },
+ "primary": "sheet.png",
+ "outputs": {
+  "sheet.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "body.npz": {
+   "type": "file",
+   "deliver": true
+  },
+  "camera.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "greybody.json": {
+   "type": "json",
+   "deliver": true
+  },
+  "body_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "body_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "body_180.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "body_270.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "trunk_000.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "trunk_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "trunk_180.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "trunk_270.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "arm_090.png": {
+   "type": "image",
+   "deliver": true
+  },
+  "arm_270.png": {
+   "type": "image",
+   "deliver": true
+  }
+ },
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "scipy",
+   "PIL",
+   "cv2"
+  ]
+ },
+ "models": [
+  "mpfb2",
+  "mediapipe-figure",
+  "hand_landmarker",
+  "sam3"
+ ],
+ "cacheable": false,
+ "resources": {
+  "vram_mib": 0,
+  "ram_mib": 3000,
+  "disk_mib": 60,
+  "seconds": 900,
+  "measured_on": {
+   "vendor": "amd",
+   "type": "cpu",
+   "vram_gib": null,
+   "arch": "x86_64",
+   "shared_memory": true
+  }
+ },
+ "checks": {},
+ "tests": [
+  "eval/artpipe/test_capability_greybody.py"
+ ],
+ "example": {
+  "character": "$character",
+  "sheet": "$sheet",
+  "work": "output/six/example/_greybody"
+ },
+ "doc": "Give the folder 1-sheet of a character and its character.json. A grown figure is generated again from four sides in a tight plain grey suit by `tools/artpipe/bodysuit.py`, which starts its own drawing jobs, so this step holds no card itself. Only the outline of each drawing is kept: the suit becomes one even grey, and the raw drawing is deleted.\nThe shared body of `basemesh` is then fitted to the four outlines, about four minutes on the processor. The clothes are its upper limit.\nHow deep the body is comes from both dressed sides, height by height: about 30 mm inside a tunic or shirt, 20 mm inside trousers alone. Hair, hands, belts and other loose layers of character.json (form band, or hard without a form) do not count, a layer of form close lies on the skin. greybody.json gives the gaps reached in front and behind as `inside_mm`.\nWith `\"trunk\": \"block\"` in character.json nothing is generated. A short or big-headed figure gets a closed block from neck to knees, with a plain egg as its head, and arms and lower legs from the dressed outline.\nbody.npz holds points, faces, weights, joints and joint_places. body_, trunk_ and arm_VIEW.png are its pictures for `undress`, through camera.json. That is the camera of the sheet, moved for a side whose drawing stands elsewhere. In front a tail or wings are left out unless the drawing shows them there.\ngreybody.json gives the distance to the drawings in percent of the height and what stands out of the clothes. Small faults are listed under `open` and do not stop the step. It stops when the front or both sides cannot be generated, and when no body fits.\nFinished drawings stay in `work`, so a stopped run goes on. For adults only.",
+ "review": "Look at sheet.png: the body stands inside the clothes in every view, hands, feet and head lie on those of the picture, and its surface is plain."
+}

@@ -1,0 +1,22 @@
+{
+  "name": "terrain",
+  "seed": 42,
+  "description": "Generic procedural eroded heightfield, terrain masks, and glTF mesh.",
+  "steps": [
+    {
+      "id": "patch",
+      "kind": "terrain",
+      "size": 128,
+      "world_size": 100.0,
+      "height_scale": 25.0,
+      "ridge": 0.35,
+      "hydraulic_iterations": 4000,
+      "thermal_iterations": 15
+    },
+    {
+      "id": "mesh_qa",
+      "kind": "glbcheck",
+      "input": "@patch/terrain.glb"
+    }
+  ]
+}

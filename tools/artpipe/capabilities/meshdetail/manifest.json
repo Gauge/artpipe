@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "kind": "meshdetail",
+ "group": "spatial",
+ "job": {"3d models": {"meshdetail": "carve mesh detail from a picture"}},
+ "summary": "Carve finer shape into a mesh from a picture of its front.",
+ "inputs": {
+  "mesh": {
+   "types": [
+    "glb"
+   ],
+   "required": true,
+   "help": "Static mesh, front facing the viewer as in the picture."
+  },
+  "picture": {
+   "types": [
+    "image"
+   ],
+   "required": true,
+   "help": "The same object from the front, lined up with the mesh. A grey clay picture gives the most detail."
+  }
+ },
+ "options": {
+  "resolution": {
+   "type": "str",
+   "enum": [
+    "1024",
+    "512"
+   ],
+   "default": "1024",
+   "help": "Fineness of the grid. 1024 carves small shapes and takes minutes. 512 is quick and soft."
+  },
+  "strength": {
+   "type": "num",
+   "default": 1,
+   "min": 0.6,
+   "max": 1,
+   "help": "How far the result may move from the given mesh. 1 redraws the whole surface from the picture. 0.75 keeps grooves of boxy things."
+  },
+  "faces": {
+   "type": "int",
+   "default": 200000,
+   "min": 10000,
+   "max": 2000000,
+   "help": "Most triangles in the result."
+  }
+ },
+ "primary": "detailed.glb",
+ "outputs": {
+  "detailed.glb": {
+   "type": "glb",
+   "deliver": true
+  },
+  "meshdetail.json": {
+   "type": "json",
+   "deliver": true
+  }
+ },
+ "models": [],
+ "backend": "python",
+ "needs": {
+  "packages": [
+   "numpy",
+   "PIL",
+   "trimesh",
+   "safetensors"
+  ],
+  "commands": [
+   "gltfpack"
+  ]
+ },
+ "resources": {
+  "vram_mib": 13200,
+  "ram_mib": 16000,
+  "disk_mib": 2500,
+  "seconds": 600,
+  "measured_on": {
+   "vendor": "nvidia",
+   "type": "cuda",
+   "vram_gib": 16,
+   "arch": "sm_120",
+   "shared_memory": false
+  }
+ },
+ "checks": {},
+ "cacheable": false,
+ "tests": [
+  "eval/artpipe/test_capability_meshdetail.py"
+ ],
+ "example": {
+  "mesh": "$mesh",
+  "picture": "$picture"
+ },
+ "review": "Turn the result next to the input mesh, the back too: are edges crisper, is anything missing that the mesh had, are there holes. It has no colours.",
+ "doc": "Give a clean mesh, such as the finished GLB of `mesh`, and the picture it was made from. Both must show the front the same way. Direct3D-V3 rebuilds the surface on a fine grid and follows the picture where it can. A grey clay version of the picture works best (`edit` with \"unpainted light grey clay sculpture, same shape, pose and view\"), because painted detail then becomes relief.\n`resolution` 1024 is the one to use for a better shape. Its cost follows the surface of the object: 4 to 13 GB of graphics memory and 1 to 8 minutes on the card, most for a boxy object with many thin walls. The step counts this before it asks for the card and says so when the card is too small. `resolution` 512 needs about 5 GB and under a minute, but its result was softer than the plain mesh on all three test models. Use it to close a ragged mesh quickly, not for detail.\nAt `strength` 1 the picture decides everything: petals, eyes and folds come out crisp and the surface clean, but fine detail of the mesh that the picture does not show can get lost. Below 1 the step starts from the given mesh. 0.75 kept the board gaps and rivets of a wooden chest better, on the back too. On two animals it was worse: the flat triangles of the light mesh stayed visible and small shapes turned soft.\nThe result has no texture. Give it one with `retexture`, or bake it onto a light mesh with `meshprep`.",
+ "issues": [
+  "Fine roughness of the input, such as reptile skin, gets smoother.",
+  "Toes and shallow grooves can disappear at strength 1. For boxy things try 0.75.",
+  "Below strength 1 the flat triangles of a light mesh stay visible on round shapes.",
+  "A raw reconstruction with double walls gave a torn surface below full strength. Use the finished mesh, not `decoded.glb`.",
+  "A pinhole can stay where parts touch. `meshfix` closes holes.",
+  "Only the front picture guides the shape. The back is a guess in the same style."
+ ]
+}

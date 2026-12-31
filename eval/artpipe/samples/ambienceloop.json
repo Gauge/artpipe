@@ -1,0 +1,36 @@
+{
+  "category": "sound",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Written as a goal, the way a caller does. Makes a background sound that repeats.",
+  "look_for": "A calm even sound of the place. No voices, no click where it repeats.",
+  "lead": [
+    {
+      "file": "sample_audioloop/loop.wav",
+      "say": "the loop"
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "ambienceloop",
+      "prompt": {
+        "$pick": [
+          "Steady soft rain on leaves, {outside}.",
+          "Night insects and a light breeze, {outside}.",
+          "Forest birds in the early morning, {outside}.",
+          "A small stream over stones, {outside}."
+        ]
+      },
+      "seconds": {
+        "$range": [
+          8.0,
+          16.0
+        ]
+      }
+    }
+  ],
+  "samples": 1
+}

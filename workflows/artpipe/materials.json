@@ -1,0 +1,34 @@
+{
+  "name": "materials",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "source",
+      "kind": "texture",
+      "engine": "klein",
+      "steps": 12,
+      "sampler": "euler",
+      "scheduler": "normal",
+      "prompt": "Lightly speckled porcelain tile with an even matte finish.",
+      "width": 768,
+      "height": 768
+    },
+    {
+      "id": "tile",
+      "kind": "tile",
+      "input": "@source"
+    },
+    {
+      "id": "large",
+      "kind": "upscale",
+      "method": "lanczos",
+      "input": "@tile",
+      "scale": 2
+    },
+    {
+      "id": "final",
+      "kind": "tile",
+      "input": "@large"
+    }
+  ]
+}

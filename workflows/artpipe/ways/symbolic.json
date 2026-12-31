@@ -1,0 +1,4 @@
+[
+ {"set": {"synth": "soundfont"}, "good": "sampled instruments, the one you name by its General MIDI program", "weak": "needs a 24 MB install", "quality": "right instrument heard first in 54 of 72 clips, by a sound model that picks 1 of 12"},
+ {"set": {"synth": "additive"}, "good": "plain tones from your own harmonics, attack and release, nothing to install", "weak": "ignores program, so every part sounds like a tone generator", "quality": "right instrument heard first in 12 of 72 clips"}
+]

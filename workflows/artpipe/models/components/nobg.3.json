@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "nobg.3",
+  "path": "packages/altvisual/nobg-0.3.2-py3-none-any.whl",
+  "sha256": "0ab733c95289fc9f4dee99e89679cdd52ad43b55dae71b51ec0d3155f7c2403f",
+  "bytes": 78190,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/3b/72/2eee8319450799836ae95c262451128e6decb9507dfc7710ad660218ad57/nobg-0.3.2-py3-none-any.whl"
+  },
+  "terms": {
+    "id": "nobg"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/cutout/matte.lock.json": {
+      "order": 3,
+      "fields": {
+        "group": "nobg",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "nobg.3",
+    "terms": "nobg"
+  }
+}

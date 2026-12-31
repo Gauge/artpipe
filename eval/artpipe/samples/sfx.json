@@ -1,0 +1,31 @@
+{
+  "category": "sound",
+  "for": "Makes a sound effect from a description.",
+  "lead": [{"file": "sfx.wav"}],
+  "look_for": "Recognizable sound effect matching the prompt with clean onset and natural decay, no static burst or clipped peak.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "sfx",
+      "prompt": "{sound}, close clean recording.",
+      "seconds": {
+        "$range": [
+          2.0,
+          4.5
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    {
+      "name": "short one-shot",
+      "set": {
+        "seconds": 1.2
+      }
+    }
+  ],
+  "where": [
+    "laptop",
+    "desktop"
+  ]
+}

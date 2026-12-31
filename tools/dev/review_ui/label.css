@@ -1,0 +1,36 @@
+* {box-sizing:border-box}
+:root {font:15px/1.5 system-ui,sans-serif;color:#202928;background:#f5f6f3;--green:#116348;--red:#a3312b;--line:#d8dfda;--muted:#60706d}
+body {margin:0;padding:12px clamp(8px,3vw,40px) 60px}
+button,select,textarea {font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:8px 14px}
+button {cursor:pointer}
+header {display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;background:#f5f6f3;padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+header a {color:var(--green);text-decoration:none}
+h1 {margin:0;font-size:24px}
+.grow {flex:1}
+#rules {margin:12px 0;color:var(--muted);font-size:14px}
+.item {background:white;border-radius:10px;padding:10px;margin:14px 0;box-shadow:0 2px 4px #17272510}
+.item.done {outline:2px solid #9fd8bd}
+.item.done.fail {outline-color:#e6a9a4}
+.pair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+figure {margin:0;background:#2a3133;border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+figure img {width:100%;height:min(70vh,640px);object-fit:contain;cursor:zoom-in;display:block}
+figcaption {font-size:12px;color:#d9e4e0;padding:3px 8px}
+.top {display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--muted)}
+.controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.controls .verdict {min-width:92px;font-weight:600}
+.verdict.pass.on {background:#dff3e8;border-color:#429174;color:var(--green)}
+.verdict.fail.on {background:#f8e1df;border-color:var(--red);color:var(--red)}
+.chips {display:flex;flex-wrap:wrap;gap:6px}
+.chip {padding:4px 10px;font-size:13px;border-radius:14px}
+.chip.on {background:#f8e1df;border-color:var(--red);color:var(--red)}
+.note {width:100%;margin-top:6px;font-size:14px}
+.saved {font-size:12px;color:var(--muted)}
+[hidden] {display:none!important}
+dialog {border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#111;color:#ddd}
+dialog::backdrop {background:#000c}
+dialog img {display:block;width:100%;height:calc(100dvh - 30px);object-fit:contain;cursor:zoom-in}
+dialog.full {overflow:auto}
+dialog.full img {width:auto;height:auto;max-width:none;cursor:zoom-out}
+dialog p {margin:0;font-size:12px;text-align:center}
+#close {position:fixed;top:10px;right:10px;background:#222d;color:white;border-color:#555}
+@media (max-width:640px) {figure img {height:52vh}}

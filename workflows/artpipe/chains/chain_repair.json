@@ -1,0 +1,54 @@
+{
+  "name": "chain_repair",
+  "description": "Repair a masked picture and a damaged recording and deliver enlarged picture and 48 kHz audio.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "picture",
+      "kind": "repaint",
+      "method": "mend",
+      "input": "$picture",
+      "mask": "$mask",
+      "feather": 3,
+      "prompt": "Continue the local texture, tone and color."
+    },
+    {
+      "id": "large",
+      "kind": "upscale",
+      "method": "lanczos",
+      "input": "@picture",
+      "scale": 4
+    },
+    {
+      "id": "web",
+      "kind": "webimage",
+      "input": "@large",
+      "formats": [
+        "webp"
+      ]
+    },
+    {
+      "id": "audio",
+      "kind": "audiorepair",
+      "input": "$recording",
+      "declip": true,
+      "declick": true,
+      "denoise_db": 10,
+      "hum_hz": 60
+    },
+    {
+      "id": "master",
+      "kind": "audiopack",
+      "input": "@audio",
+      "sample_rate": 48000,
+      "formats": [
+        "wav"
+      ]
+    },
+    {
+      "id": "check",
+      "kind": "wavcheck",
+      "input": "@master/master.wav"
+    }
+  ]
+}

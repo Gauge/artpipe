@@ -1,0 +1,5 @@
+[
+ {"set": {"engine": "da2_small"}, "good": "quick; sky behind everything without a clip; sharpest edges", "weak": "inverse distance only; tore an umbrella and a window post in diorama cards", "quality": "0.9 % in the wrong order, drawn 2.9 %; 2 of 8 damaged", "time": {"cpu": "1 s"}},
+ {"set": {"engine": "da3"}, "good": "photos of rooms and single objects", "weak": "sky comes out near and cloudy; loses objects in line drawings; heads, thin parts, clear glass", "quality": "30 rendered scenes: 5.9 % of point pairs in the wrong order, drawn 16.2 %; diorama cards: 3 of 8 pictures damaged", "time": {"cpu": "7 s"}},
+ {"set": {"engine": "da3", "variant": "depth-mono"}, "good": "drawings, thin parts, glass, dark rooms; sky with sky_clip", "weak": "halo round a face close up; sky of flat posters; tree tops smear into the sky", "quality": "0.5 % in the wrong order, drawn 2.4 %; 2 of 8 damaged", "time": {"cpu": "11 s"}}
+]

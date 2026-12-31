@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "kind": "textblock",
+  "summary": "Find every text area with its readable string, box, tight letter mask and measurable coarse kind, or remove masked letters into a clean picture and a transparent text layer.",
+  "group": "visual",
+  "job": {"2d pictures": {"textblock": "read or remove picture lettering"}},
+  "engines": {
+    "ppocr": {
+      "vram_mib": 0,
+      "license": "Apache-2.0",
+      "notes": "CPU PP-OCRv4 ONNX detector (all scripts, rotated and curved) and recognizer (Latin and CJK)."
+    },
+    "ppocr_v5": {
+      "vram_mib": 0,
+      "license": "Apache-2.0",
+      "notes": "PP-OCRv4 detector paired with five PP-OCRv5 ONNX recognizers (Latin, Chinese with Japanese, Korean, Arabic, Cyrillic), all on the CPU."
+    },
+    "florence2": {
+      "vram_mib": 3200,
+      "license": "MIT",
+      "notes": "Florence-2 Large FT <OCR_WITH_REGION> quadrilateral detector and Latin reader."
+    },
+    "qwen3_vl": {
+      "vram_mib": 9600,
+      "license": "Apache-2.0",
+      "notes": "PP-OCRv4 detector paired with Qwen3-VL-4B multilingual crop reader."
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "help": "Picture to inspect or clean (RGB or RGBA)."
+    },
+    "mask": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional source-sized grayscale letter mask for remove mode; replaces OCR mask prediction when given."
+    },
+    "protect": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional source-sized grayscale protection mask subtracted from detected or supplied letter masks."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "find",
+      "enum": [
+        "find",
+        "remove"
+      ],
+      "help": "find reports and masks every text area; remove also fills the masked letters and extracts the transparent text layer."
+    },
+    "engine": {
+      "type": "str",
+      "default": "ppocr_v5",
+      "enum": [
+        "ppocr_v5",
+        "ppocr",
+        "florence2",
+        "qwen3_vl"
+      ],
+      "help": "Reader that locates and reads text. ppocr_v5 reads Latin, Chinese, Japanese, Korean, Cyrillic and Arabic; ppocr only Latin and Chinese."
+    },
+    "device": {
+      "type": "str",
+      "default": "cpu",
+      "enum": [
+        "cpu",
+        "cuda"
+      ],
+      "help": "Execution device for OCR engine (ppocr_v5 and ppocr use cpu; florence2 and qwen3_vl accept cpu or cuda)."
+    },
+    "script": {
+      "type": "str",
+      "default": null,
+      "help": "Optional script of the letters: latin, chinese, japanese, korean, arabic or cyrillic. ppocr_v5 then uses only that reader. In find mode an engine refuses a script it cannot read, in plain words."
+    },
+    "min_confidence": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0.05,
+      "max": 1.0,
+      "help": "Minimum text-area detection confidence (0..1). florence2 gives no scores, so it ignores this."
+    },
+    "min_text_confidence": {
+      "type": "num",
+      "default": 0.65,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Minimum recognition confidence (0..1) for ppocr_v5 and ppocr to report a readable string instead of null."
+    },
+    "fill": {
+      "type": "str",
+      "default": "lama",
+      "enum": [
+        "lama",
+        "cpu",
+        "sdxl",
+        "klein",
+        "anime",
+        "zimage",
+        "qwenedit"
+      ],
+      "help": "Fill for remove mode: lama (LaMa on the processor), cpu (layer_fill, no model) or a repaint engine. Locally flat grounds always take the exact CPU fill."
+    },
+    "fill_method": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "nearest",
+        "pushpull",
+        "telea",
+        "ns"
+      ],
+      "help": "Method of layer_fill for fill cpu. Any other than auto needs fill cpu or a repaint engine."
+    },
+    "mask_grow": {
+      "type": "int",
+      "default": 1,
+      "min": 0,
+      "max": 32,
+      "help": "Pixel dilation applied to tight letter masks before removal so anti-aliased fringes are replaced cleanly."
+    },
+    "mark_boxes": {
+      "type": "list",
+      "default": null,
+      "help": "Pixel boxes [left, top, right, bottom] around signatures or scribbles to remove in remove mode. Only the pen strokes inside each box are masked, and no OCR runs."
+    },
+    "prompt": {
+      "type": "str",
+      "default": null,
+      "help": "Optional repaint prompt override when remove mode uses a generative fill engine."
+    },
+    "negative": {
+      "type": "str",
+      "default": null,
+      "help": "Optional repaint negative prompt override when supported by the fill engine."
+    },
+    "recipe": {
+      "type": "object",
+      "default": null,
+      "help": "Optional generative fill conditioning (model, variant, cfg, steps, sampler, scheduler, loras, seed, prompt, negative)."
+    }
+  },
+  "primary": "text.json",
+  "outputs": {
+    "text.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "mask.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "masks": {
+      "type": "directory",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy",
+      "cv2"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 16,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "outside_unchanged": {
+      "structural": true
+    },
+    "alpha_preserved": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$picture",
+    "mode": "find"
+  },
+  "review": "Check preview.png and mask.png for tight letter strokes (counters open, outlines included, zero false hits on textures), and in remove mode verify clean.png has seamless fill with zero outside-mask pixel changes and text_layer.png holds clean straight-alpha letters.",
+  "tests": [
+    "eval/artpipe/test_textblock.py"
+  ],
+  "doc": "Finds lettering in an image and can try to remove it.\n\nIn `find` mode, returns `text.json` (`artpipe.textblock/1`), full-canvas `mask.png`, per-region tight letter masks under `masks/text_NNN.png`, and `preview.png`. Each region reports `text` when readable above `min_text_confidence` (`null` otherwise), `confidence` (null from `florence2`, which gives no scores), `box` (`[x0, y0, x1, y1]` pixels), `box_norm`, `polygon`, `angle`, `curved`, `area_px`, and `kind` (`caption`, `sign`, `speech_bubble`, `watermark` or `logo` when pixel and geometric cues measure it unambiguously, else `null` with `kind_evidence`). Zero text regions is a normal result (`count: 0`, empty `regions`, black `mask.png`).\n\nIn `remove` mode, also writes `clean.png` and `text_layer.png` (straight-alpha RGBA). Locally flat backgrounds are filled deterministically on CPU via `layer_fill.fill_pixels(..., method='nearest')`. Textured backgrounds use `layer_fill.fill_pixels` when `fill='cpu'`, or `repaint.run_repaint` over the CPU prefill when `fill` names a generative engine (`sdxl`, `klein`, `anime`, `zimage`, `qwenedit`). Every pixel where `mask.png` is 0, and source alpha, stays byte-identical.\n\nFor a mark that `find` does not report, such as an invented signature, give its place in `mark_boxes`. The strokes inside each box are masked by their contrast with the ground, dark or light. A box in which no stroke stands out removes nothing, and a warning names it. Draw the box close to the mark: other strokes inside it that stand out as clearly go too.\n\nInspect the letters and surrounding texture after filling. Wide marks over a textured scene can leave fragments or a visible patch.",
+  "cacheable": true,
+  "issues": [
+    "Its bench fails: find 61 of 65, remove 54 of 65 on the CPU and 49 of 65 with sdxl.",
+    "ppocr reads Latin and Chinese characters. Kana, Hangul, Arabic and Cyrillic are found and masked, with text null.",
+    "Small faint watermarks on busy texture can be missed, and detached dots of Arabic letters can stay behind.",
+    "Fills behind wide letters on detailed scenery are guesses; review clean.png."
+  ]
+}

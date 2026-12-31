@@ -1,0 +1,10 @@
+{
+  "category": "delivery",
+  "for": "Packs a picture for the graphics card, so that a game loads faster.",
+  "lead": [{"file": "in/picture.png", "say": "{source_bytes} bytes became {output_bytes}"}],
+  "look_for": "The file opens and shows the picture. Fine colour loss is normal for etc1s.",
+  "say": "{codec}: {source_bytes} bytes became {output_bytes}, {header.width} by {header.height} pixels, {header.levels} levels.",
+  "inputs": {"picture": {"make": "subject", "size": [512, 512], "background": "none", "of": "any"}},
+  "steps": [{"id": "sample", "kind": "ktx2", "input": "$picture", "codec": {"$pick": ["etc1s", "uastc"]}}],
+  "awkward": ["odd_size", "busy", "tiny", "large", "dark"]
+}

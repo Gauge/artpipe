@@ -1,0 +1,4 @@
+{
+  "prompt": "Build a self-contained parallax GLB from input/sky.png, input/hills.png and input/grass.png, back to front. Use depths of 6, 2 and 0 meters. Run one Artpipe job that includes a GLB check with a six-triangle budget and leave the report with the scene. Use CPU only. Leave ComfyUI untouched, skip downloads and don’t commit.",
+  "mock": {"seed":31,"steps":[{"id":"scene","kind":"parallax","layers":["input/sky.png","input/hills.png","input/grass.png"],"depths":[6,2,0]},{"id":"check","kind":"glbcheck","input":"@scene","max_triangles":6}]}
+}

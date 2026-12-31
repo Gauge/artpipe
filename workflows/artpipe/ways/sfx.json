@@ -1,0 +1,6 @@
+[
+ {"set": {"engine": "stable_audio"}, "good": "short stereo effects and beds, fast", "weak": "rain, stream and night-insect beds are better with moss (2 of 9 hit the text check here); one-shots can start with up to 1.3 s of silence unless trim_start is true", "quality": "27 of 36 hit the text check (CLAP 0.26 median); 0 of 18 loop clicks, 14 of 18 loops clean", "time": {"16": "1.1 s for 3 s of sound", "8": "0.8 s for 3 s of sound"}},
+ {"set": {"engine": "moss"}, "good": "detailed mono effects from a described scene, rain, stream and night-insect beds, up to 30 s", "weak": "one-shots can start with up to 0.8 s of silence unless trim_start is true; needs a 16 GiB card; over 20 min a clip on the CPU", "quality": "35 of 36 hit the text check (CLAP 0.37 median); 0 of 18 loop clicks, 14 of 18 loops clean", "time": {"16": "17 s for 3 s of sound, plus 16 to 27 s to load"}},
+ {"goal": "uisound", "good": "clicks and chimes for interfaces, made by rule", "weak": "no natural sounds", "quality": "exact by rule", "time": {"cpu": "0.1 s for 8 cues"}},
+ {"goal": "soundpick", "good": "the best of several takes, chosen by a listening model", "weak": "lets hissing rain pass, turns down usable takes", "quality": "8 of 12 loops judged like one listener; 5 of 6 new runs delivered a usable take", "time": {"cpu": "8 s for 4 takes"}}
+]

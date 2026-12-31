@@ -1,0 +1,11 @@
+{
+  "category": "rig",
+  "for": "Moves the cut-out parts of a drawn figure about their joints, like a paper puppet.",
+  "look_for": "The figure moves about the declared pivot. Check that the facing shows the right layers in order.",
+  "lead": [{"file": "in/picture.png", "say": "the picture"}, {"file": "frames/*.png", "play": 8, "say": "it sways about the hip"}],
+  "show": ["frames/*.png", "composite.png"],
+  "inputs": {"picture": {"make": "subject", "size": [512, 512], "background": "none", "of": "character"}},
+  "steps": [
+    {"id": "sample", "kind": "cutoutrig", "images": ["$picture"], "layers": {"figure": {"image": 0}}, "bones": {"root": {"pivot": [256, 310], "keys": [{"frame": 0, "angle": {"$range": [-12.0, -5.0]}}, {"frame": 4, "angle": {"$range": [5.0, 12.0]}}]}}, "parts": {"figure": {"layer": "figure", "bone": "root"}}, "facings": {"front": {"order": ["figure"]}}, "count": 8, "fps": 8}],
+  "awkward": ["tiny", "large", "dark"]
+}

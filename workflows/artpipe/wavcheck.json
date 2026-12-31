@@ -1,0 +1,14 @@
+{
+  "name": "wavcheck",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "inspection",
+      "kind": "wavcheck",
+      "input": "$audio",
+      "bpm": 80,
+      "beats_per_bar": 4,
+      "loop": true
+    }
+  ]
+}

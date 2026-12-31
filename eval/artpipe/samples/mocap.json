@@ -1,0 +1,12 @@
+{
+  "category": "rig",
+  "for": "Reads the movement of a person in a film and puts it on a 3D figure.",
+  "look_for": "The figure repeats the main movement of the person in the video. Small jitter is a known limit.",
+  "lead": [{"file": "film/*", "say": "the film"}, {"file": "animated.glb", "clip": "mocap", "yaw": 0, "say": "the figure moves the same"}],
+  "inputs": {"figure": {"make": "figure"}},
+  "steps": [
+    {"id": "film", "kind": "video", "prompt": "{person}, whole body from head to feet, facing the camera, raises both arms and lowers them again, plain wall, still camera", "width": 352, "height": 640, "frames": 33},
+    {"id": "rig", "kind": "rig", "input": "$figure", "skeleton": "humanoid", "skinning": "distance"},
+    {"id": "sample", "kind": "mocap", "input": "@film", "rig": "@rig", "fps": 8, "max_frames": 16}],
+  "samples": 1
+}

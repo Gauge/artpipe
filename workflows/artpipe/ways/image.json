@@ -1,0 +1,10 @@
+[
+ {"set": {"engine": "klein"}, "good": "most styles from plain sentences, plain backdrops", "weak": "no negative words, cfg or sampler", "quality": "77 % right on the first try, 87 % within 4 seeds (293 new briefs)", "time": {"16": "2 to 3 s"}},
+ {"set": {"engine": "sdxl"}, "good": "regions, negative words, cfg, LoRAs, other SDXL models", "weak": "plain backdrops, following the words", "quality": "44 % on the first try where klein had 70 % (64 briefs)", "time": {"16": "6.5 s"}},
+ {"set": {"engine": "zimage"}, "good": "lettering on posters (6 of 6)", "weak": "words only: no input picture, regions or pose", "quality": "47 % on the first try where klein had 56 % (36 hard briefs)", "time": {"16": "9.4 s"}},
+ {"set": {"engine": "anime"}, "good": "anime and cel pictures from tags", "weak": "other styles; no commercial or production use", "quality": "62 % on the first try (16 anime briefs)", "time": {"16": "14.7 s"}},
+ {"set": {"engine": "flux1"}, "good": "photos and 3D look from plain sentences, many LoRAs", "weak": "guidance instead of cfg; negative words only with cfg above 1; the model may not be run for commercial work"},
+ {"set": {"engine": "krea2"}, "good": "painted, pixel, photo and 3D scenes from plain sentences in 8 steps", "weak": "no negative words at cfg 1; commercial use only under $1M revenue a year and with content filter"},
+ {"set": {"engine": "chroma"}, "good": "painted scenes from plain sentences with negative words and cfg", "weak": "25 to 30 steps with two passes each; large text encoder"},
+ {"set": {"engine": "sd15"}, "good": "photos and anime from tags on small cards, many LoRAs", "weak": "made for 512 to 768 pixels; larger needs a second pass"}
+]

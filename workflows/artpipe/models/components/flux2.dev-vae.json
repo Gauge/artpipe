@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "flux2.dev-vae",
+  "path": "comfyui/models/vae/flux2_dev_vae.safetensors",
+  "sha256": "d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+  "bytes": 336213556,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors"
+  },
+  "terms": {
+    "id": "flux2-nc"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 64,
+      "fields": {
+        "group": "flux2-dev",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "flux2.dev-vae",
+    "terms": "flux2-nc"
+  }
+}

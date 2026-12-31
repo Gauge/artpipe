@@ -1,0 +1,11 @@
+{
+  "category": "sprites",
+  "for": "Makes smaller copies of a sprite sheet for things far away, without colours running into each other.",
+  "lead": [{"file": "sheet/atlas.png", "say": "the sheet"}, {"file": "levels/*.png", "all": 4, "say": "its smaller copies, enlarged here"}],
+  "look_for": "Smaller levels keep the shape and colour. No dark rim, no bleeding between cells.",
+  "inputs": {"frames": {"make": "frames", "count": {"$range": [4, 12]}, "size": [{"$pick": [64, 96, 128]}, {"$pick": [64, 96, 128]}], "of": "alive"}},
+  "steps": [
+    {"id": "sheet", "kind": "atlas", "input": "$frames", "columns": {"$range": [3, 6]}, "padding": {"$pick": [4, 8]}},
+    {"id": "sample", "kind": "atlasmips", "input": "@sheet/atlas.png", "levels": {"$range": [2, 4]}}],
+  "awkward": ["tiny", "large"]
+}

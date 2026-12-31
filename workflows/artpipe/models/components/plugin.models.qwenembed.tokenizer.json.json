@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.qwenembed.tokenizer.json",
+  "path": "models/qwenembed/tokenizer.json",
+  "sha256": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a",
+  "bytes": 11423705,
+  "source": {
+    "url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B/resolve/9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda/tokenizer.json"
+  },
+  "terms": {
+    "id": "qwen3-vl-embedding"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/copyreview/install.lock.json": {
+      "order": 11,
+      "fields": {
+        "group": "qwenembed",
+        "install_id": "plugin.models.qwenembed.tokenizer.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.qwenembed.tokenizer.json",
+    "terms": "qwen3-vl-embedding"
+  }
+}

@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "kind": "line_split",
+ "summary": "Split a picture or layer into a transparent line-art layer and a line-free colour layer that stack back to the input.",
+ "group": "images",
+ "job": {"helps": "layerise"},
+ "engines": {
+  "cpu": {
+   "license": "n/a",
+   "notes": "No weights. Finds strokes from contrast, width and repeated ink colours."
+  }
+ },
+ "inputs": {
+  "input": {
+   "types": ["image"],
+   "required": true,
+   "help": "Picture or layer (RGB or RGBA; transparency is kept)."
+  },
+  "support": {
+   "types": ["image"],
+   "required": false,
+   "help": "Your own line mask, same size, white on lines. Replaces the line search; colours and coverage are still solved."
+  }
+ },
+ "options": {
+  "lines": {
+   "type": "str",
+   "default": "dark",
+   "enum": ["dark", "light"],
+   "help": "Strokes darker than their surroundings, or lighter (chalk, blueprint)."
+  },
+  "max_width": {
+   "type": "int",
+   "default": null,
+   "min": 1,
+   "max": 200,
+   "help": "Widest stroke in pixels. Measured from the picture when omitted."
+  },
+  "solids": {
+   "type": "str",
+   "default": "color",
+   "enum": ["color", "line"],
+   "help": "Where large ink-coloured areas go, such as solid black hair."
+  },
+  "fill": {
+   "type": "str",
+   "default": "auto",
+   "enum": ["auto", "nearest", "pushpull", "telea", "ns"],
+   "help": "How pixels under the lines are filled. auto takes the nearest line-free colour on each side."
+  },
+  "force": {
+   "type": "bool",
+   "default": false,
+   "help": "Split even when has_line_art is false."
+  }
+ },
+ "primary": "lines.png",
+ "outputs": {
+  "lines.png": {"type": "image", "deliver": true},
+  "color.png": {"type": "image", "deliver": true},
+  "lines.json": {"type": "json", "deliver": true},
+  "preview.png": {"type": "image", "deliver": true}
+ },
+ "models": [],
+ "backend": "python",
+ "needs": {"packages": ["PIL", "numpy", "scipy", "cv2"]},
+ "resources": {"vram_mib": 0, "ram_mib": 2048, "disk_mib": 32, "seconds": 5, "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}},
+ "checks": {},
+ "example": {"input": "$picture"},
+ "review": "Compare the three panels of preview.png: strokes complete and in their own colour, no dark rims left in the colour layer.",
+ "tests": ["eval/artpipe/test_line_split.py"],
+ "doc": "lines.png holds each stroke in its own colour with soft edges. color.png is the picture without strokes, with the pixels under them filled from both sides. Normal stacking of lines.png over color.png gives the input back exactly at 8 bits. lines.json reports has_line_art with reasons, stroke_width, coverage, the ink colours and the recomposite error. When has_line_art is false, lines.png is empty and color.png equals the input; force=true splits anyway. Thin dark shading in photographs and paintings can look like strokes. Feed lines.png to vectorise (mode lineart), color.png to recolour or a light split, and stack them again with compose.",
+ "issues": [
+  "Works best on flat and line art; inspect the split on photographs.",
+  "Photo texture under or beside drawn lines is taken as line art.",
+  "One-pixel outlines against a dark fill can come out dashed.",
+  "has_line_art can miss line art whose ink colour changes per region, and can accept flat art with many thin dark parts, such as spokes and laces.",
+  "Pixel art whose cells are not on an exact whole-number grid is split as an ordinary picture, so the filled colour layer loses the cell edges."
+ ],
+ "cacheable": true
+}

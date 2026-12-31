@@ -1,0 +1,80 @@
+{
+  "name": "branching",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "tree",
+      "kind": "branching",
+      "seed": 27,
+      "shape": "tree",
+      "height": 5,
+      "spread": 1.65,
+      "distance_px": 72
+    },
+    {
+      "id": "vine",
+      "kind": "branching",
+      "seed": 112,
+      "guide": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.4,
+          0
+        ],
+        [
+          0.15,
+          0.8,
+          0.25
+        ],
+        [
+          0,
+          1,
+          0.2
+        ],
+        [
+          -0.2,
+          1.5,
+          0.08
+        ]
+      ],
+      "spread": 0.28,
+      "count": 17,
+      "leaf_radius": 0.055,
+      "radius": 0.025,
+      "distance_px": 48
+    },
+    {
+      "id": "shrub",
+      "kind": "branching",
+      "seed": 80,
+      "shape": "bush",
+      "height": 0.65,
+      "spread": 0.68,
+      "distance_px": 32
+    },
+    {
+      "id": "conifer",
+      "kind": "branching",
+      "seed": 41,
+      "shape": "conifer",
+      "height": 6,
+      "spread": 1.6,
+      "distance_px": 72
+    },
+    {
+      "id": "dead",
+      "kind": "branching",
+      "seed": 43,
+      "shape": "tree",
+      "leaves": 0,
+      "height": 5,
+      "spread": 1.8,
+      "distance_px": 72
+    }
+  ]
+}

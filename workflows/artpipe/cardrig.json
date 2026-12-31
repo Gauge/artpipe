@@ -1,0 +1,132 @@
+{
+  "name": "cardrig",
+  "description": "Bind strokes or alpha cards to an armature and render registered action passes.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "motion",
+      "kind": "cardrig",
+      "template": [
+        {
+          "name": "base",
+          "parent": null,
+          "head": [
+            0,
+            0,
+            0
+          ],
+          "tail": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "tip",
+          "parent": 0,
+          "head": [
+            0,
+            0,
+            1
+          ],
+          "tail": [
+            0,
+            0,
+            2
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "bone": "base",
+          "center": [
+            0,
+            0,
+            0.5
+          ],
+          "size": [
+            0.38,
+            1.12
+          ],
+          "stroke": [
+            [
+              0.5,
+              0.02
+            ],
+            [
+              0.32,
+              0.58
+            ],
+            [
+              0.5,
+              0.98
+            ]
+          ],
+          "color": "#258E83",
+          "width": 0.36
+        },
+        {
+          "bone": "tip",
+          "center": [
+            0,
+            -0.01,
+            1.5
+          ],
+          "size": [
+            0.8,
+            1.08
+          ],
+          "stroke": [
+            [
+              0.5,
+              0.98
+            ],
+            [
+              0.18,
+              0.57
+            ],
+            [
+              0.5,
+              0.1
+            ],
+            [
+              0.82,
+              0.57
+            ],
+            [
+              0.5,
+              0.98
+            ]
+          ],
+          "color": "#E89843",
+          "width": 0.14
+        }
+      ],
+      "keys": [
+        [
+          "tip",
+          0,
+          0,
+          0,
+          -25
+        ],
+        [
+          "tip",
+          2,
+          10,
+          0,
+          30
+        ],
+        [
+          "tip",
+          4,
+          0,
+          0,
+          -25
+        ]
+      ],
+      "size": 96,
+      "samples": 6
+    }
+  ]
+}

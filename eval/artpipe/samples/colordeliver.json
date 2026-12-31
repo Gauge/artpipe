@@ -1,0 +1,10 @@
+{
+  "category": "delivery",
+  "for": "Saves a picture in the colour format of film or print.",
+  "lead": [{"file": "comparison.png", "say": "left: before. right: as delivered"}],
+  "look_for": "The delivered picture looks like the source. No clipping of bright colours and no colour shift.",
+  "show": ["comparison.png", "frames/*"],
+  "inputs": {"picture": {"make": "picture", "of": "scene"}},
+  "steps": [{"id": "sample", "kind": "colordeliver", "input": "$picture", "source": "sRGB Encoded Rec.709 (sRGB)", "working": "ACEScg", "display": "sRGB - Display", "view": "Un-tone-mapped"}],
+  "awkward": ["dark", "odd_size"]
+}

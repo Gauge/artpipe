@@ -1,0 +1,24 @@
+{
+  "name": "audio",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "effect",
+      "kind": "sfx",
+      "prompt": "A single dry mechanical button click with a short spring release.",
+      "seconds": 2
+    },
+    {
+      "id": "loop",
+      "kind": "music",
+      "prompt": "Instrumental, clean electric piano and brushed drums, steady 80 BPM in four beats per bar.",
+      "seconds": 12,
+      "loop": true
+    },
+    {
+      "id": "speech",
+      "kind": "voice",
+      "text": "The recording is ready for review."
+    }
+  ]
+}

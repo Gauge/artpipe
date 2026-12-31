@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "lama-onnx.lama-fp32",
+  "path": "models/lama-onnx-c3c0c9e4/lama_fp32.onnx",
+  "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6",
+  "bytes": 208044816,
+  "source": {
+    "url": "https://huggingface.co/Carve/LaMa-ONNX/resolve/c3c0c9e468934d62e79c329e35d82dd09ff8c444/lama_fp32.onnx"
+  },
+  "terms": {
+    "id": "lama-onnx"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2014,
+      "fields": {
+        "group": "lama-onnx",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "lama-onnx.lama-fp32",
+    "terms": "lama-onnx"
+  }
+}

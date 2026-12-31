@@ -1,0 +1,1 @@
+{"name":"videoupscale","seed":17,"steps":[{"id":"asset","kind":"videoupscale","input":"$clip"}]}

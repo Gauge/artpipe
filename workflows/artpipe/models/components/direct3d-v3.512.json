@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "direct3d-v3.512",
+  "path": "comfyui/models/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors",
+  "sha256": "97cd9133a051fe0b0d1035afac370ffaf572f5ec421a7f4a25c1c2fa2fa86f1f",
+  "bytes": 1581910690,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/d6b7eb5bc6ca5909b14d58597931144b80558d91/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "direct3d-v3"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 108,
+      "fields": {
+        "group": "meshdetail",
+        "license": "mit",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "direct3d-v3.512",
+    "terms": "direct3d-v3"
+  }
+}

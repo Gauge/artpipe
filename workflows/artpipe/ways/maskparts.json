@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "sdxl"}, "good": "hidden parts in most styles", "weak": "a box that does not surround one whole thing gives a torn mask (warned)", "quality": "colour and shading of the fill fit in 6 of 8 figures; where the joint box crossed the outline, 6 of 8 fills also got a strip of backdrop", "time": {"16": "10 s and more", "8": "34 to 41 s"}},
+ {"set": {"engine": "anime"}, "good": "anime drawings", "weak": "no commercial or production use", "quality": "not measured"}
+]

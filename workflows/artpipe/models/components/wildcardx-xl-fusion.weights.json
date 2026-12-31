@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "wildcardx-xl-fusion.weights",
+  "path": "comfyui/models/checkpoints/freshset-wildcardx-xl-fusion-fusion-og/WildCardX-XL-Fusion OG.safetensors",
+  "sha256": "22ebc61141bb5afbe0520ceb498cbdfea747096b88438e13837485466ce9b972",
+  "bytes": 7105370872,
+  "source": {
+    "url": "https://civitai.com/api/download/models/345685?fileId=275016"
+  },
+  "terms": {
+    "id": "wildcardx-xl"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2017,
+      "fields": {
+        "group": "wildcardx-xl-fusion",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "wildcardx-xl-fusion.weights",
+    "terms": "wildcardx-xl"
+  }
+}

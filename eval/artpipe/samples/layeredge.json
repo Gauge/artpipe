@@ -1,0 +1,137 @@
+{
+  "category": "layers",
+  "where": ["desktop"],
+  "samples": 4,
+  "for": "Gives cut-out layers a soft, clean edge without the old background colour.",
+  "lead": [
+    {
+      "file": "in/picture.png",
+      "say": "picture"
+    },
+    {
+      "file": "standard/foreground/*.png",
+      "all": 4,
+      "trim": true,
+      "say": "standard engine"
+    },
+    {
+      "file": "foreground/*.png",
+      "all": 4,
+      "trim": true,
+      "say": "pixelmatte, for the finest edges"
+    }
+  ],
+  "look_for": "The edge keeps thin details and has none of the old background colour. In pixelmatte single hairs and strands are there that the standard engine loses. Look over a contrasting colour.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any",
+      "background": "scene",
+      "prompt": {
+        "$as": [
+          "look",
+          {
+            "$pick": [
+              "{any}, {light}, {view}. realistic photograph, sharp focus.",
+              "{any}, {light}, {view}. detailed fantasy painting.",
+              "{any}, {light}, {view}. clean cel-shaded cartoon."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "find",
+      "kind": "layerfind",
+      "input": "$picture"
+    },
+    {
+      "id": "standard",
+      "kind": "layeredge",
+      "input": "$picture",
+      "elements": "@find/elements"
+    },
+    {
+      "id": "sample",
+      "kind": "layeredge",
+      "input": "$picture",
+      "elements": "@find/elements",
+      "engine": "pixelmatte"
+    }
+  ],
+  "awkward": [
+    {
+      "name": "loose hair in the wind",
+      "inputs": {
+        "picture": {
+          "prompt": {
+            "$as": [
+              "look",
+              {
+                "$pick": [
+                  "{_age} {_job} with very long loose wavy hair blowing in the wind, wearing {_clothes}, seen from the waist up, {setting}, {light}. realistic photograph, sharp focus.",
+                  "{_age} {_job} with very long loose wavy hair blowing in the wind, wearing {_clothes}, seen from the waist up, {setting}, {light}. detailed fantasy painting.",
+                  "{_age} {_job} with very long loose wavy hair blowing in the wind, wearing {_clothes}, seen from the waist up, {setting}, {light}. clean cel-shaded cartoon."
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "long fur",
+      "inputs": {
+        "picture": {
+          "prompt": {
+            "$as": [
+              "look",
+              {
+                "$pick": [
+                  {
+                    "$pick": [
+                      "{_ca} highland cow with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} angora goat with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} lynx with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} yak with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} Afghan hound with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} Persian cat with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} musk ox with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus.",
+                      "{_ca} lion with long loose fur and thin strands blowing in the wind, {setting}, {light}. realistic photograph, sharp focus."
+                    ]
+                  },
+                  {
+                    "$pick": [
+                      "{_ca} highland cow with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} angora goat with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} lynx with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} yak with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} Afghan hound with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} Persian cat with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} musk ox with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting.",
+                      "{_ca} lion with long loose fur and thin strands blowing in the wind, {setting}, {light}. detailed fantasy painting."
+                    ]
+                  },
+                  {
+                    "$pick": [
+                      "{_ca} highland cow with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} angora goat with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} lynx with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} yak with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} Afghan hound with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} Persian cat with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} musk ox with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon.",
+                      "{_ca} lion with long loose fur and thin strands blowing in the wind, {setting}, {light}. clean cel-shaded cartoon."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

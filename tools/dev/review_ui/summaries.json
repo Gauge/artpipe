@@ -1,0 +1,358 @@
+{
+  "accessibility": {
+    "source": "01b588e4e2292c70ae87",
+    "summary": "Check whether labels and subtitles fit, have enough contrast and stay on screen long enough to read. The report flags missing characters, and previews show how the colors may look with three kinds of color vision deficiency."
+  },
+  "adaptive": {
+    "source": "3ef18743fa499a4fbc55",
+    "summary": "Align recordings that share a beat so they can play together for a chosen number of bars. Add a short musical cue to mark a change."
+  },
+  "ambience": {
+    "source": "b25e6e8d98ac9d717119",
+    "summary": "Layer occasional sounds over a continuous background and position them in the scene. Adjust each layer’s timing and volume, then listen to the stereo mix."
+  },
+  "animate": {
+    "source": "c107df66010e149f4f6b",
+    "summary": "Choose where each drawing pivots, then set the key poses. The result is a transparent animation you can repeat, such as flapping wings or a scanning light."
+  },
+  "animexport": {
+    "source": "675554be59a74669cddd",
+    "summary": "Choose a destination for a sprite sheet that already has frame times. The export pairs the artwork with a script or scene that imports the named animations."
+  },
+  "animmeta": {
+    "source": "e64ed8872a089909ace2",
+    "summary": "Mark where a sound plays, an object attaches or a hit lands on a sprite sheet. The exported file keeps those cues on the same timeline as the drawings."
+  },
+  "animqa": {
+    "source": "3a7b6394032297ae7bc7",
+    "summary": "Check a sequence at its intended frame rate. The report points to frames where feet slide, timing changes or the picture jumps."
+  },
+  "atlas": {
+    "source": "0392528b256245f48615",
+    "summary": "Combine individual drawings into a single sprite sheet. The accompanying frame list records where each drawing sits and how long it stays on screen."
+  },
+  "atlaspack": {
+    "source": "5b2707722668a7a86caf",
+    "summary": "Trim empty margins and fit the drawings onto fewer sheets. The saved positions let a game restore each drawing to its original place."
+  },
+  "audio2midi": {
+    "source": "da6ff08638076ab6c60c",
+    "summary": "Use a recording of one instrument and its tempo to recover the notes. Compare them with the performance, then edit the pitches or try another instrument in the MIDI file."
+  },
+  "audioloop": {
+    "source": "f1675ecd52a7e5d6e8ec",
+    "summary": "Cut a repeatable section from a longer recording. Choose a tempo and bar count for music or a duration for background sound, then listen across the join."
+  },
+  "audiopack": {
+    "source": "0f4ab2c04830629c9944",
+    "summary": "Choose a loudness target and the file formats you need. Compare a WAV master with smaller playback files and check the levels and loop points."
+  },
+  "audioqa": {
+    "source": "8fb6ba88055eabe06a82",
+    "summary": "Check a recording for silence and abrupt changes where the sound repeats. A frequency plot and a report show where to listen more closely."
+  },
+  "autotile": {
+    "source": "774b255dae06a01817f8",
+    "summary": "Combine samples of a path and the surrounding ground into tiles for edges and corners. The placement rules help a map editor connect the tiles, and a sample map shows how they fit."
+  },
+  "billboardfx": {
+    "source": "fb1a802153ff187ba8de",
+    "summary": "Add lighting and motion information to a transparent effect sheet. The extra images show how light passes through the effect, where pixels move and where the effect should fade near a surface."
+  },
+  "branching": {
+    "source": "cec5b597520850e8fdcf",
+    "summary": "Set the height and spread of a plant or draw the path it should follow. Check the branches and leaves from two sides to see how the outline reads at a distance."
+  },
+  "charfit": {
+    "source": "1f9fc9017494900823d3",
+    "summary": "Line up a garment with a character that already has a skeleton. The fitted clothing follows the character’s movements, and you can save alternate costumes."
+  },
+  "clothbake": {
+    "source": "2045dc4a070d0f1c5a36",
+    "summary": "Choose where to fasten a sheet and how gravity, wind or moving objects affect it. Save the moving surface and a strip of frames from each viewing angle."
+  },
+  "collision": {
+    "source": "9f1452d9cb26dbf11bd9",
+    "summary": "Fit a simple shape around a solid model so a game can check when objects touch. The report measures how closely the shape follows the original."
+  },
+  "colordeliver": {
+    "source": "e28c69ab131ccad277de",
+    "summary": "Adjust an image for a particular display and save the color changes for reuse. A report flags colors outside the display’s range."
+  },
+  "cutoutrig": {
+    "source": "f0be80a1e289dd6d48ca",
+    "summary": "Assign a joint to each drawing and choose which parts overlap. You get an editable skeleton and rendered frames so you can change poses without repainting the pieces."
+  },
+  "damage": {
+    "source": "778a2c50710f9097dd1b",
+    "summary": "Start with an intact object and add marks for scratches, stains or missing pieces. Swap in the damaged drawings as the object wears out."
+  },
+  "dialoguebank": {
+    "source": "2a54e73ef61aef73d661",
+    "summary": "Turn a script and speaker list into a separate recording for each line. Look up lines by speaker and language to check timing or replace a single take."
+  },
+  "diorama": {
+    "source": "0ab420719d0773fc40f9",
+    "summary": "Pair a painting with a depth map that shows which parts are near or far. The resulting 3D scene lets you move the camera a little across the painting."
+  },
+  "dircheck": {
+    "source": "b67b27cad4c419108d8b",
+    "summary": "Compare drawings of the same object facing different directions. The report highlights changes in size, position or color that could make the sprite jump as it turns."
+  },
+  "dirsprite": {
+    "source": "75d29254aed738c3ae38",
+    "summary": "Render a model from several directions at a consistent scale. Preview the turn, then use the sprite sheet to switch views in a game."
+  },
+  "faceanim": {
+    "source": "c5ec8fc0b8119f9bceb5",
+    "summary": "Combine a face model, a recording and a list of timed cues. The resulting animation moves the mouth and eyes in time with speech or a creature call."
+  },
+  "flipbook": {
+    "source": "eda31614304723357d02",
+    "summary": "Turn a sprite sheet and frame list into playback instructions. The file tells a game where to find each drawing, when to switch frames and how to blend them."
+  },
+  "foliage": {
+    "source": "0e3911faaf388eb07942",
+    "summary": "Place a transparent plant drawing on one or more crossing planes. The model can bend at the tips while the roots stay still, and smaller versions show the plant from a distance."
+  },
+  "fontatlas": {
+    "source": "317baac15463e2032dec",
+    "summary": "Choose a font and the letters, numbers and symbols you need. The result is a sheet of characters with spacing information for drawing them on screen."
+  },
+  "fracture": {
+    "source": "010953253a492e68c540",
+    "summary": "Choose how many cuts to make in a closed model. The animation shows the pieces separating, with new faces in amber. Use it for planned breaks where pieces can pass through one another."
+  },
+  "glbcheck": {
+    "source": "06cf2f7ea05c05b310da",
+    "summary": "Choose what a 3D model needs to include and how detailed it can be. The report flags problems such as missing animations or too many triangles before you import the file."
+  },
+  "glbpack": {
+    "source": "b92f36a57b6daa53fbc4",
+    "summary": "Choose how precisely to store the shape of a 3D model. Compare the compressed model with the original to see how much space you save and which surface details change."
+  },
+  "haircards": {
+    "source": "a7fbec62407ea12b7c2c",
+    "summary": "Draw the path of the hair from roots to tips to make thin textured strips for a character. The preview marks gaps in red and overlaps in amber."
+  },
+  "icon": {
+    "source": "74681038daa5f528becb",
+    "summary": "Describe a symbol or reward and choose how it should look. Try the square image in a menu, inventory or achievement panel."
+  },
+  "impostor": {
+    "source": "d807ec45b6f5704d5bc1",
+    "summary": "Replace a distant 3D object with pictures of the model from several angles. A game can select the closest view and use matching surface and depth maps for lighting."
+  },
+  "inkpaint": {
+    "source": "bbc2b59ab40a0b3a0e5b",
+    "summary": "Use the lines and colors of a finished drawing to fill matching shapes in the next pose. The preview marks areas where a painter needs to check the color."
+  },
+  "interpolate": {
+    "source": "3ff5b0f82b5ef8cd11b6",
+    "summary": "Choose a higher frame rate for a short sequence. The tool estimates the missing frames to smooth the motion while keeping the first and last drawings of an open clip."
+  },
+  "isolate": {
+    "source": "043667251798b2270240",
+    "summary": "Separate a mixed recording into speech, sustained background sounds and short bursts. Listen to the recovered speech to decide which parts you can reuse."
+  },
+  "ktx2": {
+    "source": "7ad783faeae5e3b18db4",
+    "summary": "Pack artwork or surface maps into a texture that a game can adapt to its graphics hardware. Compare the decoded previews and choose whether to include smaller versions for distant views."
+  },
+  "lathe": {
+    "source": "1af6ee3941f5928a1bec",
+    "summary": "Draw the side profile of an object and spin it around a vertical axis. You get an editable scene and a 3D model for the game."
+  },
+  "layers": {
+    "source": "1085e4e5efc339fd1f8b",
+    "summary": "Combine separate pictures into one file with editable layers. After painting, export each layer with its position, visibility and opacity."
+  },
+  "lipsync": {
+    "source": "341a9eba7f5179ebc79a",
+    "summary": "Turn recorded speech into a sequence of mouth shapes with timing for each change. Check the moving preview before applying the shapes to a character."
+  },
+  "litsprite": {
+    "source": "49ab02e4a85595a359d6",
+    "summary": "Use a transparent drawing to make maps that describe how light hits its surface. Compare lighting from either side before placing the sprite in a scene."
+  },
+  "lod": {
+    "source": "4b16482c84d3d836e3fe",
+    "summary": "Make lighter versions of a model for use at a distance. Compare their outlines to decide when the camera can switch versions without a visible jump."
+  },
+  "loraprep": {
+    "source": "a2edbe26cd6562bd7f82",
+    "summary": "Start with approved images and a permission record for each one. The tool crops them, removes duplicates and adds captions for you to check before training."
+  },
+  "mapatlas": {
+    "source": "cd49079db3eec026d0cb",
+    "summary": "Pack a set of sprites and their lighting or depth maps into matching sheets. Each sprite occupies the same spot on every sheet."
+  },
+  "maskparts": {
+    "source": "d3883b4c9f3ba372aab4",
+    "summary": "Draw a box around each part of a picture or the first frame of a sequence. Each part gets its own mask and transparent layer for editing or animation."
+  },
+  "materialset": {
+    "source": "ee1804726eb00ab6bb34",
+    "summary": "Choose a pattern and colors for a surface, border or decal. The result includes matching images for color, relief and reflections, plus coordinates for placing them on a model."
+  },
+  "meshprep": {
+    "source": "4ce55480f13aa9d43930",
+    "summary": "Set a target height and triangle limit for a static model. The tool grounds the model and saves its colors, surface detail and finish in one file."
+  },
+  "mixpreview": {
+    "source": "d831c20ee027c9fb47a8",
+    "summary": "Arrange speech, effects and music on a timeline and set their levels. Listen to the combined track and check the report before making the final mix."
+  },
+  "mocap": {
+    "source": "a542b2e90683313d5c8d",
+    "summary": "Pair a video of one performer with a character that has a skeleton. The tool copies the performer’s movements to the character and flags sudden changes in the motion."
+  },
+  "modsprite": {
+    "source": "531d430da8661373e8c6",
+    "summary": "Combine a base sprite with accessories and choose which parts can change color. Preview different outfits and palettes without redrawing the character."
+  },
+  "modular": {
+    "source": "8488ac216ae959c3acd9",
+    "summary": "Set the dimensions and number of sections for a wall, door, staircase or table. Each model includes connection points for assembling a room and boxes for detecting collisions."
+  },
+  "normalmap": {
+    "source": "be01a19b56a20c728ee2",
+    "summary": "Turn a grayscale height image into a map of surface angles. Move a light across the preview to see how grooves and ridges appear on a flat object."
+  },
+  "pairedanim": {
+    "source": "839d6a0b84bcb3580ddb",
+    "summary": "Mark where two moving drawings should touch. The result is a pair of sprite sheets that move together, such as a character and the object they carry."
+  },
+  "particles": {
+    "source": "014fb848c6e0ad236301",
+    "summary": "Choose a motion pattern, colors and speed to make a transparent animation. Preview the effect as a loop for weather or a single flash for a pickup."
+  },
+  "phototile": {
+    "source": "35d73f9894d44ab922f1",
+    "summary": "Mark the corners of a measured rectangle to straighten a photo and set the size of a repeating tile. A second exposure can restore detail lost to glare."
+  },
+  "pixelanim": {
+    "source": "4eed9f3e23df88e711c4",
+    "summary": "Convert several views of a 3D model to a common pixel grid and palette. Check that colors and outlines stay consistent as the sprite turns."
+  },
+  "pixelize": {
+    "source": "9f78c884a08cba545276",
+    "summary": "Choose a grid and a limited set of colors to turn an image into a small sprite. Check the enlarged preview to see which details survive."
+  },
+  "retarget": {
+    "source": "256a3879cce763b4548c",
+    "summary": "Apply recorded movement to a character by matching the joints of two skeletons. Check the feet and bending joints before reusing the action."
+  },
+  "rig": {
+    "source": "2ebb7e3165364782722b",
+    "summary": "Start with a character standing with arms outstretched. The tool adds joints and connects each part of the model to the joints that move it."
+  },
+  "sampleedit": {
+    "source": "4a9e6e505f313976c755",
+    "summary": "Split individual sounds out of a longer take or trim background audio into a loop. The report shows where each cut falls."
+  },
+  "secmotion": {
+    "source": "c64d89a64e07b72ed802",
+    "summary": "Choose which parts of a moving figure stay planted, follow behind or settle gradually. The saved poses let you play that movement without simulating it in the game."
+  },
+  "sfxvar": {
+    "source": "94c2b8dddfb2b31d657c",
+    "summary": "Make several versions of one sound by varying pitch, duration or tone. Alternate the clips to make repeated actions sound less mechanical."
+  },
+  "sockettrack": {
+    "source": "c54b8079eeef5ac1d69f",
+    "summary": "Mark a feature in one or more frames. The tracker estimates its position in the remaining frames so a light or accessory can follow it."
+  },
+  "spatialsound": {
+    "source": "0d53f21ba62008c436af",
+    "summary": "Set the room dimensions, how much sound the surfaces absorb and where the sound starts. Use the resulting stereo recording to add the room’s reflections to other sounds."
+  },
+  "splat": {
+    "source": "056349ffa024d3d79bd3",
+    "summary": "Start with a cloud of soft colored points from a scan or a 3D drawing. Preview a short camera move through the scene and check whether the box used for collisions blocks any openings."
+  },
+  "stereorelief": {
+    "source": "2a2d55d3496dd16dcb45",
+    "summary": "Use two views of a scene and the distance between the cameras to build a textured surface. A map shows where the views agree and where gaps may appear as the camera moves."
+  },
+  "subtitles": {
+    "source": "c494183b3eac0ff5c0d6",
+    "summary": "Turn timed dialogue into captions for a player or editing timeline. Shift all the lines together if a new opening changes the timing."
+  },
+  "surfaceflow": {
+    "source": "21b085c909adc3bb51da",
+    "summary": "Draw arrows on a repeating image to show which way it should move. Preview the loop and check where changes in speed create foam."
+  },
+  "symbolic": {
+    "source": "bada5148616fa2aa6bcb",
+    "summary": "Write the notes, tempo, instruments and repeats for each section. Check the arrangement in a synthesized preview and make changes in the editable MIDI score."
+  },
+  "terrain": {
+    "source": "1606e7a507bfaac827c9",
+    "summary": "Start with a landscape sketch or generated hills. Erosion reshapes the terrain and produces maps of slopes, drainage and surface types for painting the landscape."
+  },
+  "tile": {
+    "source": "00928269bcdb261ff442",
+    "summary": "Balance the brightness at opposite edges of an image so it repeats more smoothly. Compare the original and corrected joins, then check four copies together for visible patterns."
+  },
+  "tpjson": {
+    "source": "42c7b3bf6bdfd969e0ae",
+    "summary": "Convert a sprite sheet description for software that reads TexturePacker files. Choose named entries or an ordered list to match your project."
+  },
+  "trace": {
+    "source": "28952956866a4bc1e778",
+    "summary": "Turn a pixel-based symbol, logo or badge into a scalable SVG. Compare it at four sizes on light and dark backgrounds."
+  },
+  "transcriptalign": {
+    "source": "2a8fb4ed6d915b680136",
+    "summary": "Match a recording to its script to get word timings and caption groups. Review the places where the recognized speech differs from the script."
+  },
+  "transition": {
+    "source": "969491ffac036d408f15",
+    "summary": "Compare poses near the ends of two clips to find a smooth transition. Preview the change in both directions and check where the poses are too far apart."
+  },
+  "uikit": {
+    "source": "d0bdc4204be86c17815c",
+    "summary": "Mark which edges of a button should stay fixed when it stretches. The result packs five button states into one image and previews how the label fits at different sizes."
+  },
+  "uisound": {
+    "source": "a0b004ba219b33efc33c",
+    "summary": "Choose a musical key and a set of menu actions. You get a matching set of short sounds to try with each control."
+  },
+  "vat": {
+    "source": "d9d21b5029dd31be11e4",
+    "summary": "Start with a sequence of models whose points stay in the same order. Two images store how each point moves and which way it faces. Preview the motion a game can recreate from those images."
+  },
+  "vfx3d": {
+    "source": "7b8a1f9be5b9b20a9066",
+    "summary": "Choose a camera, color and effect to turn a 3D simulation into a transparent animation. A game can play the frames without running the simulation."
+  },
+  "vid2sheet": {
+    "source": "271943f73a13730c0ee8",
+    "summary": "Remove the background from a video or sequence of images. The cropped frames share an anchor point so the subject stays aligned on a sprite sheet."
+  },
+  "videofoley": {
+    "source": "297adf23d652fdb999a9",
+    "summary": "Mark areas of a silent video and assign each one a sound. Changes in those areas trigger a timed effects track with a list of hits you can adjust."
+  },
+  "voice": {
+    "source": "2cb286158eee1c33767e",
+    "summary": "Choose a synthetic speaker and reading speed for a script. Listen to the recording and use the sentence timings to plan captions or animation."
+  },
+  "voicefx": {
+    "source": "11572d429b86bef96a3c",
+    "summary": "Apply filters, distortion or echoes to a spoken line. Change the sound of the character or setting while keeping the timing of the original performance."
+  },
+  "voxstack": {
+    "source": "d9b84d4b01f647b68edd",
+    "summary": "Slice a 3D model into horizontal images and preview the stack from several angles. Draw the layers in order to suggest depth on a rotating 2D map."
+  },
+  "wavcheck": {
+    "source": "791aa60b6ce99dc51aa4",
+    "summary": "Measure the loudness of a recording before importing it into a game or editor. The report flags distortion, sounds that disappear in mono and loops that miss the beat."
+  },
+  "webimage": {
+    "source": "92c8e0715bed6b24cf68",
+    "summary": "Save a PNG as WebP or AVIF for a browser game. Compare the image quality and file size before choosing which version to ship."
+  }
+}

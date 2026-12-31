@@ -1,0 +1,15 @@
+{
+  "category": "3d",
+  "for": "Paints a figure from four matching drawings without changing its shape.",
+  "look_for": "The new colours follow the clothes around the figure. Check the elbows, sides and gaps between the legs at the in-between angles.",
+  "lead": [{"file": "in/figure.glb", "say": "before"}, {"file": "in/front.png", "say": "front colours"}, {"file": "painted.glb", "turn": true, "say": "painted"}],
+  "show": ["painted.glb", "views.png"],
+  "inputs": {
+    "figure": {"make": "toy_figure"},
+    "front": {"make": "toy_view", "on": "figure", "angle": 0},
+    "left": {"make": "toy_view", "on": "figure", "angle": 90},
+    "back": {"make": "toy_view", "on": "figure", "angle": 180},
+    "right": {"make": "toy_view", "on": "figure", "angle": 270}
+  },
+  "steps": [{"id": "sample", "kind": "charpaint", "input": "$figure", "front": "$front", "left": "$left", "back": "$back", "right": "$right"}]
+}

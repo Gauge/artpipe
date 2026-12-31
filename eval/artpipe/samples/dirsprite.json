@@ -1,0 +1,15 @@
+{
+  "category": "sprites",
+  "for": "Photographs a model from all sides, moving if it can, as pictures for a 2D game.",
+  "look_for": "The same model from each side, whole, in one size, with a clean edge. The steps follow each other.",
+  "lead": [
+    {"file": "in/model.glb", "say": "input"},
+    {"file": "atlas.png", "play": 10, "by": "atlas.json", "trim": true, "say": "walking"},
+    {"file": "atlas.png", "say": "the sheet"}],
+  "inputs": {"model": {"make": "model", "of": ["animal", "person"], "is": ["animated"], "clip": "walk"}},
+  "steps": [
+    {"id": "sample", "kind": "dirsprite", "input": "$model", "directions": {"$pick": [4, 8]}, "clips": ["walk"], "frames": 8, "size": {"$range": [128, 256, 32]}, "samples": 8, "elevation": {"$range": [10, 40]}}],
+  "awkward": [
+    {"name": "pixel art", "set": {"pixelize": {"size": 64}}},
+    {"name": "a still thing", "inputs": {"model": {"of": ["vehicle", "furniture"], "is": ["textured"], "clip": null}}, "set": {"clips": null, "frames": null}}]
+}

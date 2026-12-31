@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.qwen3-vl-4b-instruct.preprocessor_config.json",
+  "path": "models/qwen3-vl-4b-instruct/preprocessor_config.json",
+  "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+  "bytes": 390,
+  "source": {
+    "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct/resolve/ebb281ec70b05090aa6165b016eac8ec08e71b17/preprocessor_config.json"
+  },
+  "terms": {
+    "id": "qwen3-vl-4b"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/lookreview/install.lock.json": {
+      "order": 4,
+      "fields": {
+        "group": "qwen3-vl-4b-instruct",
+        "install_id": "plugin.models.qwen3-vl-4b-instruct.preprocessor_config.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.qwen3-vl-4b-instruct.preprocessor_config.json",
+    "terms": "qwen3-vl-4b"
+  }
+}

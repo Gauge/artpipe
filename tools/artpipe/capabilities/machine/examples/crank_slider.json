@@ -1,0 +1,36 @@
+{
+  "format": "artpipe.machine/1",
+  "name": "crank_slider",
+  "units": "mm",
+  "scale": {"what": "stroke", "mm": 40},
+  "materials": {
+    "iron": {"color": "#4A4D50", "metallic": 1, "roughness": 0.55},
+    "brass": {"color": "#C49A4A", "metallic": 1, "roughness": 0.3}
+  },
+  "parts": [
+    {"id": "bed", "kind": "frame", "at": [0, 10, 0], "axis": [0, -1, 0], "material": "iron", "assumed": "no picture, example only",
+     "shape": {"solids": [
+       {"type": "extrude", "outline": [[-70, -60], [190, -60], [190, 60], [-70, 60]], "z": [-8, 0]},
+       {"type": "cylinder", "at": [0, 0], "radius": 4.2, "z": [-9, 1], "cut": true},
+       {"type": "cylinder", "at": [-42, 0], "radius": 4.2, "z": [-9, 1], "cut": true}]}},
+    {"id": "pinion", "kind": "pinion", "at": [-42, 5, 0], "axis": [0, -1, 0], "material": "brass", "symmetry": 12,
+     "shape": {"module": 2, "teeth": 12, "width": 6, "shaft": {"radius": 4, "z": [-12, 0]}}},
+    {"id": "crank", "kind": "gear", "at": [0, 5, 0], "axis": [0, -1, 0], "material": "brass", "symmetry": 1,
+     "shape": {"module": 2, "teeth": 30, "width": 6, "shaft": {"radius": 4, "z": [-12, 0]}, "pins": [{"at": [20, 0], "radius": 3, "z": [0, 13]}]}},
+    {"id": "rod", "kind": "rod", "at": [20, -3, 0], "axis": [0, -1, 0], "material": "iron",
+     "shape": {"length": 100, "thickness": 4, "ends": [{"radius": 8, "hole": 3.1}, {"radius": 7, "hole": 3.1}], "width": 7}},
+    {"id": "ram", "kind": "slider", "at": [120, 5, 0], "axis": [0, -1, 0], "material": "iron",
+     "shape": {"solids": [
+       {"type": "extrude", "outline": [[-14, -12], [14, -12], [14, 12], [-14, 12]], "z": [-4.8, 6]},
+       {"type": "cylinder", "at": [0, 0], "radius": 3, "z": [5, 13]}]}}
+  ],
+  "joints": [
+    {"part": "pinion", "type": "turn"},
+    {"part": "crank", "type": "turn"},
+    {"part": "ram", "type": "slide", "axis": [1, 0, 0], "range": [-41, 1]}
+  ],
+  "links": [{"type": "gear", "a": "pinion", "b": "crank", "teeth": [12, 30], "module": 2}],
+  "rods": [{"part": "rod", "a": "crank", "a_at": [20, -3, 0], "b": "ram", "b_at": [120, -3, 0], "axis": [0, -1, 0]}],
+  "controls": [{"id": "drive", "joint": "pinion", "range": [0, 900], "moves": ["crank", "rod", "ram"]}],
+  "cycle": {"seconds": 4, "ease": "even", "keys": [{"t": 0, "drive": 0}, {"t": 4, "drive": 900}]}
+}

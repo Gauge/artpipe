@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.florence-2-large-ft.tokenizer_config.json",
+  "path": "models/florence-2-large-ft/tokenizer_config.json",
+  "sha256": "cb5f80bd9afa767bb1bb798ee5f0a79eae45239b8e72506166b4218175a16723",
+  "bytes": 197922,
+  "source": {
+    "url": "https://huggingface.co/florence-community/Florence-2-large-ft/resolve/26b734a54fdfbf9c398351eedfabb7f27fc470b7/tokenizer_config.json"
+  },
+  "terms": {
+    "id": "florence-2-large-ft"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/segment/install.lock.json": {
+      "order": 9,
+      "fields": {
+        "group": "florence-2-large-ft",
+        "install_id": "plugin.models.florence-2-large-ft.tokenizer_config.json",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.florence-2-large-ft.tokenizer_config.json",
+    "terms": "florence-2-large-ft"
+  }
+}

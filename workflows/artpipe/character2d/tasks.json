@@ -1,0 +1,167 @@
+{
+  "schema": "artpipe.character2d_tasks/1",
+  "updated": "2026-12-17",
+  "tasks": {
+    "base_image": {
+      "description": "Base 2D character front view from a character brief",
+      "kind": "character",
+      "default": "klein",
+      "recommended": "klein",
+      "models": [
+        {
+          "id": "klein",
+          "model": "klein",
+          "prompt_style": "natural",
+          "pass_rate": 0.0,
+          "gate_pass_rate": 0.0,
+          "review_pass_rate": null,
+          "tested": 0,
+          "gpu_seconds": 6.5,
+          "vram_baseline": "klein",
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+          "commercial_use": "yes",
+          "notes": "Default 4-step distilled generator with reference latent conditioning"
+        },
+        {
+          "id": "animagine",
+          "model": "animagine",
+          "prompt_style": "tags",
+          "settings": {"cfg": 5.5, "steps": 28, "sampler": "euler_ancestral", "scheduler": "normal"},
+          "pass_rate": 0.0,
+          "gate_pass_rate": 0.0,
+          "review_pass_rate": null,
+          "tested": 0,
+          "gpu_seconds": 12.0,
+          "vram_baseline": "sdxl",
+          "license": "CreativeML Open RAIL++-M",
+          "license_url": "https://huggingface.co/cagliostrolab/animagine-xl-4.0",
+          "commercial_use": "conditional",
+          "notes": "Installed anime SDXL baseline; supports ControlNet pose and IP-Adapter"
+        }
+      ]
+    },
+    "hand_repair": {
+      "description": "Repair malformed hands on a 2D character crop or close-up",
+      "kind": "edit",
+      "default": "klein",
+      "recommended": "qwenedit",
+      "models": [
+        {
+          "id": "qwenedit",
+          "model": "qwenedit",
+          "prompt_style": "natural",
+          "pass_rate": 0.333,
+          "gate_pass_rate": 1.0,
+          "review_pass_rate": 0.333,
+          "tested": 6,
+          "gpu_seconds": 16.7,
+          "vram_mib": 15015,
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/Comfy-Org/Qwen-Image",
+          "commercial_use": "yes",
+          "notes": "Baseline 1024px crop edit with crop_context=0.5"
+        },
+        {
+          "id": "klein",
+          "model": "klein",
+          "prompt_style": "natural",
+          "pass_rate": 0.0,
+          "gate_pass_rate": 0.5,
+          "review_pass_rate": 0.0,
+          "tested": 2,
+          "gpu_seconds": 14.0,
+          "vram_mib": 11357,
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+          "commercial_use": "yes",
+          "notes": "Default edit engine"
+        }
+      ]
+    },
+    "crop_repair": {
+      "description": "Local element, garment, ornament or seam crop repair in place",
+      "kind": "edit",
+      "default": "klein",
+      "recommended": "qwenedit",
+      "models": [
+        {
+          "id": "qwenedit",
+          "model": "qwenedit",
+          "prompt_style": "natural",
+          "pass_rate": 0.429,
+          "gate_pass_rate": 0.571,
+          "review_pass_rate": 0.429,
+          "tested": 7,
+          "gpu_seconds": 16.7,
+          "vram_mib": 15015,
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/Comfy-Org/Qwen-Image",
+          "commercial_use": "yes",
+          "notes": "Strongest localfix baseline on element extension, colour and stray strand removal; misses pasted face-box seams"
+        },
+        {
+          "id": "klein",
+          "model": "klein",
+          "prompt_style": "natural",
+          "pass_rate": 0.286,
+          "gate_pass_rate": 0.714,
+          "review_pass_rate": 0.286,
+          "tested": 7,
+          "gpu_seconds": 14.0,
+          "vram_mib": 11357,
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+          "commercial_use": "yes",
+          "notes": "Best baseline when inserting a missing element from a same-scale cropped reference"
+        }
+      ]
+    },
+    "turn_step": {
+      "description": "Turnaround yaw step (45, 90, 135, 180 deg) from approved front/previous view",
+      "kind": "edit",
+      "default": "klein",
+      "recommended": "klein",
+      "models": [
+        {
+          "id": "klein",
+          "model": "klein",
+          "prompt_style": "natural",
+          "pass_rate": 0.231,
+          "gate_pass_rate": 0.308,
+          "review_pass_rate": 0.75,
+          "tested": 39,
+          "gpu_seconds": 14.5,
+          "vram_mib": 11622,
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8",
+          "commercial_use": "yes",
+          "notes": "Baseline direct edit: strong on 90 deg and 180 deg with canon_side; 0/18 on 135/225 back three-quarter"
+        }
+      ]
+    },
+    "expression": {
+      "description": "2D character facial expression edits from approved neutral front or portrait",
+      "kind": "edit",
+      "default": "klein",
+      "recommended": "qwenedit",
+      "models": [
+        {
+          "id": "qwenedit",
+          "model": "qwenedit",
+          "prompt_style": "natural",
+          "pass_rate": 0.238,
+          "gate_pass_rate": 1.0,
+          "review_pass_rate": 0.238,
+          "tested": 21,
+          "gpu_seconds": 16.4,
+          "vram_mib": 15015,
+          "license": "apache-2.0",
+          "license_url": "https://huggingface.co/Comfy-Org/Qwen-Image",
+          "commercial_use": "yes",
+          "notes": "Posekit baseline expression chain (5/21 single expressions accepted)"
+        }
+      ]
+    }
+  }
+}

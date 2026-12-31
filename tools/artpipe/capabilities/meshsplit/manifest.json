@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "meshsplit",
+  "group": "spatial",
+  "job": {"3d models": {"meshsplit": "split a 3D model into named parts"}},
+  "summary": "Split a GLB into named parts by loose piece, by material, or by a cutting plane.",
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "by": {
+      "type": "str",
+      "default": "loose",
+      "enum": [
+        "loose",
+        "material",
+        "plane"
+      ]
+    },
+    "max_parts": {
+      "type": "int",
+      "default": 16,
+      "min": 1,
+      "max": 256,
+      "help": "Loose pieces beyond this count join the last part, smallest first."
+    },
+    "axis": {
+      "type": "str",
+      "default": "y",
+      "enum": [
+        "x",
+        "y",
+        "z"
+      ],
+      "help": "Cutting direction for plane, glTF axes with y up."
+    },
+    "at": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "help": "Place of the cut along the axis, 0 is the low end of the model."
+    },
+    "cap": {
+      "type": "bool",
+      "default": true,
+      "help": "Close the cut faces."
+    }
+  },
+  "primary": "parts.glb",
+  "outputs": {
+    "parts.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "pieces": {
+      "type": "directory",
+      "deliver": true
+    },
+    "parts.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": null,
+    "seconds": 4,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_meshsplit.py"
+  ],
+  "example": {
+    "input": "$glb"
+  },
+  "doc": "parts.glb holds all parts in place as separate named nodes, ready for meshparts (colour, scale, swap) or rig rigid_parts. pieces/00.glb onwards hold each part alone, in the same place, for scene3d or export. parts.json lists name, file, triangles and size, largest first.\nA generated model is often one connected skin, and loose then gives a single part. Use plane, or material when it has several.\nplane gives Low and High. A cap covers the cut and needs a closed model.",
+  "review": "Colour the parts and look at the borders. Check that no part is only a sliver.",
+  "results": []
+}

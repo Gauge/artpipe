@@ -1,0 +1,8 @@
+{
+  "category": "3d",
+  "for": "Makes a repeating surface with colour, relief and gloss, for walls and floors in a game.",
+  "lead": [{"file": "albedo.png", "say": "the colour picture", "tile": 2}, {"file": "albedo.png", "material": true, "say": "the surface with relief and gloss, lit"}],
+  "look_for": "Colour, height and normal maps fit each other and repeat without a seam.",
+  "steps": [{"id": "sample", "kind": "materialset", "scale": {"$range": [2, 8]}, "size": 512, "normal_strength": {"$range": [1.0, 4.0]}, "max_seam_delta": 0.05, "$with": {"$pick": [{"pattern": "planks", "base_color": {"$colour": "wood"}, "accent_color": "#3E2C20"}, {"pattern": "bricks", "base_color": {"$colour": "brick"}, "accent_color": {"$colour": "plaster"}}, {"pattern": {"$pick": ["voronoi", "hex", "tiles"]}, "base_color": {"$colour": "stone"}, "accent_color": "#4A4640"}, {"pattern": "noise", "base_color": {"$colour": "earth"}, "accent_color": {"$colour": "leaf"}}, {"pattern": "tiles", "base_color": {"$colour": "plaster"}, "accent_color": {"$colour": "water"}}]}}],
+  "awkward": [{"name": "metal", "set": {"metallic": 1.0, "roughness_range": [0.1, 0.4], "$with": {"pattern": "hex", "base_color": {"$colour": "metal"}, "accent_color": "#3A3D40"}}}, {"name": "very small", "set": {"size": 128}}]
+}

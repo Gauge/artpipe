@@ -1,0 +1,11 @@
+{
+  "category": "3d",
+  "where": ["laptop", "desktop"],
+  "for": "Turns one picture into a 3D model.",
+  "look_for": "The front matches the picture. Back and sides are believable, without holes, melted parts or a base plate.",
+  "lead": [{"file": "in/picture.png", "say": "one picture"}, {"file": "surface.glb", "turn": true, "say": "the model"}],
+  "inputs": {"picture": {"make": "picture", "of": "object", "background": "plain", "prompt": "{object}, in three-quarter view, whole object large and centred, soft bright light, on a plain empty light grey background, no shadow. {style}."}},
+  "steps": [{"id": "sample", "kind": "mesh", "input": "$picture"}],
+  "awkward": [{"name": "a creature", "inputs": {"picture": {"of": "creature", "prompt": "{creature}, standing in three-quarter view, whole body large and centred, soft bright light, on a plain empty light grey background, no shadow. {style}."}}}, {"name": "more faces", "set": {"faces": 32000}}],
+  "samples": 2
+}

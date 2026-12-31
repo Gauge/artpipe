@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "clap-general.pytorch-model",
+  "path": "models/audioqa/clap-general/pytorch_model.bin",
+  "sha256": "314eb00cce6ad68d25237b8446b659ccdb136ed4672c1bca470f142f72455026",
+  "bytes": 776444665,
+  "source": {
+    "url": "https://huggingface.co/laion/larger_clap_general/resolve/ada0c23a36c4e8582805bb38fec3905903f18b41/pytorch_model.bin"
+  },
+  "terms": {
+    "id": "clap-general"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/audioqa.lock.json": {
+      "order": 7,
+      "fields": {
+        "group": "clap-general",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "clap-general.pytorch-model",
+    "terms": "clap-general"
+  }
+}

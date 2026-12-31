@@ -1,0 +1,30 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "juggernaut-xl-v9-lightning",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "freshset-juggernaut-xl-v9-rdphoto2-lightning-4s/Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors",
+      "precision": "fp16",
+      "component": "juggernaut-xl-v9-lightning.weights",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://huggingface.co/RunDiffusion/Juggernaut-XL-Lightning/resolve/9c35e7ca1112b7e567ae7b24400b83935909916d/Juggernaut_RunDiffusionPhoto2_Lightning_4Steps.safetensors"
+  },
+  "prompt": {
+    "facts": "Sentences or tags. Step-distilled: about 5 to 8 steps and cfg 1 to 2.5. Licence: CreativeML Open RAIL++-M and Civitai creator terms (Image, RentCivit)."
+  },
+  "links": {
+    "civitai_family": "sdxl_lightning"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

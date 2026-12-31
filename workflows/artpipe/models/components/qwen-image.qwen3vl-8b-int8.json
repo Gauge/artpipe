@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "qwen-image.qwen3vl-8b-int8",
+  "path": "comfyui/models/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+  "sha256": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+  "bytes": 9350798360,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "qwen-research"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 69,
+      "fields": {
+        "group": "qwen-image-2.1",
+        "license": "Qwen Research License",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "qwen-image.qwen3vl-8b-int8",
+    "terms": "qwen-research"
+  }
+}

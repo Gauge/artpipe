@@ -1,0 +1,14 @@
+{
+  "category": "3d",
+  "for": "Paints a new surface on a model from a few words.",
+  "look_for": "The model wears the asked material from every side, with no visible joint between front, sides, top and bottom. The shape is the same as before.",
+  "lead": [{"file": "in/model.glb", "say": "input"}, {"file": "*.glb", "say": "repainted"}],
+  "inputs": {"model": {"make": "model", "of": ["prop", "furniture"], "is": ["textured", "uv"], "not": ["thin"], "max_triangles": 14000}},
+  "steps": [{"id": "sample", "kind": "retexture", "input": "$model", "$with": {"$pick": [
+    {"prompt": "Glossy white ceramic with one horizontal stripe around the middle. Only the stripe is painted {colour}. The rest stays white.", "roughness": 0.25},
+    {"prompt": "Silvery brushed steel with a single horizontal band around the middle. Only the band is anodised {colour}. Keep the rest silver.", "metallic": 1, "roughness": 0.4}
+  ]}}],
+  "awkward": [{"name": "one badge on a solid front surface", "inputs": {"model": {"of": "food", "is": ["solid", "textured", "uv"]}},
+    "set": {"prompt": "Paint one plain round sticker. Fill the centre with the colour {colour} and give it a thin white rim.", "box": [210, 210, 302, 302], "metallic": null, "roughness": null}}],
+  "where": ["laptop", "desktop"]
+}

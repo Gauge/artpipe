@@ -1,0 +1,72 @@
+{
+  "name": "sprite-fx",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "motes",
+      "kind": "particles",
+      "effect": "motes",
+      "palette": [
+        "#ff7b24",
+        "#ffcc56",
+        "#fffac7"
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "count": 24,
+      "fps": 24
+    },
+    {
+      "id": "burst",
+      "kind": "particles",
+      "effect": "burst",
+      "palette": [
+        "#3a50ff",
+        "#17eadc",
+        "#eaffff"
+      ],
+      "amount": 60,
+      "loop": false,
+      "size": [
+        192,
+        192
+      ],
+      "count": 24,
+      "fps": 24
+    },
+    {
+      "id": "embers",
+      "kind": "particles",
+      "effect": "embers",
+      "palette": [
+        "#da2844",
+        "#ff790e",
+        "#ffe589"
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "count": 24,
+      "fps": 24
+    },
+    {
+      "id": "frost",
+      "kind": "particles",
+      "effect": "frost",
+      "palette": [
+        "#3277dd",
+        "#85e7fa",
+        "#fcffff"
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "count": 24,
+      "fps": 24
+    }
+  ]
+}

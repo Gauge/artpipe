@@ -1,0 +1,39 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "klein-9b",
+  "family": "klein",
+  "files": {
+    "denoiser": {
+      "file": "flux-2-klein-9b.safetensors",
+      "precision": "bf16",
+      "component": "flux2.klein9b-bf16",
+      "pin_from_component": true
+    },
+    "encoder": {
+      "file": "qwen_3_8b_fp8mixed.safetensors",
+      "precision": "fp8_mixed",
+      "component": "flux2.qwen3-8b-fp8mixed",
+      "pin_from_component": true
+    },
+    "vae": {
+      "file": "flux2-vae.safetensors",
+      "precision": "fp32",
+      "component": "flux2.vae",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "FLUX Non-Commercial License v2.1"
+  },
+  "origin": "shipped",
+  "variant_of": "klein",
+  "source": {
+    "url": "https://huggingface.co/unsloth/FLUX.2-klein-9B/tree/455f1273c2f08f1fc93d725c2e6f1d7fc681cd94"
+  },
+  "links": {
+    "civitai_family": "klein_9b"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

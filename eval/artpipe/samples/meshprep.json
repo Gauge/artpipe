@@ -1,0 +1,12 @@
+{
+  "category": "3d",
+  "for": "Makes a model ready for a game: fewer triangles, one texture, the right size.",
+  "look_for": "Looks like the source with far fewer triangles. No black patches, smears or open seams.",
+  "lead": [
+    {"file": "in/model.glb", "say": "a dense model", "wire": true, "crop": [0.15, 0.0, 0.7, 1.0]},
+    {"file": "prop.glb", "wire": true, "crop": [0.15, 0.0, 0.7, 1.0], "say": "ready, {geometry.triangles} triangles"},
+    {"file": "prop.glb", "crop": [0.15, 0.0, 0.7, 1.0], "say": "without the lines"}],
+  "inputs": {"model": {"make": "model", "is": ["textured", "closed"], "min_triangles": 9000}},
+  "steps": [{"id": "sample", "kind": "meshprep", "input": "$model", "max_triangles": {"$range": [1400, 2400, 100]}, "height": {"$range": [0.3, 2.0]}, "texture_size": 1024}],
+  "awkward": [{"name": "small texture", "set": {"texture_size": 256}}, {"name": "very few triangles", "set": {"max_triangles": 300}}]
+}

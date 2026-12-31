@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "kind": "maskparts",
+  "group": "sprites",
+  "job": {"helps": "partsplit"},
+  "summary": "Track boxed parts with SAM 2.1 Hiera and optionally inpaint joint margins.",
+  "inputs": {
+    "input": {
+      "types": [
+        "directory",
+        "image"
+      ],
+      "required": true
+    },
+    "corrections": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Source-sized grayscale alpha or RGBA strokes, one per correction frame."
+    }
+  },
+  "options": {
+    "parts": {
+      "type": "object",
+      "required": true,
+      "help": "Nonempty map of lowercase part IDs to {box:[left,top,right,bottom], joint?, margin?, prompt?}. Supply joint, integer margin >= 1 and nonempty prompt together."
+    },
+    "engine": {
+      "type": "str",
+      "enum": [
+        "sdxl",
+        "anime"
+      ],
+      "default": "sdxl"
+    },
+    "steps": {
+      "type": "int",
+      "help": "Inpaint sampling steps. Supply inside a job step, since steps is reserved on briefs.",
+      "min": 1,
+      "default": null
+    },
+    "denoise": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": null
+    },
+    "grow": {
+      "type": "int",
+      "min": 0,
+      "default": null
+    },
+    "segmenter": {
+      "type": "str",
+      "enum": [
+        "small",
+        "tiny"
+      ],
+      "default": "small",
+      "help": "SAM 2.1 Hiera Small 184 MB or Tiny 156 MB, Apache-2.0. CPU, 0 VRAM for tracking. Tiny took 20–27 s per warm 6–8 frame clip."
+    },
+    "correction_frames": {
+      "type": "list",
+      "default": null,
+      "help": "One zero-based frame index per correction (unique per part). A single correction defaults to frame zero."
+    },
+    "correction_parts": {
+      "type": "list",
+      "default": null,
+      "help": "One known part name per correction, required for multiple parts."
+    },
+    "edge_radius": {
+      "type": "int",
+      "min": 0,
+      "default": 0,
+      "help": "Radius for local foreground and background color estimation in pixels (needs cv2 when nonzero). Zero keeps the initial edges."
+    },
+    "spill": {
+      "type": "str",
+      "default": null,
+      "help": "Known background #rrggbb to remove from fractional edges (needs cv2)."
+    }
+  },
+  "primary": "tracks.json",
+  "outputs": {
+    "tracks.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "layers": {
+      "type": "directory",
+      "deliver": true
+    },
+    "masks": {
+      "type": "directory",
+      "deliver": true
+    }
+  },
+  "models": [
+    "sdxl",
+    "anime"
+  ],
+  "backend": "comfy",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy",
+      "torch",
+      "transformers",
+      "torchvision"
+    ]
+  },
+  "resources": {
+    "vram_mib": 11264,
+    "ram_mib": 9216,
+    "disk_mib": 8,
+    "seconds": null,
+    "measured_on": {"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": false}
+  },
+  "checks": {},
+  "example": {
+    "input": "$frames",
+    "parts": {
+      "arm": {
+        "box": [
+          128,
+          89,
+          207,
+          186
+        ],
+        "joint": [
+          116,
+          91,
+          153,
+          133
+        ],
+        "margin": 12,
+        "prompt": "continuous teal sleeve"
+      },
+      "body": {
+        "box": [
+          56,
+          38,
+          151,
+          203
+        ]
+      }
+    }
+  },
+  "doc": "Bind a still or naturally ordered equal-size PNG directory. Give each lowercase part a first-frame box [left,top,right,bottom] in pixels.\nFor hidden pixels supply joint (same coordinates), margin radius in pixels and prompt together. The joint window follows the tracked bounds by translation.\nKeep the joint box inside the figure. The margin grows to all sides of the part inside that box: with a box over the outer outline, 6 of 8 sleeves got a strip of backdrop colour. With the box moved inside, 3 of 4 came out clean and the fourth kept a small spot.\nA box over two materials can track only one: with a rolled sleeve and a bare or gloved arm, SAM kept the hand and lost the sleeve (2 of 8). Box them as two parts, or add a correction.\nengine=anime is for non-commercial, non-production use only and is not measured.\nSAM runs on CPU with the files in sam.lock.json (default small) or tiny.lock.json (segmenter=tiny) under the shared models folder. Only fills require ComfyUI and the selected inpaint engine.\nRead filled alpha and straight RGBA from masks/NAME-NNNN.png and layers/NAME-NNNN.png. Reference the first pose with @asset/layers/arm-0000.png.\nRun eval/artpipe/puppet_inputs.py then ./art plan workflows/artpipe/maskparts.json --inputs '{\"frames\":\"tmp/puppet/0/frames\"}' --save parts17 and ./art run data/artpipe/jobs/parts17.json.\nPair corrections with correction_frames and, for multiple parts, correction_parts. White marks foreground, black background and gray fractional alpha. Leave unchanged pixels transparent.\nOptical flow carries edits in both directions before joint fills. Inspect matte-preview/NAME-0000.png and motion-compensated alpha differences in matte.json. Add keys around occlusions.",
+  "review": "Compare bounds, joint texture and lost parts across frames.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_maskparts.py"
+  ],
+  "results": [
+    "4/6 showcase examples marked `works` and 2 marked `limitation` on 2026-12-16 (`output/showcase/maskparts/showcase.json`)."
+  ],
+  "issues": [
+    "“The masks omit the blue lenses and leave a few isolated pixels inside the rings.” (`output/showcase/maskparts/showcase.json`, `goggles`)",
+    "“The supplied matte leaves a dark patch in the bowl and a faint halo at the side.” (`output/showcase/maskparts/showcase.json`, `ic-glasstrack`)"
+  ]
+}

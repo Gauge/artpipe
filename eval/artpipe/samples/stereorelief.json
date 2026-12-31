@@ -1,0 +1,10 @@
+{
+  "category": "3d",
+  "for": "Reads depth out of two photos taken side by side.",
+  "look_for": "The flat board comes out flat and carries the picture. No spikes.",
+  "lead": [{"file": "in/*.png", "all": 2, "say": "left and right photo"}, {"file": "relief.glb", "say": "the surface"}],
+  "show": ["*.glb", "left.png"],
+  "inputs": {"left": {"make": "view", "of": "{title} {colour} {mood} {material}", "shift": 0}, "right": {"make": "view", "of": "{title} {colour} {mood} {material}", "shift": 8}},
+  "steps": [{"id": "sample", "kind": "stereorelief", "left": "$left", "right": "$right", "calibration": {"focal_px": 140, "baseline_m": 0.08}, "disparities": 32}],
+  "awkward": [{"name": "small blocks", "set": {"block": 5}}]
+}

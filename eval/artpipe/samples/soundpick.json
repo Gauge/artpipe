@@ -1,0 +1,195 @@
+{
+  "category": "sound",
+  "where": [
+    "laptop",
+    "desktop"
+  ],
+  "for": "Chooses the best of several background sounds and refuses those with crackle, hum or voices.",
+  "lead": [
+    {
+      "file": "take_a/loop.wav",
+      "say": "take 1"
+    },
+    {
+      "file": "take_b/loop.wav",
+      "say": "take 2"
+    },
+    {
+      "file": "take_c/loop.wav",
+      "say": "take 3"
+    },
+    {
+      "file": "take.wav",
+      "say": "the chosen one"
+    }
+  ],
+  "look_for": "The chosen take fits its words best and has no crackle, hum, voices or traffic. When no take is good, the block says so and fails on purpose.",
+  "steps": [
+    {
+      "id": "raw_a",
+      "kind": "sfx",
+      "prompt": {
+        "$as": [
+          "scene",
+          {
+            "$pick": [
+              "Steady soft rain on leaves, {outside}.",
+              "Night insects and a light breeze, {outside}.",
+              "Forest birds in the early morning, {outside}.",
+              "A small stream over stones, {outside}."
+            ]
+          }
+        ]
+      },
+      "seconds": {
+        "$as": [
+          "length",
+          {
+            "$range": [
+              8.0,
+              12.0
+            ]
+          }
+        ]
+      },
+      "seed": {
+        "$range": [
+          1,
+          999999999
+        ]
+      }
+    },
+    {
+      "id": "take_a",
+      "kind": "audioloop",
+      "input": "@raw_a",
+      "mode": "ambience"
+    },
+    {
+      "id": "raw_b",
+      "kind": "sfx",
+      "prompt": {
+        "$as": [
+          "scene",
+          {
+            "$pick": [
+              "Steady soft rain on leaves, {outside}.",
+              "Night insects and a light breeze, {outside}.",
+              "Forest birds in the early morning, {outside}.",
+              "A small stream over stones, {outside}."
+            ]
+          }
+        ]
+      },
+      "seconds": {
+        "$as": [
+          "length",
+          {
+            "$range": [
+              8.0,
+              12.0
+            ]
+          }
+        ]
+      },
+      "seed": {
+        "$range": [
+          1,
+          999999999
+        ]
+      }
+    },
+    {
+      "id": "take_b",
+      "kind": "audioloop",
+      "input": "@raw_b",
+      "mode": "ambience"
+    },
+    {
+      "id": "raw_c",
+      "kind": "sfx",
+      "prompt": {
+        "$as": [
+          "scene",
+          {
+            "$pick": [
+              "Steady soft rain on leaves, {outside}.",
+              "Night insects and a light breeze, {outside}.",
+              "Forest birds in the early morning, {outside}.",
+              "A small stream over stones, {outside}."
+            ]
+          }
+        ]
+      },
+      "seconds": {
+        "$as": [
+          "length",
+          {
+            "$range": [
+              8.0,
+              12.0
+            ]
+          }
+        ]
+      },
+      "seed": {
+        "$range": [
+          1,
+          999999999
+        ]
+      }
+    },
+    {
+      "id": "take_c",
+      "kind": "audioloop",
+      "input": "@raw_c",
+      "mode": "ambience"
+    },
+    {
+      "id": "sample",
+      "kind": "soundpick",
+      "takes": [
+        "@take_a",
+        "@take_b",
+        "@take_c"
+      ],
+      "prompt": {
+        "$as": [
+          "scene",
+          {
+            "$pick": [
+              "Steady soft rain on leaves, {outside}.",
+              "Night insects and a light breeze, {outside}.",
+              "Forest birds in the early morning, {outside}.",
+              "A small stream over stones, {outside}."
+            ]
+          }
+        ]
+      },
+      "allow": {
+        "$as": [
+          "scene",
+          {
+            "$pick": [
+              [
+                "water",
+                "static",
+                "crackle"
+              ],
+              [],
+              [
+                "crackle"
+              ],
+              [
+                "water",
+                "static",
+                "crackle"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "samples": 2
+}

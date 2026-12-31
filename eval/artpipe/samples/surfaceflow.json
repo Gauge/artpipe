@@ -1,0 +1,8 @@
+{
+  "category": "3d",
+  "for": "Makes a surface stream along arrows, for rivers, lava or conveyor belts.",
+  "lead": [{"file": "base/albedo.png", "say": "still surface"}, {"file": "frames/*.png", "play": 16, "say": "streaming"}],
+  "look_for": "The surface streams along the arrows and the loop has no jump.",
+  "steps": [{"id": "base", "kind": "materialset", "pattern": "noise", "scale": {"$range": [3, 7]}, "size": 256, "base_color": {"$colour": "water"}, "accent_color": {"$pick": ["#BFD8DC", "#8FB9C4"]}}, {"id": "sample", "kind": "surfaceflow", "input": "@base/albedo.png", "arrows": [[{"$range": [30, 100]}, {"$range": [30, 100]}, {"$range": [-28, 28]}, {"$range": [6, 22]}], [{"$range": [130, 220]}, {"$range": [130, 220]}, {"$range": [-22, 22]}, {"$range": [-18, -6]}]], "count": 16, "fps": 16}],
+  "awkward": [{"name": "one strong stream", "set": {"arrows": [[128, 128, {"$range": [40, 60]}, 0]]}}, {"name": "few frames", "set": {"count": 6, "fps": 8}}]
+}

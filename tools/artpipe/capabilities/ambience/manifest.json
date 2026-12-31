@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "kind": "ambience",
+  "group": "sound",
+  "job": {
+    "helps": "audio"
+  },
+  "backend": "python",
+  "models": [],
+  "cacheable": false,
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_capability_ambience.py"
+  ],
+  "summary": "Schedule looping beds and scattered one-shots with evolving levels and stereo position.",
+  "inputs": {
+    "samples": {
+      "types": [
+        "audio"
+      ],
+      "required": true,
+      "many": true
+    }
+  },
+  "options": {
+    "seconds": {
+      "type": "num",
+      "min": 0.001,
+      "required": true
+    },
+    "rate": {
+      "type": "int",
+      "min": 1,
+      "default": 48000
+    },
+    "highpass_hz": {
+      "type": "num",
+      "min": 0,
+      "max": 2000,
+      "default": 80,
+      "help": "High-pass cutoff in Hz applied to looping outdoor/ambient beds to remove low rumble; set 0 to keep sub-bass."
+    },
+    "target_lufs": {
+      "type": "num",
+      "min": -70,
+      "max": 0,
+      "default": -26,
+      "help": "Target integrated loudness in LUFS for the ambience mix and shared stem gain (default -26 LUFS for background beds; set 0 to keep peak-capped unity gain)."
+    },
+    "layers": {
+      "type": "list",
+      "required": true,
+      "help": "Each layer takes clips, optional interval_s, pan and envelope. See guide."
+    }
+  },
+  "primary": "mix.wav",
+  "outputs": {
+    "mix.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "events.json": {
+      "type": "events",
+      "deliver": true
+    }
+  },
+  "example": {
+    "samples": [
+      "$bed",
+      "$chime"
+    ],
+    "seconds": 60,
+    "layers": [
+      {
+        "clips": [
+          0
+        ],
+        "pan": -0.2,
+        "envelope": [
+          [
+            0,
+            1
+          ],
+          [
+            30,
+            0.35
+          ],
+          [
+            60,
+            0.9
+          ]
+        ]
+      },
+      {
+        "clips": [
+          1
+        ],
+        "pan": 0.45,
+        "interval_s": [
+          4,
+          12
+        ],
+        "envelope": [
+          [
+            0,
+            0.1
+          ],
+          [
+            35,
+            0.5
+          ],
+          [
+            60,
+            0.05
+          ]
+        ]
+      }
+    ]
+  },
+  "doc": "Supply loop-ready beds and trimmed one-shots as PCM16 WAVs. Each layer selects zero-based clips. Set pan from -1 to 1 (default center).\nA bed repeats one clip. Set interval_s [min,max] for shots starting at zero, with random start-to-start spacing and no immediate repeat across distinct indices.\nSet envelope to increasing [seconds,linear gain] pairs for fades between weather or time states. End values hold. Omit for unity.\nA clip with a peak below -20 dBFS and above 0.0001 full scale is raised, and `events.json` lists the gain. Raised clips below -40 dBFS also get a warning because their noise is raised too.\nThe mix and stereo stems share one attenuation if needed. The log lists sample positions, per-layer density, repeat distances and peaks before attenuation.\nPlan with `./art plan workflows/artpipe/ambience.json --inputs '{\"bed\":\"input/bed.wav\",\"chime\":\"input/chime.wav\"}'`.",
+  "review": "Listen across joins and transitions. Compare the stem sum with the mix. Watch for distracting repetitions.",
+  "results": []
+}

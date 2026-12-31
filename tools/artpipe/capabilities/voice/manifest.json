@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "kind": "voice",
+  "summary": "Render dialogue and timing cues.",
+  "group": "sound",
+  "job": {
+    "spoken voice": {
+      "dialogue": "a spoken line with subtitles"
+    }
+  },
+  "engines": {
+    "qwen": {
+      "vram_mib": 6144,
+      "ram_mib": 13312,
+      "notes": "Cold CUDA speech probes on 16 GB peaked at 5410 MiB with FlashAttention and 5366 MiB with SDPA from 778 MiB idle. Allow 734 MiB above the largest device peak for workload and allocator variation. CPU voice uses zero VRAM and peaked at 11638.7 MiB RAM. Allow 1673.3 MiB above that for host and input variation."
+    }
+  },
+  "inputs": {
+    "reference": {
+      "types": [
+        "audio"
+      ],
+      "help": "Reference WAV supplying the total duration."
+    }
+  },
+  "options": {
+    "fit": {
+      "type": "object",
+      "default": null,
+      "help": "seconds or reference duration, min_seconds, max_seconds, leading_ms, trailing_ms, anchors [{word,at,source?}] in seconds."
+    },
+    "pronunciations": {
+      "type": "object",
+      "default": null,
+      "help": "Written terms mapped to spoken spellings, preserving the original caption."
+    },
+    "engine": {
+      "type": "str",
+      "default": "kokoro",
+      "enum": [
+        "kokoro",
+        "qwen"
+      ]
+    },
+    "text": {
+      "type": "str",
+      "required": true
+    },
+    "voice": {
+      "type": "str",
+      "default": null,
+      "help": "Kokoro defaults to af_heart and Qwen to Ryan."
+    },
+    "language": {
+      "type": "str",
+      "default": "English"
+    },
+    "speed": {
+      "type": "num",
+      "min": 0.5,
+      "max": 2,
+      "default": null,
+      "help": "Kokoro only. Defaults to 1."
+    },
+    "instruction": {
+      "type": "str",
+      "default": null,
+      "help": "Qwen delivery direction."
+    },
+    "device": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "auto",
+        "cpu",
+        "cuda"
+      ],
+      "help": "Kokoro uses CPU. Qwen defaults to auto."
+    }
+  },
+  "primary": "voice.wav",
+  "outputs": {
+    "voice.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "audio.json": {
+      "type": "audioinfo",
+      "deliver": true
+    },
+    "cues.json": {
+      "type": "cues",
+      "deliver": true
+    }
+  },
+  "models": [
+    "voice",
+    "qwen-voice"
+  ],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy"
+    ],
+    "commands": [
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 2,
+    "seconds": 1,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "example": {
+    "text": "The recording is ready."
+  },
+  "review": "Audition pronunciation, cues and headroom.",
+  "doc": "Kokoro uses English sentence cues. Qwen supports direction and multilingual speech with a single cue. Use the speakers returned by `./art route voice --full`. Timing, pronunciation and engine choice: docs/artpipe/kinds/speech.md.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_voice.py"
+  ],
+  "results": []
+}

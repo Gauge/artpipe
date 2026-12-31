@@ -1,0 +1,20 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "unirig.skeleton",
+  "path": "models/unirig/skeleton.ckpt",
+  "sha256": "d8cf9b42d56e7bc316d293597ecf8c4c39a8631cdd44a261ecf388242fabd0f4",
+  "bytes": 1439617174,
+  "source": {
+    "url": "https://huggingface.co/VAST-AI/UniRig/resolve/36842e2b5947e9e60f89275b83208c8e74071c63/skeleton/articulation-xl_quantization_256/model.ckpt"
+  },
+  "terms": {
+    "id": "unirig"
+  },
+  "origin": "shipped",
+  "indexes": {},
+  "review": {
+    "id": "unirig.skeleton",
+    "terms": "unirig"
+  }
+}

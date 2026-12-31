@@ -1,0 +1,12 @@
+{
+  "category": "3d",
+  "for": "Turns a model into a stack of flat pixel slices that look solid when they turn.",
+  "look_for": "Stacked slices read as the model when turned. No missing layers.",
+  "lead": [
+    {"file": "in/model.glb", "say": "input"},
+    {"file": "preview.png", "crop": [0.125, 0.0, 0.125, 1.0], "trim": true, "say": "the finished stack"},
+    {"file": "strip.png", "say": "its slices from the ground up"}],
+  "inputs": {"model": {"make": "model", "of": ["vehicle", "food", "building"], "not": ["thin"]}},
+  "steps": [{"id": "sample", "kind": "voxstack", "input": "$model", "size": {"$range": [56, 80, 4]}, "slices": {"$range": [32, 48, 2]}}],
+  "awkward": [{"name": "flat slices", "set": {"slices": 8}}]
+}

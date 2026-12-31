@@ -1,0 +1,11 @@
+[
+ {"set": {"method": "fill", "engine": "klein"}, "good": "something new, or the bare background, inside a marked box or mask (textures and bounded fills)", "weak": "cut off where it is larger than the mask; can drop horizons on large scene boxes", "quality": "10 of 11 bounded fills good"},
+ {"goal": "edit", "set": {"engine": "klein", "keep_unchanged": true}, "good": "adding or replacing a whole thing: edits the whole picture, pastes only what changed and keeps every other pixel", "weak": "shadows or reflections can remain after removing a thing", "quality": "two blind judges, each the best of 3 takes: add 3 of 3, replace 3 of 3, remove 1 of 4 good for both"},
+ {"set": {"engine": "sdxl"}, "good": "small changes to what is there, creases, scratches", "weak": "the old picture shows through; other materials", "quality": "5 of 11 new things good; 84 % of 112 repairs at the first try"},
+ {"brief": true, "set": {"method": "mend", "engine": "klein"}, "good": "a stain, tear or cluster of scratches on an area", "weak": "not for a blank hole", "quality": "14 flaws, preliminary"},
+ {"brief": true, "set": {"method": "surface", "engine": "klein"}, "good": "a new material on a thing that keeps its shape", "weak": "does not change the outline", "quality": "preliminary"},
+ {"brief": true, "set": {"method": "reshape", "engine": "klein"}, "good": "another thing or another outline, also past the mask", "weak": "opaque pictures only; can add an extra piece", "quality": "preliminary"},
+ {"brief": true, "set": {"engine": "klein"}, "good": "the job of sdxl on another model", "weak": "patches in wide scenes", "quality": "82 % of 112 repairs at the first try"},
+ {"set": {"engine": "anime"}, "good": "anime drawings", "weak": "no commercial or production use", "quality": "not measured"},
+ {"set": {"engine": "zimage"}, "good": "another look for a fill", "weak": "not known", "quality": "not measured"}
+]

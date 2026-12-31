@@ -1,0 +1,104 @@
+{
+  "name": "cutoutrig",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "cutoutrig",
+      "id": "asset",
+      "images": [
+        "$flat",
+        "$glove"
+      ],
+      "masks": [
+        "$body_mask",
+        "$arm_mask"
+      ],
+      "layers": {
+        "body": {
+          "image": 0,
+          "mask": 0
+        },
+        "arm": {
+          "image": 0,
+          "mask": 1
+        },
+        "glove": {
+          "image": 1
+        }
+      },
+      "bones": {
+        "root": {
+          "pivot": [
+            100,
+            150
+          ]
+        },
+        "shoulder": {
+          "parent": "root",
+          "pivot": [
+            147,
+            110
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "angle": -12
+            },
+            {
+              "frame": 3,
+              "angle": 18
+            }
+          ]
+        },
+        "elbow": {
+          "parent": "shoulder",
+          "pivot": [
+            161,
+            145
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "angle": 0
+            },
+            {
+              "frame": 3,
+              "angle": -38
+            }
+          ]
+        }
+      },
+      "parts": {
+        "torso": {
+          "layer": "body",
+          "bone": "root"
+        },
+        "sleeve": {
+          "layer": "arm",
+          "bone": "shoulder",
+          "blend": "elbow"
+        }
+      },
+      "facings": {
+        "front": {
+          "order": [
+            "torso",
+            "sleeve"
+          ]
+        },
+        "rear": {
+          "order": [
+            "sleeve",
+            "torso"
+          ],
+          "swaps": {
+            "sleeve": "glove"
+          }
+        }
+      },
+      "count": 6,
+      "fps": 8,
+      "loop": true
+    }
+  ]
+}

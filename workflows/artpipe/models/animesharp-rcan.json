@@ -1,0 +1,23 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "animesharp-rcan",
+  "family": "upscale",
+  "files": {
+    "upscaler": {
+      "file": "2x-AnimeSharpV4_RCAN.safetensors",
+      "precision": "fp32",
+      "component": "upscale.animesharp-rcan",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "cc-by-nc-sa-4.0"
+  },
+  "origin": "shipped",
+  "variant_of": "upscale",
+  "source": {
+    "url": "https://huggingface.co/Kim2091/2x-AnimeSharpV4/resolve/39b79d7c70e87ba919b5ec80d17c0f71fa0920ab/2x-AnimeSharpV4_RCAN.safetensors"
+  },
+  "pins_declared": true
+}

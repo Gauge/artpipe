@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "kind": "recolour",
+  "summary": "Change colours inside an optional mask by perceptual shift, palette mapping, palette lock or painted colour key.",
+  "group": "visual",
+  "job": {"2d pictures": {"recolour": "change colours; keep shapes"}},
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true
+    },
+    "mask": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional source-sized grayscale or binary mask (white edits, black preserves, grey blends)."
+    },
+    "protect": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional source-sized grayscale protection mask (white stays untouched)."
+    },
+    "weights_mask": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional RGB tint weight mask weighting 1 to 3 palette colours in map mode."
+    },
+    "match_image": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional reference image whose colour distribution is transferred in map mode."
+    },
+    "match_mask": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional mask selecting the reference region in match_image (requires match_image)."
+    },
+    "key": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional painted colour key (strokes or fills) for closed line-art regions in key mode. Supply either key or both key_ink and key_paint, not both."
+    },
+    "key_ink": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional key line-art cel paired with key_paint in key mode (cannot be combined with key)."
+    },
+    "key_paint": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional key paint cel paired with key_ink in key mode (cannot be combined with key)."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "shift",
+      "enum": [
+        "shift",
+        "map",
+        "lock",
+        "quantise",
+        "key"
+      ],
+      "help": "Recolour operation: shift, map, lock, quantise or key."
+    },
+    "space": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "oklab",
+        "lab",
+        "srgb"
+      ],
+      "help": "Working colour space (defaults to lab for shift, oklab otherwise; shift rejects srgb)."
+    },
+    "shift": {
+      "type": "list",
+      "default": null,
+      "help": "Three-element [dL, da, db] offset in -200..200 in CIE Lab or Oklab."
+    },
+    "hue": {
+      "type": "num",
+      "default": 0,
+      "min": -360,
+      "max": 360,
+      "help": "Cylindrical hue rotation in degrees."
+    },
+    "chroma": {
+      "type": "num",
+      "default": 0,
+      "min": -200,
+      "max": 200,
+      "help": "Additive cylindrical chroma delta; in oklab from -1 to 1, a strong colour has about 0.3."
+    },
+    "chroma_scale": {
+      "type": "num",
+      "default": 1,
+      "min": 0,
+      "max": 10,
+      "help": "Multiplicative cylindrical chroma scale factor."
+    },
+    "lightness": {
+      "type": "num",
+      "default": 0,
+      "min": -100,
+      "max": 100,
+      "help": "Additive lightness delta, from black to white in both spaces."
+    },
+    "color": {
+      "type": "str",
+      "default": null,
+      "help": "Single #rrggbb target colour for map or lock (cannot be combined with palette; rejected in quantise)."
+    },
+    "palette": {
+      "type": "list",
+      "default": null,
+      "help": "List of #rrggbb target colours for map (up to 256; 1..3 with weights_mask) or lock (up to 1024; 255 with indexed=true). Cannot be combined with color; rejected in quantise."
+    },
+    "source_palette": {
+      "type": "list",
+      "default": null,
+      "help": "Optional 1-to-1 #rrggbb source swatches matching palette length in map mode."
+    },
+    "colors": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "max": 1024,
+      "help": "Target colour count for quantise (required) or auto-fitted lock (max 255 with indexed=true)."
+    },
+    "keep_shading": {
+      "type": "bool",
+      "default": true,
+      "help": "Preserve source relative luminance shading in map mode."
+    },
+    "dither": {
+      "type": "str",
+      "default": "none",
+      "enum": [
+        "none",
+        "ordered",
+        "floyd_steinberg"
+      ],
+      "help": "Dithering strategy for lock and quantise modes."
+    },
+    "indexed": {
+      "type": "bool",
+      "default": false,
+      "help": "Also write a verified mode-P indexed.png when locking with binary alpha."
+    },
+    "alpha_threshold": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "max": 255,
+      "help": "Optional alpha binarisation threshold (1..255) for hard-edged sprite or indexed lock."
+    },
+    "defringe": {
+      "type": "bool",
+      "default": false,
+      "help": "Strip background colour fringe from fractional-alpha edges in Oklab before locking."
+    },
+    "edge_unmix": {
+      "type": "bool",
+      "default": true,
+      "help": "Unmix anti-aliased pixels at hard mask boundaries in linear light to prevent colour halos."
+    },
+    "protect_dark_lines": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 100,
+      "help": "Optional CIE Lab L* threshold below which dark ink outlines taper to unchanged."
+    },
+    "tint": {
+      "type": "str",
+      "default": null,
+      "help": "Optional #rrggbb midtone for monochrome black-mid-white luminance tinting in map mode."
+    },
+    "paper": {
+      "type": "list",
+      "default": [
+        255,
+        255,
+        255
+      ],
+      "help": "RGB byte triplet of paper background for opaque line art in key mode."
+    },
+    "paper_tolerance": {
+      "type": "int",
+      "default": 16,
+      "min": 0,
+      "max": 128,
+      "help": "Paper byte tolerance on anti-aliased opaque line art in key mode."
+    },
+    "align": {
+      "type": "str",
+      "default": "bounds",
+      "enum": [
+        "bounds",
+        "canvas"
+      ],
+      "help": "Registration mode for (key_ink, key_paint) pairs in key mode."
+    },
+    "min_overlap": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "Minimum overlap fraction for bipartite region assignment in key mode."
+    },
+    "extract": {
+      "type": "object",
+      "default": null,
+      "help": "Optional {ink_min, paper_tolerance?, gap_px?} pigment extraction and gap bridging in key mode (integers: 0 <= paper_tolerance < ink_min <= 255, gap_px in 0..64)."
+    },
+    "max_out_of_palette": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Integrity bound on out-of-palette pixels in lock or quantise mode."
+    }
+  },
+  "primary": "recoloured.png",
+  "outputs": {
+    "recoloured.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "palette.json": {
+      "type": "metadata",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 4,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "outside_unchanged": {
+      "structural": true
+    },
+    "alpha_preserved": {
+      "structural": true
+    },
+    "out_of_palette_pixels": {
+      "op": "<=",
+      "option": "max_out_of_palette"
+    }
+  },
+  "example": {
+    "input": "$image",
+    "mode": "shift",
+    "hue": 30
+  },
+  "review": "Inspect mask boundaries, anti-aliased edges, shading gradients and palette adherence at target resolution.",
+  "doc": "Deterministic CPU colour changes inside an optional mask or protection mask. Every pixel where mask is 0 (or protect is 255) remains byte-identical, and source alpha is preserved unless alpha_threshold binarises sprite alpha in lock or quantise mode.\n\nModes:\n- `shift`: perceptual shift in CIE Lab (`space=lab`, default) or Oklab (`space=oklab`), via Cartesian `shift=[dL,da,db]` or cylindrical `hue`, `chroma`, `chroma_scale` and `lightness`.\n- `map`: map to `color` or `palette` (with optional 1-to-1 `source_palette` cluster shift, monochrome `tint` ramp, `match_image`+`match_mask` statistical transfer, or RGB `weights_mask`), keeping shading when `keep_shading=true`.\n- `lock` and `quantise`: exact snap of every selected active pixel to `palette` or `colors` Oklab/Lab k-means++ centroids, with `dither` (`none`, `ordered` 8x8 Bayer, or serpentine `floyd_steinberg`), optional `defringe=true` and optional mode-P `indexed=true` output.\n- `key`: fill closed 4-connected line-art regions from a painted `key` stroke image or registered `key_ink`+`key_paint` cels while preserving ink lines; also writes `ids.png`, `holes.png` and `paint.json`.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_recolour.py"
+  ]
+}

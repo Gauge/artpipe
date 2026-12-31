@@ -1,0 +1,28 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.moss.tokenizer.vocab.json",
+  "path": "models/moss/tokenizer/vocab.json",
+  "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+  "bytes": 2776833,
+  "source": {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0/resolve/517659da401f2702565ddafda9379efc7ccfc6ab/tokenizer/vocab.json"
+  },
+  "terms": {
+    "id": "qwen-tts"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 10,
+      "fields": {
+        "group": "moss",
+        "license": "Apache-2.0",
+        "install_id": "plugin.models.moss.tokenizer.vocab.json",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

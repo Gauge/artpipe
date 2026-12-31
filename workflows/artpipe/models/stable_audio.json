@@ -1,0 +1,15 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "stable_audio",
+  "origin": "catalog",
+  "prompt": {
+    "facts": "Short plain-English sound or instrument/mood sentences; fixed 8-step LCM CFG 1.0 with empty negative (no negative field). Fast stereo 48 kHz foley (mode='sfx', 3 s) and cues (mode='music', 24 s) up to 180 s; no vocals or source editing. Licence: Stable Audio Community + Gemma Terms of Use (conditional commercial limits)."
+  },
+  "graph_defaults": {
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "lcm",
+    "scheduler": "simple"
+  }
+}

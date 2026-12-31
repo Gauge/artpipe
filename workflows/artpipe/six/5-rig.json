@@ -1,0 +1,26 @@
+{
+ "steps": [
+  {"id": "rig", "kind": "charrig", "input": "{root}/4-model/model.glb", "camera": "{camera}"}
+ ],
+ "deliver": [
+  {"from": "@rig/rig.glb", "to": "rig.glb"},
+  {"from": "@rig/rig.json", "to": "rig.json"},
+  {"from": "@rig/poses.png", "to": "poses.png"},
+  {"from": "@rig/faces.png", "to": "faces.png"},
+  {"from": "@rig/film.mp4", "to": "film.mp4"},
+  {"from": "@rig/pose_rest_000.png", "to": "pose_rest_000.png"},
+  {"from": "@rig/pose_rest_090.png", "to": "pose_rest_090.png"},
+  {"from": "@rig/pose_arms_up_000.png", "to": "pose_arms_up_000.png"},
+  {"from": "@rig/pose_arms_up_090.png", "to": "pose_arms_up_090.png"},
+  {"from": "@rig/pose_squat_000.png", "to": "pose_squat_000.png"},
+  {"from": "@rig/pose_squat_090.png", "to": "pose_squat_090.png"},
+  {"from": "@rig/pose_walk_000.png", "to": "pose_walk_000.png"},
+  {"from": "@rig/pose_walk_090.png", "to": "pose_walk_090.png"},
+  {"from": "@rig/pose_fist_000.png", "to": "pose_fist_000.png"},
+  {"from": "@rig/pose_fist_090.png", "to": "pose_fist_090.png"},
+  {"from": "@rig/pose_mouth_open_000.png", "to": "pose_mouth_open_000.png"},
+  {"from": "@rig/pose_mouth_open_090.png", "to": "pose_mouth_open_090.png"},
+  {"from": "@rig/pose_blink_000.png", "to": "pose_blink_000.png"},
+  {"from": "@rig/pose_blink_090.png", "to": "pose_blink_090.png"}
+ ]
+}

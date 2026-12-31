@@ -1,0 +1,133 @@
+{
+  "title": "reading.json, artpipe.reading/1",
+  "description": "What the pictures show, in pixels, and which part works with which. No millimetres, no depths, no hidden parts, no clearances: the rules in works.py add those and write machine.json. Every number here is measured in the picture.",
+  "type": "object",
+  "required": ["format", "name", "scale", "pictures", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"type": "string", "enum": ["artpipe.reading/1", "artpipe.reading/2"], "description": "2 has relations, 1 has works."},
+    "name": {"type": "string"},
+    "scale": {
+      "type": "object", "required": ["what", "mm", "px"], "additionalProperties": false,
+      "description": "One real size and its length in the leading picture. The caller states mm; it is the only number that is not measured.",
+      "properties": {"what": {"type": "string"}, "mm": {"type": "number"}, "px": {"type": "number"}}
+    },
+    "pictures": {
+      "type": "object",
+      "description": "All of equal weight. Pixels u, v of parts are those of the front picture; the others give depth: from left, right, top or bottom.",
+      "additionalProperties": {
+        "type": "object", "required": ["file", "view"], "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"}, "mask": {"type": "string"},
+          "camera": {"type": "string", "description": "The fitted camera, a file beside reading.json; camera.json when left out."},
+          "view": {"type": "string", "enum": ["front", "back", "left", "right", "top", "bottom", "three_quarter", "open", "exploded"]}
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "kind", "color", "layer"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string", "description": "As in machine.json."},
+          "color": {"type": "string", "description": "#RRGGBB, median of the part without lights and shadows."},
+          "metal": {"type": "boolean", "description": "Bare metal, not paint or plastic."},
+          "layer": {"type": "integer", "description": "What covers what in the front view: 0 is the rearmost, a part that covers another has the higher number."},
+          "circle": {"type": "array", "items": {"type": "number"}, "length": 3, "description": "Round parts: centre u, v and outer radius."},
+          "box": {"type": "array", "items": {"type": "number"}, "length": 4, "description": "Blocks: left, top, right, bottom."},
+          "links": {"type": "integer", "description": "Chains with a line and width: how many links it has."},
+          "wire": {"type": "number", "description": "Chains and kind wire: thickness (diameter) of the wire. For a chain it may be left out and is then taken as a third of width."},
+          "path": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "Kind wire: its middle line u, v from one end to the other."},
+          "closed": {"type": "boolean", "description": "Kind wire: true for a ring, false for a bent piece with two ends."},
+          "ends": {"type": "array", "items": {"type": "string"}, "length": 2, "description": "Kind wire with two ends: the part each end sits on, first end of path first. On an open vessel the end goes to the rim. A chain that carries the wire holds it at the bend."},
+          "bore": {"type": "number", "description": "Radius of the visible hole in the middle."},
+          "hub": {"type": "number", "description": "Radius of the hub."},
+          "rim": {"type": "number", "description": "Width of the rim from outside to inside."},
+          "spokes": {"type": "array", "items": {"type": "number"}, "description": "Direction of each spoke in degrees, 0 right, 90 up."},
+          "spoke_width": {"type": "number"},
+          "teeth": {"type": "integer"},
+          "outline": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "Other parts: closed outline u, v, hidden stretches completed."},
+          "openings": {"type": "array", "items": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}}, "description": "Outlines of openings one can see through and of recesses. One that lies inside another is a further step down."},
+          "top_openings": {
+            "type": "array", "description": "Slots and bores in the upper face, seen from above.",
+            "items": {
+              "type": "object", "required": ["outline"], "additionalProperties": false,
+              "properties": {
+                "outline": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "Closed outline of [u, depth_px]: u as in the front picture, depth_px from the middle of the part, positive away from the viewer."},
+                "down": {"type": "number", "description": "How far it goes below the upper face there, in pixels. Left out when no picture shows it; a rule then sets it and says so."}
+              }
+            }
+          },
+          "line": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "length": 2, "description": "Rods, shafts, screws and springs: the two ends of the middle line."},
+          "seams": {"type": "array", "items": {"type": "number"}, "description": "A hinge drawn as one barrel: where its pieces meet, as fractions of line from its first end, increasing. Left out when no seam shows; it is then cut in five equal pieces."},
+          "width": {"type": "number", "description": "Thickness of the line part across."},
+          "profile": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "Round turned parts with a line: [distance from line[0] along the line, radius] from one end to the other. Wins over outline and width."},
+          "inner_profile": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "Open vessels: the inside, in the same [distance, radius] order as profile. It begins or ends at the open end and has its floor where it stops. Left out when the part is closed."},
+          "assumed": {"type": "array", "items": {"type": "string"}, "description": "What of this part no picture shows, one plain sentence each."},
+          "turns": {"type": "number", "description": "Visible turns of a thread or spring along the line."},
+          "side": {"type": "array", "items": {"type": "number"}, "length": 2, "description": "Front and rear edge from a side or top picture, in pixels of the leading picture, 0 at the front of the base part, positive to the rear. Left out when no picture shows it; a rule then sets the depth and says so."},
+          "depth": {
+            "type": "object", "required": ["source", "trust"], "additionalProperties": false,
+            "description": "Depth that is not drawn in a side picture but measured elsewhere, such as a generated solid of the front picture. Used from trust 0.5 on; below that a rule sets the depth and says so.",
+            "properties": {
+              "source": {"type": "string"},
+              "trust": {"type": "number", "description": "0 to 1."},
+              "front": {"type": "number", "description": "Front edge, counted as in side."},
+              "rear": {"type": "number"},
+              "sections": {
+                "type": "array",
+                "description": "Cross-sections along the part, from one end to the other.",
+                "items": {
+                  "type": "object", "required": ["at", "width", "depth"], "additionalProperties": false,
+                  "properties": {
+                    "at": {"type": "array", "items": {"type": "number"}, "length": 2, "description": "Middle of the section in the picture."},
+                    "width": {"type": "number"}, "depth": {"type": "number"},
+                    "kind": {"type": "string", "enum": ["round", "oval", "rounded", "flat"], "description": "round: a circle of this width. oval: an ellipse. rounded: a rectangle with rounded edges. flat: a rectangle with sharp edges."}
+                  }
+                }
+              }
+            }
+          },
+          "row": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "description": "Equal small parts such as bolts and rivets: all centres in one entry. circle gives the size of one."},
+          "mask": {"type": "string", "description": "White where this part is seen, beside reading.json."},
+          "sure": {"type": "number"}
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "description": "What carries what and how it moves there. Every part but the one on the ground has one; a second relation of a part closes a loop.",
+      "items": {
+        "type": "object", "required": ["part", "how"], "additionalProperties": false,
+        "properties": {
+          "part": {"type": "string"},
+          "how": {"type": "string", "enum": ["fixed", "turns", "swings", "slides", "screws", "rolls", "hangs"], "description": "fixed: moves with on. turns: on its own axis. swings: to and fro about a pivot or hinge. slides: along line. screws: turns and moves along line at once. rolls: turns together with another turning part. hangs: from the point at, always upright."},
+          "on": {"type": "string", "description": "What carries it. Left out for rolls."},
+          "with": {"type": "string", "description": "rolls: the other wheel."},
+          "same_way": {"type": "boolean", "description": "rolls: a belt or chain joins them, both turn the same way."},
+          "at": {"type": "array", "items": {"type": "number"}, "length": 2, "description": "Pivot in the picture when the axis looks at the viewer."},
+          "line": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "length": 2, "description": "The axis when it lies in the picture, or the way of a slide: a point on it now and where it can get to."},
+          "by_hand": {"type": "boolean", "description": "A person moves this one."}
+        }
+      }
+    },
+    "works": {
+      "type": "array",
+      "description": "Which part works with which. Only names, directions seen in the picture, and how far when it can be seen.",
+      "items": {
+        "type": "object", "required": ["type"], "additionalProperties": false,
+        "properties": {
+          "type": {"type": "string", "enum": ["fixed", "turns", "slides", "screws", "hinged", "gears", "crank", "eccentric", "star", "spring", "tilts", "first"]},
+          "part": {"type": "string", "description": "The part that moves. fixed: the part that is held. crank, eccentric, star: the wheel that drives."},
+          "on": {"type": "string", "description": "What carries or guides it."},
+          "with": {"type": "array", "items": {"type": "string"}, "description": "gears: the wheels it meshes with. crank, eccentric: rod, then slider or lever. star: the rods round the wheel. spring: the two parts it pushes. tilts: the slider that tips it. first: the parts that must wait."},
+          "into": {"type": "string", "description": "star: what the bars lock into."},
+          "line": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "length": 2}, "length": 2, "description": "hinged: the hinge axis in the picture. slides: the way of the part."},
+          "at": {"type": "array", "items": {"type": "number"}, "length": 2, "description": "turns, tilts: the pivot when it is not the middle of the circle."},
+          "by_hand": {"type": "boolean", "description": "A person moves this one: it becomes a control."}
+        }
+      }
+    }
+  }
+}

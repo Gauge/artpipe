@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "collision",
+  "summary": "Fit convex hulls or primitives to a static GLB.",
+  "group": "spatial",
+  "job": {
+    "tool": "delivery"
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "convex",
+      "enum": [
+        "convex",
+        "box",
+        "sphere",
+        "capsule"
+      ]
+    },
+    "threshold": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true,
+      "max": 1,
+      "help": "CoACD concavity tolerance, positive. Defaults to 0.05."
+    },
+    "max_hulls": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "CoACD limit per connected part."
+    },
+    "samples": {
+      "type": "int",
+      "default": 2048,
+      "min": 1,
+      "help": "Volume and surface samples per part."
+    },
+    "min_coverage": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1
+    },
+    "max_deviation": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Metres."
+    }
+  },
+  "primary": "collision.glb",
+  "outputs": {
+    "collision.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "collision.json": {
+      "type": "collision",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "trimesh",
+      "rtree",
+      "scipy"
+    ],
+    "solid": true
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "hulls": {
+      "structural": true
+    },
+    "volume_coverage": {
+      "op": ">=",
+      "option": "min_coverage"
+    },
+    "max_deviation": {
+      "op": "<=",
+      "option": "max_deviation"
+    }
+  },
+  "example": {
+    "input": "$glb",
+    "mode": "convex"
+  },
+  "review": "Overlay hulls in world space. Check gaps, thin parts and filled cavities.",
+  "doc": "Install with `./art setup --tools collision` (Linux x86-64). Use self-contained triangle meshes. Each connected part is fitted in world space. An open part gets one hull if that fits (a sheet, a leg without caps), else up to 16, so a room stays hollow. Its coverage counts surface, not volume. Volume coverage estimates the fraction of source volume inside its fitted hulls, weighted by part volume. The hull volume ratio divides summed hull volume by summed source volume, counting overlaps. Maximum deviation estimates bidirectional surface distance in metres, including hull seams. Both measurements use seeded sampling. Primitive GLB meshes approximate the analytic fits in JSON.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_collision.py"
+  ],
+  "results": []
+}

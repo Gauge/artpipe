@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "voicefx",
+  "group": "sound",
+  "job": {
+    "spoken voice": {
+      "voicefx": "a voice as a robot, a radio or a monster"
+    }
+  },
+  "backend": "python",
+  "models": [],
+  "cacheable": true,
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "sync": {
+      "structural": true
+    }
+  },
+  "tests": [
+    "eval/artpipe/test_capability_voicefx.py"
+  ],
+  "summary": "Filter and layer a voice without moving its dialogue or mouth cues.",
+  "inputs": {
+    "input": {
+      "types": [
+        "audio"
+      ],
+      "required": true
+    },
+    "mouth": {
+      "types": [
+        "mouthcues"
+      ],
+      "help": "Optional lipsync mouth.json validated and written as UTF-8 without BOM to mouth.json."
+    },
+    "cues": {
+      "types": [
+        "cues"
+      ],
+      "help": "Optional voice cues.json validated and written as UTF-8 without BOM to cues.json."
+    }
+  },
+  "options": {
+    "highpass_hz": {
+      "type": "num",
+      "min": 0,
+      "default": 0
+    },
+    "lowpass_hz": {
+      "type": "num",
+      "min": 0,
+      "default": 0,
+      "help": "When nonzero, must exceed highpass_hz."
+    },
+    "drive": {
+      "type": "num",
+      "min": 0,
+      "default": 0,
+      "help": "Tanh saturation amount. Zero bypasses."
+    },
+    "ring_hz": {
+      "type": "num",
+      "min": 0,
+      "default": 0,
+      "help": "Ring modulation frequency in Hz (must be below Nyquist, sample_rate/2)."
+    },
+    "wet": {
+      "type": "num",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    "layers": {
+      "type": "list",
+      "default": [],
+      "help": "Additional dry copies with gain (finite), delay_ms (>= 0, inside take) and optional ring_hz (>= 0, below Nyquist)."
+    }
+  },
+  "primary": "voice.wav",
+  "outputs": {
+    "voice.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "dry.wav": {
+      "type": "audio",
+      "deliver": true
+    },
+    "effects.json": {
+      "type": "audioinfo",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$take",
+    "highpass_hz": 320,
+    "lowpass_hz": 3200,
+    "drive": 3
+  },
+  "doc": "Run `./art run workflows/artpipe/voicefx.json` for speech through a radio band. Supply `mouth` from lipsync and/or `cues` from voice for unchanged JSON timing tracks.\nUse a PCM16 mono or stereo take. Zero-phase filters act before saturation and ring modulation. Blend wet with dry, then add layers.\nFor creature speech try ring_hz 65 with wet 0.6. Each extra layer adds a delayed dry copy with linear gain and independent ring modulation.\nThe processed file retains the sample clock and length. Delays stop at the end. Output attenuates only to avoid clipping. dry.wav is byte-identical.",
+  "review": "Compare dry and processed words against closures. Check intelligibility, sibilance and tail cuts.",
+  "results": []
+}

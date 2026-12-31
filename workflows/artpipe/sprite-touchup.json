@@ -1,0 +1,24 @@
+{
+  "name": "sprite-touchup",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "stack",
+      "kind": "layers",
+      "layers": [
+        "$back",
+        "$front"
+      ]
+    },
+    {
+      "id": "split",
+      "kind": "layers",
+      "input": "@stack"
+    },
+    {
+      "id": "repack",
+      "kind": "layers",
+      "input": "@split/layout.json"
+    }
+  ]
+}

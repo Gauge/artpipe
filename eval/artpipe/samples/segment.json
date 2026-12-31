@@ -1,0 +1,10 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Marks a named thing in a picture, for example a person.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "masks/subject.png", "over": "in/picture.png", "say": "what it marked as the person"}],
+  "look_for": "The person mask follows the visible outline. Check overlaps, missed limbs and background leaks.",
+  "inputs": {"picture": {"make": "picture", "of": "person", "background": "scene", "prompt": "{person} {setting}, full body, in clear bright daylight, large in the picture, sharp and easy to see. {style}."}},
+  "steps": [{"id": "sample", "kind": "segment", "input": "$picture", "parts": {"subject": "person"}}],
+  "awkward": ["busy", "dark"]
+}

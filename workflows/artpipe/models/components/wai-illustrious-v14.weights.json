@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "wai-illustrious-v14.weights",
+  "path": "comfyui/models/checkpoints/freshset-wai-illustrious-sdxl-v14-0/WAI-Nsfw-Illustrious-14.safetensors",
+  "sha256": "bdb59bac77d94ae7a55ff893170f9554c3f349e48a1b73c0c17c0b7c6f4d41a2",
+  "bytes": 6938040682,
+  "source": {
+    "url": "https://civitai.com/api/download/models/1761560?fileId=1662547"
+  },
+  "terms": {
+    "id": "wai-illustrious"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2016,
+      "fields": {
+        "group": "wai-illustrious-v14",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "wai-illustrious-v14.weights",
+    "terms": "wai-illustrious"
+  }
+}

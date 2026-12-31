@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "t5gemma",
+  "path": "comfyui/models/text_encoders/t5gemma_b_b_ul2.safetensors",
+  "sha256": "1e1eba25be8872edb0d3c6335c6658fd6388e7b14b60da6e454e404cfcd8150e",
+  "bytes": 1187264003,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/stable-audio-3/resolve/75aad8836271cb5a5123fb58304fae5d3bb4b0f9/text_encoders/t5gemma_b_b_ul2.safetensors"
+  },
+  "terms": {
+    "id": "t5gemma",
+    "inherited": [
+      "stable-audio"
+    ]
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 20,
+      "fields": {
+        "group": "audio",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "t5gemma",
+    "terms": "t5gemma"
+  }
+}

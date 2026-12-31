@@ -1,0 +1,9 @@
+[
+ {"set": {"engine": "sam3"}, "good": "parts named in words, boxes and points", "weak": "ink on paper by words (43 of 64)", "quality": "91 % on the first try (1300 parts); 31 of 32 parts named in words on 8 new pictures", "time": {"16": "0.1 s a picture, 8.5 s to load"}},
+ {"set": {"engine": "sam2"}, "good": "boxes and points", "weak": "takes no words", "quality": "93 % with boxes or points", "time": {"16": "0.1 s a picture", "8": "0.2 s a picture"}, "also": "a box or points for each part"},
+ {"set": {"engine": "grounded_sam2"}, "good": "words together with a box (22 of 22); plain things in a scene", "weak": "words for a part of a figure often take the whole figure", "time": {"16": "9 to 22 s a step with loading, 8.4 GB"}, "quality": "words alone: 20 of 32 on 8 new pictures, 14 of 88 on a hard set"},
+ {"set": {"engine": "florence2_sam2"}, "good": "words when sam3 is not at hand; needs 3.1 GB", "weak": "a head or coat can take in its neighbour; 0 of 88 on a hard set", "quality": "words alone: 29 of 32 on 8 new pictures", "time": {"16": "10 to 22 s a step with loading"}, "brief": true},
+ {"set": {"engine": "florence2"}, "good": "nothing better than sam3", "weak": "often a wedge or the whole figure instead of the part; 0 of 88 on a hard set", "quality": "words alone: 7 of 32 on 8 new pictures", "brief": true},
+ {"set": {"engine": "clipseg"}, "good": "a rough place for a part, 1 GB", "weak": "no clean edge on any part; fails the step when it finds nothing (knife, antenna)", "quality": "words alone: right place for 21 of 32, clean edge for none", "brief": true},
+ {"set": {"engine": "vlmsam"}, "good": "names one piece among similar ones: only the held toolbox, the antenna without the head", "weak": "loose edges between like colours: a face with the braids, the coat with the bag; 10 GB", "quality": "words alone: 28 of 32 on 8 new pictures", "time": {"16": "12 to 25 s a step with loading"}, "brief": true}
+]

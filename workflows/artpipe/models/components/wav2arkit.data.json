@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "wav2arkit.data",
+  "path": "models/wav2arkit/wav2arkit_cpu.onnx.data",
+  "sha256": "c0f0364673c6e50be126b193e2b56809c16ac6bee4805aea9b8251ce53429bf8",
+  "bytes": 402063360,
+  "source": {
+    "url": "https://huggingface.co/myned-ai/wav2arkit_cpu/resolve/48b7d27a147d4dfcce4c8225b11209ce4cd76e05/wav2arkit_cpu.onnx.data"
+  },
+  "terms": {
+    "id": "wav2arkit"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2024,
+      "fields": {
+        "group": "wav2arkit",
+        "license": "apache-2.0",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "wav2arkit.data",
+    "terms": "wav2arkit"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "category": "edit",
+  "for": "A ready-made chain. Repairs a damaged picture and a damaged recording.",
+  "look_for": "The tear is gone, the enlarged picture is clean. The voice is clear without hum and clicks.",
+  "lead": [
+    {
+      "file": "in/flawed.png",
+      "say": "damaged picture"
+    },
+    {
+      "file": "web/*.webp",
+      "say": "repaired and enlarged"
+    },
+    {
+      "file": "in/recording.wav",
+      "say": "damaged recording"
+    },
+    {
+      "file": "master/master.wav",
+      "say": "repaired"
+    }
+  ],
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "person",
+      "background": "scene",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "flawed": {
+      "make": "flaw",
+      "on": "picture"
+    },
+    "patch": {
+      "make": "patch",
+      "on": "picture"
+    },
+    "recording": {
+      "make": "damaged_speech",
+      "hum_hz": 60
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "chain_repair",
+      "overrides": {
+        "picture": {
+          "input": "$flawed",
+          "mask": "$patch",
+          "prompt": "Continue the local texture, tone and color. {style}."
+        },
+        "audio": {
+          "input": "$recording"
+        }
+      }
+    }
+  ],
+  "samples": 1
+}

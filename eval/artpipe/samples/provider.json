@@ -1,0 +1,5 @@
+{
+ "category": "image",
+ "look_for": "Not sampled.",
+ "skip": "It calls an outside or self-hosted service, which a sample run never does."
+}

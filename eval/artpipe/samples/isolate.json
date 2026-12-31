@@ -1,0 +1,9 @@
+{
+  "category": "sound",
+  "for": "Lifts a voice out of a recording with other sounds.",
+  "lead": [{"file": "in/mix.wav", "say": "before: a voice among other sounds"}, {"file": "voice.wav", "say": "the voice alone"}],
+  "look_for": "Speech mode lifts clean dry voice out of background sound; music mode separates drums, bass, other and voice without silent missing stems or heavy phase swirl.",
+  "inputs": {"mix": {"make": "mixed_stem", "of": "speech", "text": "{line}"}},
+  "steps": [{"id": "sample", "kind": "isolate", "mode": "speech", "input": "$mix"}],
+  "awkward": [{"name": "four-stem music separation", "set": {"mode": "music"}, "inputs": {"mix": {"of": "music"}}}, {"name": "quiet", "inputs": {"mix": {"awkward": "quiet"}}}]
+}

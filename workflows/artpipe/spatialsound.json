@@ -1,0 +1,28 @@
+{
+  "name": "spatialsound",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "dry",
+      "kind": "voice",
+      "text": "Echo check from the east corridor."
+    },
+    {
+      "id": "room",
+      "kind": "spatialsound",
+      "input": "@dry",
+      "room_size": [
+        8.0,
+        6.0,
+        3.5
+      ],
+      "rt60": 0.75,
+      "wet": 0.4
+    },
+    {
+      "id": "check",
+      "kind": "wavcheck",
+      "input": "@room"
+    }
+  ]
+}

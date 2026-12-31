@@ -1,0 +1,12 @@
+{
+  "category": "3d",
+  "for": "Replaces a far-away model with one flat picture that turns with the viewer.",
+  "look_for": "The flat picture shows the same thing as the model, sharp at its edge. Every view is there.",
+  "lead": [
+    {"file": "in/model.glb", "say": "the model"},
+    {"file": "albedo.png", "crop": [0.375, 0.75, 0.125, 0.125], "trim": true, "say": "the flat picture seen from here"},
+    {"file": "albedo.png", "say": "all its views"}],
+  "inputs": {"model": {"make": "model", "of": ["plant", "building", "vehicle", "animal"]}},
+  "steps": [{"id": "sample", "kind": "impostor", "input": "$model", "grid": 8, "size": 256}],
+  "awkward": ["thin"]
+}

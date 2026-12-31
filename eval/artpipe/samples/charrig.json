@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Gives a bare figure bones, fingers and a face that move, and proves it in poses.",
+  "look_for": "Shoulders, elbows, hips and knees keep their fullness when they bend. The lids close and the mouth opens.",
+  "lead": [{"file": "in/figure.glb", "say": "bare figure"}, {"file": "poses.png", "say": "before and after"}, {"file": "film.mp4", "say": "rigged"}],
+  "show": ["film.mp4", "poses.png", "rig.glb"],
+  "inputs": {"figure": {"make": "plain_figure"}},
+  "steps": [{"id": "sample", "kind": "charrig", "input": "$figure"}]
+}

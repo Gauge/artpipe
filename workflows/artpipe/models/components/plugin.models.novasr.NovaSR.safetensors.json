@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.novasr.NovaSR.safetensors",
+  "path": "models/novasr/NovaSR.safetensors",
+  "sha256": "54596fbab5118aee5010eea5ffe20f50fce3e094aa846f7afadda152e3777ebe",
+  "bytes": 47984,
+  "source": {
+    "url": "https://huggingface.co/drbaph/NovaSR/resolve/10cc928e2126a6ee9564eb86ac736d111fdb3d5e/NovaSR.safetensors"
+  },
+  "terms": {
+    "id": "novasr"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/audioupscale/install.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "novasr",
+        "install_id": "plugin.models.novasr.NovaSR.safetensors",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "novasr-novasr-safetensors",
+    "terms": "novasr"
+  }
+}

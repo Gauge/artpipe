@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "kind": "ktx2",
+  "summary": "Encode a texture or sprite atlas to Khronos KTX2 with Basis Universal (ETC1S or UASTC).",
+  "group": "delivery",
+  "job": {"tool": "delivery"},
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "help": "Source raster texture or atlas image."
+    },
+    "sources": {
+      "types": [
+        "image"
+      ],
+      "many": true,
+      "help": "Additional images src1, src2, … after input (src0). Requires pack."
+    }
+  },
+  "options": {
+    "codec": {
+      "type": "str",
+      "default": "etc1s",
+      "enum": [
+        "etc1s",
+        "uastc"
+      ],
+      "help": "Basis Universal mode: etc1s (smaller, BasisLZ) or uastc (higher fidelity, optional Zstd)."
+    },
+    "color_space": {
+      "type": "str",
+      "default": "srgb",
+      "enum": [
+        "srgb",
+        "linear"
+      ],
+      "help": "Color transfer function: srgb for color/albedo, linear for normals/data maps."
+    },
+    "mipmaps": {
+      "type": "bool",
+      "default": false,
+      "help": "Generate full mipmap chain during encoding."
+    },
+    "zstd": {
+      "type": "int",
+      "default": 9,
+      "min": 0,
+      "max": 22,
+      "help": "Zstandard supercompression level for UASTC (0 disables; ignored for ETC1S)."
+    },
+    "clevel": {
+      "type": "int",
+      "default": 1,
+      "min": 0,
+      "max": 6,
+      "help": "ETC1S compression effort level (0..6)."
+    },
+    "qlevel": {
+      "type": "int",
+      "default": 128,
+      "min": 1,
+      "max": 255,
+      "help": "ETC1S quality level (1..255)."
+    },
+    "uastc_quality": {
+      "type": "int",
+      "default": 1,
+      "min": 0,
+      "max": 4,
+      "help": "UASTC encoding effort level (0..4)."
+    },
+    "uastc_rdo": {
+      "type": "bool",
+      "default": false,
+      "help": "Enable UASTC rate-distortion optimization for smaller Zstd files."
+    },
+    "uastc_rdo_l": {
+      "type": "num",
+      "default": 1.0,
+      "min": 0.001,
+      "max": 10.0,
+      "help": "UASTC RDO lambda scalar when uastc_rdo is true."
+    },
+    "normal_mode": {
+      "type": "bool",
+      "default": false,
+      "help": "Encode tangent-space normal maps as two-channel X+Y (requires color_space linear; cannot be combined with premultiply_alpha)."
+    },
+    "premultiply_alpha": {
+      "type": "bool",
+      "default": false,
+      "help": "Premultiply straight RGB by alpha prior to Basis Universal block encoding (cannot be combined with normal_mode)."
+    },
+    "verify_mips": {
+      "type": "bool",
+      "default": false,
+      "help": "Decode each stored level to PNG and compare to the uncompressed chain."
+    },
+    "pack": {
+      "type": "list",
+      "default": null,
+      "help": "Three or four entries copying RGB or RGBA bytes from src0..srcN, with ! inversion or constants 0..1."
+    }
+  },
+  "primary": "texture.ktx2",
+  "outputs": {
+    "texture.ktx2": {
+      "type": "ktx2",
+      "deliver": true
+    },
+    "ktx2.json": {
+      "type": "ktx2info",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ],
+    "commands": [
+      "ktx"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 8,
+    "seconds": 2,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "ktx_valid": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$image",
+    "codec": "etc1s"
+  },
+  "review": "Inspect transcoded GPU texture quality on target hardware, especially alpha fringes, gradients and fine sprite edges.",
+  "doc": "Uses pinned KTX-Software (Apache-2.0) to encode PNG or raster textures into KTX2 with Basis Universal ETC1S (basis-lz) or UASTC (+ Zstd) and verifies the output with ktx validate and header checks.\n\nSet `verify_mips` to inspect decoded/0.png and every smaller level in order. ktx2.json includes stored payload bytes, normalized channel MAE and alpha coverage at 0.5 or angular error in degrees for reconstructed positive-Z normals. Uses the same uncompressed KTX filter chain and RGBA8 CPU transcode. Device block formats can differ.\n\nTo pack independent 8-bit images before encoding, name input src0 and the entries of sources src1 onward. For example, `\"pack\":[\"src0.r\",\"!src1.g\",\"src2.b\",1]` copies two channels, inverts green and sets opaque alpha. Set color_space to linear for data. packed.png records the exact encoder input.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_webformats.py"
+  ],
+  "results": [
+    "6/6 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/ktx2/showcase.json`)."
+  ]
+}

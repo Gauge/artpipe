@@ -1,0 +1,23 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "depth-mono",
+  "family": "depth",
+  "files": {
+    "depth": {
+      "file": "depth_anything_3_mono_large.safetensors",
+      "precision": "fp32",
+      "component": "da3-mono-large",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "apache-2.0"
+  },
+  "origin": "shipped",
+  "variant_of": "depth",
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/Depth-Anything-3/resolve/8265be070134dc7459217308cdc03109bde199b0/geometry_estimation/depth_anything_3_mono_large.safetensors"
+  },
+  "pins_declared": true
+}

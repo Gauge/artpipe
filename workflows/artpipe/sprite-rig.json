@@ -1,0 +1,46 @@
+{
+  "name": "sprite-rig",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "swing",
+      "kind": "animate",
+      "size": [
+        256,
+        256
+      ],
+      "count": 24,
+      "fps": 24,
+      "parts": [
+        {
+          "name": "pendulum",
+          "input": "$part",
+          "at": [
+            128,
+            24
+          ],
+          "pivot": [
+            24,
+            4
+          ],
+          "keys": [
+            {
+              "frame": 0,
+              "angle": -25
+            },
+            {
+              "frame": 12,
+              "angle": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repack",
+      "kind": "atlas",
+      "input": "@swing/frames",
+      "padding": 4
+    }
+  ]
+}

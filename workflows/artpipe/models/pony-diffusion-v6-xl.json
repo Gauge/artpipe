@@ -1,0 +1,30 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "pony-diffusion-v6-xl",
+  "family": "sdxl",
+  "files": {
+    "checkpoint": {
+      "file": "pony-diffusion-v6-xl/v6.safetensors",
+      "precision": "fp16",
+      "component": "pony-diffusion-v6-xl.weights",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "Civitai creator terms (Image, RentCivit)"
+  },
+  "origin": "shipped",
+  "variant_of": "sdxl",
+  "source": {
+    "url": "https://civitai.com/api/download/models/290640?fileId=228616"
+  },
+  "prompt": {
+    "facts": "Comma-separated tags; supports negative words, cfg, regions and control pictures like sdxl. Start with score_9, score_8_up, score_7_up. clip_skip 2. Licence: Civitai creator terms (Image, RentCivit)."
+  },
+  "links": {
+    "civitai_family": "pony"
+  },
+  "builtin": true,
+  "pins_declared": true
+}

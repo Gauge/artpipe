@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "kind": "transition",
+  "summary": "Match action boundaries and bake a bridge sheet for ordered clip pairs.",
+  "group": "sprites",
+  "job": {"helps": "cutoutrig"},
+  "inputs": {
+    "clips": {
+      "types": [
+        "atlas",
+        "animmeta"
+      ],
+      "required": true,
+      "many": true,
+      "help": "At least two registered clips."
+    }
+  },
+  "options": {
+    "window": {
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "help": "Search this many frames from each end."
+    },
+    "count": {
+      "type": "int",
+      "default": 1,
+      "min": 0,
+      "help": "Intermediate frames per accepted bridge."
+    },
+    "method": {
+      "type": "str",
+      "default": "crossfade",
+      "enum": [
+        "crossfade",
+        "flow"
+      ],
+      "help": "Intermediate frames: alpha crossfade, or warp both poses along dense optical flow before blending to reduce double edges."
+    },
+    "duration_ms": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Intermediate frame hold, otherwise use exit duration."
+    },
+    "alpha": {
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "max": 255
+    },
+    "band": {
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "help": "Contact band height in pixels."
+    },
+    "event_ms": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Count identical tags within this span across a cut, otherwise compare boundary frames."
+    },
+    "score_limit": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Flag missing poses above this match cost."
+    },
+    "max_missing": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    },
+    "max_slip_px": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    },
+    "max_doubles": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    }
+  },
+  "primary": "transitions.json",
+  "outputs": {
+    "transitions.json": {
+      "type": "transitions",
+      "deliver": true
+    },
+    "bridges.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "ordered_pairs": {
+      "structural": true
+    },
+    "missing": {
+      "op": "<=",
+      "option": "max_missing"
+    },
+    "slip_px": {
+      "op": "<=",
+      "option": "max_slip_px"
+    },
+    "doubles": {
+      "op": "<=",
+      "option": "max_doubles"
+    }
+  },
+  "example": {
+    "clips": [
+      "$first",
+      "$second"
+    ],
+    "window": 3,
+    "count": 2
+  },
+  "review": "Inspect exit and entry choices, ghosting, inferred foot contacts and repeated cues.",
+  "doc": "Run `./art run workflows/artpipe/transition.json`. Each input is one registered straight-alpha action on an equal-cell, untrimmed atlas or animmeta sheet.\nEach ordered pair of distinct clips gets a row with exit, intermediate frames and entry. Indices start at zero.\nMatch cost adds silhouette and ground-contact IoU losses to centroid velocity change in frame diagonals per second.\nSet window above one to permit trimming. Blank candidates and scores above score_limit leave a gap for a missing pose.\nBridges dissolve premultiplied pixels. Dissimilar poses can ghost, and a warning names bridges where that shows. Timing and scores are in transitions.json.\nSlip compares screen-ordered contact centers at the cut. Null means no comparable plants. An active slip gate requires measurements.\nRepeated event tags count across the retained seam, including bridge time when event_ms is set.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_transition.py"
+  ],
+  "results": [
+    "2/3 showcase examples marked `works` and 1 marked `limitation` on 2026-12-16 (`output/showcase/transition/showcase.json`)."
+  ],
+  "issues": [
+    "“The changing petals leave a double edge during the dissolve.” (`output/showcase/transition/showcase.json`, `budclosedcut`)"
+  ]
+}

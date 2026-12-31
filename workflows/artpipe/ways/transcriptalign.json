@@ -1,0 +1,4 @@
+[
+ {"set": {"engine": "whisper"}, "good": "word times, wrong and missing words", "weak": "works at 16 kHz", "quality": "78 ms median word-start error (69 words in 8 recordings, 87 % within 200 ms); caught 3 of 3 wrong or missing words", "time": {"cpu": "6.7 s for 4 s of speech"}},
+ {"set": {"engine": "energy"}, "good": "rough timing without a model", "weak": "does not hear words; drifts across pauses and room tone", "quality": "215 ms median word-start error (69 words in 8 recordings, 46 % within 200 ms); 0 of 3 wrong or missing words caught", "time": {"cpu": "under 0.01 s for 4 s of speech"}}
+]

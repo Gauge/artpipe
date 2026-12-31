@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "kind": "mocap",
+  "group": "motion",
+  "job": {
+    "3d motion": {
+      "mocap": "film of a person to rig motion"
+    }
+  },
+  "summary": "Track one performer with MediaPipe Pose and animate a skinned humanoid GLB.",
+  "inputs": {
+    "input": {
+      "types": [
+        "video"
+      ],
+      "required": true
+    },
+    "rig": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "fps": {
+      "type": "int",
+      "default": 12,
+      "min": 1,
+      "max": 120
+    },
+    "start": {
+      "type": "num",
+      "default": 0,
+      "min": 0
+    },
+    "end": {
+      "type": "num",
+      "default": null,
+      "min": 0
+    },
+    "max_frames": {
+      "type": "int",
+      "default": 240,
+      "min": 2
+    },
+    "mapping": {
+      "type": "object",
+      "default": {}
+    },
+    "confidence": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "smoothing": {
+      "type": "num",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "exclusive_max": true
+    },
+    "skate_m": {
+      "type": "num",
+      "default": 0.025,
+      "min": 0
+    },
+    "jitter_m": {
+      "type": "num",
+      "default": 0.05,
+      "min": 0
+    },
+    "size": {
+      "type": "int",
+      "default": 192,
+      "min": 8,
+      "max": 4096
+    },
+    "samples": {
+      "type": "int",
+      "default": 4,
+      "min": 1
+    },
+    "contacts": {
+      "type": "list",
+      "default": [],
+      "help": "Hold joint origins over inclusive output frames. Each entry has joint, start, end and optional target and blend."
+    }
+  },
+  "primary": "animated.glb",
+  "outputs": {
+    "animated.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "tracks.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "preview.webp": {
+      "type": "image",
+      "deliver": true
+    },
+    "motionqa.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [
+    "mediapipe-pose"
+  ],
+  "backend": "blender+onnx",
+  "needs": {
+    "packages": [
+      "numpy",
+      "scipy",
+      "PIL",
+      "onnxruntime"
+    ],
+    "commands": [
+      "ffmpeg"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 2048,
+    "disk_mib": 8,
+    "seconds": 20,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {},
+  "example": {
+    "input": "$video",
+    "rig": "$rig",
+    "fps": 8,
+    "max_frames": 16
+  },
+  "review": "Inspect missing frames, feet, depth ambiguity and limb flips at playback speed.",
+  "doc": "Install with `./art install mocap`. Bind video and rig slots in workflows/artpipe/mocap.json. Center a single upright person filling a square crop. Input MP4 or WebM, rig from humanoid or map role names (hips, spine, upperarm.l, lowerarm.l, hand.l, upperleg.l, lowerleg.l, foot.l and .r equivalents) to glTF joints. Sample at fps up to max_frames. Low-confidence frames interpolate. When the picture ends below the hips, the legs keep their rest pose and motionqa.json warns legs_unseen. Optional symmetric smoothing suppresses jitter without delaying the performance. End poses stay fixed. Tracks use MediaPipe indices 0–32, hip-relative metres, +Y up and +Z toward camera. In-place swing retargeting omits twist and root travel. Warnings mark near-floor ankle displacement and joint second differences exceeding skate_m and jitter_m per sample.\nUse contacts such as [{\"joint\":\"foot.l\",\"start\":2,\"end\":8,\"blend\":1}]. Use actual rig names and zero-based output frames. The joint and its two immediate parents must be below hips. Hold the first position and orientation or supply a fixed target [x,y,z] in glTF world metres. Blend adds transition frames outside the interval. The solve may translate hips for reach. motionqa.json includes before and after errors, horizontal slip, peak second differences and rotation steps. Inspect transitions and residuals, especially for competing goals. See docs/artpipe/SPACE.md.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_mocap.py"
+  ],
+  "issues": [
+    "Small, stylized or occluded footage produces jittery hands, sliding feet and stiff unanchored limbs.",
+    "Contact repair and smoothing do not fix poorly bound chest or shoulder panels on the target rig; fix skinning or use motionlayer attachments."
+  ],
+  "results": []
+}

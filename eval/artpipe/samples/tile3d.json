@@ -1,0 +1,9 @@
+{
+  "category": "3d",
+  "for": "Turns drawn tiles into 3D pieces for a level: ground, walls, ramps and edges.",
+  "look_for": "Walls, ramps and ground carry the drawn tiles at the right height, without gaps between cells.",
+  "lead": [{"file": "in/tiles.png", "say": "four drawn tiles"}, {"file": "tileset.glb", "say": "ground, wall, ramp and edge as 3D pieces"}],
+  "inputs": {"tiles": {"make": "tiles"}},
+  "steps": [
+    {"id": "sample", "kind": "tile3d", "input": "$tiles", "tile_size": 16, "pixels_per_unit": 16, "wall_height": {"$range": [0.3, 1.5]}, "ramp_style": {"$pick": ["slope", "stairs"]}, "collider": "trimesh", "tiles": [{"tile": 1, "role": "wall", "floor": 0}, {"tile": 3, "role": "edge", "floor": 0, "direction": {"$pick": ["east", "west", "north", "south"]}}, {"tile": 2, "role": "ramp", "floor": 0}, 0]}]
+}

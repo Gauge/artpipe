@@ -1,0 +1,5 @@
+[
+ {"aim": "outpaint", "when": {"mode": ["outpaint"]}},
+ {"aim": "img2img", "when": {"mode": ["img2img"]}},
+ {"aim": "inpaint"}
+]

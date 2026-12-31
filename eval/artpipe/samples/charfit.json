@@ -1,0 +1,15 @@
+{
+  "category": "rig",
+  "samples": 2,
+  "for": "Puts a piece of clothing on a rigged figure, so that it moves with the body.",
+  "look_for": "The vest sits over the shirt all round. No shirt breaks through, no gap at the shoulders, and the second colour changes only the vest.",
+  "lead": [
+    {"file": "in/figure.glb", "say": "the figure"},
+    {"file": "in/vest.glb", "say": "the vest"},
+    {"file": "fitted.glb", "say": "worn"},
+    {"file": "style1.glb", "say": "in another colour"}],
+  "show": ["*.glb"],
+  "inputs": {"figure": {"make": "figure", "rigged": true, "is": ["t-pose", "plain-top"]}, "vest": {"make": "garment", "same": "figure"}},
+  "steps": [
+    {"id": "sample", "kind": "charfit", "input": "$figure", "garment": "$vest", "body": "Body", "clearance": 0.008, "allow_open": true, "styles": [{"name": "second", "color": [{"$range": [0.0, 0.6]}, {"$range": [0.0, 0.6]}, {"$range": [0.0, 0.6]}]}]}]
+}

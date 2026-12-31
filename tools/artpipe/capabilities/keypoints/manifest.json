@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "kind": "keypoints",
+ "summary": "Find named points with confidence: joints, hands and face of people, animal joints, and shape anchors of any subject.",
+ "group": "images",
+ "job": {"helps": "pose"},
+ "engines": {
+  "pose": {
+   "license": "Apache-2.0 (DWPose, RTMPose); training data terms are in docs/artpipe/LICENSES.md",
+   "notes": "CPU. DWPose for people, RTMPose AP-10K for animals. Shape anchors need no weights."
+  },
+  "sam3d_body": {
+   "license": "SAM License (weights) / Apache-2.0 (ComfyUI nodes); terms in docs/artpipe/LICENSES.md",
+   "notes": "GPU (~2.0 GiB peak VRAM measured, <4 GiB RAM; 4 GiB lease). SAM 3 person masks + SAM 3D Body one pass per person: 3D depth order, seen/covered, back-view side check, and outside-mask reporting."
+  }
+ },
+ "inputs": {
+  "input": {
+   "types": ["image"],
+   "required": true,
+   "help": "Picture or layer (RGB or RGBA)."
+  },
+  "mask": {
+   "types": ["image"],
+   "required": false,
+   "help": "The subject in white, same size. Gives exact shape anchors and selects the subject."
+  },
+  "layerset": {
+   "types": ["layerset"],
+   "required": false,
+   "help": "layerset.json of the same picture. Adds pivots (a joint per part where trusted) and reuses already-found figure masks for sam3d_body."
+  },
+  "elements": {
+   "types": ["layerelements"],
+   "required": false,
+   "help": "elements.json from layerfind. Reuses already-found figure masks for sam3d_body without running SAM 3 again."
+  }
+ },
+ "options": {
+  "engine": {
+   "type": "str",
+   "default": "auto",
+   "enum": ["auto", "dwpose", "sam3d_body"],
+   "help": "auto uses DWPose and reports an advisory engine suggestion. Select sam3d_body explicitly for human joints with depth and visibility on CUDA."
+  },
+  "subject": {
+   "type": "str",
+   "default": "auto",
+   "enum": ["auto", "person", "animal", "object"],
+   "help": "auto finds people and animals (needs dwpose; rtmpose-ap10k is optional under auto and required for animal via ./art install --component rtmpose-ap10k). object reports shape anchors only and needs no weights."
+  },
+  "box": {
+   "type": "list",
+   "default": null,
+   "help": "One subject as [x0, y0, x1, y1] in pixels (x0 < x1, y0 < y1)."
+  },
+  "parts": {
+   "type": "list",
+   "default": null,
+   "help": "For people, any of body, hands, face. All three when omitted."
+  },
+  "min_confidence": {
+   "type": "num",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "help": "Points below this are left out."
+  }
+ },
+ "primary": "keypoints.json",
+ "outputs": {
+  "keypoints.json": {"type": "json", "deliver": true},
+  "preview.png": {"type": "image", "deliver": true}
+ },
+ "models": [],
+ "backend": "onnx",
+ "needs": {"packages": ["PIL", "numpy", "scipy", "cv2", "onnxruntime"]},
+ "resources": {"vram_mib": 0, "ram_mib": 2048, "disk_mib": 32, "seconds": 10, "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}},
+ "checks": {},
+ "example": {"input": "$picture"},
+ "review": "In preview.png the subject's left is red and its right is blue. Check that sides are right and that faint (unsure) lines are not used as joints.",
+ "tests": ["eval/artpipe/test_keypoints.py", "eval/artpipe/test_body_joints.py"],
+ "doc": "keypoints.json (artpipe.keypoints/1) uses canvas pixels, top-left origin, y down. subjects lists each person or animal with kind, box, body_confidence, side_agreement and points: {name: {x, y, confidence, source}}. l_ and r_ are the subject's own sides. People get body, feet, 21 points per hand and 68 face points; animals get 17 points. Every pose runs twice, once mirrored, and points that move between the passes lose confidence; side_agreement below 1 means left and right are in doubt. geometry describes the mask, the transparency or a flat backdrop's silhouette: centroid, extremes, contact points, principal axis, and symmetry axis with score. It is null when there is no silhouette. A cast shadow on a backdrop counts as part of the silhouette, so give a mask for exact contacts. With layerset, pivots gives each layer x, y, source, parent and confidence. Drawn animals and crossed legs are the weak spots. Select sam3d_body explicitly for human joints and approximate visibility. It runs under a card lease and uses SAM 3 person masks unless you supply a box or mask. It reports original positions, including off-mask points, and camera depth order per person. It has no dense face landmarks and does not distinguish mannequins, posters or statues from people by policy. SAM License terms are recorded in docs/artpipe/LICENSES.md.",
+ "issues": [
+  "Its bench fails: 84 of 94 cases pass. Drawn animals usually have one or two points out of place.",
+  "Crossed legs in a three-quarter view can exchange left and right below the hips.",
+  "Fingers of a hand against the body, such as hands on hips, are rough.",
+  "sam3d_body: its builder counted 18 of 18 people against 15 of 18 with dwpose, on pictures of their own choice. Nobody else has repeated the count, so auto stays with dwpose.",
+  "Statues and posters count as people: with sam3d_body a statue and a poster figure got full skeletons at 0.97 and above, with dwpose the statue did. Look at preview.png and drop them, or name the real person with box or mask. Empty clothes on a hook got none.",
+  "sam3d_body can put a hidden arm where the hand is not. Such joints say guessed: true and visibility: covered; check them against the picture.",
+  "Confidence says how sure the position is, not that the point is visible. The far eye in a side view is still placed."
+ ],
+ "cacheable": true
+}

@@ -1,0 +1,21 @@
+{
+  "category": "layers",
+  "for": "Separates the ink lines of a drawing from its colours.",
+  "lead": [{"file": "in/picture.png", "say": "drawing"}, {"file": "lines.png", "say": "lines alone"}, {"file": "color.png", "say": "colours alone"}],
+  "look_for": "Ink lines stay continuous and their colour remains intact. Recomposition keeps the source exact.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "object",
+      "background": "plain",
+      "prompt": "Dark pen line art of {object}, black outline and flat {colour} fill on white paper."
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "line_split",
+      "input": "$picture"
+    }
+  ]
+}

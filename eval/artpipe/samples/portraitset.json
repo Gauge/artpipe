@@ -1,0 +1,9 @@
+{
+  "category": "image",
+  "where": ["laptop", "desktop"],
+  "for": "Gives one character several facial expressions, for dialogue in a game.",
+  "lead": [{"file": "in/portrait.png", "say": "the character"}, {"file": "expression-00.png", "say": "first expression"}, {"file": "expression-01.png", "say": "second expression"}, {"file": "closed.png", "say": "eyes closed"}],
+  "look_for": "The same person in every picture. Only the face changes, and each expression matches its request.",
+  "inputs": {"portrait": {"make": "picture", "prompt": "{style}. Close-up portrait of {_age} {_job} with {_hair}, the head fills most of the picture, facing the viewer, plain {colour} background.", "size": [896, 1152]}},
+  "steps": [{"id": "parts", "kind": "segment", "input": "$portrait", "parts": {"face": "face", "eyes": "eyes"}, "overlap": "allow"}, {"id": "sample", "kind": "portraitset", "input": "$portrait", "face": "@parts/masks/face", "eyes": "@parts/masks/eyes", "expressions": [{"$pick": ["Give the person a small smile.", "Raise both eyebrows in surprise.", "Make the person frown in thought."]}, {"$pick": ["Make the person laugh with open mouth.", "Make the person look tired, eyelids half closed."]}], "blink": "Close both eyes naturally."}]
+}

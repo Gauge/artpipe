@@ -1,0 +1,36 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "rtmpose-ap10k",
+  "path": "models/keypoints-ap10k/rtmpose-m_ap10k.onnx",
+  "sha256": "1cfd1c86e0d9e5d5f95178bcd95ee9a4e8386a624cd3c57519f27ff58cac7f28",
+  "bytes": 54478120,
+  "source": {
+    "url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-m_simcc-ap10k_pt-aic-coco_210e-256x256-7a041aa1_20230206.zip"
+  },
+  "terms": {
+    "id": "rtmpose-ap10k"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/keypoints/animals.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "rtmpose-ap10k",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ],
+        "archive": {
+          "member": "20230831/rtmpose_onnx/rtmpose-m_simcc-ap10k_pt-aic-coco_210e-256x256-7a041aa1_20230206/end2end.onnx",
+          "sha256": "2d75445331cf2f21d6e164430f96ffa765cd874872965ae1736932dda03987f0",
+          "bytes": 50709303
+        }
+      }
+    }
+  },
+  "review": {
+    "id": "rtmpose-ap10k",
+    "terms": "rtmpose-ap10k"
+  }
+}

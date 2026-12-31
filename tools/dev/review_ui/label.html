@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artpipe · Label</title>
+<link rel="stylesheet" href="/label.css">
+<script type="module" src="/label.js"></script>
+</head>
+<body>
+<header><a href="/">← Gallery</a><h1>Label</h1><select id="set" aria-label="Label set" hidden></select><span class="grow"></span><b id="progress" role="status"></b></header>
+<details id="rules" open><summary>How to judge</summary>
+<p>Each row shows the character's reference design and one render. Judge the render as a strict art director: <b>Fail</b> on extra, missing or fused fingers; broken hands; missing, extra or wrong accessories versus the reference; wrong hair (colour, style, parts); wrong outfit parts or colours; broken anatomy or proportions; visible artefacts. Pose, angle, framing and style choices are not defects. Tap an image to zoom. Kinds and a note are optional.</p>
+</details>
+<div id="list"></div>
+<dialog id="zoom"><img alt=""><p>Tap to toggle full size · Esc or ✕ to close</p><button id="close" aria-label="Close">✕</button></dialog>
+</body>
+</html>

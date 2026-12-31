@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "vat",
+  "group": "spatial",
+  "job": {
+    "tool": "delivery"
+  },
+  "inputs": {
+    "meshes": {
+      "types": [
+        "glb"
+      ],
+      "many": true,
+      "required": true,
+      "help": "Ordered frames with identical indexed topology."
+    }
+  },
+  "primary": "lookup.glb",
+  "outputs": {
+    "lookup.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "position.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "normal.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "vat.json": {
+      "type": "vat",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL",
+      "cv2"
+    ],
+    "solid": false
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_vat.py",
+    "eval/artpipe/test_model_exchange.py"
+  ],
+  "summary": "Encode a static GLB sequence as linear RGB16 position and normal textures.",
+  "options": {
+    "fps": {
+      "type": "num",
+      "default": 24,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "width": {
+      "type": "int",
+      "default": 2048,
+      "min": 1,
+      "help": "Maximum texture row length in vertices."
+    },
+    "max_error": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Maximum Euclidean position error in metres."
+    },
+    "max_degrees": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Maximum normal error in degrees."
+    },
+    "exchange": {
+      "type": "list",
+      "default": [],
+      "help": "Extra baked geometry caches. Choose abc (Alembic), usd or usdz."
+    }
+  },
+  "checks": {
+    "roundtrip": {
+      "structural": true
+    },
+    "max_error": {
+      "op": "<=",
+      "option": "max_error"
+    },
+    "max_degrees": {
+      "op": "<=",
+      "option": "max_degrees"
+    }
+  },
+  "example": {
+    "meshes": [
+      "$first",
+      "$second"
+    ],
+    "fps": 12
+  },
+  "doc": "Use baked static triangle GLBs in metres with matching node order, indices and winding. Include a stable _ID vertex attribute to detect permutations that leave indices unchanged. Normals are generated if absent. lookup.glb flattens geometry to world space and replaces materials. Sample linear PNGs at _VAT_UV plus frame / frames along V, top left origin, nearest, no mipmaps. Decode XYZ with mix(min,max,position) and normalize(normal*2-1). vat.json records texture layout, timing, bounds and measured errors over all frames. Add \"exchange\":[\"abc\",\"usd\",\"usdz\"] for Blender geometry caches from the original positions. Each cache is reopened and measured at every input frame in exchange.json. Only positions and triangles are transferred.",
+  "review": "Inspect against source frames at fps with linear data sampling and no texture compression.",
+  "results": []
+}

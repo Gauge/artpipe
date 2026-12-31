@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.kimodo.stats.motion.local_root.mean.npy",
+  "path": "models/kimodo/stats/motion/local_root/mean.npy",
+  "sha256": "4c36e8e33d6d51e6c8206ac796a52b7b3a4da7f0dc49ebdbb4f130178e3e9d31",
+  "bytes": 160,
+  "source": {
+    "url": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2/resolve/0e3c89024d896064b6851201373f7834784a386b/stats/motion/local_root/mean.npy"
+  },
+  "terms": {
+    "id": "kimodo-soma"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/textmotion/install.lock.json": {
+      "order": 9,
+      "fields": {
+        "group": "kimodo",
+        "install_id": "plugin.models.kimodo.stats.motion.local_root.mean.npy",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.kimodo.stats.motion.local_root.mean.npy",
+    "terms": "kimodo-soma"
+  }
+}

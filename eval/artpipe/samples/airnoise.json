@@ -1,0 +1,33 @@
+{
+  "category": "sound",
+  "for": "Makes wind or quiet room tone that repeats without a join.",
+  "lead": [
+    {
+      "file": "loop.wav",
+      "say": "the sound"
+    }
+  ],
+  "look_for": "Wind rises and falls softly without a whistle, surf or a click where it repeats. Room tone is even and very quiet.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "airnoise",
+      "sound": "wind",
+      "seconds": {
+        "$range": [
+          12.0,
+          30.0
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    {
+      "name": "room tone",
+      "set": {
+        "sound": "room"
+      }
+    }
+  ],
+  "samples": 2
+}

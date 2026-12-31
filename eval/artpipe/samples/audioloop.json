@@ -1,0 +1,30 @@
+{
+  "category": "delivery",
+  "for": "Finds a piece of a recording that repeats without an audible join.",
+  "lead": [{"file": "in/bed.wav", "say": "recording"}, {"file": "loop.wav", "say": "the loop"}],
+  "look_for": "Extracted loop wraps from tail back to head without an audible click, level jump or stumble.",
+  "inputs": {
+    "bed": {
+      "make": "tone",
+      "seconds": 4.0,
+      "of": "noise"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "audioloop",
+      "input": "$bed",
+      "mode": "ambience",
+      "crossfade_ms": {
+        "$range": [
+          60,
+          220
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    "quiet"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "category": "sound",
+  "for": "Makes the small sounds of a menu.",
+  "lead": [{"file": "cues/hover.wav", "say": "hover"}, {"file": "cues/click.wav", "say": "click"}, {"file": "cues/confirm.wav", "say": "confirm"}, {"file": "cues/error.wav", "say": "error"}],
+  "look_for": "Crisp, click-free UI interaction cues locked to key and scale with distinct hover, click, confirm and error roles.",
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "uisound",
+      "style": {
+        "$pick": [
+          "hybrid",
+          "modal",
+          "fm",
+          "subtractive",
+          "sfxr"
+        ]
+      },
+      "key": {
+        "$pick": [
+          "C5",
+          "D5",
+          "F4",
+          "G4",
+          "A4"
+        ]
+      },
+      "scale": {
+        "$pick": [
+          "major",
+          "minor",
+          "pentatonic_major",
+          "dorian"
+        ]
+      },
+      "duration_scale": {
+        "$range": [
+          0.75,
+          1.35
+        ]
+      },
+      "brightness": {
+        "$range": [
+          0.3,
+          0.8
+        ]
+      },
+      "channels": {
+        "$pick": [
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "awkward": [
+    {
+      "name": "fast retro cues",
+      "set": {
+        "style": "sfxr",
+        "duration_scale": 0.6
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "category": "check",
+  "for": "Remembers the style, colours and references of a project, so that later pictures match.",
+  "lead": [{"file": "in/reference.png", "say": "the reference picture it saved"}],
+  "look_for": "The saved look names the style, palette and references that were given.",
+  "say": "Saved for {model} with the style “{style}”, the colours {palette} and {#references} reference picture.",
+  "inputs": {"reference": {"make": "subject", "background": "plain", "of": "character"}},
+  "steps": [{"id": "sample", "kind": "looklock", "name": "look", "model": {"$pick": ["klein", "sdxl"]}, "references": ["$reference"], "style": "{style}, {mood}, {light}", "palette": [{"$colour": "cloth"}, {"$colour": "stone"}, {"$colour": "leaf"}], "seed_policy": "fixed"}],
+  "awkward": ["tiny", "large", "dark"]
+}

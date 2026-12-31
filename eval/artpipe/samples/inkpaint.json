@@ -1,0 +1,11 @@
+{
+  "category": "sprites",
+  "for": "Copies the colours of one painted frame onto the next line drawing.",
+  "lead": [{"file": "in/drawing.png", "say": "the painted frame"}, {"file": "ink.png", "say": "the next line drawing"}, {"file": "composite.png", "say": "painted by the block"}],
+  "look_for": "The turned line drawing gets the colours of the painted one in the matching areas, and lines stay clean.",
+  "inputs": {"drawing": {"make": "inked", "size": [{"$range": [360, 640]}, {"$range": [420, 700]}]}},
+  "steps": [
+    {"id": "lines", "kind": "line_split", "input": "$drawing"},
+    {"id": "next", "kind": "transform", "input": "@lines/lines", "ops": [{"op": "rotate", "degrees": {"$range": [2, 6]}, "expand": false}]},
+    {"id": "sample", "kind": "inkpaint", "input": "@next", "key_ink": "@lines/lines", "key_paint": "$drawing"}]
+}

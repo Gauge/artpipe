@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "kind": "pairedanim",
+  "summary": "Synchronize two actors or a prop and align their contact points.",
+  "group": "sprites",
+  "job": {"helps": "cutoutrig"},
+  "inputs": {
+    "a": {
+      "types": [
+        "atlas",
+        "animmeta"
+      ],
+      "required": true
+    },
+    "b": {
+      "types": [
+        "atlas",
+        "animmeta"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "contacts": {
+      "type": "list",
+      "required": true,
+      "help": "Nonempty ordered {a,b,points} frame pairs with nondecreasing nonnegative integer indices and no repeated (a,b) pair. Each points list holds one or more pairs of normalized [x,y] positions in [0,1] or socket names."
+    },
+    "alpha": {
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "max": 255,
+      "help": "Minimum alpha included in overlap."
+    },
+    "max_gap_px": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Largest contact separation after pixel alignment."
+    },
+    "max_overlap_px": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Largest overlap area in pixels across all keys."
+    }
+  },
+  "primary": "pair.json",
+  "outputs": {
+    "pair.json": {
+      "type": "pairedanim",
+      "deliver": true
+    },
+    "a.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "b.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "synchronized": {
+      "structural": true
+    },
+    "gap_px": {
+      "op": "<=",
+      "option": "max_gap_px"
+    },
+    "overlap_px": {
+      "op": "<=",
+      "option": "max_overlap_px"
+    }
+  },
+  "example": {
+    "a": "$first",
+    "b": "$second",
+    "contacts": [
+      {
+        "a": 2,
+        "b": 1,
+        "points": [
+          [
+            "hand",
+            "grip"
+          ]
+        ]
+      }
+    ]
+  },
+  "review": "Inspect grip spacing at contacts and unintended overlap in preview.png.",
+  "doc": "Run `./art run workflows/artpipe/pairedanim.json`. Use straight-alpha single-sheet atlas or animmeta clips with untrimmed equal cells per actor.\nSpecify ordered zero-based source frame pairs. A point is a visible socket name or a normalized top-left [x,y].\nRepeat one frame index to hold that actor. Each interval stretches to the longer duration, preserving all frame starts.\nThe solver averages simultaneous point offsets and linearly interpolates B's root relative to A between keys.\nRoots are pivot positions in output pixels (+Y down), with top-left as fallback. The bake rounds translations to integer pixels.\nRead matching rectangles and durations from pair.json for a.png and b.png. preview.png draws B over A.\nContact gaps measure each point pair after rounding. Penetration is 2D alpha overlap area and includes intentional occlusion.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_pairedanim.py"
+  ],
+  "results": [
+    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/pairedanim/showcase.json`)."
+  ]
+}

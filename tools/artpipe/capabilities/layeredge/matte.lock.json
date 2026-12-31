@@ -1,0 +1,26 @@
+[
+  {
+    "group": "vitmatte_base",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/hustvl/vitmatte-base-distinctions-646/resolve/b58373f8dbbfbeb58157456e2e4949f9f872aa18/model.safetensors",
+    "path": "models/matting/vitmatte-base-distinctions-646/model.safetensors",
+    "sha256": "0d1e43962bfc6daecec29a76b90194b51902ad0286dfaaf91e1b8a4f17d15348",
+    "bytes": 386782180
+  },
+  {
+    "group": "vitmatte_base",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/hustvl/vitmatte-base-distinctions-646/resolve/b58373f8dbbfbeb58157456e2e4949f9f872aa18/config.json",
+    "path": "models/matting/vitmatte-base-distinctions-646/config.json",
+    "sha256": "67d70e8cbd850adfde5714af6e1b4078cd266b8867a362cdf6023f1f9e045634",
+    "bytes": 783
+  },
+  {
+    "group": "vitmatte_base",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/hustvl/vitmatte-base-distinctions-646/resolve/b58373f8dbbfbeb58157456e2e4949f9f872aa18/preprocessor_config.json",
+    "path": "models/matting/vitmatte-base-distinctions-646/preprocessor_config.json",
+    "sha256": "0db558038b96a3f5c97e46d4ec8966fcc479e9aa58a391bca60b5094a5f7fee0",
+    "bytes": 284
+  }
+]

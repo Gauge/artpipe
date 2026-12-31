@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "kind": "lod",
+  "group": "spatial",
+  "job": {
+    "tool": "delivery"
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    }
+  },
+  "models": [],
+  "backend": "blender",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 10,
+    "seconds": 3,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "silhouette_iou": {
+      "option": "min_iou",
+      "op": ">="
+    },
+    "opened": {
+      "option": "max_opened",
+      "op": "<="
+    },
+    "flat_uv_triangles": {
+      "option": "max_flat_uv",
+      "op": "<="
+    }
+  },
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_lod.py",
+    "eval/artpipe/test_capability_lod_scene.py"
+  ],
+  "summary": "Build aligned static GLB levels of detail and compare their UVs and silhouettes.",
+  "options": {
+    "levels": {
+      "type": "list",
+      "required": true,
+      "help": "[triangle ratio relative to source, switch distance in metres] pairs. Pieces that hold the shape together keep more."
+    },
+    "require_uv": {
+      "type": "bool",
+      "default": false
+    },
+    "min_iou": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1
+    },
+    "max_opened": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1,
+      "help": "Refuse a level when, seen from any of 14 sides, more than this share of the shape is gone, new or a twentieth deeper. Default 0.15."
+    },
+    "max_flat_uv": {
+      "type": "int",
+      "default": null,
+      "min": 0
+    },
+    "preserve_materials": {
+      "type": "list",
+      "default": [],
+      "help": "Skip welding and reduction on objects using any of these exact material names."
+    }
+  },
+  "primary": "lod0.glb",
+  "outputs": {
+    "lod0.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "lod.json": {
+      "type": "lod",
+      "deliver": true
+    },
+    "silhouettes.png": {
+      "type": "image",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$mesh",
+    "levels": [
+      [
+        0.5,
+        5
+      ],
+      [
+        0.25,
+        12
+      ]
+    ]
+  },
+  "doc": "Feed a static GLB directly or via `meshprep` for a grounded, UV-baked source. Run `./art run workflows/artpipe/lod.json`.\nA level loses detail but keeps the closed outer shape: a loose piece that would leave its place by 2 % of the model keeps more triangles than the ratio asks, and only tiny pieces vanish. A model of many small pieces therefore stays above its ratio.\nRatios decrease and switch distances increase from the original at zero. Distances use camera-to-pivot metres.\n`lod.json` lists measured counts, bounds, UV0 coverage, `moved` (how far a surface moved, share of the size) and `opened` (share of the worst side that changed). `require_uv` rejects missing UVs. `max_flat_uv` limits zero-area UV triangles per level.\nThe contact sheet compares front, side and top silhouettes at 192 px per view. `min_iou` checks every reduction against the source.\nRead `@asset/lod1.glb` for the first reduction. Feed `@asset` (original) to `collision` for world-aligned colliders on solid meshes.\nUse preserve_materials:[\"foliage\"] to keep crossed leaf cards intact on a branching plant. Ratios then apply to the remaining geometry. Names must be unique within the GLB. The silhouette check uses geometry and ignores texture transparency.",
+  "review": "Check collider fit, seams and silhouette changes at the specified switches.",
+  "issues": [
+    "Far levels of detail can introduce shading marks or UV distortion even when triangle reduction is moderate; inspect each LOD."
+  ],
+  "results": []
+}

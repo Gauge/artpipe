@@ -1,0 +1,154 @@
+[
+  {
+    "group": "Video-Depth-Anything-Small",
+    "url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/256875362cff76724b920335dfb4b29dd611f66e/video_depth_anything_vits.pth",
+    "path": "models/Video-Depth-Anything-Small/video_depth_anything_vits.pth",
+    "license": "apache-2.0",
+    "bytes": 116440756,
+    "sha256": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609"
+  },
+  {
+    "group": "easydict",
+    "url": "https://files.pythonhosted.org/packages/92/ec/53067c002693468c8563c530cf88ed02994ec4702a56f97fc3886f475cf3/easydict-1.15-py3-none-any.whl",
+    "path": "packages/altvisual/easydict-1.15-py3-none-any.whl",
+    "license": "LGPL-3.0-only",
+    "bytes": 7040,
+    "sha256": "3c36407d7b9aed83fb9e5ba3200d217a6da717411495e8fb4d3d08634d66d50f"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/utils/util.py",
+    "path": "packages/vda/utils/util.py",
+    "license": "Apache-2.0",
+    "bytes": 2449,
+    "sha256": "f02cf85f5a9543ce0f832a4fde1492076026650c8eb25c6a8cc4315bf67a8ed2"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2.py",
+    "path": "packages/vda/video_depth_anything/dinov2.py",
+    "license": "Apache-2.0",
+    "bytes": 15178,
+    "sha256": "d22df8d0da44c8525ebed898fd9c33b3acfcda919a84d577cc2a08bfd3d50ac1"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/__init__.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/__init__.py",
+    "license": "Apache-2.0",
+    "bytes": 382,
+    "sha256": "e3c28c7b775165b6844000eb69f44d104d6c3803ac7da5d59f6ac3ecfb46d9d8"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/attention.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/attention.py",
+    "license": "Apache-2.0",
+    "bytes": 2343,
+    "sha256": "0d2410ce8b8b4499a6b0cdab939ae2bceab8971efd8660d999b0f3088f28cbf7"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/block.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/block.py",
+    "license": "Apache-2.0",
+    "bytes": 9332,
+    "sha256": "093266ea08084c7cce7b8ddd779ecfaaa13055735faa8a7d68b5924f385b395b"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/drop_path.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/drop_path.py",
+    "license": "Apache-2.0",
+    "bytes": 1160,
+    "sha256": "949100aac4d9c19c9d65319dbd362886c5d46a72d7586ba4fd500e9f1d51570c"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/layer_scale.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/layer_scale.py",
+    "license": "Apache-2.0",
+    "bytes": 823,
+    "sha256": "356817b5d1390737128cbcc03a5333fd3060b73beae478772282ccb851d0ef85"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/mlp.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/mlp.py",
+    "license": "Apache-2.0",
+    "bytes": 1272,
+    "sha256": "c18c5b3f021408597a473bb710070ec3fb3b39f5a2e42e88ae83ced425a608b5"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/patch_embed.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/patch_embed.py",
+    "license": "Apache-2.0",
+    "bytes": 2832,
+    "sha256": "b3f82e19926c9cfb63f10136aca5e8a723bde1ad62dae1d04f90d405f9439baf"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dinov2_layers/swiglu_ffn.py",
+    "path": "packages/vda/video_depth_anything/dinov2_layers/swiglu_ffn.py",
+    "license": "Apache-2.0",
+    "bytes": 1859,
+    "sha256": "df81d9901240214edc1831ce1b77558dcd6227b29a2f000fc5f546df55d2d09a"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dpt.py",
+    "path": "packages/vda/video_depth_anything/dpt.py",
+    "license": "Apache-2.0",
+    "bytes": 5467,
+    "sha256": "4751fac16206892889d74fd7f564f275e0efa3a903172c9350a1b55ed850c7d8"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/dpt_temporal.py",
+    "path": "packages/vda/video_depth_anything/dpt_temporal.py",
+    "license": "Apache-2.0",
+    "bytes": 5909,
+    "sha256": "b80c448f4fe66d0ca7092be887c0ea3925a4ce7c03cffa0083480e7e2f55805d"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/motion_module/attention.py",
+    "path": "packages/vda/video_depth_anything/motion_module/attention.py",
+    "license": "Apache-2.0",
+    "bytes": 16719,
+    "sha256": "15e4049641f04f73027ea520ada3ba2c81196cea1339f0d6a6063d944df61c8b"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/motion_module/motion_module.py",
+    "path": "packages/vda/video_depth_anything/motion_module/motion_module.py",
+    "license": "Apache-2.0",
+    "bytes": 12744,
+    "sha256": "73d6a9cee40681532ae2603dd426405e840dc5c592a313005fa367f6fe4c69e8"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/util/blocks.py",
+    "path": "packages/vda/video_depth_anything/util/blocks.py",
+    "license": "Apache-2.0",
+    "bytes": 4064,
+    "sha256": "8a9fde84bddbfa2498b5f5ef06895ddc941c1fc12c5919e9891fad481997b7dd"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/util/transform.py",
+    "path": "packages/vda/video_depth_anything/util/transform.py",
+    "license": "Apache-2.0",
+    "bytes": 6075,
+    "sha256": "a97df1dbb687457a40c387fdc3482edee7ddc5c142c7d2735ca6235a8ae2885f"
+  },
+  {
+    "group": "vda-code",
+    "url": "https://raw.githubusercontent.com/DepthAnything/Video-Depth-Anything/4f5ae23172ba60fd7bc11ef671cca678842c7072/video_depth_anything/video_depth.py",
+    "path": "packages/vda/video_depth_anything/video_depth.py",
+    "license": "Apache-2.0",
+    "bytes": 6712,
+    "sha256": "208e882d60a41434b3a0d9935a7025b01cce0756c17b3d889c6db0c4c945eb29"
+  }
+]

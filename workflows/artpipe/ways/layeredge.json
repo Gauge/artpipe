@@ -1,0 +1,14 @@
+[
+ {"set": {"engine": "auto"}, "good": "every edge: outline_cpu for crisp ones, vitmatte_base for soft ones, plate_cpu with a plate", "weak": "loose hair and whiskers seen large; background seen through lace holes stays", "quality": "better or level on 12 of 12 photos and paintings"},
+ {"set": {"engine": "vitmatte_base"}, "good": "soft edges: smoke, glow, blur, fur; the way for machines without the memory for pixelmatte", "weak": "a dark rim on light from a black ground; crisp drawn outlines", "quality": "colour error 6.8 delta E at 32 edges of real art, 18.5 without refining", "time": {"16": "18 s for a 1280 px picture, 3.2 GiB"}},
+ {"set": {"engine": "outline_cpu"}, "good": "crisp edges, as in drawings; no model", "weak": "soft edges such as glow, smoke and blur are cut hard"},
+ {"set": {"engine": "trimap_cpu"}, "good": "light on pure black, such as flames, for a bright ground; no model", "weak": "textured backgrounds show in the edge", "quality": "colour error 13.6 delta E on the same 32 edges"},
+ {"set": {"engine": "feynobg"}, "good": "one whole subject with fur or hair", "weak": "parts of a subject: where it disagrees with the mask the rough mask stays"},
+ {"set": {"engine": "pixelmatte"}, "good": "aimed at loose hair, fur, leaves, threads and thin lines", "weak": "15 GiB free main memory needed; sheer cloth, lace, nets and gaps that still show the old background often fail; worse than auto on hard edges; not for layers that fill the canvas; look at each result", "quality": "draft: 7 of 12 usable for each of two judges, 2 of 12 with auto"},
+ {"set": {"engine": "birefnet_dynamic"}, "good": "a whole figure with hair in a photo", "weak": "parts of a subject", "quality": "not measured here, see cutout", "brief": true},
+ {"set": {"engine": "birefnet_matting"}, "good": "a whole figure with hair in a photo", "weak": "parts of a subject", "quality": "not measured here, see cutout", "brief": true},
+ {"set": {"engine": "birefnet"}, "good": "a whole subject with a firm edge", "weak": "hair and fur", "quality": "not measured here, see cutout", "brief": true},
+ {"set": {"engine": "hard"}, "good": "pixel art and masks that already fit", "weak": "every soft edge", "quality": "colour error 18.5 delta E on the same 32 edges", "brief": true},
+ {"set": {"engine": "given"}, "good": "alpha you already have", "weak": "needs the alpha", "quality": "not a model, keeps what is there", "brief": true},
+ {"set": {"engine": "none"}, "good": "leaves the masks as they are", "weak": "no soft edges", "quality": "not a model, keeps what is there", "brief": true}
+]

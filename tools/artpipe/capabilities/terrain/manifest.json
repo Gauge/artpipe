@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "kind": "terrain",
+  "summary": "Generate or erode a height field and export aligned terrain chunks, masks and a textured GLB.",
+  "group": "spatial",
+  "job": {
+    "3d scenes": {
+      "terrain": "ground with hills"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "help": "Optional grayscale or 16-bit heightfield PNG to erode and mesh instead of procedural noise."
+    },
+    "albedo": {
+      "types": [
+        "image"
+      ],
+      "help": "Square full-field albedo, such as a composite of terrain layers, embedded as opaque sRGB. The diagnostic preview still shows biome tints."
+    },
+    "normal": {
+      "types": [
+        "image"
+      ],
+      "help": "Detail tangent normal map in glTF OpenGL convention, the size of albedo, such as a materialset layer blend. Replaces the heightfield normal texture in the GLB only."
+    },
+    "orm": {
+      "types": [
+        "image"
+      ],
+      "help": "Packed occlusion, roughness and metalness the size of albedo. Replaces the fixed 0.9 roughness in the GLB."
+    }
+  },
+  "options": {
+    "size": {
+      "type": "int",
+      "default": 128,
+      "min": 16,
+      "max": 2048,
+      "help": "Heightfield width and height in samples."
+    },
+    "world_size": {
+      "type": "num",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 100000.0,
+      "help": "Horizontal terrain extent in metres along X and Z."
+    },
+    "height_scale": {
+      "type": "num",
+      "default": 25.0,
+      "min": 0.01,
+      "max": 10000.0,
+      "help": "Vertical elevation scale in metres along +Y."
+    },
+    "octaves": {
+      "type": "int",
+      "default": 5,
+      "min": 1,
+      "max": 10,
+      "help": "Fractal noise octaves for procedural synthesis."
+    },
+    "frequency": {
+      "type": "num",
+      "default": 2.5,
+      "min": 0.1,
+      "max": 64.0,
+      "help": "Base spatial frequency across the patch."
+    },
+    "persistence": {
+      "type": "num",
+      "default": 0.5,
+      "min": 0.05,
+      "max": 0.95,
+      "help": "Amplitude multiplier per octave."
+    },
+    "lacunarity": {
+      "type": "num",
+      "default": 2.0,
+      "min": 1.1,
+      "max": 4.0,
+      "help": "Frequency multiplier per octave."
+    },
+    "ridge": {
+      "type": "num",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Blend from smooth fBM (0) to ridged multifractal (1)."
+    },
+    "falloff": {
+      "type": "num",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Radial edge falloff weight for island borders."
+    },
+    "tileable": {
+      "type": "bool",
+      "default": false,
+      "help": "Wrap procedural noise, erosion and normals periodically."
+    },
+    "hydraulic_iterations": {
+      "type": "int",
+      "default": 4000,
+      "min": 0,
+      "max": 500000,
+      "help": "Hydraulic erosion droplet count."
+    },
+    "thermal_iterations": {
+      "type": "int",
+      "default": 15,
+      "min": 0,
+      "max": 200,
+      "help": "Thermal talus relaxation passes."
+    },
+    "talus_angle": {
+      "type": "num",
+      "default": 38.0,
+      "min": 5.0,
+      "max": 85.0,
+      "help": "Thermal repose angle in degrees."
+    },
+    "erosion_strength": {
+      "type": "num",
+      "default": 0.3,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Hydraulic erosion and deposition rate."
+    },
+    "water_level": {
+      "type": "num",
+      "default": 0.18,
+      "min": 0.0,
+      "max": 0.95,
+      "help": "Normalized elevation below which water/shore masks activate."
+    },
+    "snow_level": {
+      "type": "num",
+      "default": null,
+      "min": 0.05,
+      "max": 1.0,
+      "help": "Normalized elevation above which highland mask activates. Defaults to 0.78 on tall ground and to none on low or gentle ground."
+    },
+    "cliff_angle": {
+      "type": "num",
+      "default": 32.0,
+      "min": 5.0,
+      "max": 85.0,
+      "help": "Slope angle in degrees above which rock/cliff mask activates."
+    },
+    "chunk": {
+      "type": "list",
+      "default": null,
+      "help": "Export one chunk [x,z,columns,rows] using zero-based indices into equal subdivisions of the complete field."
+    },
+    "mesh_step": {
+      "type": "int",
+      "default": 2,
+      "min": 1,
+      "max": 16,
+      "help": "Grid decimation stride for terrain.glb."
+    },
+    "skirt_depth": {
+      "type": "num",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "help": "Optional vertical edge skirt depth in metres (0 leaves an open sheet)."
+    },
+    "normal_convention": {
+      "type": "str",
+      "default": "opengl",
+      "enum": [
+        "opengl",
+        "directx"
+      ],
+      "help": "Tangent-space normal map Y axis convention."
+    },
+    "min_relief": {
+      "type": "num",
+      "default": null,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Optional acceptance threshold for normalized elevation range."
+    },
+    "layers": {
+      "type": "list",
+      "default": null,
+      "help": "Named base then overlays. Each overlay selects height, slope or flow with [low,high,feather]. Writes linear masks/ID.png."
+    },
+    "mtoon": {
+      "type": "object",
+      "default": null,
+      "help": "Add VRMC_materials_mtoon to the surface: shade and rim #rrggbb, toony 0..1, shift -1..1, outline width in metres and outline_color. Shade multiplies the albedo."
+    }
+  },
+  "primary": "terrain.glb",
+  "outputs": {
+    "terrain.json": {
+      "type": "terrain",
+      "deliver": true
+    },
+    "heightmap.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "normal.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "slope.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "flow.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "biome.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "terrain.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "preview.png": {
+      "type": "image",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ],
+    "solid": false
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 256,
+    "disk_mib": 4,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "height_finite": {
+      "structural": true
+    },
+    "relief": {
+      "op": ">=",
+      "option": "min_relief"
+    },
+    "layers_valid": {
+      "structural": true
+    }
+  },
+  "example": {
+    "size": 128,
+    "world_size": 100.0,
+    "height_scale": 25.0,
+    "ridge": 0.35,
+    "hydraulic_iterations": 4000,
+    "thermal_iterations": 15
+  },
+  "review": "Check erosion channels, seams, biome transitions, mesh scale and Y-up orientation.",
+  "doc": "Use an input heightmap or seeded noise. Set world_size and height_scale in metres. Choose mesh_step to control mesh density. Inspect heightmap.png, flow.png, slope.png, biome.png and normal.png alongside terrain.glb.\n\nFor independent blend masks use `\"layers\":[{\"id\":\"base\"},{\"id\":\"ledge\",\"slope\":[35,90,10]},{\"id\":\"cap\",\"height\":[0.8,1,0.12]}]`.\nThe first layer receives the remainder. Each later layer covers the previous ones where all its ranges match the eroded field. The third number gives the smooth fade distance outside each inclusive range (zero for a hard edge). Use normalized height and log flow in 0..1 and slope in degrees. Use lowercase IDs starting with a letter.\nLinear `masks/ID.png` weights sum to 255 per pixel. The existing biome preview and GLB stay independent. For a surface the size of this patch, feed `@land/masks/base` and the other masks to [materialset layers](../materialset/README.md) with size = world_size × texels_per_meter. Reuse those masks when changing one material.\n\nPin the same seed, options and input maps across chunks. For size 129, chunk:[0,1,4,2] and [1,1,4,2] share their edge samples. Counts must divide size−1, or size for tileable fields. Mesh stride restarts within each chunk and always includes its last row and column.\nThe origin is the chunk centre at elevation zero. terrain.json records the pivot in the complete field, sample grid, map density and material ID. UVs and maps span the whole field. Tileable GLBs include a duplicate end sample with one UV repeat. Supply a periodic albedo for periodic fields. Skirts extend down from all four edges.\nFor a layered surface also pass the blend's normal and orm with albedo. They must match the albedo size and replace the heightfield normal texture and fixed roughness in terrain.glb only. terrain.json mesh_maps records each source. mtoon adds VRMC_materials_mtoon with the same keys as modular materials. Shade multiplies the albedo.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_terrain.py"
+  ],
+  "results": []
+}

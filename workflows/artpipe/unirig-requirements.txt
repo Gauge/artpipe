@@ -1,0 +1,48 @@
+# UniRig skeleton runtime for CPython 3.12, Linux x86_64. Installed bytes from wheel RECORD.
+# https://download.pytorch.org/whl/cpu
+torch==2.7.1+cpu  # BSD-3-Clause, 654220644
+certifi==2022.12.7  # MPL-2.0, 283854
+charset-normalizer==2.1.1  # MIT, 135305
+filelock==4.2.4  # MIT, 576383
+fsspec==2025.12.0  # BSD-3-Clause, 729000
+idna==3.4  # BSD, 281746
+jinja2==3.1.6  # BSD, 494554
+lightning-utilities==0.11.8  # Apache-2.0, 68561
+markupsafe==3.0.3  # BSD-3-Clause, 66266
+mpmath==1.3.0  # BSD, 1942522
+networkx==3.7  # BSD-3-Clause, 7237766
+numpy==1.26.4  # BSD-3-Clause, 63692820
+packaging==24.1  # Apache-2.0 OR BSD, 174049
+requests==2.28.1  # Apache-2.0, 195139
+setuptools==78.1.0  # MIT, 4294718
+sympy==1.14.0  # BSD, 26696814
+torchmetrics==1.0.3  # Apache-2.0, 2685207
+tqdm==4.66.5  # MPL-2.0 AND MIT, 222181
+typing-extensions==4.16.0  # PSF-2.0, 182342
+urllib3==1.26.13  # MIT, 437971
+
+# https://data.pyg.org/whl/torch-2.7.0+cpu.html
+torch-cluster @ https://data.pyg.org/whl/torch-2.7.0%2Bcpu/torch_cluster-1.6.3%2Bpt27cpu-cp312-cp312-linux_x86_64.whl  # MIT, 1921124
+
+# https://pypi.org/simple/
+aiohappyeyeballs==2.7.1  # PSF-2.0, 39174
+aiohttp==3.14.5  # Apache-2.0 AND MIT, 7107214
+aiosignal==1.4.0  # Apache-2.0, 16634
+attrs==26.1.0  # MIT, 231123
+einops==0.8.2  # MIT, 230099
+frozenlist==1.8.0  # Apache-2.0, 826029
+hf-xet==1.8.2  # Apache-2.0, 12028706
+huggingface-hub==0.36.2  # Apache-2.0, 2240005
+lightning==2.5.1  # Apache-2.0, 2757402
+multidict==7.3.0  # Apache-2.0, 1878272
+propcache==0.5.4  # Apache-2.0, 878126
+python-box==8.1.0  # MIT, 31518105
+pytorch-lightning==2.6.6  # Apache-2.0, 2903796
+pyyaml==6.0.5  # MIT, 3049260
+regex==2026.12.10  # Apache-2.0 AND CNRI-Python, 3107600
+safetensors==0.8.0  # Apache-2.0, 1336488
+scipy==1.15.3  # BSD-3-Clause, 119793635
+tokenizers==0.21.4  # Apache-2.0, 9562636
+transformers==4.51.3  # Apache-2.0, 46252639
+trimesh==5.2.5  # MIT, 2075611
+yarl==1.25.1  # Apache-2.0, 363533

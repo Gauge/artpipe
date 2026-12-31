@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "sam2.1-hiera-tiny.0",
+  "path": "models/sam2.1-hiera-tiny/config.json",
+  "sha256": "860aff9751b139d83a4ad7df1e5535416fded533e0ead02625edbefcb9953cce",
+  "bytes": 5695,
+  "source": {
+    "url": "https://huggingface.co/facebook/sam2.1-hiera-tiny/resolve/de431c4043854a71d8101e17995dfe596bf101a5/config.json"
+  },
+  "terms": {
+    "id": "sam2.1"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/maskparts/tiny.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "sam2.1-hiera-tiny",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "sam2.1-hiera-tiny.0",
+    "terms": "sam2.1"
+  }
+}

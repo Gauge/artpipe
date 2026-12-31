@@ -1,0 +1,5 @@
+[
+ {"set": {"engine": "default"}, "good": "default cue-driven jaw animation (Rhubarb) for any head with cues", "weak": "moves only the jaw", "quality": "raw cues track loudness on 9 of 10 fresh lines (r0 0.31 to 0.56) and close 85 % of m/b/p words", "time": {"cpu": "1.3 to 14.3 s per line, 146 MB of memory"}},
+ {"set": {"engine": "rhubarb"}, "good": "explicit Rhubarb cue-driven jaw animation", "weak": "moves only the jaw", "quality": "identical to default engine", "time": {"cpu": "1.3 to 14.3 s per line, 146 MB of memory"}},
+ {"set": {"engine": "wav2arkit"}, "good": "whole-face 52-ARKit curves (9 to 12 active shapes) directly from audio without cues; 100 % m/b/p closure (31 of 31 words) across 4 languages", "weak": "refuses heads without ARKit mouth shapes; jawOpen alone has low correlation on quiet/non-EN speech (mouthLowerDown carries the main opening)", "quality": "7 of 7 ARKit heads export cleanly (3 of 7 pass frozen jawOpen-only check, 7 of 7 on composite mouth opening); 3 of 3 shapeless heads refused clearly", "time": {"cpu": "0.9 s per line on 1 thread, 578 MB of memory"}}
+]

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "mediapipe.pose",
+  "path": "models/mocap/pose_estimation_mediapipe_2023mar.onnx",
+  "sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+  "bytes": 5557238,
+  "source": {
+    "url": "https://huggingface.co/opencv/pose_estimation_mediapipe/resolve/8cd55743af63a8578effaf144a68cb58f6450fe9/pose_estimation_mediapipe_2023mar.onnx"
+  },
+  "terms": {
+    "id": "mediapipe-pose"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2,
+      "fields": {
+        "group": "mediapipe-pose",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "mediapipe.pose",
+    "terms": "mediapipe-pose"
+  }
+}

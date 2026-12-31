@@ -1,0 +1,9 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "klein-bf16-local",
+  "origin": "catalog",
+  "links": {
+    "civitai_family": "klein_4b"
+  }
+}

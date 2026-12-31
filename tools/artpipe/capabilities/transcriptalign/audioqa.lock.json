@@ -1,0 +1,58 @@
+[
+  {
+    "group": "audioqa-faster-whisper",
+    "path": "packages/audioqa/faster_whisper/__init__.py",
+    "bytes": 430,
+    "sha256": "5396c3a025a7b0cf81246fcd680c0bb7e384e2e587cc2e18f9518cef4c26d56c",
+    "source": "https://pypi.org/project/faster-whisper/1.2.1/",
+    "license": "MIT"
+  },
+  {
+    "group": "audioqa-ctranslate2",
+    "path": "packages/audioqa/ctranslate2/__init__.py",
+    "bytes": 3171,
+    "sha256": "c96dd2361e2964f0d4891208ee65587f9dff2411f6f0a265ef3fa92b70e62f77",
+    "source": "https://pypi.org/project/ctranslate2/4.9.4/",
+    "license": "MIT"
+  },
+  {
+    "group": "faster-whisper-large-v3-turbo",
+    "path": "models/audioqa/faster-whisper-large-v3-turbo/config.json",
+    "bytes": 2263,
+    "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+    "source": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/config.json",
+    "license": "MIT"
+  },
+  {
+    "group": "faster-whisper-large-v3-turbo",
+    "path": "models/audioqa/faster-whisper-large-v3-turbo/model.bin",
+    "bytes": 1617884929,
+    "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+    "source": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/model.bin",
+    "license": "MIT"
+  },
+  {
+    "group": "faster-whisper-large-v3-turbo",
+    "path": "models/audioqa/faster-whisper-large-v3-turbo/preprocessor_config.json",
+    "bytes": 340,
+    "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+    "source": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/preprocessor_config.json",
+    "license": "MIT"
+  },
+  {
+    "group": "faster-whisper-large-v3-turbo",
+    "path": "models/audioqa/faster-whisper-large-v3-turbo/tokenizer.json",
+    "bytes": 2710337,
+    "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+    "source": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/tokenizer.json",
+    "license": "MIT"
+  },
+  {
+    "group": "faster-whisper-large-v3-turbo",
+    "path": "models/audioqa/faster-whisper-large-v3-turbo/vocabulary.json",
+    "bytes": 1068114,
+    "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+    "source": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/vocabulary.json",
+    "license": "MIT"
+  }
+]

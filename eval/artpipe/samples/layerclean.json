@@ -1,0 +1,36 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Removes stray specks from the layers of a picture.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "layers/*.png", "all": 6, "trim": true, "say": "its layers, cleaned"}, {"file": "composite.png", "say": "put together again"}],
+  "look_for": "Small movable specks are cleaned without opening transparent holes in the composite.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "kind": "layerfind",
+      "id": "find",
+      "input": "$picture"
+    },
+    {
+      "kind": "layerorder",
+      "id": "order",
+      "input": "$picture",
+      "elements": "@find/elements"
+    },
+    {
+      "id": "sample",
+      "kind": "layerclean",
+      "layerset": "@order/layerset",
+      "input": "$picture"
+    }
+  ],
+  "awkward": [
+    "busy"
+  ]
+}

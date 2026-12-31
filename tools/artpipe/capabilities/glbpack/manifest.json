@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "kind": "glbpack",
+  "summary": "Pack a GLB and optionally export and reimport models or motion caches.",
+  "group": "delivery",
+  "job": {
+    "tool": "delivery"
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true,
+      "help": "Source self-contained glTF 2.0 (.glb) file."
+    }
+  },
+  "options": {
+    "compression": {
+      "type": "str",
+      "default": "meshopt",
+      "enum": [
+        "meshopt",
+        "none"
+      ],
+      "help": "Use EXT_meshopt_compression + KHR_mesh_quantization ('meshopt') or quantization only ('none')."
+    },
+    "level": {
+      "type": "str",
+      "default": "high",
+      "enum": [
+        "normal",
+        "high"
+      ],
+      "help": "Meshopt compression level: normal (-c) or high (-cc)."
+    },
+    "quantize": {
+      "type": "bool",
+      "default": true,
+      "help": "Enable KHR_mesh_quantization vertex quantization (required for meshopt)."
+    },
+    "pos_bits": {
+      "type": "int",
+      "default": 14,
+      "min": 1,
+      "max": 16,
+      "help": "Quantization bits for vertex positions (default 14)."
+    },
+    "tex_bits": {
+      "type": "int",
+      "default": 12,
+      "min": 1,
+      "max": 16,
+      "help": "Quantization bits for texture coordinates (default 12)."
+    },
+    "nrm_bits": {
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 16,
+      "help": "Quantization bits for normals and tangents (default 8)."
+    },
+    "col_bits": {
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 16,
+      "help": "Quantization bits for vertex colors (default 8)."
+    },
+    "simplify_ratio": {
+      "type": "num",
+      "default": null,
+      "min": 0.01,
+      "max": 1.0,
+      "help": "Optional target triangle ratio (0.01..1.0) for mesh simplification."
+    },
+    "simplify_error": {
+      "type": "num",
+      "default": 0.01,
+      "min": 0.0,
+      "max": 1.0,
+      "help": "Maximum relative geometric error allowed during simplification."
+    },
+    "keep_nodes": {
+      "type": "bool",
+      "default": false,
+      "help": "Preserve named scene nodes (-kn)."
+    },
+    "keep_materials": {
+      "type": "bool",
+      "default": false,
+      "help": "Preserve named materials without merging (-km)."
+    },
+    "keep_extras": {
+      "type": "bool",
+      "default": false,
+      "help": "Preserve glTF extras metadata (-ke)."
+    },
+    "max_triangles": {
+      "type": "int",
+      "default": null,
+      "min": 1,
+      "help": "Optional maximum triangle budget enforced by glbcheck."
+    },
+    "exchange": {
+      "type": "list",
+      "default": [],
+      "help": "Extra files from the original GLB. Choose usd, usdz, abc (Alembic), fbx, vrm or stl."
+    },
+    "stl_scale": {
+      "type": "num",
+      "default": null,
+      "min": 0.0,
+      "help": "Positive uniform multiplier before conversion from metres to millimetres. Defaults to 1."
+    },
+    "vrm": {
+      "type": "object",
+      "default": null,
+      "help": "VRM 1.0 name, authors, licenseUrl and optional bones mapping VRM roles to joint names."
+    },
+    "allow_open": {
+      "type": "bool",
+      "default": false,
+      "help": "Allow new open edges. Openings the source already has are always allowed."
+    }
+  },
+  "primary": "packed.glb",
+  "outputs": {
+    "packed.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "glbcheck.json": {
+      "type": "glbcheck",
+      "deliver": false
+    },
+    "glbpack.json": {
+      "type": "glbpackinfo",
+      "deliver": false
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ],
+    "commands": [
+      "gltfpack"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 16,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "glbcheck_ok": {
+      "structural": true
+    }
+  },
+  "example": {
+    "input": "$mesh",
+    "compression": "meshopt"
+  },
+  "review": "Inspect silhouette, UV seams, shading normals and animation playback in a loader supporting KHR_mesh_quantization and EXT_meshopt_compression.",
+  "doc": "Runs gltfpack and verifies the packed GLB. Add exchange like [\"usd\",\"usdz\",\"fbx\",\"abc\",\"stl\"] to export from the original GLB and inspect the reopened files in exchange.json. Blender samples the first clip. Keep usd/model.usd together with its textures. STL saves the first pose in mm with scale.json and sampled wall and shell checks. For VRM 1.0 supply an already skinned humanoid, authors and explicit license metadata. See docs/artpipe/GLBCHECK.md for field examples, supported rigs and losses.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_webformats.py",
+    "eval/artpipe/test_model_exchange.py"
+  ],
+  "results": [],
+  "issues": [
+    "STL wall-thickness estimates are unreliable where multiple shells overlap.",
+    "Optional gltfpack compression omits custom region masks; keep the uncompressed GLB for further editing.",
+    "VRM export defaults to personal non-profit metadata when commercialUsage is omitted and adds no facial or spring bindings of its own."
+  ]
+}

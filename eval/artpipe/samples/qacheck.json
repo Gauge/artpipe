@@ -1,0 +1,10 @@
+{
+  "category": "check",
+  "for": "Compares several takes and ranks the best one first.",
+  "lead": [{"file": "in/one/*.png", "play": 8, "say": "steady take: score {takes.one.score}"}, {"file": "in/two/*.png", "play": 8, "say": "shaking take: score {takes.two.score}"}],
+  "look_for": "The ranking puts the steadier take first and the numbers fit what you see.",
+  "say": "Take one: score {takes.one.score}, issues: {takes.one.issues}. Take two: score {takes.two.score}, issues: {takes.two.issues}.",
+  "inputs": {"one": {"make": "frames", "count": 8, "size": [192, 192], "of": "alive", "move": "breathe"}, "two": {"make": "frames", "count": 8, "size": [192, 192], "of": "alive", "move": "breathe", "fault": "shake", "as": "one"}},
+  "steps": [{"id": "sample", "kind": "qacheck", "media": "frames", "takes": {"one": "$one", "two": "$two"}, "checks": {"jitter_px": {"max": {"$range": [4, 8]}}}}],
+  "awkward": [{"name": "very small", "set": {"checks": {"jitter_px": {"max": {"$range": [1.5, 2.0]}}}}, "inputs": {"one": {"size": [40, 40]}, "two": {"size": [40, 40]}}}]
+}

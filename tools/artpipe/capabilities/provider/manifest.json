@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "kind": "provider",
+  "summary": "Generate files through the configured provider adapter.",
+  "group": "visual",
+  "job": {"helps": "image"},
+  "inputs": {
+    "files": {"types": ["image", "audio", "glb", "video", "json"], "many": true,
+              "help": "Input files supplied to the adapter in order."}
+  },
+  "options": {
+    "adapter_pin": {"type": "object", "default": null, "help": "Provider identity recorded by planning."},
+    "block": {"type": "str", "required": true, "help": "Block declared by the adapter."},
+    "request": {"type": "object", "required": true, "help": "Block parameters for the adapter."},
+    "save": {"type": "object", "required": true, "help": "Nonempty map of output filenames (plain name with 2..5 char lowercase extension, not provider.json) to media types matching each extension."}
+  },
+  "primary": "provider.json",
+  "outputs": {"provider.json": {"type": "json", "deliver": true}},
+  "models": [],
+  "backend": "python",
+  "needs": {"packages": []},
+  "resources": {"vram_mib": null, "ram_mib": null, "disk_mib": null, "seconds": null},
+  "checks": {},
+  "example": {"block": "image", "request": {"prompt": "A ceramic cup"}, "save": {"image.png": "image"}},
+  "review": "Inspect delivered files and check provider.json for the adapter and its digest.",
+  "doc": "Configure roles.generate to an adapter endpoint. The adapter receives the block, request, seed, resolved files and output directory. It writes the declared outputs inside that directory.",
+  "cacheable": false,
+  "tests": ["eval/artpipe/test_user_extensions.py"]
+}

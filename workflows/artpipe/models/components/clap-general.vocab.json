@@ -1,0 +1,29 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "clap-general.vocab",
+  "path": "models/audioqa/clap-general/vocab.json",
+  "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e",
+  "bytes": 798293,
+  "source": {
+    "url": "https://huggingface.co/laion/larger_clap_general/resolve/ada0c23a36c4e8582805bb38fec3905903f18b41/vocab.json"
+  },
+  "terms": {
+    "license": "Apache-2.0",
+    "commercial_use": "yes",
+    "commercial_outputs": "yes"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/audioqa.lock.json": {
+      "order": 6,
+      "fields": {
+        "group": "clap-general",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  }
+}

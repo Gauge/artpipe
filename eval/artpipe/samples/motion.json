@@ -1,0 +1,56 @@
+{
+  "category": "sprites",
+  "for": "Written as a goal, the way a caller does. Photographs a moving model from the front, as pictures for a 2D game.",
+  "look_for": "The same model in every picture, whole, in even steps.",
+  "lead": [
+    {
+      "file": "in/model.glb",
+      "say": "the model"
+    },
+    {
+      "file": "atlas.png",
+      "say": "moving",
+      "play": 10,
+      "by": "atlas.json",
+      "trim": true
+    }
+  ],
+  "inputs": {
+    "model": {
+      "make": "model",
+      "of": [
+        "animal",
+        "person"
+      ],
+      "is": [
+        "animated"
+      ],
+      "clip": "walk"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "goal": "motion",
+      "input": "$model",
+      "clips": [
+        "walk"
+      ],
+      "frames": {
+        "$range": [
+          8,
+          12
+        ]
+      },
+      "size": {
+        "$range": [
+          160,
+          256,
+          32
+        ]
+      },
+      "samples": 8
+    }
+  ],
+  "samples": 1
+}

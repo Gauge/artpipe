@@ -1,0 +1,10 @@
+{
+  "category": "sprites",
+  "for": "Turns pictures of a 3D model into steady pixel art.",
+  "look_for": "Pixels stay steady from frame to frame and the outline is closed.",
+  "lead": [{"file": "views/atlas.png", "say": "pictures of the model"}, {"file": "preview.webp", "say": "pixel art"}],
+  "inputs": {"model": {"make": "model", "of": ["vehicle", "animal", "food", "prop"], "not": ["thin"]}},
+  "steps": [
+    {"id": "views", "kind": "dirsprite", "input": "$model", "size": 128, "directions": 6, "padding": 6, "passes": ["normal"], "samples": 4, "preview": false},
+    {"id": "sample", "kind": "pixelanim", "input": "@views", "atlas": "@views/atlas.json", "views": "@views/dirsprite.json", "normal": "@views/normal.png", "facet_angle": {"$range": [30, 60]}, "size": {"$range": [40, 64, 4]}, "colors": {"$range": [6, 16]}, "outline": {"$colour": "ui_dark"}}]
+}

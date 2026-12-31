@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.models.moss.vae.diffusion_pytorch_model.safetensors",
+  "path": "models/moss/vae/diffusion_pytorch_model.safetensors",
+  "sha256": "2a083b245fae0c76c61dc40d13726b879b31a1b1f8c979644423aa967b5b2f28",
+  "bytes": 1486388976,
+  "source": {
+    "url": "https://huggingface.co/AEmotionStudio/moss-soundeffect-models/resolve/41a7f2b0b829dfc8a043dd644a38d7fc71827470/vae/diffusion_pytorch_model.safetensors"
+  },
+  "terms": {
+    "id": "moss"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 14,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.models.moss.vae.diffusion_pytorch_model.safetensors",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.models.moss.vae.diffusion_pytorch_model.safetensors",
+    "terms": "moss"
+  }
+}

@@ -1,0 +1,495 @@
+#!/usr/bin/env -S python3 -IB
+"""Run a dev checkout with private, verified views of the shared installation."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import time
+
+VIEW_SECONDS = 1800  # how long a finished check of the model view is used again
+
+
+def git_path(option):
+    return Path(subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", option], text=True, stderr=subprocess.DEVNULL).strip())
+
+
+def canonical_home(runtime):
+    """The shared installation: an explicit choice, the recorded one, or the first default. Aliases are resolved."""
+    chosen = os.environ.get("ARTPIPE_CANONICAL")
+    if not chosen:
+        try:
+            chosen = (runtime / "ready/source").read_text().strip()
+        except OSError:
+            pass
+    if not chosen:
+        sys.exit("nvme-art: set ARTPIPE_CANONICAL to the canonical checkout or stage a runtime first")
+    path = Path(chosen)
+    return path.resolve() if path.is_absolute() else path
+
+
+def package_dirs(runtime):
+    for marker in sorted((runtime / "ready").glob("packages-*")):
+        name = marker.name.removeprefix("packages-")
+        copy = runtime / "packages" / name
+        if name not in ("", ".", "..") and copy.is_dir() and copy.resolve() == copy:
+            yield name, copy
+
+
+def extra_mounts(files):
+    """Create missing bind targets only in a private tmpfs. Never create host placeholders."""
+    folders = {}
+    for target, source in files.items():
+        parent = target.parent
+        while not parent.exists():
+            parent = parent.parent
+        if not parent.is_dir() or parent.resolve() != parent:
+            raise SystemExit(f"nvme-art: unsafe model directory {parent}")
+        folders.setdefault(parent, []).append((target, source))
+    for folder in sorted(folders, key=lambda p: len(p.parts)):
+        yield "--tmpfs", folder
+        for child in sorted(folder.iterdir()):
+            if child.is_symlink():
+                yield "--symlink", os.readlink(child), child
+            else:
+                yield "--ro-bind", child, child
+        for target, source in folders[folder]:
+            yield "--ro-bind", source, target
+        yield "--remount-ro", folder
+
+
+def local_weight(runtime, canonical, rel, record):
+    """Resolve an NVMe original only while its verified identity still matches."""
+    source = runtime.parent / rel
+    if (not rel.is_relative_to("models") or len(rel.parts) < 3 or str(source) != record["source"]
+            or source.resolve() != source or not (canonical / "models").is_dir()):
+        return None
+    try:
+        info = source.lstat()
+        runtime_dev = runtime.lstat().st_dev
+    except FileNotFoundError:
+        return None
+    if (not stat.S_ISREG(info.st_mode)
+            or info.st_dev not in (record["device"], runtime_dev)
+            or (info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns) !=
+            tuple(record[k] for k in ("inode", "size", "mtime", "ctime"))):
+        return None
+    shared, loader = canonical / rel, canonical / "comfyui" / rel
+    if (os.path.lexists(shared) or os.path.lexists(loader) or shared.resolve() != shared
+            or loader.resolve() not in (loader, shared)):
+        return None
+    return source
+
+
+def model_records(runtime):
+    index = runtime / "ready/models.json"
+    if not index.is_file():
+        return
+    for name, record in json.loads(index.read_text()).items():
+        rel = Path(name)
+        if ".." in rel.parts or not (rel.is_relative_to("models") or rel.is_relative_to("comfyui/models")):
+            raise SystemExit(f"nvme-art: invalid model path {name}")
+        yield rel, record
+
+
+def install_pins(runtime, canonical):
+    return {str(rel): record["sha256"] for rel, record in model_records(runtime)
+            if record.get("storage") == "nvme-only" and local_weight(runtime, canonical, rel, record)}
+
+
+def model_mounts(runtime, canonical):
+    parents, extras, mirrors = {}, {}, []
+    for rel, record in model_records(runtime):
+        if record.get("storage") == "nvme-only":
+            source = local_weight(runtime, canonical, rel, record)
+            if source is not None:
+                extras[canonical / rel] = source
+                loader = canonical / "comfyui" / rel
+                if (canonical / "comfyui/models" / rel.parts[1]).is_dir():
+                    extras[loader.resolve()] = source
+            continue
+        original, copy = canonical / rel, runtime / "weights" / rel
+        try:
+            for path in (original, copy):
+                parent = path.parent
+                if parent not in parents:
+                    parents[parent] = parent.resolve() == parent
+                if not parents[parent]:
+                    break
+                info = path.lstat()
+                if not stat.S_ISREG(info.st_mode) or (info.st_size, info.st_mtime_ns) != (
+                        record["size"], record["mtime"]):
+                    break
+            else:
+                mirrors.append(("--ro-bind", copy, original))
+        except FileNotFoundError:
+            continue
+    yield from extra_mounts(extras)
+    yield from mirrors
+
+
+def model_view_key(runtime, canonical):
+    """All that decides the model view, except the contents of files on the shared drive, which are slow to ask one by
+    one: the records, every local copy as it is now, and the time of each shared folder that holds or would hold one."""
+    def seen(path):
+        try:
+            info = path.lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        return info.st_mode, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    copies, folders = [], {canonical, canonical / "models", canonical / "comfyui"}
+    for rel, record in model_records(runtime):
+        own = record.get("storage") == "nvme-only"
+        copies.append(seen(runtime.parent / rel if own else runtime / "weights" / rel))
+        for path in (canonical / rel, *([canonical / "comfyui" / rel] if own else [])):
+            folders.update(folder for folder in path.parents if folder.is_relative_to(canonical))
+    index = runtime / "ready/models.json"
+    text = json.dumps([index.read_text() if index.is_file() else None, str(canonical), Path(__file__).read_text(),
+                       copies, [(str(folder), seen(folder)) for folder in sorted(folders)]])
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def checked_model_mounts(runtime, canonical):
+    """The model view, checked file by file at most every half hour while nothing in its key changes.
+
+    A model that is added, removed or replaced changes its folder's time and is seen at once. Only a file on the
+    shared drive that somebody rewrites in place can stay unseen that long."""
+    if "ARTPIPE_NVME_VIEW" in os.environ:
+        return list(model_mounts(runtime, canonical))       # inside a view the folders look different
+    saved, key = runtime / "model-view.json", model_view_key(runtime, canonical)
+    try:
+        last = json.loads(saved.read_text())
+        if last["key"] == key and 0 <= time.time() - last["time"] < VIEW_SECONDS:
+            return [(*row[:-1], Path(row[-1])) for row in last["rows"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    started, rows = time.time(), list(model_mounts(runtime, canonical))
+    part = saved.with_name(f"{saved.name}.{os.getpid()}")
+    try:
+        part.write_text(json.dumps({"key": key, "time": started, "rows": [[str(word) for word in row] for row in rows]}))
+        part.replace(saved)
+    except OSError:
+        part.unlink(missing_ok=True)                        # a full or read-only drive only costs the saving
+    return rows
+
+
+# The server writes to these, so they always stay on the shared installation.
+COMFY_LIVE = {"models", "input", "output", "temp", "user"}
+COMFY_PYTHON = Path("data/artpipe/comfy/python")
+SANDBOX = Path("data/artpipe/comfy/sandbox")
+SANDBOX_LIVE = COMFY_LIVE | {".git", "extra_model_paths.yaml", "__pycache__"}
+SANDBOX_CORE = {"main.py", "cuda_malloc.py", "execution.py", "folder_paths.py", "node_helpers.py", "nodes.py",
+                "server.py", "api_server", "comfy", "comfy_api", "comfy_api_nodes", "comfy_config",
+                "comfy_execution", "comfy_extras", "utils"}
+# Enable the verified install view with this marker under runtime/ready.
+COMFY_SWITCH = "use-comfy-copy"
+
+
+def comfy_stamp(canonical):
+    """Identify the installed ComfyUI by its lock, launch paths, commits and package versions, without a deep scan."""
+    core, sha = canonical / "comfyui", hashlib.sha256()
+    site, = core.glob(".venv/lib/python*/site-packages")
+    installed = canonical / "data/artpipe/comfy/comfyui.lock.json"
+    nodes = sorted(p for p in (core / "custom_nodes").iterdir() if (p / ".git").is_dir())
+    for path in (installed if installed.is_file() else canonical / "comfyui.lock.json",
+                 core / "extra_model_paths.yaml", core / ".venv/pyvenv.cfg", core / ".git/HEAD",
+                 *(p / ".git/HEAD" for p in nodes)):
+        sha.update(path.read_bytes() if path.is_file() else b"missing")
+    for folder in (core, core / "custom_nodes", site, canonical / COMFY_PYTHON):
+        names = {p.name for p in folder.iterdir()} - {"__pycache__"} - (COMFY_LIVE if folder == core else set())
+        sha.update(json.dumps(sorted(names)).encode())
+    return sha.hexdigest()[:16]
+
+
+def sandbox_mounts(copy, canonical):
+    private = canonical / SANDBOX
+    comfy = private / "comfyui"
+    installed = canonical / "data/artpipe/comfy/comfyui.lock.json"
+    try:
+        live = json.loads((installed if installed.is_file() else canonical / "comfyui.lock.json").read_text())
+        state = json.loads((private / "state.json").read_text())
+        commit = live["comfyui"]["commit"]
+        if comfy.resolve() != comfy or state["lock"]["comfyui"]["commit"] != commit:
+            return
+        actual = subprocess.check_output(["git", "-C", str(comfy), "rev-parse", "--verify", "HEAD"],
+                                         text=True, stderr=subprocess.DEVNULL).strip()
+        if actual != commit:
+            return
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return
+    names = SANDBOX_CORE
+    if live.get("pip_freeze_sha256") and not state.get("nodes") and all(
+            state["lock"].get(key) == live.get(key) for key in ("custom_nodes", "pip_freeze_sha256")):
+        names = names | {".venv"}
+    for name in sorted(names):
+        if (copy / name).exists() and (comfy / name).exists():
+            yield "--ro-bind", copy / name, comfy / name
+
+
+def sandbox_stamp(canonical):
+    """Identify the prepared sandbox and its own dependency set."""
+    base = canonical / SANDBOX
+    comfy = base / "comfyui"
+    state = json.loads((base / "state.json").read_text())
+    identity = {k: state[k] for k in ("created", "lock", "nodes") if k in state}
+    if comfy.resolve() != comfy:
+        raise ValueError("Expected a local sandbox install")
+    head = subprocess.check_output(["git", "-C", str(comfy), "rev-parse", "--verify", "HEAD"],
+                                   text=True, stderr=subprocess.DEVNULL).strip()
+    if head != state["lock"]["comfyui"]["commit"]:
+        raise ValueError("The sandbox core differs from the prepared install")
+    site, = (comfy / ".venv").glob("lib/python*/site-packages")
+    digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode())
+    digest.update((comfy / ".venv/pyvenv.cfg").read_bytes())
+    for folder, excluded in ((comfy, SANDBOX_LIVE), (comfy / "custom_nodes", {"__pycache__"}), (site, {"__pycache__"})):
+        digest.update(json.dumps(sorted(p.name for p in folder.iterdir() if p.name not in excluded)).encode())
+    return digest.hexdigest()[:16]
+
+
+def sandbox_install_mounts(runtime, canonical):
+    """Mount a checked copy of the sandbox itself, including dependencies of trial nodes."""
+    marker = runtime / "ready/sandbox"
+    if not marker.is_file():
+        return
+    try:
+        stamp = sandbox_stamp(canonical)
+        if marker.read_text().strip() != stamp:
+            return
+        copy = runtime / "sandbox-install" / stamp
+        source = copy / SANDBOX / "comfyui"
+        if source.resolve() != source or not (source / ".venv").is_dir():
+            return
+        for path in sorted(source.iterdir()):
+            if path.name not in SANDBOX_LIVE:
+                yield "--ro-bind", path, canonical / SANDBOX / "comfyui" / path.name
+        python = copy / COMFY_PYTHON
+        if python.is_dir():
+            yield "--ro-bind", python, canonical / COMFY_PYTHON
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return
+
+
+def comfy_mounts(runtime, canonical, *, full=True, sandbox=False):
+    """Bind the staged copy of this exact install over its own paths, or nothing."""
+    try:
+        stamp = comfy_stamp(canonical)
+    except (OSError, ValueError):
+        return
+    copy = runtime / "comfy-install" / stamp
+    if not (runtime / f"ready/comfy-{stamp}").is_file() or not copy.is_dir() or copy.resolve() != copy:
+        print("nvme-art: no staged copy of this ComfyUI install. Using the shared drive.", file=sys.stderr)
+        return
+    for path in sorted((copy / "comfyui").iterdir()):
+        if path.name == ".venv" or (full and path.name not in COMFY_LIVE):
+            yield "--ro-bind", path, canonical / "comfyui" / path.name
+    yield "--ro-bind", copy / COMFY_PYTHON, canonical / COMFY_PYTHON
+    if sandbox:
+        yield from sandbox_mounts(copy / "comfyui", canonical)
+
+
+def server_view(canonical, mounts):
+    """The same view for the server, without asking the shared drive where a local file lies.
+
+    A bound file still has parent folders on the drive, and each opening of a model looks them up there. That took
+    up to seconds beside a backup, and the server stood still. Here the drive's mount point and every folder that
+    holds a local copy are a small tree in memory. What has no copy, and all the server writes, is bound as it is.
+    A file added later to one of those folders is seen after the next start of the server."""
+    local, words = {}, iter(map(str, mounts))
+    for flag in words:
+        if flag in ("--ro-bind", "--bind"):
+            source, target = next(words), Path(next(words))
+            if not Path(source).is_relative_to(canonical):
+                local[target] = (flag, source)
+        elif flag == "--symlink":
+            next(words), next(words)
+        elif flag in ("--tmpfs", "--remount-ro"):
+            next(words)
+        else:
+            raise SystemExit(f"nvme-art: unexpected mount {flag}")
+    drive = next(folder for folder in (canonical, *canonical.parents) if folder.is_mount())
+    if not local or any(Path(source).is_relative_to(drive) for _, source in local.values()):
+        return mounts                       # the copies lie on the same drive, so there is no slow one to avoid
+    trees = [canonical / name for name in ("models", "packages", "comfyui")]
+    inner = {target: row for target, row in local.items() if any(target.is_relative_to(tree) for tree in trees)}
+    holds = {folder for target in inner for folder in target.parents if folder.is_relative_to(canonical)}
+    view = ["--tmpfs", drive]
+
+    def build(folder):
+        view.extend(("--dir", folder))
+        # A model that never was on the drive has no folder there. One listing also tells what is a link.
+        there = {folder / entry.name: entry.is_symlink() for entry in os.scandir(folder)} if folder.is_dir() else {}
+        for child in sorted({*there, *(path for path in (*inner, *holds) if path.parent == folder)}):
+            if child in inner:
+                view.extend((*inner[child], child))
+            elif there.get(child):
+                view.extend(("--symlink", os.readlink(child), child))
+            elif child in holds:
+                build(child)
+            else:
+                view.extend(("--bind", child, child))
+    build(canonical)
+    for target, row in local.items():
+        if target not in inner:             # caches and Python below the live data folder
+            view.extend((*row, target))
+    return [*view, "--remount-ro", drive]
+
+
+def main(args):
+    if not (development := os.environ.get("ARTPIPE_DEV_ROOT")):
+        sys.exit("nvme-art: set ARTPIPE_DEV_ROOT to the staging directory")
+    base = Path(development)
+    repo, runtime = base / "repo", base / "runtime"
+    canonical = canonical_home(runtime)
+    if not base.is_absolute() or not canonical.is_absolute() or repo == canonical:
+        sys.exit("nvme-art: expected distinct absolute development and canonical roots")
+    ready = runtime / "ready"
+    source = ready / "source"
+    staged = (os.environ.get("ARTPIPE_NVME") != "0" and source.is_file()
+              and Path(source.read_text().strip()).resolve() == canonical.resolve())
+    checkout = Path.cwd()
+    project = (checkout / "art.py").is_file() and (checkout / "tools/artpipe/main.py").is_file()
+    # Snapshot projects are often outside the dev Git worktrees, and may
+    # have no Git metadata. They still share the same pinned runtime.
+    if not (staged and project):
+        if git_path("--git-common-dir") != repo / ".git" or checkout != git_path("--show-toplevel"):
+            sys.exit("nvme-art: run at the root of an Artpipe project or dev checkout")
+    # An installed copy can lag behind the checkout (for example its list of
+    # commands that need model views). Git worktrees use their own launcher.
+    own, this = checkout / "tools/dev/nvme-art", Path(__file__).resolve()
+    if own.is_file() and own.resolve() != this and own.read_bytes() != this.read_bytes():
+        try:
+            if git_path("--git-common-dir") == repo / ".git":
+                return os.execv(sys.executable, [sys.executable, "-IB", str(own), *args])
+        except subprocess.CalledProcessError:
+            pass
+
+    command = args[0] if args else ""
+    offline = command in ("test", "check")
+    # Only full descriptions report installed model variants.
+    full_description = command == "describe" and "--full" in args
+    inspect_models = command == "inspect" and any(
+        arg.partition("=")[0] in {"--vision", "--vision-mode", "--ask", "--items"}
+        or {"watermark", "lookreview", "all"} & set(arg.rpartition("=")[2].split(",")) for arg in args)
+    named_route = command == "route" and any(not arg.startswith("-") for arg in args[1:])
+    inventory = named_route or command in ("install", "plan")
+    runtime_describe = command == "describe" and "interpolate" in args[1:]
+    metadata = staged and (command in ("list", "docs") or command == "route" and not named_route
+                           or command == "describe" and not full_description and not runtime_describe)
+    # The change gate and the sandbox lane render every engine family's canary.
+    use_models = (args[:2] in (["comfy", "start"], ["comfy", "preflight"], ["queue", "run"], ["comfy", "node"],
+                               ["comfy", "update"], ["comfy", "sandbox"], ["set", "replay"])
+                  or full_description or inspect_models
+                  or (command in ("run", "make", "retry", "doctor", "models", "regress", "sweep", "tune", "bench", "samples")
+                      and not (command == "models" and "--fetch" in args)))
+    packages = dict(package_dirs(runtime)) if staged and (offline or use_models or named_route) else {}
+    optional = ("ARTPIPE_TEST_ENGINES", "ARTPIPE_TEST_RIFE")
+    local_tests = (offline and {"ktx", "gltfpack", "manifold3d-3.2.1"} <= packages.keys()
+                   and not any(os.environ.get(key) == "1" for key in optional))
+    if not (metadata or local_tests) and not (canonical / "art.py").is_file():
+        sys.exit("nvme-art: missing canonical installation")
+    home = repo if offline or metadata else canonical
+    python = canonical / "comfyui/.venv/bin/python"
+    mounts = []
+    if offline:
+        python = base / "venv/bin/python"
+        if local_tests:
+            mounts.extend(("--tmpfs", home / "packages"))
+        else:
+            mounts.extend(("--ro-bind", canonical / "packages", home / "packages"))
+    elif metadata or (staged and command in ("plan", "status", "recover", "bundle")) or (staged and runtime_describe and not full_description):
+        # Never scan the shared site-packages directory for these commands.
+        python = base / "venv/bin/python"
+    elif staged and (ready / "cli").is_file() and command not in ("install", "register", "comfy"):
+        python = runtime / "cli/bin/python"
+
+    copies = {}
+    for name, copy in packages.items():
+        original = canonical / "packages" / name
+        if local_tests or (original.is_dir() and original.resolve() == original
+                           and original.stat().st_mtime_ns == copy.stat().st_mtime_ns):
+            mounts.extend(("--ro-bind", copy, home / "packages" / name))
+            if not offline:
+                copies[str(home / "packages" / name)] = str(copy)
+    for key in ("ARTPIPE_NVME_INSTALL", "ARTPIPE_STAGED_PINS", "ARTPIPE_EXTRA_MODELS", "ARTPIPE_EXTRA_PACKAGES",
+                "ARTPIPE_LAUNCHER", "ARTPIPE_LAUNCHER_ENV", "ARTPIPE_SERVICE_TOOLS", "ARTPIPE_SERVICE_TMP",
+                "ARTPIPE_PACKAGE_COPIES"):
+        os.environ.pop(key, None)
+    if copies:
+        # The view shows these copies under the shared path. A worker that starts from the copy itself
+        # does not ask the shared drive about the parent folders at every import.
+        os.environ["ARTPIPE_PACKAGE_COPIES"] = json.dumps(copies)
+    if staged and inventory:
+        # Plans and named routes use the install inventory without mounting every weight.
+        pins_json = json.dumps(install_pins(runtime, canonical))
+        os.environ["ARTPIPE_STAGED_PINS"] = pins_json
+        if command == "install":
+            os.environ["ARTPIPE_NVME_INSTALL"] = pins_json
+    if staged and use_models:
+        for name in ("hf", "torch", "matplotlib", "numba", "qwen-tools"):
+            source, target = runtime / "cache" / name, home / "data/artpipe/cache" / name
+            if ((ready / f"cache-{name}").is_file() and source.is_dir() and target.is_dir()
+                    and source.resolve() == source and target.resolve() == target):
+                mounts.extend(("--bind", source, target))
+        for binding in checked_model_mounts(runtime, canonical):
+            mounts.extend(binding)
+        sandbox = args[:3] in (["comfy", "sandbox", "run"], ["comfy", "sandbox", "canary"])
+        starts_server = args[:2] == ["comfy", "start"] or sandbox
+        uses_python = (inspect_models or command in ("run", "make", "retry", "samples", "tune", "sweep")
+                       or args[:2] == ["queue", "run"])
+        private = list(sandbox_install_mounts(runtime, canonical)) if sandbox or uses_python else []
+        if (starts_server or uses_python) and (ready / COMFY_SWITCH).is_file() and not (sandbox and private):
+            private_targets = {target for _, _, target in private}
+            for binding in comfy_mounts(runtime, canonical, full=starts_server, sandbox=sandbox):
+                if binding[2] not in private_targets:
+                    mounts.extend(binding)
+        for binding in private:
+            mounts.extend(binding)
+        if starts_server and not sandbox:
+            mounts = server_view(canonical, mounts)
+
+    # Model workers such as SAM 3 import Torch from the local copy instead of the shared drive.
+    os.environ.pop("ARTPIPE_ML_PYTHON", None)
+    if staged and not offline and (ready / "cli").is_file() and (runtime / "ml").is_dir():
+        os.environ["ARTPIPE_ML_PYTHON"] = str(runtime / "cli/bin/python")
+    os.environ.update(ARTPIPE_HOME=str(home), ARTPIPE_PYTHON=str(python),
+                      UV_CACHE_DIR=str(base / "uv-cache"), PIP_CACHE_DIR=str(base / "pip-cache"))
+    os.environ.setdefault("ARTPIPE_ART", str(Path(__file__).resolve()))
+    # Development keeps Civitai queries and cache SFW; the published default is unfiltered.
+    os.environ["ARTPIPE_CIVITAI_SFW"] = "1"
+    if not offline:
+        os.environ.update(
+            ARTPIPE_LAUNCHER=str(base / "nvme-art"),
+            ARTPIPE_SERVICE_TOOLS=str(repo / "tools/artpipe"),
+            ARTPIPE_SERVICE_TMP=str(base / "tmp/comfyui"),
+            ARTPIPE_LAUNCHER_ENV=json.dumps({
+                "ARTPIPE_DEV_ROOT": str(base),
+                "ARTPIPE_CANONICAL": str(home),
+                "ARTPIPE_NVME": os.environ.get("ARTPIPE_NVME", "1"),
+            }),
+        )
+    if args[:2] == ["comfy", "start"] or staged and (use_models or inventory):
+        os.environ["ARTPIPE_DEV_ROOT"] = str(base)
+        if staged:
+            # Some development models have no copy in the canonical installation.
+            os.environ["ARTPIPE_EXTRA_MODELS"] = os.pathsep.join([
+                str(base / "models"),
+                str(runtime / "weights/models"),
+            ])
+            os.environ["ARTPIPE_EXTRA_PACKAGES"] = str(runtime / "packages")
+    if use_models:
+        os.environ["ARTPIPE_NVME_VIEW"] = str(canonical.resolve())
+    dev_commands = {"test", "bench", "regress", "corpus", "gallery", "feedback", "quality", "docs", "sweep", "samples"}
+    entry = "./tools/dev/art-dev" if command in dev_commands else "./art"
+    argv = [entry, *args]
+    if mounts:
+        argv = ["bwrap", "--dev-bind", "/", "/", *mounts, "--", *argv]
+    os.execvp(argv[0], argv)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

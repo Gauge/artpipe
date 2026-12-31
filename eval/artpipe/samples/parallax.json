@@ -1,0 +1,14 @@
+{
+  "category": "3d",
+  "for": "Stacks pictures at different depths, so that near things move faster than far ones.",
+  "look_for": "Back, middle and front make one landscape. From the side the layers shift against each other.",
+  "lead": [
+    {"file": "in/*.png", "all": 3, "say": "back, middle and front as three pictures"},
+    {"file": "scene.glb", "yaw": 34, "pitch": 6, "say": "stacked in depth, seen from the side"}],
+  "inputs": {
+    "far": {"make": "scenery", "layer": "far", "of": "{title} {colour} {mood} {material}"},
+    "middle": {"make": "scenery", "layer": "middle", "of": "{title} {colour} {mood} {material}"},
+    "near": {"make": "scenery", "layer": "near", "of": "{title} {colour} {mood} {material}"}},
+  "steps": [{"id": "sample", "kind": "parallax", "layers": ["$far", "$middle", "$near"], "spacing": {"$range": [1.4, 2.2]}, "height": {"$range": [4.0, 8.0]}}],
+  "awkward": [{"name": "cut to the middle", "set": {"crop": 0.8}}]
+}

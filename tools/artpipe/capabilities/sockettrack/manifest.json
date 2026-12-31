@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "sockettrack",
+  "summary": "Track marked attachment points in both directions with optical flow.",
+  "group": "sprites",
+  "job": {"helps": "cutoutrig"},
+  "inputs": {
+    "input": {
+      "types": [
+        "atlas",
+        "animmeta"
+      ],
+      "required": true
+    }
+  },
+  "options": {
+    "anchors": {
+      "type": "object",
+      "required": true,
+      "help": "Nonempty map of socket names to nonempty lists of {frame,x,y,angle?} marks (unique nonnegative integer frames; x, y in [0, 1))."
+    },
+    "window": {
+      "type": "int",
+      "default": 15,
+      "min": 3,
+      "help": "Lucas-Kanade patch width in pixels."
+    },
+    "fb_px": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "help": "Hide a point if its round trip exceeds this many pixels."
+    },
+    "max_lost": {
+      "type": "int",
+      "default": null,
+      "min": 0,
+      "help": "Fail above this many lost socket samples."
+    }
+  },
+  "primary": "animmeta.json",
+  "outputs": {
+    "animmeta.json": {
+      "type": "animmeta",
+      "deliver": true
+    },
+    "sheet.png": {
+      "type": "image",
+      "deliver": true
+    },
+    "tracking.json": {
+      "type": "tracking",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy",
+      "cv2"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {
+    "complete": {
+      "structural": true
+    },
+    "lost": {
+      "op": "<=",
+      "option": "max_lost"
+    }
+  },
+  "example": {
+    "input": "$atlas",
+    "anchors": {
+      "center": [
+        {
+          "frame": 0,
+          "x": 0.5,
+          "y": 0.5
+        }
+      ]
+    },
+    "fb_px": 1
+  },
+  "review": "Check tracking.json failures and inspect motion near occlusions or repeated textures.",
+  "doc": "Run `./art run workflows/artpipe/sockettrack.json`. Supply one straight-alpha, untrimmed atlas or animmeta sheet with equal cells per clip.\nUse zero-based frames, normalized top-left x/y and clockwise degrees. Mark each socket once or add corrections.\nExisting non-null samples are keys. New marks must use empty slots. Each gap tracks forward, with reverse tracking before the first key.\nEvery step checks reverse flow and estimates rotation from neighboring points. Set fb_px to reject inconsistent flow.\nOn loss the last pose stays hidden until another key. Repeat patterns and symmetric patches can mislead flow.\nSource companion links are retained as source_companions because derived files would be stale. Use animmeta for repacking.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_sockettrack.py"
+  ],
+  "results": [
+    "3/3 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/sockettrack/showcase.json`)."
+  ]
+}

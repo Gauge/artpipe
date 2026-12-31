@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "kokoro.bf_emma",
+  "path": "models/voice/kokoro/bf_emma.bin",
+  "sha256": "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73",
+  "bytes": 522240,
+  "source": {
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_emma.bin"
+  },
+  "terms": {
+    "id": "kokoro"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 37,
+      "fields": {
+        "group": "voice",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "kokoro.bf_emma",
+    "terms": "kokoro",
+    "parents": [
+      "kokoro.onnx"
+    ]
+  }
+}

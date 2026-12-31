@@ -1,0 +1,43 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.diffusers-0.43.0-py3-none-any.whl",
+  "path": "packages/moss/diffusers-0.43.0-py3-none-any.whl",
+  "sha256": "8afb8ff1b09d693854de0412d8bdc94fc9e6e6e4efefb2386c616f64a4dc9ac6",
+  "bytes": 6518637,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/6f/11/c07b85f2de44a3b554531e8f6d227082faf4cbd2715b0d35fbe64ae202be/diffusers-0.43.0-py3-none-any.whl"
+  },
+  "terms": {
+    "id": "diffusers"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 17,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.diffusers-0.43.0-py3-none-any.whl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    },
+    "tools/artpipe/capabilities/light_split/install.lock.json": {
+      "order": 24,
+      "fields": {
+        "group": "marigold",
+        "install_id": "plugin.packages.moss.diffusers-0.43.0-py3-none-any.whl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.diffusers-0.43.0-py3-none-any.whl",
+    "terms": "diffusers"
+  }
+}

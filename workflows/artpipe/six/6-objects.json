@@ -1,0 +1,7 @@
+{
+  "steps": [
+    {"id":"on","kind":"dress_stack","character":"{root}/character.json","work":"{root}/_dress","seed":"{seed}"},
+    {"id":"eye","kind":"dresslook","character":"{root}/character.json","objects":"@on/objects"}
+  ],
+  "deliver":[{"from":"@on/objects","to":"."},{"from":"@eye/step.json","to":"step.json"}]
+}

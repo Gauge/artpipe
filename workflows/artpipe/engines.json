@@ -1,0 +1,209 @@
+{
+  "schema": "artpipe.engines/1",
+  "updated": "2026-12-18",
+  "engines": {
+    "klein": {
+      "family": "klein",
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "capabilities": {
+        "text_generate": {"support": "native"},
+        "negative": {
+          "support": "unsupported",
+          "facts": "Distilled FLUX.2 Klein 4B uses CFG 1.0 without negative text conditioning.",
+          "alternatives": [
+            {"engine": "sdxl", "support": "native"},
+            {"engine": "zimage", "support": "native"}
+          ]
+        },
+        "cfg": {
+          "support": "unsupported",
+          "facts": "Distilled FLUX.2 Klein 4B fixes guidance at CFG 1.0.",
+          "alternatives": [
+            {"engine": "sdxl", "support": "native"},
+            {"engine": "anime", "support": "native"}
+          ]
+        },
+        "identity": {"support": "native", "method": "reference_latents"},
+        "guides": {"support": "emulated", "method": "guide_reference_image"},
+        "layout_boxes": {
+          "support": "unsupported",
+          "facts": "Klein does not take layout text boxes; use masked regions.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "regions": {"support": "native"},
+        "palette": {"support": "emulated", "method": "prompt_then_recolour_lock"},
+        "loras": {"support": "native"},
+        "tileable": {"support": "native"},
+        "edit": {"support": "native"},
+        "repaint": {"support": "emulated", "method": "crop_edit_paste"},
+        "extend": {"support": "emulated", "method": "padded_canvas_edit"},
+        "partial_strength": {
+          "support": "unsupported",
+          "facts": "Emulated Klein repaint performs a full redraw inside the masked crop.",
+          "alternatives": [
+            {"engine": "sdxl", "support": "native"},
+            {"engine": "zimage", "support": "native"},
+            {"engine": "anime", "support": "native"}
+          ]
+        }
+      }
+    },
+    "qwenedit": {
+      "family": "qwenedit",
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "capabilities": {
+        "text_generate": {
+          "support": "unsupported",
+          "facts": "Qwen-Image-Edit requires at least one source image.",
+          "alternatives": [{"engine": "klein", "support": "native"}]
+        },
+        "negative": {
+          "support": "unsupported",
+          "facts": "Distilled Qwen-Image-Edit uses CFG 1.0 without negative conditioning.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "cfg": {
+          "support": "unsupported",
+          "facts": "Distilled Qwen-Image-Edit uses fixed CFG 1.0.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "identity": {"support": "native", "method": "multimodal_image_refs_max_3"},
+        "guides": {"support": "emulated", "method": "guide_as_image_ref"},
+        "layout_boxes": {
+          "support": "unsupported",
+          "facts": "Qwen-Image-Edit does not support layout text boxes.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "regions": {
+          "support": "unsupported",
+          "facts": "Qwen-Image-Edit does not take regional conditioning masks; split into repaints.",
+          "alternatives": [{"engine": "klein", "support": "native"}]
+        },
+        "palette": {"support": "emulated", "method": "prompt_then_recolour_lock"},
+        "loras": {"support": "native"},
+        "tileable": {
+          "support": "unsupported",
+          "facts": "Qwen-Image-Edit does not support periodic seamless tiling.",
+          "alternatives": [{"engine": "klein", "support": "native"}]
+        },
+        "edit": {"support": "native"},
+        "repaint": {"support": "emulated", "method": "crop_edit_paste"},
+        "extend": {"support": "emulated", "method": "padded_canvas_edit"},
+        "partial_strength": {
+          "support": "unsupported",
+          "facts": "Emulated Qwen-Image-Edit repaint performs a full redraw inside the masked crop.",
+          "alternatives": [
+            {"engine": "sdxl", "support": "native"},
+            {"engine": "zimage", "support": "native"}
+          ]
+        }
+      }
+    },
+    "sdxl": {
+      "family": "sdxl",
+      "license": "CreativeML Open RAIL++-M",
+      "commercial_use": "conditional",
+      "capabilities": {
+        "text_generate": {"support": "native"},
+        "negative": {"support": "native"},
+        "cfg": {"support": "native"},
+        "identity": {"support": "emulated", "method": "ip_adapter"},
+        "guides": {"support": "native", "method": "controlnet"},
+        "layout_boxes": {"support": "native"},
+        "regions": {"support": "native"},
+        "palette": {"support": "emulated", "method": "prompt_or_input_tint_then_lock"},
+        "loras": {"support": "native"},
+        "tileable": {"support": "emulated", "method": "vae_wrap_plus_periodic_fix"},
+        "edit": {"support": "emulated", "method": "img2img_plus_ip_adapter"},
+        "repaint": {"support": "native"},
+        "extend": {"support": "native"},
+        "partial_strength": {"support": "native"}
+      }
+    },
+    "anime": {
+      "family": "anime",
+      "license": "circlestone-labs-non-commercial-license",
+      "commercial_use": "no",
+      "capabilities": {
+        "text_generate": {"support": "native"},
+        "negative": {"support": "native"},
+        "cfg": {"support": "native"},
+        "identity": {
+          "support": "unsupported",
+          "facts": "Anima has no reference-latent or IP-Adapter identity conditioning.",
+          "alternatives": [
+            {"engine": "klein", "support": "native"},
+            {"engine": "sdxl", "support": "emulated"}
+          ]
+        },
+        "guides": {
+          "support": "unsupported",
+          "facts": "Anima has no ControlNet structure guide adapter.",
+          "alternatives": [
+            {"engine": "sdxl", "support": "native"},
+            {"engine": "zimage", "support": "native"}
+          ]
+        },
+        "layout_boxes": {"support": "native"},
+        "regions": {
+          "support": "unsupported",
+          "facts": "Anima supports box areas only, not arbitrary masked regions.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "palette": {"support": "emulated", "method": "prompt_then_recolour_lock"},
+        "loras": {"support": "native"},
+        "tileable": {"support": "emulated", "method": "vae_wrap_plus_periodic_fix"},
+        "edit": {"support": "emulated", "method": "img2img"},
+        "repaint": {"support": "native"},
+        "extend": {"support": "native"},
+        "partial_strength": {"support": "native"}
+      }
+    },
+    "zimage": {
+      "family": "zimage",
+      "license": "Apache-2.0",
+      "commercial_use": "yes",
+      "capabilities": {
+        "text_generate": {"support": "native"},
+        "negative": {"support": "native"},
+        "cfg": {"support": "native"},
+        "identity": {
+          "support": "unsupported",
+          "facts": "Z-Image Turbo has no reference image identity adapter.",
+          "alternatives": [
+            {"engine": "klein", "support": "native"},
+            {"engine": "sdxl", "support": "emulated"}
+          ]
+        },
+        "guides": {"support": "native", "method": "zimage_fun_controlnet_union_2_1"},
+        "layout_boxes": {
+          "support": "unsupported",
+          "facts": "Z-Image Turbo does not support layout text boxes.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "regions": {
+          "support": "unsupported",
+          "facts": "Z-Image Turbo does not support multi-region masks; split into repaints.",
+          "alternatives": [{"engine": "sdxl", "support": "native"}]
+        },
+        "palette": {"support": "emulated", "method": "prompt_then_recolour_lock"},
+        "loras": {"support": "native"},
+        "tileable": {"support": "native"},
+        "edit": {"support": "emulated", "method": "img2img"},
+        "repaint": {"support": "native", "method": "zimage_fun_controlnet_inpaint"},
+        "extend": {
+          "support": "unsupported",
+          "facts": "Z-Image Turbo Fun ControlNet supports inpaint and img2img only, not outpaint/extend.",
+          "alternatives": [
+            {"engine": "sdxl", "support": "native"},
+            {"engine": "klein", "support": "emulated"},
+            {"engine": "anime", "support": "native"}
+          ]
+        },
+        "partial_strength": {"support": "native"}
+      }
+    }
+  }
+}

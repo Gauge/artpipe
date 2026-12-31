@@ -1,0 +1,33 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "music",
+  "family": "music",
+  "files": {
+    "checkpoint": {
+      "file": "stable_audio_3_small_music.safetensors",
+      "precision": "fp32",
+      "component": "sa3.music"
+    },
+    "encoder": {
+      "file": "t5gemma_b_b_ul2.safetensors",
+      "precision": "bf16",
+      "component": "t5gemma"
+    }
+  },
+  "origin": "base",
+  "base_order": 9,
+  "capabilities": {
+    "audio": 1,
+    "music": 0
+  },
+  "requires": {
+    "ran_on": [
+      {
+        "vram_gib": 8,
+        "peak_mib": 2342,
+        "cold_seconds": 7
+      }
+    ]
+  }
+}

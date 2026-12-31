@@ -1,0 +1,23 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "model",
+  "id": "hfa2k-plksr",
+  "family": "upscale",
+  "files": {
+    "upscaler": {
+      "file": "4xHFA2k_ludvae_realplksr_dysample.safetensors",
+      "precision": "fp32",
+      "component": "upscale.hfa2k-plksr",
+      "pin_from_component": true
+    }
+  },
+  "terms": {
+    "license": "cc-by-4.0"
+  },
+  "origin": "shipped",
+  "variant_of": "upscale",
+  "source": {
+    "url": "https://huggingface.co/Phips/4xHFA2k_ludvae_realplksr_dysample/resolve/96c2a2e13fee3f9926a13c8d80c6923fcc9d15bc/4xHFA2k_ludvae_realplksr_dysample.safetensors"
+  },
+  "pins_declared": true
+}

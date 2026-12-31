@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "nyx-image-36m.0",
+  "path": "models/nyx-image-36m/nyx-image-36m.onnx",
+  "sha256": "271e858332b23bfbc219ea87f45d3d56f90515e5b8329a7666e4c0a28828b359",
+  "bytes": 146939536,
+  "source": {
+    "url": "https://huggingface.co/Bhoidy/nyx-image-36m/resolve/3ac6af2a911f9d23525751a6bcc8689742690a0e/nyx-image-36m.onnx"
+  },
+  "terms": {
+    "id": "nyx-image-36m"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/pixelicon/nyx.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "nyx-image-36m",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "nyx-image-36m.0",
+    "terms": "nyx-image-36m"
+  }
+}

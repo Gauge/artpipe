@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "animagine.xl4",
+  "path": "comfyui/models/checkpoints/animagine-xl-4.0.safetensors",
+  "sha256": "1d5b43ff75b6ab598502d4c779d2fbfa3dceca51c60c3b609640a60772333916",
+  "bytes": 6938434056,
+  "source": {
+    "url": "https://huggingface.co/cagliostrolab/animagine-xl-4.0/resolve/2b7c1b397761bf5bd3cc42e5b39ec99314a75a96/animagine-xl-4.0.safetensors"
+  },
+  "terms": {
+    "id": "animagine"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/sdxl.lock.json": {
+      "order": 0,
+      "fields": {
+        "group": "animagine-xl4",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "animagine.xl4",
+    "terms": "animagine",
+    "parents": [
+      "sdxl.base"
+    ]
+  }
+}

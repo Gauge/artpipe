@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "smolvlm-special-tokens-map-json",
+  "path": "models/smolvlm/special_tokens_map.json",
+  "sha256": "aa0ff906077086dfa9734a7f97f68c825877a48f9468807be65504495cdeef09",
+  "bytes": 1069,
+  "source": {
+    "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/special_tokens_map.json"
+  },
+  "terms": {
+    "id": "smolvlm"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 48,
+      "fields": {
+        "group": "smolvlm",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "smolvlm-special-tokens-map-json",
+    "terms": "smolvlm"
+  }
+}

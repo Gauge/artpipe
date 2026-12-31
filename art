@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+    dir="$(cd -P "$(dirname "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" != /* ]] && src="$dir/$src"
+done
+export ARTPIPE_CALLER_CWD="${ARTPIPE_CALLER_CWD:-$PWD}"
+ROOT="$(cd -P "$(dirname "$src")" && pwd)"
+cd "$ROOT"
+
+run_art() {
+    exec "$1" -I -B -S -c '
+import sys
+sys.path.insert(0, ".")
+import art
+raise SystemExit(art.main(in_venv=False))
+' "${@:2}"
+}
+
+python_names=(python3 python python3.11 python3.12 python3.13 python3.14 python3.15)
+IFS=: read -ra search_dirs <<< "${PATH:-}"
+runtime="${ARTPIPE_HOME:-$ROOT}"
+candidates=("${ARTPIPE_PYTHON:-}")
+for dir in "${search_dirs[@]}" /usr/bin /usr/local/bin; do
+    for name in "${python_names[@]}"; do
+        candidates+=("${dir:-.}/$name")
+    done
+done
+candidates+=("$runtime"/{comfyui/.venv,packages/cli,.venv}/{bin/python,Scripts/python.exe}
+             "$runtime"/data/artpipe/comfy/python/cpython-*-linux-x86_64-gnu/bin/python3.12)
+old=""
+for candidate in "${candidates[@]}"; do
+    [[ -n "$candidate" ]] || continue
+    py="$(command -v "$candidate")" || continue
+    if "$py" -I -B -S -c 'import sys; sys.exit(sys.version_info < (3, 11, 4))' >/dev/null 2>&1; then
+        if [[ "$candidate" != "${ARTPIPE_PYTHON:-}" ]]; then
+            unset ARTPIPE_PYTHON
+        fi
+        run_art "$py" "$@"
+    elif [[ -z "$old" ]]; then
+        old="$py"
+    fi
+done
+if [[ "$#" == 2 && "$1" == setup && "$2" == --guided ]]; then
+    source "$ROOT/tools/artpipe/bootstrap_python.sh"
+    bootstrap_python
+    ARTPIPE_PYTHON="$python" run_art "$python" "$@"
+fi
+if [[ -n "$old" ]]; then
+    run_art "$old" "$@"
+fi
+echo "art: Python not found. Set ARTPIPE_PYTHON." >&2
+exit 1

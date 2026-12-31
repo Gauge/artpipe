@@ -1,0 +1,11 @@
+{
+  "category": "voice",
+  "for": "Finds the exact moment of every spoken word.",
+  "lead": [{"file": "line/voice.wav", "say": "the spoken line whose words it timed"}],
+  "look_for": "Word or character timings line up tightly with spoken syllables and pauses without misaligned drift.",
+  "say": "Heard: “{transcribed_text}”. {summary.matched_count} of {summary.token_count} parts matched.",
+  "steps": [
+    {"id": "line", "kind": "voice", "text": "{line}", "voice": {"$pick": ["af_heart", "bm_george"]}},
+    {"id": "sample", "kind": "transcriptalign", "input": "@line", "cues": "@line/cues.json", "language": "en-US", "unit": {"$pick": ["auto", "word", "char"]}}],
+  "awkward": ["long_text"]
+}

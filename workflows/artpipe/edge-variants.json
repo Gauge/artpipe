@@ -1,0 +1,21 @@
+{
+  "name": "edge-variants",
+  "seed": 27,
+  "description": "Register an east-west stripe with a neighbor and supply a second interior. All four images and the mask have the same dimensions.",
+  "steps": [
+    {
+      "kind": "autotile",
+      "id": "tiles",
+      "input": "$center",
+      "transition": "$ground",
+      "edge_sources": {"stripe": {"input": "$neighbor", "side": "E"}},
+      "signatures": [
+        {
+          "edges": {"N": "transition", "E": "stripe", "S": "transition", "W": "stripe"},
+          "mask": "$mask",
+          "variants": [{}, {"input": "$alternate"}]
+        }
+      ]
+    }
+  ]
+}

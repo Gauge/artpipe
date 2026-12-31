@@ -1,0 +1,34 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "kokoro.onnx",
+  "path": "models/voice/kokoro/model.onnx",
+  "sha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb",
+  "bytes": 325532232,
+  "source": {
+    "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx"
+  },
+  "terms": {
+    "id": "kokoro"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 31,
+      "fields": {
+        "group": "voice",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "kokoro.onnx",
+    "terms": "kokoro",
+    "parents": [
+      "kokoro.tokenizer"
+    ]
+  }
+}

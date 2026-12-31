@@ -1,0 +1,93 @@
+{
+  "name": "chain_2d_character",
+  "description": "Generate a character, split the figure and use the detected joints for idle and walk clips.",
+  "seed": 417,
+  "steps": [
+    {
+      "id": "picture",
+      "kind": "image",
+      "engine": "klein",
+      "prompt": "Full-body flat painted game character of a friendly adult mail courier with a warm expression, clear eyes and a smile. Navy cap, blue jacket, rust scarf, grey trousers, dark boots. Exact side view, profile facing right, caught in the middle of a wide walking stride: one leg reaches forward with the heel down, the other leg stretches back on its toes, a clear gap between the legs. One arm swings forward and the other arm swings back, both arms well away from the torso, both hands empty. Keep the entire figure in view from head to feet against a plain white backdrop. Strong clean silhouette.",
+      "size": [
+        896,
+        896
+      ],
+      "cutout": true
+    },
+    {
+      "id": "split",
+      "kind": "partsplit",
+      "input": "@picture",
+      "mask": "@picture",
+      "body": "person",
+      "detail": "limbs"
+    },
+    {
+      "id": "idle",
+      "kind": "cutoutrig",
+      "images": [
+        "@picture"
+      ],
+      "part_elements": "@split",
+      "part_tree": "@split/tree.json",
+      "motion": "idle",
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "id": "walk",
+      "kind": "cutoutrig",
+      "images": [
+        "@picture"
+      ],
+      "part_elements": "@split",
+      "part_tree": "@split/tree.json",
+      "motion": "walk",
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "id": "sheet",
+      "kind": "atlas",
+      "frames": [
+        "@idle/frames/0000.png",
+        "@idle/frames/0001.png",
+        "@idle/frames/0002.png",
+        "@idle/frames/0003.png",
+        "@idle/frames/0004.png",
+        "@idle/frames/0005.png",
+        "@idle/frames/0006.png",
+        "@idle/frames/0007.png",
+        "@walk/frames/0000.png",
+        "@walk/frames/0001.png",
+        "@walk/frames/0002.png",
+        "@walk/frames/0003.png",
+        "@walk/frames/0004.png",
+        "@walk/frames/0005.png",
+        "@walk/frames/0006.png",
+        "@walk/frames/0007.png"
+      ],
+      "fps": 12
+    },
+    {
+      "id": "clips",
+      "kind": "animexport",
+      "input": "@sheet/atlas.json",
+      "name": "Courier",
+      "clips": [
+        {
+          "name": "idle",
+          "from": 0,
+          "to": 7
+        },
+        {
+          "name": "walk",
+          "from": 8,
+          "to": 15
+        }
+      ]
+    }
+  ]
+}

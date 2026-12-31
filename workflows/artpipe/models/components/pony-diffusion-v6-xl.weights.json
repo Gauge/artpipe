@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "pony-diffusion-v6-xl.weights",
+  "path": "comfyui/models/checkpoints/pony-diffusion-v6-xl/v6.safetensors",
+  "sha256": "67ab2fd8ec439a89b3fedb15cc65f54336af163c7eb5e4f2acc98f090a29b0b3",
+  "bytes": 6938041050,
+  "source": {
+    "url": "https://civitai.com/api/download/models/290640?fileId=228616"
+  },
+  "terms": {
+    "id": "pony-v6"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2020,
+      "fields": {
+        "group": "pony-diffusion-v6-xl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "pony-diffusion-v6-xl.weights",
+    "terms": "pony-v6"
+  }
+}

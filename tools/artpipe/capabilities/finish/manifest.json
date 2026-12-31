@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "finish",
+  "summary": "Sharpening, grain and colour of a picture on the processor. A strength you do not name does nothing.",
+  "group": "image",
+  "job": {"2d pictures": {"finish": "sharpness, grain, colour"}},
+  "inputs": {
+    "input": {"types": ["image"], "required": true, "help": "The picture to finish."}
+  },
+  "options": {
+    "sharpen": {"type": "num", "default": 0, "min": 0, "max": 3, "help": "Strength of the sharpening of edges and fine lines. Too much gives bright rims."},
+    "sharpen_radius": {"type": "num", "default": 1, "min": 0.3, "max": 10, "help": "Width in pixels of what sharpen acts on: small for texture, large for local contrast. Does nothing without sharpen."},
+    "grain": {"type": "num", "default": 0, "min": 0, "max": 0.3, "help": "Spread of the film grain as a share of white. Strongest in the middle tones."},
+    "grain_size": {"type": "num", "default": 1, "min": 1, "max": 8, "help": "Size of a grain in pixels. Does nothing without grain."},
+    "grain_colour": {"type": "bool", "default": false, "help": "Coloured grain instead of grey."},
+    "exposure": {"type": "num", "default": 0, "min": -3, "max": 3, "help": "Light in stops: 1 doubles it."},
+    "contrast": {"type": "num", "default": 0, "min": -1, "max": 1, "help": "Above 0 darker darks and lighter lights without clipping, below 0 flatter."},
+    "saturation": {"type": "num", "default": 0, "min": -1, "max": 1, "help": "Above 0 stronger colours, -1 grey."},
+    "warmth": {"type": "num", "default": 0, "min": -1, "max": 1, "help": "Above 0 towards orange, below 0 towards blue, at the same brightness."}
+  },
+  "primary": "finished.png",
+  "outputs": {
+    "finished.png": {"type": "image", "deliver": true},
+    "finish.json": {"type": "json", "deliver": false}
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {"packages": ["PIL", "numpy", "scipy"]},
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 1024,
+    "disk_mib": 16,
+    "seconds": 2,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {
+    "alpha_kept": {"structural": true}
+  },
+  "example": {"input": "$image", "sharpen": 0.4, "saturation": 0.05},
+  "review": "Compare with the picture before at 100 %: bright rims along edges, lost shadows and lights, skin colour and grain that looks like dirt.",
+  "doc": "The last step of [a picture](../../../../docs/artpipe/workflows/how-a-picture-is-made.md), after every repair and enlargement: a later generation pass can replace those changes. Name only what the picture lacks. With nothing named the pixels stay exactly as they are.\n\nThe order is fixed: exposure, warmth, contrast, saturation, sharpening, grain. Sharpening and grey grain change brightness only, so no coloured rims appear. Transparency is kept. The seed fixes the grain. `finish.json` lists what was applied, the mean change and the share of pixels at pure black and pure white before and after. When that share grows, lower exposure.\n\nWorks at the size of the picture: grain and radius are pixels of the delivered file, so resize first. 8-bit RGB.",
+  "cacheable": true,
+  "tests": ["eval/artpipe/test_capability_finish.py"]
+}

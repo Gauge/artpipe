@@ -1,0 +1,6 @@
+[
+ {"set": {"engine": "sdxl"}, "good": "a light redraw of the texture, LoRAs", "weak": "keeps medium, light and colours at 0.45; at 0.7 faces and things change too", "quality": "did what the prompt asked in 0 of 8 pictures at the default strength"},
+ {"set": {"engine": "anime"}, "good": "anime drawings", "weak": "no commercial or production use", "quality": "not measured"},
+ {"set": {"engine": "zimage"}, "good": "another look", "weak": "not known", "quality": "not measured"},
+ {"goal": "edit", "good": "another medium, light or colour with everything in its place: 8 of 8 pictures", "weak": "needs a mask to keep the rest exact"}
+]

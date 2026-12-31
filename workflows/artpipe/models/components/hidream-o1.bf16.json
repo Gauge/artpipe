@@ -1,0 +1,39 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "hidream-o1.bf16",
+  "path": "comfyui/models/checkpoints/hidream_o1_image_bf16.safetensors",
+  "sha256": "0520134a47e5b2bacea25804b2a6021413eb95945344b5a953aa14170edff1aa",
+  "bytes": 16365209824,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/HiDream-O1-Image/resolve/7b75f4cd7e757d55d9bd1d30fb40375fb446f38c/checkpoints/hidream_o1_image_bf16.safetensors"
+  },
+  "terms": {
+    "id": "hidream-o1"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 74,
+      "fields": {
+        "group": "hidream-o1",
+        "vram_mib": 15583,
+        "measured_on": {
+          "vendor": "amd",
+          "type": "hip",
+          "vram_gib": 118,
+          "arch": "gfx1151",
+          "shared_memory": true
+        },
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "hidream-o1.bf16",
+    "terms": "hidream-o1"
+  }
+}

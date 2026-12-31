@@ -1,0 +1,13 @@
+{
+  "name": "feycutout",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "cutout",
+      "id": "asset",
+      "input": "$image",
+      "matting": "feynobg",
+      "refine": true
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "comfygraph",
+  "summary": "Run a supplied ComfyUI API graph with declared file bindings, values and outputs.",
+  "group": "visual",
+  "job": {"helps": "image"},
+  "inputs": {
+    "graph": {
+      "types": [
+        "json"
+      ],
+      "help": "ComfyUI API-format graph (Save (API) in ComfyUI), required for a one-off graph."
+    },
+    "files": {
+      "types": [
+        "image",
+        "audio",
+        "glb"
+      ],
+      "many": true,
+      "help": "Files bound to loader inputs with set, for example {\"10.image\": {\"file\": 0}}."
+    }
+  },
+  "options": {
+    "named_graph": {
+      "type": "object",
+      "default": null,
+      "help": "Pinned extension identity written by planning with engine graph:NAME."
+    },
+    "set": {
+      "type": "object",
+      "default": null,
+      "help": "NODE.INPUT to a value or {\"file\": INDEX}. Pin every seed here or in the graph."
+    },
+    "save": {
+      "type": "object",
+      "required": true,
+      "help": "Output file name to the id of a node with filename_prefix, for example {\"image.png\": \"9\"}."
+    }
+  },
+  "primary": "graph.json",
+  "outputs": {
+    "graph.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "comfy",
+  "needs": {
+    "packages": []
+  },
+  "resources": {
+    "vram_mib": null,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "example": {
+    "graph": "$graph",
+    "set": {
+      "6.text": "A small brass lantern on a stone step"
+    },
+    "save": {
+      "image.png": "9"
+    }
+  },
+  "review": "Inspect every saved output at its target size. Check graph.json for the graph hash, node commits, model hashes and licences.",
+  "doc": "Preflight checks installed node types and inputs, hash pins for every weight file and known node and model licences.\nA missing node reports the ./art comfy node add request. An unpinned weight reports the register or install request.\nFiles bind to LoadImage, LoadImageMask, LoadAudio and Load3DAdvanced inputs. Values replace scalar inputs only.\nEach saved node writes its own files. Extra batch members follow as NAME-0002.png and so on.\nIt runs through the broker on the shared server. graph.json records the bound graph hash, ComfyUI and node commits, model hashes and seeds.\nTry new nodes or graphs in the sandbox first. See docs/artpipe/COMFY.md.",
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_comfygraph.py"
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "kind": "mapatlas",
+  "summary": "Pack registered sprite maps using one albedo trim and UV layout.",
+  "group": "sprites",
+  "job": {"tool": "delivery"},
+  "inputs": {
+    "albedo": {
+      "types": [
+        "image"
+      ],
+      "required": true,
+      "many": true
+    },
+    "normal": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true
+    },
+    "depth": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true
+    },
+    "orm": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true
+    },
+    "emissive": {
+      "types": [
+        "image"
+      ],
+      "required": false,
+      "many": true
+    }
+  },
+  "options": {
+    "max_size": {
+      "type": "list",
+      "default": [
+        2048,
+        2048
+      ]
+    },
+    "trim": {
+      "type": "bool",
+      "default": true
+    },
+    "trim_alpha": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 254
+    },
+    "extrude": {
+      "type": "int",
+      "default": 2,
+      "min": 0
+    },
+    "padding": {
+      "type": "int",
+      "default": 1,
+      "min": 0
+    },
+    "pivot": {
+      "type": "list",
+      "default": [
+        0.5,
+        1
+      ]
+    },
+    "pixels_per_unit": {
+      "type": "num",
+      "default": null,
+      "help": "Positive pixels per world unit."
+    },
+    "normal_y": {
+      "type": "str",
+      "default": "up",
+      "enum": [
+        "up",
+        "down"
+      ]
+    },
+    "encoding": {
+      "type": "str",
+      "default": "relative",
+      "enum": [
+        "linear",
+        "inverse",
+        "relative"
+      ]
+    },
+    "near": {
+      "type": "int",
+      "default": 1,
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "pack": {
+      "type": "list",
+      "default": null,
+      "help": "Three or four RGB/RGBA channel selectors (from albedo and supplied optional roles) or constants 0..1."
+    },
+    "pack_space": {
+      "type": "str",
+      "default": "linear",
+      "help": "Interpretation of copied channels.",
+      "enum": [
+        "linear",
+        "srgb"
+      ]
+    }
+  },
+  "primary": "atlas.json",
+  "outputs": {
+    "atlas.json": {
+      "type": "atlas",
+      "deliver": true
+    },
+    "pages": {
+      "type": "directory",
+      "deliver": true
+    },
+    "25d.json": {
+      "type": "asset25d",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "numpy",
+      "PIL"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 128,
+    "disk_mib": 8,
+    "seconds": 1,
+    "measured_on": {"vendor": "amd", "type": "cpu", "vram_gib": null, "arch": "x86_64", "shared_memory": true}
+  },
+  "checks": {},
+  "example": {
+    "albedo": [
+      "$color"
+    ],
+    "normal": [
+      "$normal"
+    ]
+  },
+  "review": "Inspect every page for matching corners and edge bleed at the intended mip scale.",
+  "doc": "Supply equal-length lists of registered images. Albedo alpha defines the crop. Normal is tangent-space, ORM is occlusion/roughness/metallic and emissive uses sRGB. Depth accepts 8 or 16 bit grayscale. Extrude repeats edge pixels before blank padding. UV bounds use top-left origin and exclude the border. Pivot uses untrimmed coordinates.\nNormal pages use RGBA. RGB inputs get opaque alpha and RGBA inputs retain their coverage.\n\nUse `pack` to copy raw channels in output RGB(A) order, e.g. `[\"orm.b\",\"!orm.g\",\"normal.r\",1]`. Prefix ! to invert (including normal.g for opposite Y), or use a constant 0..1. `pack_space` declares interpretation only. Use 8-bit sources. Every atlas page gets a matching packed image. Use albedo and any supplied map names.",
+  "cacheable": true,
+  "tests": [
+    "eval/artpipe/test_capability_mapatlas.py"
+  ],
+  "results": [
+    "6/6 showcase examples marked `works` and 0 marked `limitation` on 2026-12-16 (`output/showcase/mapatlas/showcase.json`)."
+  ]
+}

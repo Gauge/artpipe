@@ -1,0 +1,26 @@
+{
+ "schema": "artpipe.refset.posechains/1",
+ "what": "Prompt templates for eval/artpipe/refset/posekit.py chains. {detail} is the optional per-character text from --detail; keep character facts out of this file.",
+ "pose": "Image 1 shows the character. Show this exact character with the same face, hair, outfit, colours, proportions, head size and rendering, facing the viewer directly and standing in the pose shown by the stick-figure skeleton in image 2: {words}. Keep the arm covering or bare skin matching image 1. Any long hair stays behind the arms as in image 1. The clothing keeps its shape and length exactly as in image 1. {detail}Full body from head to feet, same size and position, plain flat background of the same colour.",
+ "words": {
+  "apose": "both arms straight, angled down and away from the body, palms toward the thighs, each hand open and relaxed with five separate fingers",
+  "tpose": "both arms straight out to the sides and level with the shoulders, palms facing the viewer, each hand open and flat with five separate fingers"
+ },
+ "fill": "Remove the old arm in the masked areas beside the body. Fill each area with what is behind it: the plain flat background, the side of the clothing and the hair, continuing their edges smoothly. Where hair borders the area, end it with the same smooth edge. Do not add hair pieces, strands, hands, flowers or any new object. Keep everything else exactly the same.",
+ "junction": "Clean up only the masked areas at the shoulders and underarms. Continue the skin or sleeve surface smoothly where each arm joins the body, matching the arm's shading and edge/line treatment against the background. Keep the top edge of the clothing crisp and consistent with the surrounding garment. Remove patches, steps and jagged fragments. Keep the arms, the hair, the clothing and everything outside the mask exactly the same.",
+ "hand": {
+  "apose": "Change only the masked area of the image. Redraw the hand as an open, relaxed hand at the end of the arm with a clearly visible thumb and four separate fingers, fingers gently curved and slightly apart, palm turned toward the body, matching the skin or surface tone, shading, and line treatment of the arm. Keep the arm, the hair, the rendering, lighting, colours and the background identical.",
+  "tpose": "Change only the masked area of the image. Redraw the hand as an open, flat hand continuing the straight level arm, palm facing forward toward the viewer, the thumb and four fingers all straight and spread slightly apart so each of the five digits is clearly separate and visible, fingers pointing straight out in line with the arm, not curled and not drooping, matching the skin or surface tone, shading, and line treatment of the arm. Keep the arm, the rendering, lighting, colours and the background identical."
+ },
+ "closeup_hand": "Restore this exact image as a sharp, high-detail close-up of the single hand and wrist: a hand with exactly five digits, four fingers and one thumb, clear knuckles and neat fingernails on every finger, matching the skin or surface tone and rendering of the input. Keep the hand pose, the finger positions, the angle, the surface tone and the framing exactly the same. Remove all hair, clothing and other objects from the picture and show only the hand and forearm on a plain flat light grey background, with clean edges and no background halo.",
+ "head_restore": "Restore this exact image at high detail: sharp hair strands and edges, crisp eyes with clean irises and highlights, clean skin without stray artifacts. Keep the character, the neutral expression, the camera angle and head pose, the hair arrangement and ornaments, the framing, the colours, the line treatment and the rendering exactly the same. Replace the background with a plain white background.",
+ "expression": "Change only the facial expression of the character to {words}. Keep the face shape, eye colour, hair, bangs, ornaments, lighting, line treatment, rendering, framing and background exactly the same; keep the cheeks clean with no stray speckles, dots or unintended marks.",
+ "expressions": {
+  "blink": "both eyes gently closed in a blink, the curved upper eyelashes resting on the cheeks, the mouth calmly closed",
+  "happy": "a happy smile: the eyes softly curved and bright, the mouth open in a wide cheerful smile showing the upper teeth, light blush",
+  "angry": "an angry frown: the eyebrows drawn down and together, the eyes narrowed and glaring, the mouth a tight small frown",
+  "sad": "a sad, tearful look: the inner ends of the eyebrows raised, glistening eyes with a few tears running down the cheeks, the mouth a small downturned line",
+  "surprised": "surprise: the eyes wide open with small pupils, the eyebrows raised high, the mouth open in a small round O",
+  "talk": "talking: relaxed open eyes and the mouth open mid-word in a soft oval"
+ }
+}

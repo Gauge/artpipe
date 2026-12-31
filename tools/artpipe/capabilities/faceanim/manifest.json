@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "kind": "faceanim",
+  "group": "spatial",
+  "job": {
+    "3d motion": {
+      "faceanim": "a 3D face that speaks"
+    }
+  },
+  "inputs": {
+    "input": {
+      "types": [
+        "glb"
+      ],
+      "required": true
+    },
+    "audio": {
+      "types": [
+        "audio"
+      ],
+      "required": true
+    },
+    "cues": {
+      "types": [
+        "mouthcues",
+        "cues"
+      ],
+      "required": false,
+      "help": "Required for the default Rhubarb/cues engine; omitted when engine is wav2arkit."
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "cv2",
+      "numpy",
+      "scipy"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 2048,
+    "disk_mib": 60,
+    "seconds": 15,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "jaw_rms": {
+      "option": "min_jaw_rms",
+      "op": ">="
+    }
+  },
+  "cacheable": false,
+  "tests": [
+    "eval/artpipe/test_capability_faceanim.py"
+  ],
+  "summary": "Make a 3D head speak and blink on a WAV timeline. Makes the jaw and blink shapes a head lacks.",
+  "options": {
+    "name": {
+      "type": "str",
+      "default": null,
+      "help": "Add or replace this named clip. Omit to append Face without overwriting an existing clip."
+    },
+    "expression_name": {
+      "type": "str",
+      "default": null,
+      "help": "Write expressions as a separate named clip on the same WAV clock, replacing it if present."
+    },
+    "mapping": {
+      "type": "object",
+      "default": {
+        "X": {},
+        "A": {},
+        "B": {
+          "Jaw": 0.2
+        },
+        "C": {
+          "Jaw": 0.5
+        },
+        "D": {
+          "Jaw": 0.9
+        },
+        "E": {
+          "Jaw": 0.45
+        },
+        "F": {
+          "Jaw": 0.2
+        },
+        "G": {
+          "Jaw": 0.2
+        },
+        "H": {
+          "Jaw": 0.4
+        },
+        "*": {
+          "Jaw": 0.4
+        }
+      },
+      "help": "Cue labels to {shape: weight}. Use {} for rest or * as a fallback label."
+    },
+    "shapes": {
+      "type": "str",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "make",
+        "file"
+      ],
+      "help": "auto plays the shapes of the file and makes a jaw or blink shape that is missing. make replaces those of the file. file makes none."
+    },
+    "marks": {
+      "type": "object",
+      "default": null,
+      "help": "Where the face is, for a head the finder cannot read: mouth [x,y], width, chin [x,y], eyes [[x,y],[x,y]], as shares of front.png from its top left.",
+      "example": {
+        "mouth": [
+          0.5,
+          0.5
+        ],
+        "width": 0.1
+      }
+    },
+    "expressions": {
+      "type": "object",
+      "default": {},
+      "help": "Independent shape names to increasing [seconds, weight] keys."
+    },
+    "ramp_ms": {
+      "type": "num",
+      "default": 0,
+      "min": 0
+    },
+    "jaw": {
+      "type": "str",
+      "default": null,
+      "help": "Mouth target for per-cue WAV RMS checks."
+    },
+    "blink": {
+      "type": "str",
+      "default": null,
+      "help": "Expression target to verify against the audio clock."
+    },
+    "min_jaw_rms": {
+      "type": "num",
+      "default": null,
+      "min": 0,
+      "max": 1
+    },
+    "engine": {
+      "type": "str",
+      "default": "default",
+      "enum": [
+        "default",
+        "rhubarb",
+        "wav2arkit"
+      ],
+      "help": "Speech curve engine: default/rhubarb uses mouth cues; wav2arkit predicts 52 ARKit blendshapes from audio on CPU."
+    }
+  },
+  "primary": "face.glb",
+  "outputs": {
+    "face.glb": {
+      "type": "glb",
+      "deliver": true
+    },
+    "timing.json": {
+      "type": "timing",
+      "deliver": true
+    }
+  },
+  "example": {
+    "input": "$face",
+    "audio": "$audio",
+    "cues": "$cues",
+    "mapping": {
+      "X": {},
+      "A": {},
+      "*": {
+        "Jaw": 0.5
+      }
+    },
+    "expressions": {
+      "Blink": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1,
+          1
+        ],
+        [
+          0.2,
+          0
+        ]
+      ]
+    },
+    "jaw": "Jaw",
+    "blink": "Blink"
+  },
+  "doc": "Plan with `./art plan workflows/artpipe/faceanim.json --inputs '{\"face\":\"input/head.glb\"}'` (with Kokoro and Rhubarb installed).\nPass a GLB head that faces +Z, a PCM16 WAV and (for the default Rhubarb engine) `@lipsync` mouth cues or `@voice/cues.json` sentence cues. Sentence text matches literally.\nWhat a head needs: for `engine:\"wav2arkit\"` (CPU 52-ARKit curves directly from audio, no cues required; install with `./art setup --tools --stage cli` and `./art install --component wav2arkit`, 404 MB, Apache-2.0), the head must already carry ARKit mouth morph targets (such as `jawOpen`, `mouthLowerDownLeft`/`Right`, `mouthUpperUpLeft`/`Right`, `mouthClose`, `mouthPucker`, or Artpipe `charrig` paired names); a head without ARKit mouth shapes is refused with a clear error pointing to the default Rhubarb engine. For the default Rhubarb engine, a head either brings a jaw morph target (including glTF 2.0 sparse morph accessors from Blender) or gets jaw and blink shapes cut automatically when eyes and mouth are visible (or supplied via `marks`); a shapeless head with no visible mouth is refused until `marks` are given.\nA head without shapes gets them: name `Jaw` in mapping and `Blink` in expressions (also jawOpen, eyeBlinkLeft, eyeBlinkRight). The skin parts along the line between the lips and the movement fades out towards cheeks and neck. Teeth and tongue that are pieces of their own go along, closed skin gets a dark inside. An eyeball gets closed by its modelled lids or by lids made for it, and a painted or sculpted eye closes to a line.\nWhere no mouth or no eyes are found, or the mouth does not fit the eyes, nothing is stretched and a warning says so. Look at `front.png` and give `marks`.\nThe face finder reads human and humanlike faces. On an animal, a creature or any face it does not recognise, eyes and mouth come from an uncertain word search that can pick the wrong place, and a warning says so for the mouth. For such a head look at `front.png` first and give `marks`. `timing.json` lists what was made under `shapes`.\nShapes of the file are played as they are, with a warning when a jaw parts no lips, folds the skin, or a blink squashes an eyeball. `shapes:\"make\"` replaces them.\nThe new clip drives every matching active node, preserving other default weights. Keys use seconds and weights in [0,1]. Expression endpoints hold.\nMouth shapes return to zero at gaps and at the end of speech. Zero ramp uses one audio sample. Longer ramps stop at half a cue.\n`timing.json` checks exported keys against the WAV clock. Set `jaw` for active-cue RMS and `blink` for keyed timestamps. `min_jaw_rms` measures the quietest active jaw cue in linear full-scale units.\nRMS can detect silence, but speech alignment still needs playback review.\nSet name to replace a single clip. Add expression_name to separate expressions from speech. Both keep the WAV duration and record their target masks in animation.extras.targets. For additive playback subtract rest weights. Positive ramps crossfade adjacent active cues. X uses only an explicit X mapping, never the wildcard.",
+  "review": "Look at the open mouth and the closed eyes from the front and from the side. Review jaw closures, blinks and expression changes with the source WAV at 1×.",
+  "results": []
+}

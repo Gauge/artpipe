@@ -1,0 +1,15 @@
+{
+  "name": "audio-acting",
+  "seed": 42,
+  "steps": [
+    {
+      "id": "take",
+      "kind": "voice",
+      "engine": "qwen",
+      "text": "The next train arrives in five minutes.",
+      "language": "English",
+      "voice": "Ryan",
+      "instruction": "Clear and calm at an even pace."
+    }
+  ]
+}

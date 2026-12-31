@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "anima-base-v1.weights",
+  "path": "comfyui/models/diffusion_models/freshset-anima-base-v1-0/anima-base-v1.0.safetensors",
+  "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+  "bytes": 4182218328,
+  "source": {
+    "url": "https://civitai.com/api/download/models/2945208?fileId=2824391"
+  },
+  "terms": {
+    "id": "anima"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 2022,
+      "fields": {
+        "group": "anima-base-v1",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "anima-base-v1.weights",
+    "terms": "anima"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "triposplat.fp16",
+  "path": "comfyui/models/diffusion_models/triposplat_fp16.safetensors",
+  "sha256": "c870b97ac1d6bc9177608a5ec625e19ef9f3c5019aa68f64b0fb7803abcd6d20",
+  "bytes": 741106994,
+  "source": {
+    "url": "https://huggingface.co/VAST-AI/TripoSplat/resolve/56a96e603204ec410c4da60c13ea4fa09a2169a9/diffusion_models/triposplat_fp16.safetensors"
+  },
+  "terms": {
+    "id": "triposplat"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 105,
+      "fields": {
+        "group": "splatgen",
+        "license": "mit",
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "triposplat.fp16",
+    "terms": "triposplat"
+  }
+}

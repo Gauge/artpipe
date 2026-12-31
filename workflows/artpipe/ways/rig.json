@@ -1,0 +1,5 @@
+[
+ {"set": {"device": "cuda"}, "good": "finds the joints of any body, person or animal", "weak": "needs its own 3.9 GB CUDA install", "quality": "On 5 sample runs, 5 of 260 bone midpoints were outside the figure by more than 3% of its height. This check cannot judge joint placement or motion.", "time": {"16": "5 to 20 s"}},
+ {"set": {"device": "cpu"}, "good": "the same joints without a card", "weak": "slow", "quality": "same model and random numbers as cuda", "time": {"cpu": "about 3 min with 8 threads, half an hour on a busy machine"}},
+ {"set": {"skeleton": "humanoid"}, "good": "a person in a T-pose, no model", "weak": "bones outside a figure with other proportions or another pose", "quality": "On 16 sample meshes, 3 of 256 bone midpoints were outside the figure by more than 3% of its height. This check cannot judge joint placement or motion."}
+]

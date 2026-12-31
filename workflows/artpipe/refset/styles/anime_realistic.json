@@ -1,0 +1,57 @@
+{
+ "schema": "artpipe.refstyle.v1",
+ "name": "anime_realistic",
+ "summary": "Semi-realistic anime: anime face and large eyes with realistic hair strands, fabric and material shading, painted or rendered, as for a modern 3D anime character; body proportions follow the reference.",
+ "engine": "qwenedit",
+ "steps": 4,
+ "loras": [],
+ "view_lora": {
+  "file": "qwen-image-edit-2511-multiple-angles-lora.safetensors",
+  "weight": 1.0,
+  "prompt": "<sks> {azimuth} {elevation} {distance}",
+  "azimuth": {
+   "0": "front view",
+   "45": "front-right quarter view",
+   "90": "right side view",
+   "135": "back-right quarter view",
+   "180": "back view",
+   "225": "back-left quarter view",
+   "270": "left side view",
+   "315": "front-left quarter view"
+  },
+  "elevation": {
+   "0": "eye-level shot",
+   "30": "elevated shot",
+   "60": "high-angle shot",
+   "-30": "low-angle shot",
+   "-60": "low-angle shot"
+  },
+  "distance": {
+   "full_body": "wide shot",
+   "head": "close-up",
+   "foot": "close-up"
+  },
+  "note": "Trigger words of fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA. The abturn trial found 'right side view' gives a figure facing image-left (yaw 90 here)."
+ },
+ "facts": "semi-realistic anime style: anime face with large expressive eyes, a small nose and mouth, on the body proportions of the reference; realistic hair strands, fabric folds and material texture with soft, even shading, as on a modern 3D anime character model; no heavy outlines",
+ "shading": "soft, gentle form shading only, enough to read volume, with no cast shadows, no strong highlights and no dramatic lighting; colours stay true",
+ "avoid": "photograph, photorealistic human face, flat cel shading, heavy outlines, painterly brush strokes, text, labels",
+ "proportions": {
+  "heads": 7.0
+ },
+ "checks": [
+  "Does this image show an anime-style character with anime eyes and face, but with realistic hair strands and fabric materials and soft shading rather than flat colours and outlines?",
+  "Is the lighting flat and even, without strong cast shadows?"
+ ],
+ "sheet_lora": {
+  "file": "character_turnaround_sheet_v3_qwen_image_edit_2511_000000400.safetensors",
+  "weight": 1.0,
+  "size": [
+   1536,
+   864
+  ],
+  "prompt": "Character turnaround sheet of the character from image 1: exactly three full-body views side by side on one canvas, left to right a front view, an exact side profile view and a back view, all at the same scale, standing on one ground line in the same symmetrical A-pose with arms angled down, with space between the figures and around the edges.",
+  "note": "tarn59 turnaround LoRA (Apache-2.0). The abturn A/B found it gave the most consistent A-pose front/side/back sheets; its side panel faces either way, so refset assigns it by measured facing."
+ },
+ "convert": "Convert the character from image 1 into semi-realistic anime: keep the design, body proportions and original colours of each garment. Give the character anime facial features and large anime eyes. Render realistic hair strands, fabric folds and material shading without tinting neutral tones."
+}

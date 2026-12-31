@@ -1,0 +1,16 @@
+{
+  "name": "atlasmips",
+  "seed": 17,
+  "steps": [
+    {
+      "kind": "atlaspack",
+      "id": "pack",
+      "input": "$frames"
+    },
+    {
+      "kind": "atlasmips",
+      "id": "mips",
+      "input": "@pack"
+    }
+  ]
+}

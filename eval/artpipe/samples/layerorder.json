@@ -1,0 +1,35 @@
+{
+  "category": "layers",
+  "where": ["laptop", "desktop"],
+  "for": "Sorts the things in a picture from back to front and cuts them into layers.",
+  "lead": [{"file": "in/picture.png", "say": "picture"}, {"file": "layers/*.png", "all": 6, "trim": true, "say": "its layers, from back to front"}],
+  "look_for": "Occluded areas belong to the right front layer and the stack matches the original.",
+  "inputs": {
+    "picture": {
+      "make": "picture",
+      "of": "any",
+      "background": "scene"
+    }
+  },
+  "steps": [
+    {
+      "kind": "layerfind",
+      "id": "find",
+      "input": "$picture"
+    },
+    {
+      "id": "sample",
+      "kind": "layerorder",
+      "input": "$picture",
+      "elements": "@find/elements"
+    }
+  ],
+  "awkward": [
+    {
+      "name": "depth cue",
+      "set": {
+        "depth": true
+      }
+    }
+  ]
+}

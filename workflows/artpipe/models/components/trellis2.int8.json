@@ -1,0 +1,35 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "trellis2.int8",
+  "path": "comfyui/models/diffusion_models/trellis_2_int8_convrot.safetensors",
+  "sha256": "d01952ad137213f6a868f86b6b877026276f84af5eec23069217475a0bad3a31",
+  "bytes": 5253048192,
+  "source": {
+    "url": "https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/430a9d09b2416687018c8fe8edced2ad4858a439/diffusion_models/trellis_2_int8_convrot.safetensors"
+  },
+  "terms": {
+    "id": "trellis"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "workflows/artpipe/weights.lock.json": {
+      "order": 28,
+      "fields": {
+        "group": "mesh",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "trellis2.int8",
+    "terms": "trellis",
+    "parents": [
+      "dinov3.vit-l",
+      "trellis2.shape-vae"
+    ]
+  }
+}

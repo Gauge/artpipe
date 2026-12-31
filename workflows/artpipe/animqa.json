@@ -1,0 +1,24 @@
+{
+  "name": "Loop review",
+  "description": "Review the silhouette and motion of a small looping effect at its in-game size.",
+  "seed": 17,
+  "steps": [
+    {
+      "id": "effect",
+      "kind": "particles",
+      "effect": "motes",
+      "size": [96, 96],
+      "count": 32,
+      "fps": 16,
+      "radius": 3
+    },
+    {
+      "id": "review",
+      "kind": "animqa",
+      "input": "@effect/atlas.json",
+      "check_contacts": false,
+      "alpha_threshold": 64,
+      "min_iou": 0.3
+    }
+  ]
+}

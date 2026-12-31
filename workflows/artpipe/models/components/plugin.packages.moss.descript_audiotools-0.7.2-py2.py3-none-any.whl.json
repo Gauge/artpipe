@@ -1,0 +1,32 @@
+{
+  "schema": "artpipe.model/1",
+  "record": "component",
+  "id": "plugin.packages.moss.descript_audiotools-0.7.2-py2.py3-none-any.whl",
+  "path": "packages/moss/descript_audiotools-0.7.2-py2.py3-none-any.whl",
+  "sha256": "bb7a4e837f92395e43894d99a89406485325b88c6f158caf59e18876cf5b06ea",
+  "bytes": 106704,
+  "source": {
+    "url": "https://files.pythonhosted.org/packages/68/b8/72a58cb3b241d869811be4f9328a37f1563dc9c48af8c0467cb681f9ed46/descript_audiotools-0.7.2-py2.py3-none-any.whl"
+  },
+  "terms": {
+    "id": "descript-audiotools"
+  },
+  "origin": "shipped",
+  "indexes": {
+    "tools/artpipe/capabilities/sfx_moss/install.lock.json": {
+      "order": 16,
+      "fields": {
+        "group": "moss",
+        "install_id": "plugin.packages.moss.descript_audiotools-0.7.2-py2.py3-none-any.whl",
+        "component_license": true,
+        "component_source": [
+          "url"
+        ]
+      }
+    }
+  },
+  "review": {
+    "id": "plugin.packages.moss.descript_audiotools-0.7.2-py2.py3-none-any.whl",
+    "terms": "descript-audiotools"
+  }
+}

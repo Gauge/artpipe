@@ -1,0 +1,4 @@
+{
+  "prompt": "Make a looping particle flipbook of drifting embers for a camp scene. Use seed 17, twelve 96×96 frames at 12 fps and bottom-left UVs. Run one Artpipe job and leave the atlas PNG and flipbook JSON for review. Use CPU only. Leave ComfyUI untouched, skip downloads and don’t commit.",
+  "mock": {"goal":"fx","preset":"embers","seed":17,"size":[96,96],"count":12,"fps":12,"flipbook":{"origin":"bottom-left"}}
+}

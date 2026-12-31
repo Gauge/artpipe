@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "kind": "videoexport",
+  "group": "delivery",
+  "job": {"tool": "delivery"},
+  "summary": "Encode video or PNG sequences with optional WAV soundtrack and subtitles to MP4/WebM and verify A/V sync.",
+  "inputs": {
+    "input": {
+      "types": [
+        "video",
+        "sequence",
+        "directory"
+      ],
+      "required": true,
+      "help": "Source MP4/WebM clip, frames.json sequence (@guidedvideo, @interpolate) or PNG frame directory."
+    },
+    "audio": {
+      "types": [
+        "audio"
+      ],
+      "required": false,
+      "help": "Optional WAV soundtrack (@mixpreview, @voice, @music, @videofoley, @audiopack) to mux."
+    },
+    "subtitles": {
+      "types": [
+        "subtitles"
+      ],
+      "required": false,
+      "help": "Optional VTT or SRT caption track (@subtitles) to mux as soft subtitles."
+    }
+  },
+  "options": {
+    "webm": {
+      "type": "bool",
+      "default": false,
+      "help": "Also deliver VP9 + Opus video.webm alongside video.mp4."
+    },
+    "fps": {
+      "type": "num",
+      "min": 1,
+      "max": 240,
+      "default": null,
+      "help": "Frame rate override; defaults to source video or frames.json fps (24 for raw PNG folders)."
+    },
+    "width": {
+      "type": "int",
+      "min": 16,
+      "max": 8192,
+      "default": null,
+      "help": "Must be an even integer for YUV420p encoding."
+    },
+    "height": {
+      "type": "int",
+      "min": 16,
+      "max": 8192,
+      "default": null,
+      "help": "Must be an even integer for YUV420p encoding."
+    },
+    "align": {
+      "type": "str",
+      "enum": [
+        "pad_audio",
+        "trim",
+        "hold_frame",
+        "loop_audio"
+      ],
+      "default": "pad_audio",
+      "help": "Reconcile picture and audio durations: pad_audio, trim, hold_frame or loop_audio."
+    },
+    "audio_offset_ms": {
+      "type": "num",
+      "min": -60000,
+      "max": 60000,
+      "default": 0,
+      "help": "Audio start offset relative to frame 0 in milliseconds."
+    },
+    "target_lufs": {
+      "type": "num",
+      "min": -70,
+      "max": -5,
+      "default": null,
+      "help": "Optional EBU R128 integrated loudness target in LUFS for muxed audio."
+    },
+    "keep_source_audio": {
+      "type": "bool",
+      "default": true,
+      "help": "Retain embedded audio from a video input when audio is omitted."
+    },
+    "max_av_drift_ms": {
+      "type": "num",
+      "min": 0,
+      "max": 5000,
+      "default": null,
+      "help": "Optional maximum allowed decoded A/V duration drift in milliseconds."
+    }
+  },
+  "primary": "video.mp4",
+  "outputs": {
+    "video.mp4": {
+      "type": "video",
+      "deliver": true
+    },
+    "videoexport.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "models": [],
+  "backend": "python",
+  "needs": {
+    "packages": [
+      "PIL",
+      "numpy"
+    ],
+    "commands": [
+      "ffmpeg",
+      "ffprobe"
+    ]
+  },
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": 512,
+    "disk_mib": 16,
+    "seconds": 2,
+    "measured_on": {
+      "vendor": "amd",
+      "type": "cpu",
+      "vram_gib": null,
+      "arch": "x86_64",
+      "shared_memory": true
+    }
+  },
+  "checks": {
+    "av_sync": {
+      "structural": true
+    },
+    "av_drift_ms": {
+      "option": "max_av_drift_ms",
+      "op": "<="
+    }
+  },
+  "example": {
+    "input": "$frames",
+    "audio": "$mix",
+    "webm": true
+  },
+  "doc": "Package `frames.json` sequences (`@guidedvideo`, `@interpolate`, `@videocut/frames.json`), PNG directories or MP4/WebM clips into `video.mp4` using H.264 video when available (MPEG-4 Part 2 fallback) and AAC audio when audio is present (and optional VP9/Opus `video.webm` when `webm` is true), muxing optional WAV soundtracks (`@mixpreview`, `@voice`, `@music`, `@videofoley`, `@audiopack`) and soft subtitles (`@subtitles` VTT/SRT).\n`align` reconciles mismatched picture and audio lengths (`pad_audio` pads/trims audio to picture duration, `trim` cuts to the shorter stream, `hold_frame` holds the final video frame until audio finishes, `loop_audio` tiles audio with a 10 ms seam fade across picture duration). `audio_offset_ms` shifts audio start relative to frame 0, and `target_lufs` applies EBU R128 loudness normalization.\nEvery delivered container is probed with `ffprobe`, and audio is analyzed for EBU R128 loudness; `videoexport.json` records stream codecs, dimensions, frame rate, loudness, start-PTS drift and A/V duration drift (`av_drift_ms`). Limits: YUV420p MP4/WebM composites RGBA frames over solid black (no transparent WebM alpha), TTML subtitles are rejected (use VTT or SRT), and AAC/Opus packet framing introduces up to ~25–45 ms container tail rounding.",
+  "review": "Watch and listen to video.mp4 (and video.webm) from start to end; confirm audio hits, speech sync, loudness and subtitle timing.",
+  "tests": [
+    "eval/artpipe/test_capability_videoexport.py"
+  ],
+  "cacheable": false
+}
