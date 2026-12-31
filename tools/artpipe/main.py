@@ -9,6 +9,10 @@ if sys.version_info < (3, 11, 4):  # later imports need tomllib; say so instead 
     raise SystemExit(1)
 
 import argparse
+from pathlib import Path
+
+# Windows embeddable Python omits the script directory from its imports.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from diagnostics import doctor_parser
 
 if __name__ == "__main__" and sys.argv[1:] in (["doctor", "--help"], ["doctor", "-h"]):
@@ -34,7 +38,6 @@ import traceback
 import uuid
 from datetime import datetime, timezone
 from http.client import HTTPException
-from pathlib import Path
 import sqlite3
 from urllib.parse import quote
 
@@ -2089,11 +2092,11 @@ def doctor(deep, steps=None, *, kinds=None):
                                                   for node in registry.needs(step)["nodes"]
                                                   if node in info["missing_nodes"]})
     storage_error = info.get("storage_error")
-    no_gpu_blocked = comfy_server.LOCAL and any(
-        row.get("verdict") == "never" and str(row.get("reason", "")).startswith("no GPU detected")
-        for row in info.get("runnability", ())
-    )
-    if no_gpu_blocked:
+    # A remote ComfyUI has its own card and memory, which this machine's figures say nothing about.
+    elsewhere = () if comfy_server.LOCAL else {j["id"] for j in steps or () if steer.backend(j).startswith("comfy/")}
+    impossible = [row for row in info.get("runnability", ()) if row["verdict"] == "never" and row["id"] not in elsewhere]
+    no_gpu_steps = {row["id"] for row in impossible if row["reason"].startswith("no GPU detected")} if comfy_server.LOCAL else set()
+    if no_gpu_steps:
         import ways
         info.pop("start_cmd", None)
         if (info.get("comfy_env") or {}).get("fix_cmd") == "./art setup --tools --stage comfy":
@@ -2133,6 +2136,9 @@ def doctor(deep, steps=None, *, kinds=None):
             reasons[storage_error["detail"]] = True
         for msg in info.get("model_compatibility_errors") or ():
             reasons[msg] = True
+    for row in impossible:
+        if row["id"] not in no_gpu_steps and row["id"] not in refused and row["reason"] not in reasons:
+            reasons[f"Step {row['id']} cannot run here. {row['reason']}"] = True
     info["ok"] = not any(reasons.values())
     if not info["ok"]:
         info["not_ok"] = [reason for reason, value in reasons.items() if value]
@@ -2269,11 +2275,17 @@ def chosen(doc, brief=None):
 
 
 def _free_save_name(save):
+    def taken(name):
+        # Bare checkout paths take precedence over saved names in job_path().
+        return os.path.lexists(ROOT / name) or any(
+            os.path.lexists(home / JOB_DIRECTORY / f"{name}.json") for home in (OUT.parents[1], ROOT)
+        )
+
     base = re.sub(r"-\d+$", "", save)[:58]
-    if not any(os.path.lexists(home / JOB_DIRECTORY / f"{save}.json") for home in (OUT.parents[1], ROOT)):
+    if not taken(save):
         return save
     n = 2
-    while any(os.path.lexists(home / JOB_DIRECTORY / f"{base}-{n}.json") for home in (OUT.parents[1], ROOT)):
+    while taken(f"{base}-{n}"):
         n += 1
     return f"{base}-{n}"
 
@@ -2286,7 +2298,7 @@ def _external_image(path):
     """Open an external raster without following path components or reading special files."""
     import io
     import stat
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
         raise ValueError("Copy the image into the checkout before planning on this platform.")
@@ -2318,7 +2330,9 @@ def _external_image(path):
         with Image.open(io.BytesIO(payload), formats=["PNG", "JPEG", "WEBP"]) as image:
             if image.width * image.height > _EXTERNAL_IMAGE_PIXELS or getattr(image, "n_frames", 1) != 1:
                 raise ValueError("Import animated images and images over 16 Mi pixels into the checkout explicitly.")
-            pixels = image.convert("RGBA") if "transparency" in image.info else image.copy()
+            pixels = ImageOps.exif_transpose(image)
+            if "transparency" in pixels.info:
+                pixels = pixels.convert("RGBA")
             if pixels.mode == "CMYK":
                 pixels = pixels.convert("RGB")
             pixels.info.clear()
@@ -2792,23 +2806,28 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
             chosen_save = _free_save_name(chosen_save)
             name = JOB_DIRECTORY / (chosen_save + ".json")
             path = contained(OUT.parents[1], name)
-            path.parent.mkdir(parents=True, exist_ok=True)
             # Only a complete plan may claim the name, even if two callers race.
             temp = path.with_name(f".{secrets.token_hex(16)}.tmp")
-            stream = temp.open("x", encoding="utf-8")
+            stream = None
             try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                stream = temp.open("x", encoding="utf-8")
                 with stream:
                     json.dump(doc, stream, indent=2, ensure_ascii=False, allow_nan=False)
                     stream.write("\n")
                 publish_new(temp, path)
                 break
             except FileExistsError:
+                if not path.parent.is_dir():
+                    raise
                 continue
             except OSError as exc:
                 space_error(exc, doc, f"saved job {name}")
+                exc.saved = False
                 raise
             finally:
-                temp.unlink(missing_ok=True)
+                if stream is not None:
+                    temp.unlink(missing_ok=True)
         info.update(job=shown(path), saved=True, next=f"./art doctor --job {chosen_save}")
         if chosen_save != save:
             info["saved_as"] = chosen_save
@@ -3535,6 +3554,8 @@ def main():
     if args.command in ("next", "saw"):
         name, step = flow.place(args.picture)
         record = Run(ROOT, name, OUT.parents[1])
+        if step in record.carried:
+            record = Bindings(ROOT, OUT.parents[1]).origin(step, record.carried[step])
         if args.command == "saw":
             return flow.say(record, step, " ".join(args.text))
         return flow.full(record, step, picture_recipes())

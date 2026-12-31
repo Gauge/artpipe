@@ -526,6 +526,21 @@ class RasterLayersInterfaceTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
 
+    def test_layers_default_canvas_fits_the_first_photos_display_orientation(self):
+        source = self.root / "photo tournée.jpg"
+        photo = Image.new("RGB", (24, 16), "blue")
+        exif = photo.getexif()
+        exif[274] = 6
+        photo.save(source, exif=exif)
+        dest = self.root / "packed"
+        ora = compose.run_legacy_layers({"layers": [str(source)]}, dest, Path)
+        with ZipFile(ora) as archive:
+            stack = ElementTree.fromstring(archive.read("stack.xml"))
+            self.assertEqual((stack.get("w"), stack.get("h")), ("16", "24"))
+        with Image.open(dest / "composite.png") as image:
+            self.assertEqual(image.size, (16, 24))
+            self.assertEqual(image.getpixel((8, 23))[3], 255)
+
     def test_mask_multiplies_layer_alpha_with_rounding_and_keeps_rgb(self):
         pixels = Image.new("RGBA", (3, 1))
         pixels.putdata([(12, 239, 62, 255), (173, 17, 58, 128), (13, 34, 21, 231)])

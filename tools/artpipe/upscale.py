@@ -9,6 +9,9 @@ ways (`ways.py`). The table comes from the bench (`docs/dev/blocks/upscale.md`).
 """
 import json
 
+from depth_map import eight_bit
+from transform import display_size
+
 ENGINES = ("auto", "esrgan", "lanczos", "bicubic", "nearest")
 CPU_ENGINES = ("lanczos", "bicubic", "nearest")
 STYLES = ("photoreal", "semi_real", "painterly", "cel_anime", "flat_vector", "line_art", "pixel_art", "toon_3d")
@@ -100,7 +103,7 @@ def _read_local_image(path, local, *, with_rgba=False):
     if not isinstance(path, str) or path.startswith(("@", "$")):
         return None, None
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
         import numpy as np
     except ImportError:
         return None, None
@@ -109,7 +112,9 @@ def _read_local_image(path, local, *, with_rgba=False):
         return None, None
     try:
         with Image.open(resolved) as im:
-            return im.size, (np.asarray(im.convert("RGBA")) if with_rgba else None)
+            size = display_size(im)
+            rgba = np.asarray(eight_bit(ImageOps.exif_transpose(im)).convert("RGBA")) if with_rgba else None
+            return size, rgba
     except (OSError, ValueError) as exc:
         raise ValueError(f"Unreadable input image {path!r}: {exc}") from exc
 
@@ -375,9 +380,9 @@ def finish_model(model_rgb, alpha, size, source=None, cutout=None, within=None):
 
 def run_cpu(step, dest, resolve, engine, reason=None):
     """Run a CPU engine on step['input']; writes upscaled.png and upscale.json into dest."""
-    from PIL import Image
+    from PIL import Image, ImageOps
     with Image.open(resolve(step["input"])) as im:
-        src = im.convert("RGBA")
+        src = eight_bit(ImageOps.exif_transpose(im)).convert("RGBA")
         had_alpha = "A" in im.getbands() or "transparency" in im.info
     size = _sizes(src.size, step)
     out = resample(src, size, engine)

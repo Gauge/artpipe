@@ -9,6 +9,7 @@ import cutout
 import cutout_look
 import cutout_opinion
 import cutout_places
+from depth_map import eight_bit
 import soft_matte
 import visual
 from cutout_lines import own_ink
@@ -58,8 +59,7 @@ def _primary(step, dest, resolve, render):
             return path
 
         in_path = resolve(step["input"])
-        with Image.open(in_path) as src_im:
-            src_rgba = np.asarray(ImageOps.exif_transpose(src_im).convert("RGBA"), dtype=np.uint8)
+        src_rgba = np.asarray(_source_image(in_path, "RGBA"), dtype=np.uint8)
         raw_alpha_f = rgba_raw[..., 3].astype(np.float32) / 255.0
         use_source = "spill" in step or want_despill or want_refine
         out_rgba = cutout.finalize_rgba(
@@ -106,8 +106,7 @@ def _primary(step, dest, resolve, render):
         req_dev = "cpu"
 
     if spec["kind"] == "cpu":
-        with Image.open(in_path) as src_im:
-            src_rgba = np.asarray(ImageOps.exif_transpose(src_im).convert("RGBA"), dtype=np.uint8)
+        src_rgba = np.asarray(_source_image(in_path, "RGBA"), dtype=np.uint8)
         offers: list = []
         raw_a, bg_rgb = cutout.cpu_raw_alpha(
             src_rgba, engine=eng, edge_radius=int(step.get("edge_radius", 0)), offers_out=offers,
@@ -172,8 +171,8 @@ def _primary(step, dest, resolve, render):
         first_matte=step.get("first_matte"),
     )
     if want_soft:
-        with Image.open(in_path) as src_im, Image.open(raw_cut) as cut_im:
-            src_rgba = np.asarray(ImageOps.exif_transpose(src_im).convert("RGBA"), dtype=np.uint8)
+        src_rgba = np.asarray(_source_image(in_path, "RGBA"), dtype=np.uint8)
+        with Image.open(raw_cut) as cut_im:
             cut_rgba = np.asarray(cut_im.convert("RGBA"), dtype=np.uint8)
         out_rgba = cutout.finalize_rgba(
             src_rgba if ("spill" in step or want_despill) else cut_rgba,
@@ -214,10 +213,11 @@ def _second_alpha(path, source):
     return alpha
 
 
-def _source_image(path):
+def _source_image(path, mode=None):
     with Image.open(path) as im:
-        original = ImageOps.exif_transpose(im)
-        mode = "RGBA" if "A" in original.getbands() or "transparency" in original.info else "RGB"
+        original = eight_bit(ImageOps.exif_transpose(im))
+        if mode is None:
+            mode = "RGBA" if "A" in original.getbands() or "transparency" in original.info else "RGB"
         return original.convert(mode)
 
 
@@ -478,12 +478,12 @@ def _reviewed(step, dest, resolve, render):
     source = dest / "places-source.png"
     if not source.is_file():
         source = Path(resolve(step.get("opinion_source") or step["input"]))
-    with Image.open(primary) as image, Image.open(source) as original:
-        original = ImageOps.exif_transpose(original)
+    original = _source_image(source, "RGBA")
+    with Image.open(primary) as image:
         if original.size != image.size:
             return primary
         rgba = np.asarray(image.convert("RGBA"))
-        rgb = np.asarray(original.convert("RGBA"))
+        rgb = np.asarray(original)
     incoming = Path(resolve(step["input"])) if cutout.resolve_engine(step) == "alpha" else None
     known, settled, looks, take = _carry_looks(incoming, rgba, dest, note)
     if step.get("rim_walk"):
@@ -555,10 +555,8 @@ def _run(step, dest, resolve, render, answered):
     if (named or external) and not (has_saved or step.get("opinion_source")):
         raise ValueError("Reviewing named places or a saved second cutout needs the original image. Set opinion_source.")
     if engine == "alpha" and (answers or named or external or colour_mode) and (has_saved or step.get("opinion_source")):
-        with Image.open(incoming) as im:
-            rgba = np.asarray(ImageOps.exif_transpose(im).convert("RGBA"))
-        with Image.open(source_path if step.get("opinion_source") else saved) as im:
-            record = np.asarray(ImageOps.exif_transpose(im).convert("RGBA"))
+        rgba = np.asarray(_source_image(incoming, "RGBA"))
+        record = np.asarray(_source_image(source_path if step.get("opinion_source") else saved, "RGBA"))
         if rgba.shape != record.shape:
             raise ValueError("Saved review source has a different size than the cutout.")
         source = record[..., :3]

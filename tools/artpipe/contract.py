@@ -1426,6 +1426,10 @@ def _image_size(path, j, field, inspect_media):
 
         with Image.open(path) as im:
             png, size = im.format == "PNG", im.size
+            if "recolor" in j and (k == "edit" or k in profiles.REPAIR):
+                from transform import display_size
+
+                size = display_size(im)
             blend_mask = k in ("layers", "compose") or (k == "autotile" and "signatures" in j)
             if not blend_mask and field == "mask" and im.convert("L").getbbox() is None:
                 raise ValueError("empty mask, white marks the repair")

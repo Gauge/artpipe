@@ -349,6 +349,50 @@ class CpuEngineTests(unittest.TestCase):
                 self.assertEqual(im.mode, "RGBA")
             self.assertTrue((tmp / "upscale.json").is_file())
 
+    def test_cpu_resize_keeps_16_bit_gray_tones_and_transparency(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            samples = np.array([[0, 4096, 32768, 65535]], dtype=np.uint16)
+            Image.fromarray(samples).save(dest / "gray.png", transparency=0)
+            out = upscale.run_cpu({"input": "gray.png", "scale": 2}, dest, dest.joinpath, "nearest")
+            with Image.open(out) as image:
+                self.assertEqual(image.size, (8, 2))
+                self.assertEqual([image.getpixel((x, 0)) for x in range(0, 8, 2)], [
+                    (0, 0, 0, 0), (16, 16, 16, 255), (128, 128, 128, 255), (255, 255, 255, 255),
+                ])
+
+    def test_learned_resize_takes_its_tones_from_a_16_bit_gray_source(self):
+        import visual
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            Image.fromarray(np.full((32, 32), 32768, np.uint16)).save(dest / "gray.png")
+
+            def render(graph):
+                Image.new("RGB", (64, 64), (128, 128, 128)).save(dest / "model.png")
+                return dest / "model.png"
+
+            step = {"kind": "upscale", "input": "gray.png", "method": "esrgan", "scale": 2}
+            out = visual.visual(step, dest, dest.joinpath, render)
+            with Image.open(out) as image:
+                self.assertEqual(image.convert("L").getextrema(), (128, 128))
+
+    def test_plan_and_cpu_resize_use_display_dimensions_of_local_photo(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            original = Image.new("RGB", (24, 16), "blue")
+            original.paste("red", (0, 0, 12, 16))
+            exif = original.getexif()
+            exif[274] = 6
+            original.save(dest / "photo.jpg", exif=exif)
+            step = {"input": "photo.jpg", "target": [16, 20]}
+            plan = upscale.planned_method(step, {}, dest.joinpath)
+            self.assertEqual((plan["source_size"], plan["method"]), ([16, 24], "lanczos"))
+            out = upscale.run_cpu({"input": "photo.jpg", "scale": 2}, dest, dest.joinpath, "nearest")
+            with Image.open(out) as image:
+                self.assertEqual(image.size, (32, 48))
+                self.assertGreater(image.getpixel((16, 12))[0], 240)
+                self.assertGreater(image.getpixel((16, 36))[2], 240)
+
     def test_bleed_grows_visible_colour_into_hidden_pixels(self):
         a = np.zeros((6, 6, 4), np.uint8)
         a[2:4, 2:4] = (10, 20, 30, 255)

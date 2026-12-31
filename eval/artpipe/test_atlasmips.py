@@ -44,6 +44,26 @@ class MipTests(unittest.TestCase):
 
 
 class NeighbourTests(unittest.TestCase):
+    def test_a_frames_own_extrusion_is_not_reported_as_neighbouring_paint(self):
+        import atlaspack
+        import sprites
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            sprite = root / "dot.png"
+            Image.new("RGBA", (3, 3), "red").save(sprite)
+            for name, generate in (("atlas", sprites.sprites), ("atlaspack", atlaspack.atlaspack)):
+                with self.subTest(packer=name):
+                    sheet, dest = root / name, root / f"{name}-mips"
+                    sheet.mkdir()
+                    dest.mkdir()
+                    generate({"kind": name, "frames": [str(sprite)], "preview": False}, sheet, Path, None)
+                    step = {"input": str(sheet / "atlas.json"), "cutoff": 128, "levels": 1}
+                    mips = run.run(step, dest, Path, None)
+                    first = json.loads(mips.read_text())["pages"][0]["levels"][0]
+                    self.assertEqual(first["mixed_frames"], 0)
+                    self.assertEqual(run.warnings(step, dest), [])
+
     def levels(self, padding):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -262,7 +282,7 @@ class AtlasCompatibilityTests(unittest.TestCase):
                     (box["x"], box["y"], box["w"], box["h"])
                 )
             # Artpipe's frame rectangles are already packed on-atlas rectangles.
-            self.assertEqual(run.frames(path), expected)
+            self.assertEqual(run.frame_layout(path)[0], expected)
 
             # TexturePacker instead stores unrotated dimensions and swaps them.
             for layout in ("hash", "array"):
@@ -275,4 +295,4 @@ class AtlasCompatibilityTests(unittest.TestCase):
                         box = row["frame"]
                         w, h = (box["h"], box["w"]) if row["rotated"] else (box["w"], box["h"])
                         expected_page.add((box["x"], box["y"], w, h))
-                    self.assertEqual(run.frames(tp_path), {0: expected_page})
+                    self.assertEqual(run.frame_layout(tp_path), ({0: expected_page}, 0))

@@ -316,6 +316,18 @@ class QueueTests(unittest.TestCase):
             job_queue.retry(self.db, b)
         self.assertEqual(self.status(key)["attempts"], 0)
 
+    def test_retry_names_the_other_active_entry_for_the_same_saved_job(self):
+        first = self.add("a", retries=0)
+        self.runner = Mock(return_value=(1, {"ok": False, "error": "fixture failed"}))
+        self.assertFalse(self.drain()["ok"])
+        second = self.add("a", retries=0)
+        with self.assertRaisesRegex(ValueError, f"Job already queued as {second}"):
+            job_queue.retry(self.db, first)
+        self.assertEqual(self.status(first)["state"], "failed")
+        self.assertEqual(self.status(second)["state"], "queued")
+        job_queue.cancel(self.db, second)
+        self.assertEqual(job_queue.retry(self.db, first)["state"], "queued")
+
     def test_what_someone_cancelled_is_not_started_again(self):
         import broker_runner
 

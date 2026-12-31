@@ -118,6 +118,7 @@ LEGACY = {
                                   "x?": "int", "y?": "int", "z?": "num",
                                   "opacity?": "num", "visible?": "bool", "blend?": "str",
                                   "group?": ("str", ["str"]), "groups?": ["str"],
+                                  "group_ids?": ["int"],
                                   "mask?": "str", "protect?": "str", "alpha?": "str"})]},
     "diorama": {"proxies": [({"type": "str", "near": "num", "far": "num", "x?": "num", "y?": "num"},
                             {"type": "str", "distance": "num", "rect?": "num[4]"})]},

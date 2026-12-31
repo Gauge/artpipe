@@ -1126,7 +1126,7 @@ def build_contours(
 ):
     """Build exact Manifold 3.2.1 boolean contour SVG + contours.json."""
     import numpy as np
-    from PIL import Image, ImageOps
+    from PIL import Image
     from capabilities.fracture.run import manifold
 
     mf = manifold()
@@ -1140,15 +1140,16 @@ def build_contours(
         (w, h), poly_paths = read_contour_paths(Path(src))
         contacts = contour_intersections(poly_paths)
     else:
-        with Image.open(src) as image:
-            rgba = ImageOps.exif_transpose(image).convert("RGBA")
+        rgba = Image.fromarray(load_rgba(src)[0])
         in_mode = step.get("input_mode", "rgba")
         thresh = int(step.get("threshold", 128))
         if in_mode == "alpha_mask" or (in_mode == "rgba" and rgba.getextrema()[3][0] < 255):
             mask = np.asarray(rgba.getchannel("A")) >= thresh
         else:
-            white = Image.new("RGBA", rgba.size, "white")
-            mask = np.asarray(Image.alpha_composite(white, rgba).convert("L")) < thresh
+            inverse = in_mode == "luma_inv"
+            ground = Image.new("RGBA", rgba.size, "black" if inverse else "white")
+            luma = np.asarray(Image.alpha_composite(ground, rgba).convert("L"))
+            mask = (255 - luma if inverse else luma) < thresh
         w, h = rgba.size
         poly_paths = contour_rings(mask)
         contacts = None
@@ -2849,9 +2850,10 @@ def vectorise_image(
         palette_swaps = 0
 
         if contours is not None:
+            mode_by_source = {"auto": "rgba", "alpha": "alpha_mask", "luma": "luma_white", "luma_inv": "luma_inv"}
             contour_step = {
                 "contours": contours,
-                "input_mode": "alpha_mask" if input_source == "alpha" else ("luma_white" if input_source == "luma" else "rgba"),
+                "input_mode": mode_by_source[input_source],
                 "threshold": threshold,
                 "simplify": smoothing or 0,
                 "fill_color": fill_color or "#000000",

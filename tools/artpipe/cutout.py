@@ -1776,13 +1776,14 @@ def _run_neural_worker_inproc(job: dict) -> dict:
 
     import numpy as np
     from PIL import Image, ImageOps
-    import resource
     import torch
     from broker_runner import Cancelled, gpu
     import cutout_models
+    from depth_map import eight_bit
     import host_info
     from paths import runtime_path
     import setup_settings
+    from step_measure import rss_peak_mib
 
     engine = job["engine"]
     spec = ENGINES[engine]
@@ -1827,7 +1828,7 @@ def _run_neural_worker_inproc(job: dict) -> dict:
 
     def prepare(entry):
         with Image.open(entry["input"]) as im:
-            pil_rgba = ImageOps.exif_transpose(im).convert("RGBA")
+            pil_rgba = eight_bit(ImageOps.exif_transpose(im)).convert("RGBA")
         src = np.asarray(pil_rgba, dtype=np.uint8)
         rgb = src[..., :3]
         # Blend pre-existing transparency against neutral grey for RGB model input.
@@ -1967,15 +1968,13 @@ def _run_neural_worker_inproc(job: dict) -> dict:
             if entry.get("out_raw_alpha"):
                 np.save(entry["out_raw_alpha"], alpha_u8)
             results.append(stats)
-    rss_mib = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
-
     return {
         "engine": engine,
         "device": eff_dev,
         "resolution": int(resolution),
         "load_seconds": round(load_s, 4),
         "peak_vram_mib": peak_vram,
-        "rss_mib": rss_mib,
+        "rss_mib": rss_peak_mib(),
         "items": results,
     }
 
@@ -2007,15 +2006,16 @@ def extract_batch(
 
     spec = ENGINES[engine]
     if spec["kind"] == "cpu":
-        import resource
         import numpy as np
         from PIL import Image, ImageOps
+        from depth_map import eight_bit
+        from step_measure import rss_peak_mib
 
         results = []
         for entry in items:
             t0 = time.perf_counter()
             with Image.open(entry["input"]) as im:
-                pil_rgba = ImageOps.exif_transpose(im).convert("RGBA")
+                pil_rgba = eight_bit(ImageOps.exif_transpose(im)).convert("RGBA")
             src_rgba = np.asarray(pil_rgba, dtype=np.uint8)
             offers = []
             raw_a, bg_rgb = cpu_raw_alpha(src_rgba, engine=engine, edge_radius=int(entry.get("edge_radius", 0)),
@@ -2068,14 +2068,13 @@ def extract_batch(
                 json_p.parent.mkdir(parents=True, exist_ok=True)
                 json_p.write_text(json.dumps(stats, indent=2, allow_nan=False) + "\n")
             results.append(stats)
-        rss_mib = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
         return {
             "engine": engine,
             "device": "cpu",
             "resolution": None,
             "load_seconds": 0.0,
             "peak_vram_mib": 0.0,
-            "rss_mib": rss_mib,
+            "rss_mib": rss_peak_mib(),
             "items": results,
         }
 

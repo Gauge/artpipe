@@ -702,6 +702,17 @@ class VectoriseGeometryTests(unittest.TestCase):
         self.assertTrue(root[0].get("d").endswith(" Z"))
 
     @unittest.skipUnless(Path(fracture.needs({})["commands"][0]).is_file(), "requires Manifold wheel")
+    def test_contours_keeps_dark_16_bit_midtones(self):
+        gray = np.full((10, 12), 50000, dtype=np.uint16)
+        gray[2:8, 3:9] = 16384
+        image = self.root / "gris été.png"
+        Image.fromarray(gray).save(image)
+        proof, stats = vectorise.build_contours({"contours": {}, "input_mode": "luma_white", "threshold": 128},
+                                                 image, self.root, self.root)
+        self.assertEqual(stats["input_rings"], 1)
+        self.assertEqual(proof.getchannel("A").getbbox(), (3, 2, 9, 8))
+
+    @unittest.skipUnless(Path(fracture.needs({})["commands"][0]).is_file(), "requires Manifold wheel")
     def test_manifold_contours_build_alpha_proof_and_apply_stroke(self):
         rgba = np.zeros((16, 20, 4), np.uint8)
         rgba[3:13, 4:16] = [220, 230, 240, 255]
@@ -731,6 +742,19 @@ class VectoriseGeometryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exceeds raster budget"):
             vectorise.build_contours({"contours": {}}, shape, self.root, self.root)
 
+
+    @unittest.skipUnless(Path(fracture.needs({})["commands"][0]).is_file(), "requires Manifold wheel")
+    def test_vectorise_contours_respects_inverted_luma(self):
+        src = self.root / "bright.png"
+        picture = Image.new("L", (12, 10), 0)
+        picture.paste(255, (3, 2, 9, 8))
+        picture.save(src)
+        dest = self.root / "inverted"
+        vectorise.vectorise_image(src, dest, mode="silhouette", contours={}, input_source="luma_inv",
+                                  write_previews=False)
+        svg = vectorise.rasterise_svg(dest / "out.svg", 12, 10)
+        self.assertEqual(int(svg[1, 1, 3]), 0)
+        self.assertEqual(int(svg[5, 6, 3]), 255)
 
     @unittest.skipUnless(Path(fracture.needs({})["commands"][0]).is_file(), "requires Manifold wheel")
     def test_vectorise_api_emits_requested_contour_fill_colour(self):

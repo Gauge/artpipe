@@ -245,7 +245,8 @@ class CostTests(unittest.TestCase):
         nodes = {k:{} for k in steer.NODES["klein"].split()}
         for name, fields in placement.loaders(profiles.load("klein"),selected).values():
             nodes[name] = {"input":{"required":{k:[[v]] for k,v in fields.items()}}}
-        responses = {"/system_stats":{"system":{"comfyui_version":"test","ram_total":2**20,"ram_free":0},
+        system = {"comfyui_version":"test","ram_total":64*2**30,"ram_free":0}
+        responses = {"/system_stats":{"system":system,
                        "devices":[{"name":"small","type":"cuda","vram_total":2**20,"vram_free":0}]},
                      "/object_info":nodes, "/queue":{"queue_running":[],"queue_pending":[]}}
         req = steer.dependencies([selected],main.locks())
@@ -254,8 +255,12 @@ class CostTests(unittest.TestCase):
               mock.patch("comfy_env.verify", return_value={"ok": True}) as verify,
               mock.patch.object(main,"api",side_effect=lambda path, **kwargs: responses[path])):
             report = main.doctor(False,[selected])
-        verify.assert_called_once_with(main.runtime_home, read_only=True)
-        self.assertTrue(report["ok"])
+            verify.assert_called_once_with(main.runtime_home, read_only=True)
+            system["ram_total"] = 2**20
+            impossible = main.doctor(False,[selected])
+        self.assertTrue(report["ok"], report.get("not_ok"))
+        self.assertFalse(impossible["ok"])      # less memory installed than the step needs is no shortfall of the moment
+        self.assertIn("cannot run here. RAM need exceeds installed RAM", impossible["not_ok"][0])
         self.assertGreaterEqual(len(report["warnings"]),2)
         self.assertEqual(report["costs"][0]["seconds"], 6.5)
         self.assertGreater(report["estimated_seconds"], 6.5)

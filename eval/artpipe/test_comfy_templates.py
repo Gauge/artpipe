@@ -169,6 +169,34 @@ class Templates(unittest.TestCase):
         factor = (make.SAMPLE_MEGAPIXELS * 1024 * 1024 / (width * height)) ** 0.5
         self.assertEqual([round(side * factor / 16) * 16 for side in (width, height)], make.SAMPLE_SIZE)
 
+    def test_painted_area_composites_every_generated_take(self):
+        doc = json.loads((make.PACK / (comfy_workflows.PAINTED + ".json")).read_text(encoding="utf-8"))
+        graph = make.prompt_from_template(doc, SCHEMA)
+        composite, = (node["inputs"] for node in graph.values() if node["class_type"] == "ImageCompositeMasked")
+        original = graph[composite["destination"][0]]
+        self.assertEqual(original["class_type"], "RepeatImageBatch")
+        self.assertEqual(original["inputs"]["image"], [composite["mask"][0], 0])
+        size, port = original["inputs"]["amount"]
+        self.assertEqual(port, 2)
+        self.assertEqual(graph[size], {"class_type": "GetImageSize", "inputs": {"image": composite["source"]}})
+
+    def test_cutout_output_and_previews_apply_the_input_alpha(self):
+        for name in (comfy_workflows.FOREGROUND, comfy_workflows.NAMED):
+            with self.subTest(template=name):
+                doc = json.loads((make.PACK / (name + ".json")).read_text(encoding="utf-8"))
+                graph = make.prompt_from_template(doc, SCHEMA)
+                original, = (key for key, node in graph.items() if node["class_type"] == "LoadImage")
+                join, = (node["inputs"] for node in graph.values() if node["class_type"] == "JoinImageWithAlpha")
+                mask, = (node["inputs"]["mask"] for key, node in graph.items() if key == join["alpha"][0])
+                combined = graph[mask[0]]
+                self.assertEqual(combined["class_type"], "MaskComposite")
+                self.assertEqual(combined["inputs"]["operation"], "multiply")
+                input_alpha = graph[combined["inputs"]["source"][0]]
+                self.assertEqual(input_alpha, {"class_type": "InvertMask", "inputs": {"mask": [original, 1]}})
+                previews = [node["inputs"]["mask"] for node in graph.values()
+                            if node["class_type"] == "ImageCompositeMasked"]
+                self.assertEqual(previews, [mask, mask])
+
     def test_first_note_says_where_each_model_file_comes_from(self):
         for filename in sorted(make.PACK.glob("*.json")):
             doc = json.loads(filename.read_text(encoding="utf-8"))

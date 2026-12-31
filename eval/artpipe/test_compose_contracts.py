@@ -202,6 +202,65 @@ class ComposeContracts(unittest.TestCase):
                     data = image.getvalue()
                 modified.writestr(name, data)
 
+    def test_openraster_preserves_duplicate_nested_group_names_on_repack(self):
+        size = (6, 4)
+        green = solid((0, 200, 0, 255), size)
+        red = solid((200, 0, 0, 255), size)
+        original = self.root / "same name.ora"
+        with zipfile.ZipFile(original, "w") as archive:
+            archive.writestr("mimetype", b"image/openraster")
+            archive.writestr("stack.xml", '''<image w="6" h="4"><stack>
+                <stack name="Scene" isolation="isolate">
+                    <stack name="Même nom" isolation="isolate">
+                        <layer name="green" src="data/green.png" composite-op="svg:multiply"/>
+                    </stack>
+                    <stack name="Même nom" isolation="isolate">
+                        <layer name="red" src="data/red.png"/>
+                    </stack>
+                </stack></stack></image>''')
+            for name, raster in (("data/green.png", green), ("data/red.png", red), ("mergedimage.png", green)):
+                data = BytesIO()
+                raster.save(data, format="PNG")
+                archive.writestr(name, data.getvalue())
+        unpacked = self.root / "unpacked"
+        compose.unpack_ora(original, unpacked)
+        report = json.loads((unpacked / "roundtrip.json").read_text())
+        self.assertEqual(report["max_error_rgba"], [0, 0, 0, 0])
+        layout = unpacked / "layout.json"
+        red_row, green_row = json.loads(layout.read_text())["layers"]
+        self.assertEqual(red_row["groups"], green_row["groups"])
+        self.assertEqual(red_row["group_ids"][0], green_row["group_ids"][0])
+        self.assertNotEqual(red_row["group_ids"][1], green_row["group_ids"][1])
+        output = self.root / "repacked"
+        output.mkdir()
+        packed = compose.run_legacy_layers({"input": str(layout), "indexed": {}}, output, Path)
+        with zipfile.ZipFile(packed) as archive:
+            groups = ET.fromstring(archive.read("stack.xml")).findall("stack/stack/stack")
+            self.assertEqual([group.get("name") for group in groups], ["Même nom", "Même nom"])
+            self.assertEqual([group.find("layer").get("name") for group in groups], ["green", "red"])
+            with Image.open(BytesIO(archive.read("mergedimage.png"))) as merged:
+                self.assertEqual(merged.tobytes(), green.tobytes())
+        timeline = json.loads((output / "cels/timeline.json").read_text())
+        self.assertEqual([cel["group_ids"] for cel in timeline["frames"]],
+                         [red_row["group_ids"], green_row["group_ids"]])
+
+    def test_compose_refuses_to_silently_split_an_explicit_group(self):
+        layers = [{"image": "one.png", "groups": ["A"], "group_ids": [1]},
+                  {"image": "middle.png"},
+                  {"image": "three.png", "groups": ["A"], "group_ids": [1]}]
+        with self.assertRaisesRegex(ValueError, "Cannot export group 'A'.*layer order"):
+            compose.validate_layers(layers)
+
+    def test_layers_added_by_hand_join_the_group_they_lie_in(self):
+        def paths(*rows):
+            return [row["_group_path"] for row in compose.validate_layers([{"image": "a.png", **row} for row in rows])]
+        inside = {"groups": ["A"], "group_ids": [1]}
+        self.assertEqual(paths(inside, {"groups": ["A"]}, inside), [(("A", 1),)] * 3)
+        self.assertEqual(paths({"groups": ["A", "B"]}, inside), [(("A", 1), ("B", None)), (("A", 1),)])
+        # Layouts of two files can use the same numbers.
+        self.assertEqual(paths(inside, {"groups": ["C"], "group_ids": [1]}), [(("A", 1),), (("C", 1),)])
+        self.assertEqual(paths({"groups": ["A"]}, {"groups": ["A"]}), [(("A", None),)] * 2)
+
     def test_openraster_roundtrips_single_pixel_canvas_and_explicit_layer_metadata(self):
         base = solid((31, 40, 58, 80))
         layer = Image.new("L", (1, 1), 128)

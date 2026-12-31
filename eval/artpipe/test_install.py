@@ -43,6 +43,35 @@ class InstallTests(unittest.TestCase):
             for needed in ("espeak-ng", "package manager", "--stage ffmpeg", "./art install voice"):
                 self.assertIn(needed, verdict)
 
+    def test_doctor_fails_when_the_only_step_cannot_fit_installed_ram(self):
+        from PIL import Image
+
+        image = self.home / "line.png"
+        Image.new("RGB", (24, 24), "white").save(image)
+        job = {"steps": [{"id": "split", "kind": "line_split", "input": image.relative_to(ROOT).as_posix()}]}
+        host = {"devices": [], "ram_mib": 1024, "ram_available_mib": 768}
+        with mock.patch.object(main, "diagnostic_hardware", return_value=host):
+            result = self.cli("doctor", "--job", json.dumps(job), ok=False)
+        row, = result["runnability"]
+        self.assertEqual(row["verdict"], "never")
+        self.assertIn("2048 MiB declared, 1024 MiB installed", row["reason"])
+        self.assertTrue(any("split" in reason and row["reason"] in reason for reason in result["not_ok"]))
+
+    def test_doctor_leaves_the_card_and_memory_of_a_remote_comfyui_to_that_server(self):
+        import comfy_server
+
+        job = {"steps": [{"id": "cup", "kind": "image", "engine": "klein", "prompt": "A cup", "size": [640, 384],
+                          "steps": 12, "sampler": "euler", "scheduler": "normal"}]}
+        steps = main.validate(job)["steps"]
+        for devices, ram in (([], 65536), ([{"name": "card", "type": "cuda", "vram_mib": 2048}], 2048)):
+            host = {"devices": devices, "ram_mib": ram, "ram_available_mib": ram}
+            for local in (True, False):
+                with (self.subTest(ram=ram, local=local), mock.patch.object(comfy_server, "LOCAL", local),
+                      mock.patch.object(main, "diagnostic_hardware", return_value=host)):
+                    result = main.doctor(False, steps)
+                    self.assertEqual(result["runnability"][0]["verdict"], "never")
+                    self.assertEqual(any("cannot run here" in reason for reason in result["not_ok"]), local)
+
     def test_layerise_finders_are_explained_before_rendering(self):
         import importlib.util
         import refpose

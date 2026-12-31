@@ -68,7 +68,7 @@ def selection(job, resolve, size):
         if key not in job:
             continue
         with Image.open(resolve(job[key])) as image:
-            values = image.convert("L")
+            values = ImageOps.exif_transpose(image).convert("L")
         if values.size != size or key == "mask" and not values.getbbox():
             raise ValueError(f"{key} must match the input, white marks the selected pixels")
         if key == "protect":
@@ -149,10 +149,10 @@ def keep_source(result, source):
 
 
 def recolor(job, dest, resolve):
-    from PIL import Image, ImageChops
+    from PIL import Image, ImageChops, ImageOps
 
     with Image.open(resolve(job["input"])) as image:
-        source = image.convert("RGBA")
+        source = ImageOps.exif_transpose(image).convert("RGBA")
     clip = selection(job, resolve, source.size)
     delta = paint(source, [(item, selection(item, resolve, source.size)) for item in job["recolor"]], resolve)
     mask = delta.getchannel("A")

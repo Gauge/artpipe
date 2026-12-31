@@ -1,6 +1,6 @@
 {
-  "last_node_id": 16,
-  "last_link_id": 19,
+  "last_node_id": 18,
+  "last_link_id": 22,
   "nodes": [
     {
       "id": 1,
@@ -24,17 +24,19 @@
           "slot_index": 0,
           "links": [
             2,
-            4,
             7,
-            11,
-            17
+            10,
+            14,
+            20
           ]
         },
         {
           "name": "MASK",
           "type": "MASK",
           "slot_index": 1,
-          "links": []
+          "links": [
+            3
+          ]
         }
       ],
       "properties": {
@@ -109,9 +111,7 @@
           "type": "MASK",
           "slot_index": 0,
           "links": [
-            3,
-            12,
-            18
+            4
           ]
         }
       ],
@@ -126,8 +126,8 @@
       "id": 4,
       "type": "InvertMask",
       "pos": [
-        1080,
-        490
+        0,
+        1135
       ],
       "size": [
         286,
@@ -160,28 +160,111 @@
     },
     {
       "id": 5,
-      "type": "JoinImageWithAlpha",
+      "type": "MaskComposite",
       "pos": [
-        1440,
-        490
+        360,
+        1135
       ],
       "size": [
         286,
-        62
+        131
       ],
       "flags": {},
       "order": 5,
       "mode": 0,
       "inputs": [
         {
+          "name": "destination",
+          "type": "MASK",
+          "link": 4
+        },
+        {
+          "name": "source",
+          "type": "MASK",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 0,
+          "links": [
+            6,
+            15,
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskComposite"
+      },
+      "widgets_values": [
+        0,
+        0,
+        "multiply"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "InvertMask",
+      "pos": [
+        720,
+        1135
+      ],
+      "size": [
+        286,
+        42
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 0,
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        1080,
+        1135
+      ],
+      "size": [
+        286,
+        62
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
           "name": "image",
           "type": "IMAGE",
-          "link": 4
+          "link": 7
         },
         {
           "name": "alpha",
           "type": "MASK",
-          "link": 5
+          "link": 8
         }
       ],
       "outputs": [
@@ -190,7 +273,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            6
+            9
           ]
         }
       ],
@@ -200,10 +283,10 @@
       "widgets_values": []
     },
     {
-      "id": 6,
+      "id": 8,
       "type": "SaveImage",
       "pos": [
-        0,
+        1440,
         1135
       ],
       "size": [
@@ -211,13 +294,13 @@
         255
       ],
       "flags": {},
-      "order": 6,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 6
+          "link": 9
         }
       ],
       "outputs": [
@@ -237,24 +320,24 @@
       "title": "Save transparent"
     },
     {
-      "id": 7,
+      "id": 9,
       "type": "GetImageSize",
       "pos": [
-        360,
-        1135
+        0,
+        1241
       ],
       "size": [
         286,
         82
       ],
       "flags": {},
-      "order": 7,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 7
+          "link": 10
         }
       ],
       "outputs": [
@@ -263,8 +346,8 @@
           "type": "INT",
           "slot_index": 0,
           "links": [
-            8,
-            14
+            11,
+            17
           ]
         },
         {
@@ -272,8 +355,8 @@
           "type": "INT",
           "slot_index": 1,
           "links": [
-            9,
-            15
+            12,
+            18
           ]
         },
         {
@@ -289,24 +372,24 @@
       "widgets_values": []
     },
     {
-      "id": 8,
+      "id": 10,
       "type": "EmptyImage",
       "pos": [
         720,
-        1135
+        1241
       ],
       "size": [
         286,
         154
       ],
       "flags": {},
-      "order": 8,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
           "name": "width",
           "type": "INT",
-          "link": 8,
+          "link": 11,
           "widget": {
             "name": "width"
           }
@@ -314,7 +397,7 @@
         {
           "name": "height",
           "type": "INT",
-          "link": 9,
+          "link": 12,
           "widget": {
             "name": "height"
           }
@@ -326,7 +409,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            10
+            13
           ]
         }
       ],
@@ -341,34 +424,34 @@
       ]
     },
     {
-      "id": 9,
+      "id": 11,
       "type": "ImageCompositeMasked",
       "pos": [
         1080,
-        1135
+        1261
       ],
       "size": [
         286,
         151
       ],
       "flags": {},
-      "order": 9,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
           "name": "destination",
           "type": "IMAGE",
-          "link": 10
+          "link": 13
         },
         {
           "name": "source",
           "type": "IMAGE",
-          "link": 11
+          "link": 14
         },
         {
           "name": "mask",
           "type": "MASK",
-          "link": 12
+          "link": 15
         }
       ],
       "outputs": [
@@ -377,7 +460,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            13
+            16
           ]
         }
       ],
@@ -391,24 +474,24 @@
       ]
     },
     {
-      "id": 10,
+      "id": 12,
       "type": "PreviewImage",
       "pos": [
         1440,
-        1135
+        1454
       ],
       "size": [
         286,
         232
       ],
       "flags": {},
-      "order": 10,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 13
+          "link": 16
         }
       ],
       "outputs": [
@@ -426,24 +509,24 @@
       "title": "Magenta check"
     },
     {
-      "id": 11,
+      "id": 13,
       "type": "EmptyImage",
       "pos": [
-        720,
-        1353
+        360,
+        1330
       ],
       "size": [
         286,
         154
       ],
       "flags": {},
-      "order": 11,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
           "name": "width",
           "type": "INT",
-          "link": 14,
+          "link": 17,
           "widget": {
             "name": "width"
           }
@@ -451,7 +534,7 @@
         {
           "name": "height",
           "type": "INT",
-          "link": 15,
+          "link": 18,
           "widget": {
             "name": "height"
           }
@@ -463,7 +546,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            16
+            19
           ]
         }
       ],
@@ -478,34 +561,34 @@
       ]
     },
     {
-      "id": 12,
+      "id": 14,
       "type": "ImageCompositeMasked",
       "pos": [
-        1080,
-        1350
+        720,
+        1459
       ],
       "size": [
         286,
         151
       ],
       "flags": {},
-      "order": 12,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
           "name": "destination",
           "type": "IMAGE",
-          "link": 16
+          "link": 19
         },
         {
           "name": "source",
           "type": "IMAGE",
-          "link": 17
+          "link": 20
         },
         {
           "name": "mask",
           "type": "MASK",
-          "link": 18
+          "link": 21
         }
       ],
       "outputs": [
@@ -514,7 +597,7 @@
           "type": "IMAGE",
           "slot_index": 0,
           "links": [
-            19
+            22
           ]
         }
       ],
@@ -528,24 +611,24 @@
       ]
     },
     {
-      "id": 13,
+      "id": 15,
       "type": "PreviewImage",
       "pos": [
-        1440,
-        1431
+        1080,
+        1476
       ],
       "size": [
         286,
         232
       ],
       "flags": {},
-      "order": 13,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 19
+          "link": 22
         }
       ],
       "outputs": [
@@ -563,7 +646,7 @@
       "title": "Dark check"
     },
     {
-      "id": 14,
+      "id": 16,
       "type": "MarkdownNote",
       "title": "Start here",
       "pos": [
@@ -575,7 +658,7 @@
         215
       ],
       "flags": {},
-      "order": 14,
+      "order": 16,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -587,7 +670,7 @@
       "bgcolor": "#252a2d"
     },
     {
-      "id": 15,
+      "id": 17,
       "type": "Note",
       "title": "How to use this stage: Find the subject",
       "pos": [
@@ -599,7 +682,7 @@
         88
       ],
       "flags": {},
-      "order": 15,
+      "order": 17,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -611,7 +694,7 @@
       "bgcolor": "#252a2d"
     },
     {
-      "id": 16,
+      "id": 18,
       "type": "Note",
       "title": "How to use this stage: Save and check the edge",
       "pos": [
@@ -623,7 +706,7 @@
         88
       ],
       "flags": {},
-      "order": 16,
+      "order": 18,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -654,19 +737,19 @@
     ],
     [
       3,
+      1,
+      1,
+      4,
+      0,
+      "MASK"
+    ],
+    [
+      4,
       3,
       0,
-      4,
-      0,
-      "MASK"
-    ],
-    [
-      4,
-      1,
-      0,
       5,
       0,
-      "IMAGE"
+      "MASK"
     ],
     [
       5,
@@ -682,7 +765,7 @@
       0,
       6,
       0,
-      "IMAGE"
+      "MASK"
     ],
     [
       7,
@@ -694,23 +777,23 @@
     ],
     [
       8,
+      6,
+      0,
       7,
-      0,
-      8,
-      0,
-      "INT"
+      1,
+      "MASK"
     ],
     [
       9,
       7,
-      1,
+      0,
       8,
-      1,
-      "INT"
+      0,
+      "IMAGE"
     ],
     [
       10,
-      8,
+      1,
       0,
       9,
       0,
@@ -718,43 +801,43 @@
     ],
     [
       11,
-      1,
-      0,
-      9,
-      1,
-      "IMAGE"
-    ],
-    [
-      12,
-      3,
-      0,
-      9,
-      2,
-      "MASK"
-    ],
-    [
-      13,
       9,
       0,
       10,
+      0,
+      "INT"
+    ],
+    [
+      12,
+      9,
+      1,
+      10,
+      1,
+      "INT"
+    ],
+    [
+      13,
+      10,
+      0,
+      11,
       0,
       "IMAGE"
     ],
     [
       14,
-      7,
+      1,
       0,
       11,
-      0,
-      "INT"
+      1,
+      "IMAGE"
     ],
     [
       15,
-      7,
-      1,
+      5,
+      0,
       11,
-      1,
-      "INT"
+      2,
+      "MASK"
     ],
     [
       16,
@@ -766,25 +849,49 @@
     ],
     [
       17,
+      9,
+      0,
+      13,
+      0,
+      "INT"
+    ],
+    [
+      18,
+      9,
+      1,
+      13,
+      1,
+      "INT"
+    ],
+    [
+      19,
+      13,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      20,
       1,
       0,
-      12,
+      14,
       1,
       "IMAGE"
     ],
     [
-      18,
-      3,
+      21,
+      5,
       0,
-      12,
+      14,
       2,
       "MASK"
     ],
     [
-      19,
-      12,
+      22,
+      14,
       0,
-      13,
+      15,
       0,
       "IMAGE"
     ]
@@ -799,7 +906,7 @@
       "bounding": [
         -22,
         273,
-        1770,
+        1050,
         573
       ]
     },
@@ -813,7 +920,7 @@
         -22,
         918,
         1770,
-        773
+        818
       ]
     }
   ],
@@ -835,9 +942,8 @@
         ],
         "linkIds": [
           2,
-          4,
-          11,
-          17
+          7,
+          14
         ]
       },
       {
@@ -876,126 +982,127 @@
       {
         "id": 5,
         "pos": [
-          342,
-          593
+          304,
+          524
         ],
         "linkIds": [
-          4
-        ],
-        "parentId": 1
+          3
+        ]
       },
       {
         "id": 6,
         "pos": [
-          1422,
-          593
+          304,
+          909
         ],
         "linkIds": [
-          4
+          3
         ],
         "parentId": 5
       },
       {
         "id": 7,
         "pos": [
-          1422,
-          504
+          -26,
+          909
         ],
         "linkIds": [
-          4
+          3
         ],
         "parentId": 6
       },
       {
         "id": 8,
         "pos": [
-          1413,
-          504
+          -26,
+          1149
         ],
         "linkIds": [
-          5
-        ]
+          3
+        ],
+        "parentId": 7
       },
       {
         "id": 9,
         "pos": [
-          1413,
-          524
+          1024,
+          504
         ],
         "linkIds": [
-          5
-        ],
-        "parentId": 8
+          4
+        ]
       },
       {
         "id": 10,
         "pos": [
-          1744,
-          504
+          1024,
+          1628
         ],
         "linkIds": [
-          6
-        ]
+          4
+        ],
+        "parentId": 9
       },
       {
         "id": 11,
         "pos": [
-          1744,
-          909
+          342,
+          1628
         ],
         "linkIds": [
-          6
+          4
         ],
         "parentId": 10
       },
       {
         "id": 12,
         "pos": [
-          -26,
-          909
+          342,
+          1149
         ],
         "linkIds": [
-          6
+          4
         ],
         "parentId": 11
       },
       {
         "id": 13,
         "pos": [
-          -26,
+          333,
           1149
         ],
         "linkIds": [
-          6
-        ],
-        "parentId": 12
+          5
+        ]
       },
       {
         "id": 14,
         "pos": [
-          304,
-          504
+          333,
+          1169
         ],
         "linkIds": [
-          7
-        ]
+          5
+        ],
+        "parentId": 13
       },
       {
         "id": 15,
         "pos": [
-          304,
-          900
+          342,
+          935
         ],
         "linkIds": [
-          7
+          7,
+          14
         ],
-        "parentId": 14
+        "parentId": 1
       },
       {
         "id": 16,
         "pos": [
-          -27,
-          900
+          1062,
+          935
         ],
         "linkIds": [
           7
@@ -1005,8 +1112,8 @@
       {
         "id": 17,
         "pos": [
-          -27,
-          1408
+          1062,
+          1149
         ],
         "linkIds": [
           7
@@ -1016,64 +1123,119 @@
       {
         "id": 18,
         "pos": [
-          342,
-          1408
+          1062,
+          1149
         ],
         "linkIds": [
-          7
-        ],
-        "parentId": 17
+          8
+        ]
       },
       {
         "id": 19,
         "pos": [
-          342,
-          1149
+          1062,
+          1169
         ],
         "linkIds": [
-          7
+          8
         ],
         "parentId": 18
       },
       {
         "id": 20,
         "pos": [
-          342,
-          935
+          313,
+          504
         ],
         "linkIds": [
-          11,
-          17
-        ],
-        "parentId": 1
+          10,
+          20
+        ]
       },
       {
         "id": 21,
         "pos": [
-          1062,
-          935
+          313,
+          900
         ],
         "linkIds": [
-          11
+          10,
+          20
         ],
         "parentId": 20
       },
       {
         "id": 22,
         "pos": [
-          1062,
-          1169
+          -27,
+          900
         ],
         "linkIds": [
-          11
+          10,
+          20
         ],
         "parentId": 21
       },
       {
         "id": 23,
         "pos": [
-          1053,
-          504
+          -27,
+          1255
+        ],
+        "linkIds": [
+          10
+        ],
+        "parentId": 22
+      },
+      {
+        "id": 24,
+        "pos": [
+          333,
+          1255
+        ],
+        "linkIds": [
+          11,
+          17
+        ]
+      },
+      {
+        "id": 25,
+        "pos": [
+          333,
+          1502
+        ],
+        "linkIds": [
+          11
+        ],
+        "parentId": 24
+      },
+      {
+        "id": 26,
+        "pos": [
+          702,
+          1502
+        ],
+        "linkIds": [
+          11
+        ],
+        "parentId": 25
+      },
+      {
+        "id": 27,
+        "pos": [
+          702,
+          1255
+        ],
+        "linkIds": [
+          11
+        ],
+        "parentId": 26
+      },
+      {
+        "id": 28,
+        "pos": [
+          324,
+          1275
         ],
         "linkIds": [
           12,
@@ -1081,132 +1243,275 @@
         ]
       },
       {
-        "id": 24,
+        "id": 29,
         "pos": [
-          1053,
-          1189
+          324,
+          1511
         ],
         "linkIds": [
           12
         ],
-        "parentId": 23
-      },
-      {
-        "id": 25,
-        "pos": [
-          702,
-          1149
-        ],
-        "linkIds": [
-          14
-        ]
-      },
-      {
-        "id": 26,
-        "pos": [
-          702,
-          1367
-        ],
-        "linkIds": [
-          14
-        ],
-        "parentId": 25
-      },
-      {
-        "id": 27,
-        "pos": [
-          693,
-          1169
-        ],
-        "linkIds": [
-          15
-        ]
-      },
-      {
-        "id": 28,
-        "pos": [
-          693,
-          1387
-        ],
-        "linkIds": [
-          15
-        ],
-        "parentId": 27
-      },
-      {
-        "id": 29,
-        "pos": [
-          1062,
-          1367
-        ],
-        "linkIds": [
-          16
-        ]
+        "parentId": 28
       },
       {
         "id": 30,
         "pos": [
-          1062,
-          1364
+          693,
+          1511
         ],
         "linkIds": [
-          16
+          12
         ],
         "parentId": 29
       },
       {
         "id": 31,
         "pos": [
-          1044,
-          935
+          693,
+          1275
         ],
         "linkIds": [
-          17
+          12
         ],
-        "parentId": 20
+        "parentId": 30
       },
       {
         "id": 32,
         "pos": [
-          1044,
-          1384
+          1062,
+          1255
         ],
         "linkIds": [
-          17
-        ],
-        "parentId": 31
+          13
+        ]
       },
       {
         "id": 33,
         "pos": [
-          1053,
-          1404
+          1062,
+          1275
         ],
         "linkIds": [
-          18
+          13
         ],
-        "parentId": 23
+        "parentId": 32
       },
       {
         "id": 34,
         "pos": [
+          1053,
+          935
+        ],
+        "linkIds": [
+          14
+        ],
+        "parentId": 15
+      },
+      {
+        "id": 35,
+        "pos": [
+          1053,
+          1295
+        ],
+        "linkIds": [
+          14
+        ],
+        "parentId": 34
+      },
+      {
+        "id": 36,
+        "pos": [
+          684,
+          1149
+        ],
+        "linkIds": [
+          15,
+          21
+        ]
+      },
+      {
+        "id": 37,
+        "pos": [
+          684,
+          1637
+        ],
+        "linkIds": [
+          15
+        ],
+        "parentId": 36
+      },
+      {
+        "id": 38,
+        "pos": [
+          1062,
+          1637
+        ],
+        "linkIds": [
+          15
+        ],
+        "parentId": 37
+      },
+      {
+        "id": 39,
+        "pos": [
+          1062,
+          1315
+        ],
+        "linkIds": [
+          15
+        ],
+        "parentId": 38
+      },
+      {
+        "id": 40,
+        "pos": [
           1422,
+          1275
+        ],
+        "linkIds": [
+          16
+        ]
+      },
+      {
+        "id": 41,
+        "pos": [
+          1422,
+          1468
+        ],
+        "linkIds": [
+          16
+        ],
+        "parentId": 40
+      },
+      {
+        "id": 42,
+        "pos": [
+          333,
+          1344
+        ],
+        "linkIds": [
+          17
+        ],
+        "parentId": 24
+      },
+      {
+        "id": 43,
+        "pos": [
+          324,
           1364
+        ],
+        "linkIds": [
+          18
+        ],
+        "parentId": 28
+      },
+      {
+        "id": 44,
+        "pos": [
+          682,
+          1344
         ],
         "linkIds": [
           19
         ]
       },
       {
-        "id": 35,
+        "id": 45,
         "pos": [
-          1422,
-          1445
+          682,
+          1473
         ],
         "linkIds": [
           19
         ],
-        "parentId": 34
+        "parentId": 44
+      },
+      {
+        "id": 46,
+        "pos": [
+          -27,
+          1513
+        ],
+        "linkIds": [
+          20
+        ],
+        "parentId": 22
+      },
+      {
+        "id": 47,
+        "pos": [
+          702,
+          1513
+        ],
+        "linkIds": [
+          20
+        ],
+        "parentId": 46
+      },
+      {
+        "id": 48,
+        "pos": [
+          702,
+          1493
+        ],
+        "linkIds": [
+          20
+        ],
+        "parentId": 47
+      },
+      {
+        "id": 49,
+        "pos": [
+          684,
+          1520
+        ],
+        "linkIds": [
+          21
+        ],
+        "parentId": 36
+      },
+      {
+        "id": 50,
+        "pos": [
+          702,
+          1520
+        ],
+        "linkIds": [
+          21
+        ],
+        "parentId": 49
+      },
+      {
+        "id": 51,
+        "pos": [
+          702,
+          1513
+        ],
+        "linkIds": [
+          21
+        ],
+        "parentId": 50
+      },
+      {
+        "id": 52,
+        "pos": [
+          1053,
+          1473
+        ],
+        "linkIds": [
+          22
+        ]
+      },
+      {
+        "id": 53,
+        "pos": [
+          1053,
+          1490
+        ],
+        "linkIds": [
+          22
+        ],
+        "parentId": 52
       }
     ],
     "linkExtensions": [
@@ -1215,52 +1520,76 @@
         "parentId": 4
       },
       {
+        "id": 3,
+        "parentId": 8
+      },
+      {
         "id": 4,
-        "parentId": 7
+        "parentId": 12
       },
       {
         "id": 5,
-        "parentId": 9
-      },
-      {
-        "id": 6,
-        "parentId": 13
+        "parentId": 14
       },
       {
         "id": 7,
+        "parentId": 17
+      },
+      {
+        "id": 8,
         "parentId": 19
       },
       {
+        "id": 10,
+        "parentId": 23
+      },
+      {
         "id": 11,
-        "parentId": 22
+        "parentId": 27
       },
       {
         "id": 12,
-        "parentId": 24
+        "parentId": 31
       },
       {
-        "id": 14,
-        "parentId": 26
-      },
-      {
-        "id": 15,
-        "parentId": 28
-      },
-      {
-        "id": 16,
-        "parentId": 30
-      },
-      {
-        "id": 17,
-        "parentId": 32
-      },
-      {
-        "id": 18,
+        "id": 13,
         "parentId": 33
       },
       {
-        "id": 19,
+        "id": 14,
         "parentId": 35
+      },
+      {
+        "id": 15,
+        "parentId": 39
+      },
+      {
+        "id": 16,
+        "parentId": 41
+      },
+      {
+        "id": 17,
+        "parentId": 42
+      },
+      {
+        "id": 18,
+        "parentId": 43
+      },
+      {
+        "id": 19,
+        "parentId": 45
+      },
+      {
+        "id": 20,
+        "parentId": 48
+      },
+      {
+        "id": 21,
+        "parentId": 51
+      },
+      {
+        "id": 22,
+        "parentId": 53
       }
     ]
   },

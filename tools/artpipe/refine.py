@@ -88,7 +88,7 @@ def refine(job, dest, resolve, render):
 
     paint = job["kind"] in profiles.REPAIR
     with Image.open(resolve(job["input"])) as im:
-        original = im.convert("RGBA")
+        original = (im if paint else ImageOps.exif_transpose(im)).convert("RGBA")
     source_size = original.size
     factor = job.get("scale", 1 if paint else 2)
     size = tuple(job.get("target", [round(n * factor) for n in source_size]))

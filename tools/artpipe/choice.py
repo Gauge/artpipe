@@ -111,7 +111,7 @@ def construction_report(data=None):
 
 def generates(step):
     """Whether this step makes a new picture from words with a model."""
-    return (step.get("kind") in KINDS and "recolor" not in step
+    return (step.get("kind") in KINDS and "recolor" not in step and not step.get("outline_only")
             and not (isinstance(step.get("engine"), str) and step["engine"].startswith("graph:"))
             and (bool(step.get("prompt")) or "views" in step))
 

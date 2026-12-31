@@ -1,7 +1,8 @@
 """Exercise runtime discovery and checkout isolation without a server or weights."""
 
-import json
+import errno
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -518,6 +519,66 @@ class PathContractTests(unittest.TestCase):
             self.assertEqual(main.read_job("drafts1")["steps"][0]["seed"], 1)
             self.assertEqual(main.read_job("drafts1-2")["steps"][0]["seed"], 2)
             self.assertEqual(main.read_job("drafts1-3")["steps"][0]["seed"], 3)
+
+    def test_saved_job_short_name_does_not_resolve_to_an_existing_root_path(self):
+        root = self.base / "repo"
+        root.mkdir()
+        (root / "take").write_text(json.dumps({"goal": "fx", "seed": 11}), encoding="utf-8")
+        (root / "take-2").mkdir()
+        with mock.patch.multiple(main, ROOT=root, OUT=root / "output/artpipe"):
+            plan = main.plan({"goal": "fx", "seed": 17}, save="take")
+            self.assertEqual(plan.get("saved_as"), "take-3")
+            self.assertEqual(plan["next"], "./art doctor --job take-3")
+            self.assertEqual(main.read_job("take-3")["steps"][0]["seed"], 17)
+            self.assertEqual(main.read_job("take")["seed"], 11)
+
+    def test_plan_stops_when_the_job_folder_is_a_file(self):
+        root = self.base / "repo"
+        (root / "data/artpipe").mkdir(parents=True)
+        (root / "data/artpipe/jobs").write_text("mine")
+        tries = mock.Mock(side_effect=[1, 2, AssertionError("Saving must not try for ever")])
+        with (mock.patch.multiple(main, ROOT=root, OUT=root / "output/artpipe"),
+              mock.patch.object(main.secrets, "token_hex", side_effect=lambda size: f"{tries():032x}"),
+              self.assertRaises(FileExistsError)):
+            main.plan({"goal": "fx", "seed": 17}, save="take")
+        self.assertEqual((root / "data/artpipe/jobs").read_text(), "mine")
+
+    def test_plan_reports_full_disk_when_it_cannot_create_the_save_file(self):
+        root = self.base / "repo"
+        root.mkdir()
+        original_open = Path.open
+
+        def open_file(path, mode="r", *args, **kwargs):
+            if mode == "x" and path.parent == root / "data/artpipe/jobs":
+                raise OSError(errno.ENOSPC, "No space left on device", path)
+            return original_open(path, mode, *args, **kwargs)
+
+        with mock.patch.multiple(main, ROOT=root, OUT=root / "output/artpipe"), mock.patch.object(Path, "open", open_file):
+            with self.assertRaisesRegex(OSError, "Free space or raise the quota for saved job") as failed:
+                main.plan({"goal": "fx", "seed": 17}, save="take")
+        self.assertFalse(failed.exception.saved)
+        self.assertEqual(list((root / "data/artpipe/jobs").iterdir()), [])
+
+    @unittest.skipUnless(os.open in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW"), "requires POSIX image intake")
+    def test_plan_preserves_display_orientation_of_an_external_photo(self):
+        from PIL import Image
+
+        root = self.base / "repo"
+        root.mkdir()
+        source = self.base / "photo tournée.jpg"
+        original = Image.new("RGB", (32, 16), "blue")
+        original.paste("red", (0, 0, 16, 16))
+        exif = original.getexif()
+        exif[274] = 6
+        original.save(source, exif=exif)
+        with mock.patch.object(main, "ROOT", root), mock.patch.object(main, "OUT", root / "output/artpipe"):
+            planned = main.plan({"goal": "normalmap", "input": str(source), "seed": 17})
+            copied = main.local(planned["copied_inputs"][0]["to"])
+            with Image.open(copied) as imported:
+                self.assertEqual(imported.size, (16, 32))
+                self.assertGreater(imported.getpixel((8, 8))[0], 240)
+                self.assertGreater(imported.getpixel((8, 24))[2], 240)
+                self.assertNotIn(274, imported.getexif())
 
     def test_plan_copies_external_plain_files_and_refuses_links_and_folders(self):
         from PIL import Image

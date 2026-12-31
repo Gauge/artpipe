@@ -282,14 +282,14 @@ def _upscale(g, j, dest, resolve, render):
     """The upscale step: a CPU engine (lanczos, bicubic, nearest) runs in upscale.py; esrgan runs the learned
     model on colour that never shows hidden pixels, then resamples colour to the asked size and alpha by Lanczos."""
     import upscale
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     path = resolve(j["input"])
     concrete = dest is not None or not str(path).startswith("@")
     rgba = None
     if concrete and upscale.is_auto(j):
         with Image.open(path) as im:
-            rgba = _np_rgba(im)
+            rgba = _np_rgba(depth_map.eight_bit(ImageOps.exif_transpose(im)))
     engine, why = upscale.resolve_engine(j, rgba)
     if engine in upscale.CPU_ENGINES:
         return upscale.run_cpu(j, dest, resolve, engine, why) if dest is not None else None
@@ -297,11 +297,12 @@ def _upscale(g, j, dest, resolve, render):
     w, h, alpha, model_in = 64, 64, None, path
     if concrete:
         with Image.open(path) as original:
-            w, h = original.size
+            w, h = upscale.display_size(original)
             if dest is not None and ("A" in original.getbands() or "transparency" in original.info):
-                alpha = original.convert("RGBA").getchannel("A")
+                rgba = depth_map.eight_bit(ImageOps.exif_transpose(original)).convert("RGBA")
+                alpha = rgba.getchannel("A")
                 model_in = dest / "model_input.png"
-                Image.fromarray(upscale.bleed(_np_rgba(original))).save(model_in)
+                Image.fromarray(upscale.bleed(_np_rgba(rgba))).save(model_in)
     img = g.load(model_in)
     size = tuple(j["target"]) if "target" in j else (round(w * j.get("scale", 2)), round(h * j.get("scale", 2)))
     factor = max(size[0] / w, size[1] / h) if "target" in j else j.get("scale", 2)
@@ -318,7 +319,7 @@ def _upscale(g, j, dest, resolve, render):
     if dest is None:
         return raw
     with Image.open(path) as original:
-        rgba = original.convert("RGBA")
+        rgba = depth_map.eight_bit(ImageOps.exif_transpose(original)).convert("RGBA")
         with Image.open(raw) as image:
             notes = []
             if image.size != tuple(size):

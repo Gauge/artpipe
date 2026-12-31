@@ -16,6 +16,7 @@ import flow  # noqa: E402
 import main  # noqa: E402
 import model_profiles as profiles  # noqa: E402
 import model_records  # noqa: E402
+from paths import Store  # noqa: E402
 import test_own_model as own  # noqa: E402
 import repaint  # noqa: E402
 import steer  # noqa: E402
@@ -40,6 +41,7 @@ def record(folder, steps, done=None):
         rows[name] = {"id": name, "state": "ok", "graphs": [{"seconds": 12}], "result": {"path": str(output)}}
     run = main.Run.__new__(main.Run)
     run.root, run.folder, run.steps = folder.parent, folder, steps
+    run.store = Store(run.root, run.root)
     run.done = rows if done is None else done
     return run
 
@@ -265,10 +267,38 @@ class TheStages(unittest.TestCase):
         manifest.write_text(json.dumps(document))
         run = main.Run(self.root, name, self.root)
         output = self.root / row["result"]["path"]
-        self.assertEqual(flow.full(run)["picture"], row["result"]["path"])
+        self.assertEqual(flow.full(run)["picture"], run.store.openable(output))
         output.unlink()
         with self.assertRaisesRegex(ValueError, output.name):
             flow.full(run)
+
+    def test_next_gives_an_openable_picture_path_from_a_separate_checkout(self):
+        source = self.source(MADE["sdxl"])
+        name = source[1:].split(":")[0]
+        checkout = self.root / "other checkout"
+        checkout.mkdir()
+        run = main.Run(checkout, name, self.root)
+        self.assertEqual(Path(flow.full(run)["picture"]), run.output_path("asset"))
+
+    def test_next_and_saw_follow_carried_pictures_to_their_original_run(self):
+        source = self.source(MADE["sdxl"])
+        source_id, name = source[1:].split(":")
+        original = main.Run(self.root, source_id, self.root)
+        recovery_id = "20270101T000001Z-1a1b1c1d"
+        manifest = Path("output/artpipe") / recovery_id / "manifest.json"
+        (self.root / manifest).parent.mkdir()
+        (self.root / manifest).write_text(json.dumps({
+            "id": recovery_id, "manifest": manifest.as_posix(), "state": "failed",
+            "job": {"steps": [{"id": "other", "kind": "upscale"}], "carried": {name: original.pin(name)}},
+            "steps": [],
+        }))
+        with mock.patch.multiple(main, ROOT=self.root, OUT=self.root / "output/artpipe"):
+            picture = f"{recovery_id}/{name}"
+            with mock.patch.object(sys, "argv", ["art", "next", picture]):
+                self.assertEqual(main.main()["input"], source)
+            with mock.patch.object(sys, "argv", ["art", "saw", picture, "Clean edges"]):
+                self.assertEqual(main.main()["run"], source_id)
+        self.assertEqual(flow.read(original.folder)[0]["saw"], "Clean edges")
 
     def test_a_named_field_wins(self):
         step = self.ready("second_pass", MADE["sdxl"], steps=12, prompt="The same harbour, calm water")

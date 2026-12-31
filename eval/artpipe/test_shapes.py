@@ -74,7 +74,7 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual(nested["layers"], {"layers": [{"oneOf": ["str", {
             "input?": "str", "image?": "str", "name?": "str", "at?": "num[2]", "x?": "int", "y?": "int",
             "z?": "num", "opacity?": "num", "visible?": "bool", "blend?": "str",
-            "group?": {"oneOf": ["str", ["str"]]}, "groups?": ["str"], "mask?": "str", "protect?": "str", "alpha?": "str",
+            "group?": {"oneOf": ["str", ["str"]]}, "groups?": ["str"], "group_ids?": ["int"], "mask?": "str", "protect?": "str", "alpha?": "str",
         }]}]})
         self.assertEqual(nested["diorama"], {"proxies": [{"oneOf": [
             {"type": "str", "near": "num", "far": "num", "x?": "num", "y?": "num"},

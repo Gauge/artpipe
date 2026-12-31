@@ -2601,6 +2601,80 @@ class MultiInstanceDetailTests(unittest.TestCase):
         self.assertIsNone(flow.needed({"goal": "detail", "input": "a.png", "part": "face", "outline_only": True}))
         self.assertIsNotNone(flow.needed({"goal": "detail", "input": "a.png", "part": "face"}))
 
+    def test_mask_outline_plans_and_runs_without_a_painting_method_or_model(self):
+        import main
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            Image.new("RGB", (32, 24), "gray").save(root / "source.png")
+            mask = Image.new("L", (32, 24))
+            mask.paste(255, (8, 6, 24, 18))
+            mask.save(root / "mask.png")
+            job = {"steps": [{"id": "outline", "kind": "repaint", "outline_only": True,
+                              "input": "source.png", "mask": "mask.png"}]}
+            with mock.patch.multiple(main, ROOT=root, OUT=root / "output/artpipe"):
+                planned = main.plan(job)
+                self.assertTrue(planned["ok"], planned.get("error"))
+                self.assertEqual(planned["download_bytes"], 0)
+                result = main.run(main.chosen(job))
+            self.assertTrue(result["ok"], result)
+            preview = root / result["results"]["outline"]
+            self.assertEqual(preview.name, "outline-preview.png")
+            self.assertTrue(preview.is_file())
+
+    def test_repaint_paints_where_the_outline_of_a_turned_photo_showed(self):
+        from capabilities.repaint.run import run
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            image = Image.new("RGB", (96, 64), "blue")
+            exif = image.getexif()
+            exif[274] = 6
+            image.save(root / "photo.jpg", exif=exif)
+            step = {"id": "spot", "kind": "repaint", "method": "fill", "engine": "sdxl", "seed": 2, "input": "photo.jpg",
+                    "prompt": "red cloth", "strength": 0.6, "work_pixels": 128 * 128}
+            (root / "outline").mkdir()
+            run({**step, "box": [8, 60, 40, 90], "outline_only": True}, root / "outline", root.joinpath, None)
+            (root / "paint").mkdir()
+            render, _ = _fake_render_factory(root / "paint", shift_rgb=(200, 0, 0))
+            step["mask"] = "outline/target.png"
+            repaint.set_method(step)
+            out = run(step, root / "paint", root.joinpath, render)
+            with Image.open(out) as painted:
+                self.assertEqual(painted.size, (64, 96))
+                self.assertGreater(painted.getpixel((24, 75))[0], 100)
+                self.assertLess(painted.getpixel((56, 20))[0], 10)
+
+    def test_cpu_picture_edits_use_masks_in_display_coordinates(self):
+        import main
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            image = Image.new("RGB", (24, 16), "blue")
+            exif = image.getexif()
+            exif[274] = 6
+            image.save(root / "photo.jpg", exif=exif)
+            mask = Image.new("L", (16, 24))
+            mask.paste(255, (2, 2, 8, 8))
+            mask.save(root / "mask.png")
+            steps = [{"id": "outline", "kind": "repaint", "outline_only": True,
+                      "input": "photo.jpg", "mask": "mask.png"},
+                     {"id": "colour", "kind": "edit", "input": "photo.jpg",
+                      "recolor": [{"name": "paint", "mask": "mask.png", "color": "#dd2233"}]}]
+            with mock.patch.multiple(main, ROOT=root, OUT=root / "output/artpipe"):
+                for step in steps:
+                    with self.subTest(kind=step["kind"]):
+                        result = main.run(main.chosen({"steps": [step]}))
+                        path = root / result["results"][step["id"]]
+                        if step["kind"] == "repaint":
+                            path = path.with_name("target.png")
+                        with Image.open(path) as output:
+                            self.assertEqual(output.size, (16, 24))
+                            if step["kind"] == "edit":
+                                self.assertEqual(output.getpixel((4, 4)), (221, 34, 51, 255))
+                                self.assertGreater(output.getpixel((12, 12))[2], 240)
+                            else:
+                                self.assertEqual((output.getpixel((4, 4)), output.getpixel((12, 12))), (255, 0))
+
     def test_touching_faces_have_disjoint_masks_and_first_is_never_painted_over(self):
         """Finding 5: touching faces get disjoint masks and instance 2 never paints over instance 1."""
         import face_find

@@ -811,7 +811,7 @@ def needs_method(step: dict) -> bool:
     """True when a masked repaint/inpaint/repair omits `method` and choosing it would change the result."""
     import model_profiles as profiles
 
-    if (step.get("method") is not None or step.get("pad") or step.get("look")
+    if (step.get("method") is not None or step.get("outline_only") or step.get("pad") or step.get("look")
             or str(step.get("engine", "")).startswith("graph:")
             or step.get("kind") not in ("repaint", "inpaint", "repair")
             or profiles.repair_mode(step) != "inpaint"

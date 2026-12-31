@@ -390,6 +390,38 @@ class CutoutBlockTests(unittest.TestCase):
             "items": [],
         })
 
+    def test_cpu_cutout_preserves_gray_tones_from_16_bit_png(self):
+        from capabilities.cutout.run import run
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "gray.png"
+            pixels = np.full((16, 24), 4096, dtype=np.uint16)
+            pixels[:, 12:] = 32768
+            pixels[0, 0] = 0
+            Image.fromarray(pixels).save(source, transparency=0)
+            step = {"input": str(source), "engine": "alpha", "despill": False, "clean_haze": False}
+            output = root / "job"
+            output.mkdir()
+            paths = [run(step, output, Path, None), root / "extract/cutout.png"]
+            cutout.extract(source, paths[1].parent, engine="alpha", despill=False)
+            for path in paths:
+                with self.subTest(path=path.name), Image.open(path) as image:
+                    self.assertEqual([image.getpixel(point) for point in ((0, 0), (6, 8), (18, 8))],
+                                     [(0, 0, 0, 0), (16, 16, 16, 255), (128, 128, 128, 255)])
+
+    def test_cpu_cutout_batch_works_without_unix_memory_accounting(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, {"resource": None}):
+            root = Path(folder)
+            source, output = root / "source.png", root / "cutout.png"
+            Image.new("RGBA", (16, 16), (90, 100, 110, 128)).save(source)
+            result = cutout.extract_batch([{"input": str(source), "out_cutout": str(output), "despill": False}],
+                                          engine="alpha")
+            self.assertIsNone(result["rss_mib"])
+            self.assertEqual(len(result["items"]), 1)
+            with Image.open(output) as image:
+                self.assertEqual(image.getpixel((8, 8)), (90, 100, 110, 128))
+
     def test_neural_batch_and_worker_entry_pass_only_local_input_paths(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

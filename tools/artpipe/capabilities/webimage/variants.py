@@ -2,7 +2,7 @@
 from io import BytesIO
 from itertools import accumulate
 
-from PIL import Image, ImageChops, ImageCms, ImageStat
+from PIL import Image, ImageChops, ImageCms, ImageOps, ImageStat
 
 import depth_map
 import webformats
@@ -49,7 +49,7 @@ def fit(image, row):
 
 def derivatives(step, src, dest):
     with Image.open(src) as source:
-        image = depth_map.eight_bit(source).convert("RGBA")
+        image = depth_map.eight_bit(ImageOps.exif_transpose(source)).convert("RGBA")
         icc = source.info.get("icc_profile")
     (dest / "derivatives").mkdir()
     files, encoded = {}, {}

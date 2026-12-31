@@ -35,6 +35,26 @@ def _striped(h=160, w=200):
 
 
 class TestRemovalMends(unittest.TestCase):
+    def test_removal_outline_with_a_named_mask_does_not_need_sam(self):
+        import main
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            Image.new("RGB", (32, 24), (120, 160, 180)).save(root / "source.png")
+            mask = Image.new("L", (32, 24))
+            mask.paste(255, (8, 6, 24, 18))
+            mask.save(root / "mask.png")
+            step = {"id": "outline", "kind": "edit", "operation": "remove", "outline_only": True,
+                    "input": "source.png", "remove_target": "mask.png", "element": "object"}
+            with mock.patch.multiple(main, ROOT=root, OUT=root / "output/artpipe"):
+                plan = main.plan({"steps": [step]})
+                self.assertTrue(plan["ok"], plan)
+                self.assertEqual(plan["download_bytes"], 0)
+                result = main.run(main.chosen({"steps": [step]}))
+            self.assertTrue(result["ok"], result)
+            with Image.open(root / result["results"]["outline"]) as image:
+                self.assertEqual(image.size, (32, 24))
+
     def test_01_flat_vector_join_deleted_and_routes_to_general(self):
         self.assertFalse(hasattr(lffp, "flat_vector_join"))
         img = np.full((160, 160, 3), (30, 60, 120), dtype=np.uint8)

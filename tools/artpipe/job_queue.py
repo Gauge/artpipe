@@ -67,9 +67,14 @@ def cancel(db, key):
 
 def retry(db, key):
     with db:
-        changed = db.execute("""UPDATE queue_jobs SET state='queued',manual=1
+        changed = db.execute("""UPDATE OR IGNORE queue_jobs SET state='queued',manual=1
                                 WHERE id=? AND state='failed' AND attempts<=?""", (key, MAX_RETRIES))
         if not changed.rowcount:
+            active = db.execute("""SELECT active.id FROM queue_jobs failed JOIN queue_jobs active USING (job)
+                                   WHERE failed.id=? AND failed.state='failed' AND failed.attempts<=?
+                                   AND active.state IN ('queued','running')""", (key, MAX_RETRIES)).fetchone()
+            if active:
+                raise ValueError(f"Job already queued as {active['id']}")
             raise ValueError(f"Retry only a failed job with fewer than {MAX_RETRIES} retries")
     return {"ok": True, "id": key, "state": "queued", **gpu_cards.label()}
 

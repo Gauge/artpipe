@@ -17,6 +17,7 @@ import choice
 import comfy_graphs
 import comfy_layout
 import comfy_workflows
+from cutout import comfy_mask
 import flow
 import repaint
 from visual import Graph
@@ -229,7 +230,9 @@ def change(masked):
     image = w.merge(graph, replace=lambda op, raw: source if op == "LoadImage" else None)
     if masked:
         w.stage("Keep the rest", "Compare the edge of the painted area with the original. Only that area receives new pixels.")
-        image = w.graph("ImageCompositeMasked", destination=source, source=image, mask=[source[0], 1],
+        size = w.graph("GetImageSize", image=image)
+        originals = w.graph("RepeatImageBatch", image=source, amount=[size[0], 2])
+        image = w.graph("ImageCompositeMasked", destination=originals, source=image, mask=[source[0], 1],
                         x=0, y=0, resize_source=True)
     w.save(image, "change", title="Save changed picture")
     return w
@@ -259,14 +262,14 @@ def cutout(named):
     w.stage("Find the subject", note)
     g = w.graph
     source = g.load(INPUT)
-    replace = lambda op, raw: source if op == "LoadImage" else None
     if named:
-        mask = w.merge(named_cut_graph(), replace=replace)
-        transparent = g("JoinImageWithAlpha", image=source, alpha=g("InvertMask", mask=mask))
+        mask = w.merge(named_cut_graph(), replace=lambda op, raw: source if op == "LoadImage" else None)
     else:
-        transparent = w.merge(comfy_graphs.build({"kind": "cutout", "engine": "birefnet", "input": INPUT}), replace=replace)
-        mask = [next(key for key, node in g.data.items() if node["class_type"] == "RemoveBackground"), 0]
+        mask = comfy_mask(g, source)
     w.stage("Save and check the edge", "Save the transparent picture. Inspect the magenta and dark previews for holes and halos.")
+    input_alpha = g("InvertMask", mask=[source[0], 1])
+    mask = g("MaskComposite", destination=mask, source=input_alpha, x=0, y=0, operation="multiply")
+    transparent = g("JoinImageWithAlpha", image=source, alpha=g("InvertMask", mask=mask))
     w.save(transparent, "transparent", title="Save transparent")
     dims = g("GetImageSize", image=source)
     for name, color in (("Magenta check", 0xff00ff), ("Dark check", 0x181818)):

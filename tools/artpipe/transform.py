@@ -277,6 +277,11 @@ def _png_bit_depth(path):
     return None, None
 
 
+def display_size(image):
+    """Size after applying the orientation, without decoding pixels."""
+    return image.size[::-1] if image.getexif().get(274) in (5, 6, 7, 8) else image.size
+
+
 def from_pil(im, *, exif="apply"):
     """Raster from a Pillow image; non-native modes are converted and recorded."""
     import numpy as np

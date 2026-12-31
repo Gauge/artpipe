@@ -82,10 +82,10 @@ def pages(source, resolve):
     return [resolve(source.parent / name) for name in page_names(source)]
 
 
-def frames(source):
-    """Rectangles [x, y, width, height] of the frames on every page."""
+def frame_layout(source):
+    """Frame rectangles by page and the width of their own extruded pixels."""
     if source.suffix.lower() != ".json":
-        return {}
+        return {}, 0
     document = json.loads(source.read_text(encoding="utf-8-sig"))
     rows = document.get("frames") or []
     meta = document.get("meta") if isinstance(document, dict) else None
@@ -93,16 +93,21 @@ def frames(source):
     # atlaspack/flipbook mark packed Artpipe documents with packer or pages.
     # TexturePacker JSON has neither and stores unrotated frame dimensions.
     packed_artpipe = "packer" in meta or isinstance(meta.get("pages"), list)
+    extrusion = meta.get("extrude", 0)
+    if not packed_artpipe and {"columns", "rows", "durationUnit"} <= meta.keys():
+        extrusion = meta.get("padding", 0)  # Artpipe's grid atlas uses all of its padding for extrusion.
+    if type(extrusion) is not int or extrusion < 0:
+        extrusion = 0
     found = {}
     for row in rows.values() if isinstance(rows, dict) else rows:
         box = row.get("frame")
         if isinstance(box, dict) and {"x", "y", "w", "h"} <= set(box):
             w, h = (box["h"], box["w"]) if row.get("rotated") and not packed_artpipe else (box["w"], box["h"])
             found.setdefault(row.get("page", 0), set()).add((box["x"], box["y"], w, h))
-    return found
+    return found, extrusion
 
 
-def mixed(alpha, boxes, size):
+def mixed(alpha, boxes, size, extrusion=0):
     """Frames that have a pixel at this size which also covers paint of another frame."""
     h, w = alpha.shape
     count = 0
@@ -113,14 +118,16 @@ def mixed(alpha, boxes, size):
         x0, x1 = math.floor(left * w / size[0]), math.ceil(right * w / size[0])
         y0, y1 = math.floor(top * h / size[1]), math.ceil(bottom * h / size[1])
         outside = alpha[y0:y1, x0:x1] > 0
-        outside[max(0, y - y0):y - y0 + bh, max(0, x - x0):x - x0 + bw] = False
+        outside[max(0, y - y0 - extrusion):y - y0 + bh + extrusion,
+                max(0, x - x0 - extrusion):x - x0 + bw + extrusion] = False
         count += bool(outside.any())
     return count
 
 
 def run(step, dest, resolve, render):
     source = resolve(step["input"])
-    sources, boxes = pages(source, resolve), frames(source)
+    sources = pages(source, resolve)
+    boxes, extrusion = frame_layout(source)
     cutoff = step["cutoff"]
     normals = step.get("normal", [None] * len(sources))
     if len(normals) != len(sources):
@@ -140,7 +147,7 @@ def run(step, dest, resolve, render):
         for level, (pixels, vectors) in enumerate(chain(rgba, normal, cutoff, step.get("levels")), 1):
             entry = {"size": list(pixels.shape[1::-1]), "coverage": float(np.mean(pixels[..., 3] >= cutoff))}
             if index in boxes:
-                entry["mixed_frames"] = mixed(rgba[..., 3], boxes[index], entry["size"])
+                entry["mixed_frames"] = mixed(rgba[..., 3], boxes[index], entry["size"], extrusion)
             for name, data in (("image", pixels), ("normal", vectors)):
                 if data is not None:
                     entry[name] = f"levels/{index}-{level}-{name}.png"

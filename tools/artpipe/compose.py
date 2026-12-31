@@ -11,6 +11,7 @@ tools/artpipe/checks/colour.py.
 from __future__ import annotations
 
 import io
+from itertools import count
 import json
 import math
 from pathlib import Path
@@ -70,6 +71,7 @@ LAYER_KEYS = frozenset({
     "visible",
     "group",
     "groups",
+    "group_ids",
     "protect",
     "alpha",
     "ops",
@@ -161,6 +163,10 @@ def normalize_layer_spec(entry, index: int) -> dict:
         raise ValueError(f"{where}: visible must be boolean")
 
     groups = _normalize_groups(entry, where)
+    group_ids = entry.get("group_ids")
+    if group_ids is not None and (not isinstance(group_ids, (list, tuple)) or len(group_ids) != len(groups)
+                                  or not all(_is_int(value) and value > 0 for value in group_ids)):
+        raise ValueError(f"{where}: group_ids needs one positive integer for each group name")
     alpha = entry.get("alpha")
     if alpha is not None and alpha not in ALPHA_MODES:
         raise ValueError(f"{where}: alpha must be one of {list(ALPHA_MODES)}")
@@ -184,6 +190,8 @@ def normalize_layer_spec(entry, index: int) -> dict:
         "visible": visible,
         "groups": groups,
         "group": groups[-1] if len(groups) == 1 else (list(groups) if groups else None),
+        "_group_path": tuple(zip(groups, group_ids if group_ids is not None else [None] * len(groups))),
+        **({"group_ids": list(group_ids)} if group_ids is not None else {}),
         "alpha": alpha,
         "mask": entry.get("mask"),
         "protect": entry.get("protect"),
@@ -196,7 +204,27 @@ def normalize_layer_spec(entry, index: int) -> dict:
 def validate_layers(layers) -> list[dict]:
     if not isinstance(layers, (list, tuple)) or not layers:
         raise ValueError("layers must be a nonempty list of layer specs")
-    return [normalize_layer_spec(entry, i) for i, entry in enumerate(layers)]
+    normalized = [normalize_layer_spec(entry, i) for i, entry in enumerate(layers)]
+    ordered = sorted(normalized, key=lambda layer: layer["z"])
+    if any("group_ids" in row for row in ordered):
+        for rows in (ordered, ordered[::-1]):       # a layer added without IDs joins the group it lies in or beside
+            for beside, row in zip(rows, rows[1:]):
+                path = list(row["_group_path"])
+                for depth, (own, other) in enumerate(zip(path, beside["_group_path"])):
+                    if own[0] != other[0] or own[1] not in (None, other[1]):
+                        break
+                    path[depth] = other
+                row["_group_path"] = tuple(path)
+    last = {}
+    for index, row in enumerate(ordered):
+        path = row["_group_path"]
+        for depth, (name, group_id) in enumerate(path, 1):
+            if group_id is None:
+                continue
+            if last.get(path[:depth], index - 1) != index - 1:
+                raise ValueError(f"Cannot export group {name!r}: other layers lie between its own in layer order (group ID {group_id})")
+            last[path[:depth]] = index
+    return normalized
 
 
 def _background_ok(bg) -> bool:
@@ -692,7 +720,7 @@ def compose_layers(
                 layer_contribs[idx][roi_y, roi_x] *= t_roi
 
     def _process_group(depth: int, start: int, parent_buf, prior_indices: list[int]):
-        """Composite consecutive layers sharing groups[:depth]. At depth > 0, runs on an isolated buffer."""
+        """Composite consecutive layers with the same group ancestry on an isolated buffer."""
         if depth == 0:
             buf = parent_buf
             group_indices = prior_indices  # includes -1 for base
@@ -702,14 +730,14 @@ def compose_layers(
 
         g_x0, g_y0, g_x1, g_y1 = uW, uH, 0, 0
         idx = start
-        prefix = ordered[start]["groups"][:depth]
+        prefix = ordered[start]["_group_path"][:depth]
 
         while idx < len(ordered):
             row = ordered[idx]
-            names = row["groups"]
-            if names[:depth] != prefix:
+            path = row["_group_path"]
+            if path[:depth] != prefix:
                 break
-            if len(names) > depth:
+            if len(path) > depth:
                 child_box, child_indices, idx = _process_group(depth + 1, idx, buf, group_indices)
                 if child_box is not None:
                     g_x0, g_y0 = min(g_x0, child_box[0]), min(g_y0, child_box[1])
@@ -861,6 +889,8 @@ def compose_layers(
         }
         if row["groups"]:
             entry["group"] = row["groups"][0] if len(row["groups"]) == 1 else list(row["groups"])
+        if "group_ids" in row:
+            entry["group_ids"] = row["group_ids"]
         if row["mask_path"] or row["mask_raster"] is not None:
             entry["mask"] = row["mask_path"] or f"layers/{row['index'] + 1:02d}-mask.png"
         if row.get("protect") is not None:
@@ -1256,14 +1286,14 @@ def pack_ora(
 
         def _write_group(parent_el, depth: int, start: int) -> int:
             idx = start
-            prefix = ordered[start]["groups"][:depth]
+            prefix = ordered[start]["_group_path"][:depth]
             while idx < len(ordered):
                 row = ordered[idx]
-                names = row["groups"]
-                if names[:depth] != prefix:
+                path = row["_group_path"]
+                if path[:depth] != prefix:
                     break
-                if len(names) > depth:
-                    child_el = ET.Element("stack", name=names[depth], isolation="isolate")
+                if len(path) > depth:
+                    child_el = ET.Element("stack", name=path[depth][0], isolation="isolate")
                     parent_el.insert(0, child_el)
                     idx = _write_group(child_el, depth + 1, idx)
                     continue
@@ -1358,6 +1388,7 @@ def unpack_ora(source: Path, dest: Path, *, keep_source_modes: bool = False) -> 
         compose_specs = []
         base_raster = None
         protect_raster = None
+        group_numbers = count(1)
 
         def _read_member(member: str):
             return _decode_png_bytes(archive.read(member))
@@ -1366,10 +1397,11 @@ def unpack_ora(source: Path, dest: Path, *, keep_source_modes: bool = False) -> 
             protect_raster = _read_member(prot_member)
             transform.save(protect_raster, dest / "protect.png")
 
-        def _visit(stack_node, groups: list[str]):
+        def _visit(stack_node, groups: list[str], group_ids: list[int]):
             nonlocal base_raster
             if stack_node is None or not len(stack_node):
-                raise ValueError("OpenRaster contains an empty stack")
+                name = groups[-1] if groups else "root"
+                raise ValueError(f"Cannot convert empty OpenRaster group {name!r} to a layer layout")
             for node in reversed(stack_node):
                 op = node.get("composite-op", "svg:src-over")
                 if op not in ORA_TO_BLEND:
@@ -1379,12 +1411,13 @@ def unpack_ora(source: Path, dest: Path, *, keep_source_modes: bool = False) -> 
                 opacity = float(node.get("opacity", 1.0))
                 visible = node.get("visibility", "visible") != "hidden"
                 if node.tag == "stack":
+                    name = node.get("name") or "Group"
                     if (
                         x or y or opacity != 1.0 or not visible or blend != "normal"
                         or node.get("isolation", "isolate") != "isolate"
                     ):
-                        raise ValueError("Only visible, isolated, unmodified groups can round-trip")
-                    _visit(node, groups + [node.get("name") or "Group"])
+                        raise ValueError(f"Cannot convert OpenRaster group {name!r}: only visible, isolated, unmodified groups can round-trip")
+                    _visit(node, groups + [name], group_ids + [next(group_numbers)])
                     continue
                 if node.tag != "layer" or len(node):
                     raise ValueError("Unsupported OpenRaster layer extension")
@@ -1417,6 +1450,7 @@ def unpack_ora(source: Path, dest: Path, *, keep_source_modes: bool = False) -> 
                 }
                 if groups:
                     row["group"] = groups[0] if len(groups) == 1 else list(groups)
+                    row["group_ids"] = group_ids
                 if l_alpha:
                     row["alpha"] = l_alpha
                 layer_protect = None
@@ -1469,10 +1503,11 @@ def unpack_ora(source: Path, dest: Path, *, keep_source_modes: bool = False) -> 
                     "opacity": opacity,
                     "visible": visible,
                     "groups": list(groups),
+                    "group_ids": group_ids,
                     "alpha": l_alpha,
                 })
 
-        _visit(root.find("stack"), [])
+        _visit(root.find("stack"), [], [])
 
         comp_r, _, _ = compose_layers(
             compose_specs,
@@ -1816,6 +1851,7 @@ def _export_indexed_layers(job: dict, dest: Path, layers: list[dict], paths: lis
             "offset": v.get("at", [v.get("x", 0), v.get("y", 0)]),
             "visible": v.get("visible", True),
             "opacity": v.get("opacity", 1),
+            **{key: v[key] for key in ("group", "groups", "group_ids") if v.get(key)},
         }
         for v, path in zip(layers, paths)
     ]
@@ -1826,6 +1862,7 @@ def run_legacy_layers(job: dict, dest: Path, resolve) -> Path:
     """Consolidated implementation of legacy `kind: "layers"` (formerly sprites._layers)."""
     from PIL import Image
     import raster_layers
+    from transform import display_size
 
     want_indexed = "indexed" in job
     dest = Path(dest)
@@ -1871,7 +1908,7 @@ def run_legacy_layers(job: dict, dest: Path, resolve) -> Path:
     layers = [{"input": v} if isinstance(v, str) else dict(v) for v in layers]
     paths = [Path(get(v.get("image", v.get("input")))) for v in layers]
     with Image.open(paths[0]) as first:
-        default_size = first.size
+        default_size = display_size(first)
     raw_size = job.get("size", default_size)
     if (
         not isinstance(raw_size, (list, tuple))

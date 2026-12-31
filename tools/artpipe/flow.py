@@ -504,7 +504,7 @@ def full(record, name=None, find=None):
         if goal in time:
             row["time_here"] = time[goal]
         options[goal] = row
-    return {"ok": True, "picture": record.done[name]["result"]["path"], "input": source,
+    return {"ok": True, "picture": record.store.openable(picture), "input": source,
             "stage": f"{'draft' if kind == 'draft' else 'after ' + kind}, " + ("looked at" if remarks else "not looked at yet"),
             "used": used(origin), "words": origin.get("prompt"), **({"looks": remarks} if remarks else {}), "look_at": LOOK_AT[kind],
             "next": options, "or": {**OTHERS, "stop": "the picture meets the wish"},

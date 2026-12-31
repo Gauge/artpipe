@@ -602,6 +602,11 @@ class Run:
         if (kind == "audiopack" and "loop_samples" not in step
                 and ("audio.json" in self.done[key].get("files", {}) or path.with_name("audio.json").exists())):
             self.verified(key, "audio.json")
+        if kind == "interpolate" and path.name == "frames" and path.is_dir():
+            metadata = path.with_name("frames.json")
+            leaf = metadata.relative_to(self.folder / key).as_posix()
+            if leaf in self.done[key].get("files", {}) or metadata.exists():
+                self.verified(key, leaf)
         if kind == "layers" and path.name == "layout.json":
             self.verified(key, "layers")
         return path

@@ -18,10 +18,9 @@ UNKNOWN = "the picture carries no settings and no run on record made it"
 
 
 def uses_picture_model(step):
-    return (
+    return not step.get("outline_only") and (
         step.get("kind") in repair_families.KINDS
-        or (step.get("kind") == "edit" and step.get("keep_unchanged")
-            and not step.get("rejoin") and not step.get("outline_only"))
+        or (step.get("kind") == "edit" and step.get("keep_unchanged") and not step.get("rejoin"))
     )
 
 

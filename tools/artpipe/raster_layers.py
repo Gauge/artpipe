@@ -69,6 +69,8 @@ def pack(job, layers, paths, get, size, dest):
             spec["groups"] = row["groups"]
         elif "group" in row:
             spec["group"] = row["group"]
+        if "group_ids" in row:
+            spec["group_ids"] = row["group_ids"]
         if "mask" in row and row["mask"] is not None:
             spec["mask"] = get(row["mask"]) if isinstance(row["mask"], (str, Path)) else row["mask"]
         if "protect" in row and row["protect"] is not None:

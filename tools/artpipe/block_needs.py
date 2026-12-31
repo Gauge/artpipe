@@ -45,7 +45,10 @@ def groups(step):
     if kind == "repaint" and (element := step.get("element")) and not step.get("mask"):
         found.append("cutout" if str(element).strip().lower() in SUBJECT else "sam3")
     if kind == "edit" and step.get("keep_unchanged") and step.get("element") and not step.get("box"):
-        found.append("sam3")
+        import remove_shared
+
+        if not remove_shared.wanted(step) or remove_shared.needs_finder(step):
+            found.append("sam3")
     if step.get("body_side") and "sam3" not in found:       # measures the body in each draft
         found.append("sam3")
     crops = step.get("reference_crops")
