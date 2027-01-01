@@ -39,4 +39,4 @@ Images fit within the model's pixel cap, adding a native crop when downscaling k
 ./art install --component qwen3-vl-4b-instruct      # local: ~10.4 GB CUDA memory
 ```
 
-When `roles.gate` is set, still briefs and regenerated `pose` figures also record this hint. `gate_rule` defaults to `strict` (counts every remark); `text_hands` counts lettering, hands and subject-match remarks. `gate_looks` (default `1`) sets passes per image; one counted remark yields `accept: false`.
+When `roles.gate` is set, still briefs with automatic finishing use this hint by default. If `pose` keeps a later take and has a prompt, `pose.json` can record the model's remarks on style and subject match. `gate_rule` defaults to `strict` (counts every remark); `text_hands` counts lettering, hands and subject-match remarks. `gate_looks` (default `1`) sets passes per image; one counted remark yields `accept: false`.

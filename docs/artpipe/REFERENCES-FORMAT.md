@@ -44,6 +44,6 @@ Read when: reading `brief.json`, reviewing intake flags, or grading generated vi
 
 ## Using a brief in `refset`
 
-Pass `brief` to `refset` with `front_method: "generate"` (`input` = pose/outfit source, followed by other sources and optional `brief_crops`: `face`, `expression`, `style:hair`, ...). Set `brief_images: false` for prompt-only generation; without `style`, `engine` picks Klein or Qwen-Image-Edit. With `brief`, the front skeleton and `front_method: "arms_edit"` follow the brief's arm angles instead of 45° A-pose. `brief_hands: true` passes pose-source hand crops (off by default due to colour drift); on painted fronts, prefer selecting hands via the `hands` check over `hand_repair`.
+Pass `brief` to `refset` with `front_method: "generate"` (`input` = pose/outfit source, followed by other sources and optional `brief_crops`: `face`, `expression`, `style:hair`, ...). Set `brief_images: false` for prompt-only generation. If both `style` and `style_file` are omitted, the brief defaults to Klein. Set `engine: "qwenedit"` to use Qwen-Image-Edit. With `brief`, the front skeleton and `front_method: "arms_edit"` follow the brief's arm angles instead of 45° A-pose. `brief_hands: true` passes pose-source hand crops (off by default due to colour drift); on painted fronts, prefer selecting hands via the `hands` check over `hand_repair`.
 
 Run `./art describe brief` for actions. Back to [REFERENCES.md](REFERENCES.md).

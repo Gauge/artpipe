@@ -9,9 +9,9 @@ Read when: generating front or turned views and running standalone view checks.
 ## Generating front and turned views
 
 - `front_method: "arms_edit"` re-poses only the arms of an approved front (masking skin outside shoulders with 4 px feather; keeps all other pixels exact). `hand_pass` regenerates each hand in a 1024 px close-up because full-figure edits often make fists or stumps. Keep fabric words out of the prompt so bare arms do not gain sleeves.
-- `turn_method: "direct_edit"` makes each standing turn as one edit of the accepted front: Klein for 45/90/135/225/270/315° and Qwen-Image-Edit for 180°. With `body_side` present, back-facing views pass it as `canon_side` (Klein) so hanging hair keeps side length. Keep front openings out of back prompts (avoiding a centre-back slit) and generate multiple seeds so `front_on_back` can filter clean backs.
+- `turn_method: "direct_edit"` makes each standing turn as one edit of the accepted front: Klein for 45/90/135/225/270/315° and Qwen-Image-Edit for 180°. With `body_side` present, back-facing views pass it as `canon_side` (Klein) so hanging hair keeps side length. Keep front openings out of back prompts (avoiding a centre-back slit) and generate multiple seeds to choose from. The build's `front_on_back` answer is advice and rejects nothing, so look at each back.
 - Cut-out mattes trim faint alpha > 1 px outside the figure (`refset.trim_alpha`) to prevent grey halos.
-- Outline-pinned backs mirror the front (180°) or 45° view (135°/225°), erode 7 px, regenerate with Klein, run a clean pass, cut out, and align height/hem.
+- To pin the outline of a back view by hand, use the mirrored front for 180°, the 45° view for 135° or its mirror image for 225°. Erode it 7 px, regenerate with Klein, run a clean pass, cut out, and align height/hem.
 
 ## Standalone view checks and reviewer
 

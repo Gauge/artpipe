@@ -74,7 +74,7 @@ On any GLB/VRM facing `+Z` (VRM 1.0), `charlook` adds per-material depth control
 
 `python tools/artpipe/dress_weights.py FIGURE.blend OUT.blend --body Body --garments Trousers,Shirt,Boots,Coat` transfers up to 4 bone weights per vertex inside-out (`--skirts` for ankle-length garments; `--chains Coat=8x4` for physics-swinging waist chains). Hide body faces beneath clothes; wide sleeves, capes and narrow robes need corrective shapes or cloth bakes.
 
-Limits: inspect `pose`, `multiview` and `portraitset` takes (hand/shape/face drift); check `fit.json` intersections in `charfit`; `charlook` stretches under jaw/neck and MToon lacks a specular mask; `motionlayer` springs do not collide; `mocap` jitters on small/stylised video; `haircards` shows gaps without a scalp mesh.
+Limits: inspect `pose`, `multiview` and `portraitset` takes (hand/shape/face drift); check `fit.json` intersections in `charfit`; `charlook` stretches under jaw/neck and MToon lacks a specular mask; `motionlayer` springs only check collisions with supplied spheres; `mocap` jitters on small/stylised video; `haircards` shows gaps without a scalp mesh.
 
 ## More
 

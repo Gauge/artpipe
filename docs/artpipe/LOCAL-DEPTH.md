@@ -22,11 +22,11 @@ Check the object's `occlusion` field in `2-layers/step.json` or its row in `undr
 
 `orders` records each meeting place (`front`, `by`, `sure` in `sure`, `likely`, `guess`, `unknown`). Evidence priority: `interruption` → `outline` → `depth` (processor depth map; `depth_unavailable` if uninstalled) → `marks` → `wide marks` → `other views` → `faint depth` → `under` (list fallback). Guesses, `unnamed_pieces`, and `shared_pieces` appear in `open` for review. `one_piece_by` (`depth` or `under`) records why interrupted ends form one piece; without either, `assumed_pixels` counts guessed paint.
 
-`layers/seen-pixels.json` tracks unowned or double-owned seen pixels; contact shade and mixed edges live in `rest_VIEW.png` on top (`at_rest` compares both), and `stack_VIEW/` adds hidden paint. Hidden paint uses the sheet's generating model/LoRAs/sampler when known, else Klein (noted in `open`).
+`layers/seen-pixels.json` tracks unowned or double-owned seen pixels; contact shade and mixed edges live in `rest_VIEW.png` on top (`at_rest` compares both), and `stack_VIEW/` adds hidden paint. For a Klein source, hidden paint reuses the build, LoRAs and step count. Other models can reuse their recipe for supported masked fills. Fallback to Klein is noted in `open`.
 
 ## A fault is mended
 
-On a check failure, step 2 mends and rechecks up to three times, keeping the best measured picture: restores visible pixels and recorded hidden fill → clips to outline and fills gaps → fixes colour/edge → regenerates with a new seed (preserving source details such as buckles). Unclosed gaps extend nearby paint and log `unproven_pixels` in `faults`. `covered_check` regenerates only failing hidden patches. `repairs` and `first_faults` record attempts; imperfect layers still deliver with `faults` and `open` (keep, regenerate, or supply `own_VIEW.png`; `undrawn` marks unseen layers).
+On a check failure, step 2 mends and rechecks up to three times, keeping the best measured picture: restores visible pixels and recorded hidden fill → clips to outline and fills gaps → fixes colour/edge → regenerates with a new seed (preserving source details such as buckles). Unclosed gaps extend nearby paint, counted in `unproven_pixels`. `faults` names an area that stays open. `covered_check` regenerates only failing hidden patches. `repairs` and `first_faults` record attempts; imperfect layers still deliver with `faults` and `open` (keep, regenerate, or supply `own_VIEW.png`; `undrawn` marks unseen layers).
 
 ## Rebuilding the local area
 

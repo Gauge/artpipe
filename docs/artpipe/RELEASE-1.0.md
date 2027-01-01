@@ -39,7 +39,7 @@ Usable results out of all tries on fixed test wishes, judged strictly against wh
 ## 2D pictures, sprites and UI
 
 - [Generate pictures in stages](workflows/how-a-picture-is-made.md) and inspect each result. Choose your own model and sampling. Check lettering and unexpected signatures. Second passes do not sharpen out-of-focus backgrounds. Check proportions, hue and the pixel grid after extending flat artwork. For thin scratches see [repair methods](kinds/repair.md#name-the-method), including the unweighted processor route where supported. Check leftover strokes after removing text.
-- Check transparent sprites on a dark background for pale rims. Painted lighting can remain in `litsprite`. In pixel art, set `pixel_art` explicitly for enlarged inputs to [`pixelize`](kinds/pixelize.md) when detection misses them. Use `vectorise` for flat shapes or pixel art. [Sprite and image workflows](workflows/images.md)
+- Check transparent sprites on a dark background for pale rims. Painted lighting can remain in `litsprite`. When [`pixelize`](kinds/pixelize.md) misses the grid of enlarged pixel art, set `size` in cells. Use `vectorise` for flat shapes or pixel art. [Sprite and image workflows](workflows/images.md)
 - Check `phototile` for unaligned boards or brick lines; `shadowproxy` for implausible shadows; `depth` for weak inner relief; `relight` for weak lighting; and `pose`, `detail`, `portraitset` or `refset` for hand, shape, face and hair errors. Check [`turn3d`](TURN3D.md) for revealed paint and stretched surfaces before increasing rotation.
 
 ### Edits and layers

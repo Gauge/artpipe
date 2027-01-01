@@ -38,7 +38,7 @@ A `divided` joint builds a cap from existing pixels on CPU when paint prompts ar
 ### Outputs and review
 
 Alongside `layerset.json`, `tree.json`, `composite.png`, `look.png`, `look.txt` and `work.json`, `do=under` writes:
-- `alone.png` (`alone_magenta_200.png`): `layer` and `parent` alone at 1:1 before turning.
+- `alone.png` shows `layer` and `parent` separately. `alone_magenta_200.png` shows the joint crop at 200% on magenta.
 - `ends.png`: both ends of `range` (`lo`, `hi`) at 1:1 native pixels on mid-grey (top) and in the picture (bottom).
 - `behind.png`: empty-ground draft when present.
 - `turn.png`, `turn.webp`: small 7-position overview and looping preview.
