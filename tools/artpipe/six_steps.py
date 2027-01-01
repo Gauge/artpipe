@@ -1011,7 +1011,12 @@ def on_card(pid):
 
 def measure(root, step, made, command):
     """Run one own command and record what it took. Card seconds are the seconds it held card memory."""
-    import resource
+    try:
+        import resource
+    except ImportError:
+        resource = None
+
+    before = resource.getrusage(resource.RUSAGE_CHILDREN) if resource else None
 
     child, seen, over = subprocess.Popen(command), {"seconds": 0., "mib": 0, "cards": set()}, threading.Event()
 
@@ -1026,16 +1031,19 @@ def measure(root, step, made, command):
                 seen["cards"].update(cards)
             last = now
 
-    before = resource.getrusage(resource.RUSAGE_CHILDREN)
     thread = threading.Thread(target=watch, daemon=True)
     thread.start()
     code = child.wait()
     over.set()
     thread.join()
-    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    processor_seconds = memory_peak_mib = None
+    if resource is not None:
+        after = resource.getrusage(resource.RUSAGE_CHILDREN)
+        processor_seconds = round(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 1)
+        memory_peak_mib = round(after.ru_maxrss / (2**20 if sys.platform == "darwin" else 1024))
     spend(root, step, made=made, command=Path(command[0]).name, exit=code, card_seconds=round(seen["seconds"], 1),
-          processor_seconds=round(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 1),
-          card_peak_mib=seen["mib"] or None, memory_peak_mib=round(after.ru_maxrss / (2**20 if sys.platform == "darwin" else 1024)), cards=sorted(seen["cards"]))
+          processor_seconds=processor_seconds, memory_peak_mib=memory_peak_mib,
+          card_peak_mib=seen["mib"] or None, cards=sorted(seen["cards"]))
     return code
 
 

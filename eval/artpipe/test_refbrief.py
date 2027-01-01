@@ -178,6 +178,42 @@ def new_brief(tmp, n=3):
 
 
 class BriefRuleTests(unittest.TestCase):
+    def test_brief_json_round_trips_accents_with_a_non_utf8_default(self):
+        from unittest.mock import patch
+
+        write_text = Path.write_text
+
+        def non_utf8_default(path, content, encoding=None, **kwargs):
+            return write_text(path, content, encoding=encoding or "cp1252", **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(Path, "write_text", non_utf8_default):
+            root = Path(tmp)
+            source = root / "robot café.png"
+            Image.new("RGB", (8, 10), "blue").save(source)
+            refbrief.init(root, name="robot café")
+            self.assertEqual(refbrief.load(root)["name"], "robot café")
+            refbrief.add(root, source, note="Palette café")
+            reference = next(iter(refbrief.load(root)["references"].values()))
+            self.assertEqual(Path(reference["source"]).name, "robot café.png")
+            self.assertEqual(reference["note"], "Palette café")
+
+    def test_add_preserves_an_existing_unregistered_reference_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "robot.png"
+            Image.new("RGB", (8, 10), "blue").save(source)
+            brief = root / "brief"
+            refbrief.init(brief)
+            target = brief / "references" / "robot.png"
+            target.parent.mkdir()
+            Image.new("RGB", (8, 10), "red").save(target)
+            original = target.read_bytes()
+            with self.assertRaisesRegex(ValueError, "robot.png.*already exists"):
+                refbrief.add(brief, source, note="Use the colors")
+            self.assertEqual(target.read_bytes(), original)
+            self.assertEqual(refbrief.load(brief)["references"], {})
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
     def test_style_comes_from_one_image_and_answer_keys_stay_out(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder, img = new_brief(tmp)

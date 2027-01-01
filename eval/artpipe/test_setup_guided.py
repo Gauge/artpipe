@@ -22,6 +22,16 @@ import setup_settings
 
 
 class GuidedSetup(unittest.TestCase):
+    def test_a_running_server_without_templates_does_not_fail_setup(self):
+        started = SimpleNamespace(stdout='{"ok":true,"address":"127.0.0.1:8190","started":false}')
+        with (patch.object(guided, "ask", return_value="yes"),
+              patch("comfy_launch.interpreter", return_value="python"),
+              patch.object(guided.subprocess, "run", return_value=started),
+              redirect_stdout(io.StringIO()) as out):
+            guided.start("./art", [])
+        self.assertIn("ComfyUI is running at 127.0.0.1:8190", out.getvalue())
+        self.assertIn("comfyui_nodes/Artpipe/example_workflows/", out.getvalue())
+
     def test_wrong_answer_enter_defaults_and_saved_answers(self):
         with TemporaryDirectory() as folder, patch.dict(os.environ, ARTPIPE_HOME=folder):
             storage = {"models_used_bytes": 0, "disk_free_bytes": 40 * guided.GIB}

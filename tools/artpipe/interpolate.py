@@ -116,13 +116,14 @@ def interpolate(job, dest, resolve, render):
 
     validate(job)
     source = resolve(job["input"])
-    if source.is_dir() and source.name == "frames" and vid2sheet.is_sequence(source.with_name("frames.json")):
+    if source.is_dir():
         metadata = source.with_name("frames.json")
-        if metadata.is_symlink():
-            raise ValueError("Expected local frames.json beside the frames directory")
-        defaults, paths = vid2sheet.read_sequence(resolve(metadata))
-    elif source.is_dir():
-        defaults, paths = {}, vid2sheet.png_sequence(source)
+        paths = vid2sheet.png_sequence(source)
+        defaults = vid2sheet.directory_playback(source, len(paths))
+        if not defaults and source.name == "frames" and vid2sheet.is_sequence(metadata):
+            if metadata.is_symlink():
+                raise ValueError("Expected local frames.json beside the frames directory")
+            defaults, paths = vid2sheet.read_sequence(resolve(metadata))
     else:
         defaults, paths = vid2sheet.read_sequence(source)
     if len(paths) < 2:

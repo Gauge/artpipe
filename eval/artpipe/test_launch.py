@@ -116,71 +116,52 @@ class RenderLockNativePosixTests(unittest.TestCase):
 
 
 class RenderLockSimulatedWindowsTests(unittest.TestCase):
-    """Simulated Windows msvcrt byte-range lock tests (does not prove native Windows)."""
-
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=scratch())
         self.addCleanup(self.temp.cleanup)
         self.lock_file = Path(self.temp.name) / "win.lock"
 
-    def _fake_msvcrt(self, fail_sequence):
-        calls = []
-        seq = list(fail_sequence)
-
-        class FakeMsvcrt:
-            LK_NBLCK = 2
-            LK_UNLCK = 0
-
-            @staticmethod
-            def locking(fd, mode, nbytes):
-                calls.append((fd, mode, nbytes))
-                if mode == FakeMsvcrt.LK_NBLCK and seq:
-                    err = seq.pop(0)
-                    if err is not None:
-                        raise err
-
-        return FakeMsvcrt, calls
+    @staticmethod
+    def busy():
+        error = OSError(0, "busy")
+        error.winerror = 33
+        return error
 
     def test_blocking_retry_and_release_on_normal_and_error_exit(self):
-        fake, calls = self._fake_msvcrt(
-            [
-                PermissionError(errno.EACCES, "locked"),
-                OSError(errno.EDEADLK, "retry"),
-                BlockingIOError(errno.EAGAIN, "busy"),
-                None,
-            ]
-        )
-        sleeps = []
-        with mock.patch.object(rl, "_is_windows", return_value=True), mock.patch.dict(
-            sys.modules, {"msvcrt": fake}
-        ), mock.patch.object(rl.time, "sleep", side_effect=sleeps.append):
-            with rl.render_lock(self.lock_file, poll_interval=0.02):
-                self.assertEqual(len(sleeps), 3)
-                self.assertEqual([c[1] for c in calls], [fake.LK_NBLCK] * 4)
-                self.assertTrue(all(c[2] == 1 for c in calls))
+        for fail_body in (False, True):
+            lock = mock.Mock(side_effect=[self.busy(), self.busy(), self.busy(), None, None])
+            with (mock.patch.object(rl, "_is_windows", return_value=True),
+                  mock.patch.object(rl, "_windows_byte_lock", lock), mock.patch.object(rl.time, "sleep") as pause):
+                try:
+                    with rl.render_lock(self.lock_file, poll_interval=0.02):
+                        if fail_body:
+                            raise RuntimeError("body")
+                except RuntimeError:
+                    if not fail_body:
+                        raise
+            self.assertEqual(pause.call_count, 3)
+            self.assertEqual([call.kwargs["lock"] for call in lock.call_args_list], [True] * 4 + [False])
 
-        self.assertEqual(calls[-1][1], fake.LK_UNLCK)
-        self.assertEqual(calls[-1][2], 1)
-
-        # Release still runs if the body raises.
-        fake2, calls2 = self._fake_msvcrt([None])
-        with mock.patch.object(rl, "_is_windows", return_value=True), mock.patch.dict(
-            sys.modules, {"msvcrt": fake2}
-        ):
-            with self.assertRaises(RuntimeError):
-                with rl.render_lock(self.lock_file):
-                    raise RuntimeError("boom")
-        self.assertEqual([c[1] for c in calls2], [fake2.LK_NBLCK, fake2.LK_UNLCK])
+    def test_nonblocking_contention_reports_a_busy_lock(self):
+        with (mock.patch.object(rl, "_is_windows", return_value=True),
+              mock.patch.object(rl, "_windows_byte_lock", side_effect=self.busy()),
+              self.assertRaises(BlockingIOError), rl.file_lock(self.lock_file, blocking=False)):
+            self.fail("acquired a busy lock")
 
     def test_unexpected_oserror_propagates_without_unlock(self):
-        fake, calls = self._fake_msvcrt([OSError(errno.EBADF, "bad fd")])
-        with mock.patch.object(rl, "_is_windows", return_value=True), mock.patch.dict(
-            sys.modules, {"msvcrt": fake}
-        ):
-            with self.assertRaises(OSError):
-                with rl.render_lock(self.lock_file):
-                    pass
-        self.assertEqual([c[1] for c in calls], [fake.LK_NBLCK])
+        lock = mock.Mock(side_effect=OSError(errno.EBADF, "bad fd"))
+        with (mock.patch.object(rl, "_is_windows", return_value=True),
+              mock.patch.object(rl, "_windows_byte_lock", lock), self.assertRaises(OSError), rl.file_lock(self.lock_file)):
+            self.fail("acquired an invalid handle")
+        self.assertEqual([call.kwargs["lock"] for call in lock.call_args_list], [True])
+
+    @unittest.skipUnless(os.name == "nt", "uses native Windows byte locks")
+    def test_native_conflict_refuses_another_writer_then_releases(self):
+        with rl.file_lock(self.lock_file):
+            with self.assertRaises(BlockingIOError), rl.file_lock(self.lock_file, blocking=False):
+                self.fail("acquired a busy lock")
+        with rl.file_lock(self.lock_file, blocking=False):
+            pass
 
 
 class LauncherTests(unittest.TestCase):

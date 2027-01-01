@@ -1,5 +1,16 @@
 from pathlib import PurePosixPath
 
+CONDITIONS = {"edit_engine": "The shared ComfyUI draws the views. Plan and Doctor list the selected model files.",
+              "cutout_engine": "The selected cutout engine segments the rendered views."}
+
+
+def dependency_steps(step):
+    """The drawing and segmentation that the sheet runner calls as child jobs."""
+    return [
+        {"kind": "edit", "engine": step.get("edit_engine") or "klein"},
+        {"kind": "cutout", "engine": step.get("cutout_engine") or "feynobg"},
+    ]
+
 
 def validate(step):
     path = PurePosixPath(step["work"])

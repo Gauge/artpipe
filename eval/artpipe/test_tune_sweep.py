@@ -1985,6 +1985,51 @@ class ModelFetchContractTests(unittest.TestCase):
         self.assertEqual([self.fetch._asks_for(ref, civitai) for ref in ("civitai:12", "civitai:version/34", "civitai:12@35")],
                          [True, True, False])
 
+    def test_fetch_can_retry_when_required_loader_link_creation_fails(self):
+        payload = make_safetensors_bytes({"fixture.weight": ("F32", [1], b"\0" * 4)})
+        source = "https://example.invalid/model"
+        resolved = {"provider": "huggingface", "title": "Fixture", "version": "1",
+                    "source_url": source, "download_url": source + ".safetensors",
+                    "leaf_name": "model.safetensors", "suggested_id": "fixture",
+                    "expected_bytes": len(payload), "expected_sha256": None, "license": {"name": "MIT"}}
+        slot = self.home / "comfyui/models/checkpoints"
+        slot.mkdir(parents=True)
+        options = {"home": self.home, "model_type": "checkpoint", "dev": True, "reserve_bytes": 0}
+        with (mock.patch.object(self.fetch, "resolve_reference", return_value=(resolved, "")),
+              mock.patch.object(self.fetch, "_opener") as opener):
+            opener.return_value.open.side_effect = lambda *args, **kwargs: _FakeHTTPResponse(payload)
+            with (mock.patch.object(Path, "symlink_to", side_effect=PermissionError("link unavailable")),
+                  self.assertRaisesRegex(PermissionError, "link unavailable")):
+                self.fetch.fetch("hf:fixture/model", **options)
+            self.assertFalse((self.home / "models/checkpoints/fixture").exists())
+            self.assertFalse((slot / "fixture").exists())
+            self.assertFalse(self.fetch.fetched_records(self.home))
+
+            # The shared store is already visible to a managed installation.
+            with (mock.patch.object(self.fetch.paths, "shared_models", return_value=self.home / "models/checkpoints"),
+                  mock.patch.object(Path, "symlink_to", side_effect=PermissionError("link unavailable")) as link):
+                saved = self.fetch.fetch("hf:fixture/model", **options)
+                link.assert_not_called()
+        self.assertEqual((self.home / saved["model"]["path"]).read_bytes(), payload)
+
+    def test_fetch_links_the_file_into_a_loader_folder_on_another_drive(self):
+        payload = make_safetensors_bytes({"fixture.weight": ("F32", [1], b"\0" * 4)})
+        source = "https://example.invalid/model"
+        resolved = {"provider": "huggingface", "title": "Fixture", "version": "1", "source_url": source,
+                    "download_url": source + ".safetensors", "leaf_name": "model.safetensors", "suggested_id": "fixture",
+                    "expected_bytes": len(payload), "expected_sha256": None, "license": {"name": "MIT"}}
+        with tempfile.TemporaryDirectory() as drive:
+            (self.home / "comfyui/models").mkdir(parents=True)
+            try:
+                (self.home / "comfyui/models/checkpoints").symlink_to(drive, target_is_directory=True)
+            except OSError:
+                self.skipTest("symbolic links are not allowed here")
+            with (mock.patch.object(self.fetch, "resolve_reference", return_value=(resolved, "")),
+                  mock.patch.object(self.fetch, "_opener") as opener):
+                opener.return_value.open.return_value = _FakeHTTPResponse(payload)
+                self.fetch.fetch("hf:fixture/model", home=self.home, model_type="checkpoint", dev=True, reserve_bytes=0)
+            self.assertEqual((Path(drive) / "fixture/model.safetensors").read_bytes(), payload)
+
     def test_fetch_slug_model_metadata_fallbacks_and_optional_fields(self):
         self.assertEqual(self.fetch._slug("17 texture"), "m-17-texture")
         self.assertEqual(self.fetch.parse_reference("civitai:13@21"), {

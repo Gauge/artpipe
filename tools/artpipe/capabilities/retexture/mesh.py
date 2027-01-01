@@ -281,3 +281,26 @@ def save(model, path, atlases):
     glb_maps.replace(draft, {index: {"base_color": Image.fromarray(atlases[key[1]]["picture"])}
                              for key, index in made.items()}, Path(path))
     draft.unlink()
+
+
+def repeated(model):
+    """A note for each painted mesh that stands in several places: load() keeps one placement of it."""
+    doc = model.doc
+    nodes = doc.get("nodes", [])
+    scene = doc.get("scenes", [{"nodes": range(len(nodes))}])[doc.get("scene", 0)]
+    shown = {part.mesh: part.name for part in model.parts}
+    stack, visited, names, many = list(scene.get("nodes", [])), set(), {}, set()
+    while stack:
+        index = stack.pop()
+        if index in visited:
+            continue
+        visited.add(index)
+        node = nodes[index]
+        stack.extend(node.get("children", ()))
+        if node.get("mesh") in shown:
+            names.setdefault(node["mesh"], []).append(node.get("name") or f"node {index}")
+            if "EXT_mesh_gpu_instancing" in node.get("extensions", {}):
+                many.add(node["mesh"])
+    return [f"The mesh of {shown[key]!r} is placed {len(found) if key not in many else 'several'} times. The views show one "
+            "placement and every other one gets the same paint. For separate paint, give each placement its own mesh."
+            for key, found in names.items() if len(found) > 1 or key in many]

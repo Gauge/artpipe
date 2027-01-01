@@ -332,6 +332,13 @@ def _triangle_indices(mode: int, raw_indices: np.ndarray) -> np.ndarray:
     return np.empty((0, 3), dtype=np.int64)
 
 
+def _bound_corners(low, high):
+    import numpy as np
+
+    return np.array([[x, y, z] for x in (low[0], high[0])
+                     for y in (low[1], high[1]) for z in (low[2], high[2])], dtype=np.float64)
+
+
 def _skin_metrics(nodes, visible, skins, meshes, accessors, views, buffers, parents):
     """Strict check for raw, verifiable skin data after container and graph validation."""
     import numpy as np
@@ -961,18 +968,10 @@ def _inspect(
             )
             if is_compressed:
                 compressed_primitives += 1
-                if isinstance(pos_acc.get("min"), list) and len(pos_acc["min"]) == 3 and isinstance(pos_acc.get("max"), list) and len(pos_acc["max"]) == 3:
-                    pmin = np.array(pos_acc["min"], dtype=np.float64)
-                    pmax = np.array(pos_acc["max"], dtype=np.float64)
-                    if np.isfinite(pmin).all() and np.isfinite(pmax).all():
-                        m_min = pmin if m_min is None else np.minimum(m_min, pmin)
-                        m_max = pmax if m_max is None else np.maximum(m_max, pmax)
-                continue
-
-            if "sparse" in pos_acc:
+            elif "sparse" in pos_acc:
                 sparse_position_primitives += 1
 
-            pos_arr = _read_accessor_array(pos_acc_idx, accessors, buffer_views, buffer_data)
+            pos_arr = None if is_compressed else _read_accessor_array(pos_acc_idx, accessors, buffer_views, buffer_data)
             if pos_arr is None:
                 if isinstance(pos_acc.get("min"), list) and len(pos_acc["min"]) == 3 and isinstance(pos_acc.get("max"), list) and len(pos_acc["max"]) == 3:
                     pmin = np.array(pos_acc["min"], dtype=np.float64)
@@ -980,6 +979,7 @@ def _inspect(
                     if np.isfinite(pmin).all() and np.isfinite(pmax).all():
                         m_min = pmin if m_min is None else np.minimum(m_min, pmin)
                         m_max = pmax if m_max is None else np.maximum(m_max, pmax)
+                        m_pos_arrays.append(_bound_corners(pmin, pmax))
                 continue
 
             if not np.isfinite(pos_arr).all():
@@ -995,16 +995,7 @@ def _inspect(
             if len(pos_arr) <= _EXACT_WORLD_VERT_LIMIT:
                 m_pos_arrays.append(pos_arr.astype(np.float64, copy=False))
             else:
-                corners = np.array(
-                    [
-                        [x, y, z]
-                        for x in (pmin[0], pmax[0])
-                        for y in (pmin[1], pmax[1])
-                        for z in (pmin[2], pmax[2])
-                    ],
-                    dtype=np.float64,
-                )
-                m_pos_arrays.append(corners)
+                m_pos_arrays.append(_bound_corners(pmin, pmax))
 
             if mode in (4, 5, 6) and p_tris > 0:
                 if idx_acc_idx is not None:
@@ -1140,25 +1131,8 @@ def _inspect(
                     draw_calls += len(mesh["primitives"])
                 rot_scale = world[:3, :3].T
                 trans = world[:3, 3]
-                if mesh_local_positions[m_idx]:
-                    for pts in mesh_local_positions[m_idx]:
-                        wpts = pts @ rot_scale + trans
-                        pmin = wpts.min(axis=0)
-                        pmax = wpts.max(axis=0)
-                        world_min = pmin if world_min is None else np.minimum(world_min, pmin)
-                        world_max = pmax if world_max is None else np.maximum(world_max, pmax)
-                elif mesh_fallback_bounds[m_idx] is not None:
-                    bmin, bmax = mesh_fallback_bounds[m_idx]
-                    corners = np.array(
-                        [
-                            [x, y, z]
-                            for x in (bmin[0], bmax[0])
-                            for y in (bmin[1], bmax[1])
-                            for z in (bmin[2], bmax[2])
-                        ],
-                        dtype=np.float64,
-                    )
-                    wpts = corners @ rot_scale + trans
+                for span in mesh_local_positions[m_idx]:
+                    wpts = span @ rot_scale + trans
                     pmin = wpts.min(axis=0)
                     pmax = wpts.max(axis=0)
                     world_min = pmin if world_min is None else np.minimum(world_min, pmin)

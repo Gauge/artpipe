@@ -326,7 +326,19 @@ class WorktreeTests(unittest.TestCase):
 
 
 class PathContractTests(unittest.TestCase):
-    """Boundary cases of paths.py that need no Git, server or weights."""
+    def test_windows_layer_filename_is_refused_before_creating_the_pack(self):
+        import layerset
+        import numpy as np
+
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "layerset"
+            layers = layerset.LayerSet(4, 4)
+            layers.add("part?one", np.full((4, 4, 4), 255, dtype=np.uint8), id="part")
+            with mock.patch.object(paths, "os", wraps=os) as windows:
+                windows.name = "nt"
+                with self.assertRaisesRegex(ValueError, "layer 'part\\?one'.*Windows filenames"):
+                    layers.save(target, masks=False)
+            self.assertFalse(target.exists())
 
     def setUp(self):
         tmp = ROOT / "data/artpipe/tmp"
@@ -580,6 +592,33 @@ class PathContractTests(unittest.TestCase):
                 self.assertGreater(imported.getpixel((8, 24))[2], 240)
                 self.assertNotIn(274, imported.getexif())
 
+    def test_plan_does_not_retry_when_the_jobs_directory_is_a_file(self):
+        root = self.base / "repo"
+        out = root / "output/artpipe"
+        out.mkdir(parents=True)
+        jobs = root / main.JOB_DIRECTORY
+        jobs.parent.mkdir(parents=True)
+        jobs.write_text("existing document\n", encoding="utf-8")
+        with (mock.patch.object(main, "ROOT", root), mock.patch.object(main, "OUT", out),
+              mock.patch.object(main, "_free_save_name", side_effect=["take", AssertionError("retried the name")]),
+              self.assertRaises(FileExistsError) as failure):
+            main.plan({"goal": "fx", "seed": 17}, save="take")
+        self.assertIs(failure.exception.saved, False)
+        self.assertEqual(jobs.read_text(encoding="utf-8"), "existing document\n")
+
+    @unittest.skipUnless(os.name == "posix", "automatic outside input staging requires openat")
+    def test_external_png_import_preserves_sixteen_bit_grayscale_and_its_transparent_level(self):
+        from io import BytesIO
+        from PIL import Image
+        import struct
+
+        original = self.base / "gray.png"
+        samples = [0, 4096, 32768, 65535]
+        Image.frombytes("I;16", (4, 1), struct.pack("<4H", *samples)).save(original, transparency=0)
+        with Image.open(BytesIO(main._external_image(original))) as staged:
+            self.assertEqual([staged.getpixel((i, 0)) for i in range(4)], samples)
+            self.assertEqual(staged.info["transparency"], 0)
+
     def test_plan_copies_external_plain_files_and_refuses_links_and_folders(self):
         from PIL import Image
         from PIL.PngImagePlugin import PngInfo
@@ -650,6 +689,17 @@ class LauncherContractTests(unittest.TestCase):
         self.root.mkdir()
         self.runtime = self.base / "runtime"
         self.runtime.mkdir()
+
+    def test_windows_nested_cli_uses_python_without_shell_quoting(self):
+        root = self.base / "folder with spaces é"
+        job = '{"label":"two words & snow 雪"}'
+        expected = [sys.executable, "-X", "utf8", str(root / "art.py"), "plan", job]
+        with mock.patch.object(paths, "os", wraps=os) as windows:
+            windows.name = "nt"
+            self.assertEqual(paths.cli_command("plan", job, root=root), expected)
+            self.assertEqual(paths.cli_command("plan", job, root=root, executable=root / "art"), expected)
+            self.assertEqual(paths.cli_command("plan", job, root=root, executable="custom.exe"),
+                             ["custom.exe", "plan", job])
 
     def test_launcher_environment_uses_local_tool_and_runtime_paths(self):
         scratch = self.base / "scratch"

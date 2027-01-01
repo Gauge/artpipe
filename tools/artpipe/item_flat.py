@@ -498,14 +498,15 @@ def queued(job):
     import os
     import subprocess
     from item_draw import ROOT
+    from paths import cli_command
 
     job = job.resolve()
     for command in (["plan", job], ["doctor", "--job", job], ["run", job]):
         with job.with_suffix(".log").open("a") as log:
             result = subprocess.run(
-                ["./art", *command],
+                cli_command(*command, root=ROOT),
                 cwd=ROOT,
-                text=True,
+                encoding="utf-8",
                 stdout=subprocess.PIPE,
                 stderr=log,
             )

@@ -27,6 +27,27 @@ def pose(profile=False):
 
 
 class Sheet(unittest.TestCase):
+    def test_outer_sheet_preflight_declares_its_draw_and_cutout_dependencies(self):
+        import main
+        import model_profiles
+        import registry
+        import steer
+
+        locks = main.locks()
+        for edit, matte in (("klein", "feynobg"), ("qwenedit", "birefnet")):
+            step = {"id": "sheet", "kind": "refsheet", "character": "$character", "work": "output/sheet-work",
+                    "edit_engine": edit, "cutout_engine": matte}
+            drawing = {"id": "view", "kind": "edit", "engine": edit}
+            cutout = registry.normalize({"id": "cut", "kind": "cutout", "engine": matte})
+            child = steer.dependencies([drawing, cutout], locks)
+            outer = steer.dependencies([step], locks)
+            with self.subTest(edit=edit, matte=matte):
+                files = {row["path"] for row in child["files"]}
+                self.assertTrue(files)
+                self.assertEqual({row["path"] for row in outer["files"]}, files)
+                self.assertTrue(child["nodes"] <= outer["nodes"])
+                self.assertIn(f"comfy/{model_profiles.model_id(drawing)}", steer.resources([step]))
+
     def test_what_a_piece_clothes_says_whether_a_plural_name_stays(self):
         one = lambda name, wear, strap=False: front_list.single(dict(name=name, wear=wear, strap=strap))
         self.assertEqual([one("green trousers", "legs"), one("wide culottes", "legs"), one("round glasses", "face"), one("dark overalls", "trunk")],

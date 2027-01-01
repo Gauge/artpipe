@@ -76,11 +76,14 @@ def diffusers_python():
     Order: ARTPIPE_DIFFUSERS_PYTHON; the ML interpreter with its own Diffusers, an unpacked
     `packages/diffusers-*` or the installed wheel; `packages/mvadapter/.venv`. A file check, not an import: importing Diffusers
     from a cold disk takes minutes."""
+    import comfy_launch
     import segment
 
     def has(py):
         venv = Path(py).parent.parent
-        return any(venv.glob("lib/python3*/site-packages/diffusers/pipelines/marigold/pipeline_marigold_intrinsics.py"))
+        pipeline = "diffusers/pipelines/marigold/pipeline_marigold_intrinsics.py"
+        return ((venv / "Lib/site-packages" / pipeline).is_file()
+                or any(path.is_file() for path in (venv / "lib").glob(f"python3*/site-packages/{pipeline}")))
 
     override = os.environ.get("ARTPIPE_DIFFUSERS_PYTHON")
     if override and Path(override).is_file():
@@ -96,7 +99,7 @@ def diffusers_python():
         if staged is not None:
             return ml, str(staged)
     home = Path(os.environ.get("ARTPIPE_HOME") or segment._runtime_home())
-    mv = home / "packages/mvadapter/.venv/bin/python"
+    mv = comfy_launch.interpreter(home / "packages/mvadapter")
     if mv.is_file() and has(mv):
         return str(mv), None
     return None

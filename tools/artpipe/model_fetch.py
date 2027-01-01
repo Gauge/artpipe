@@ -10,6 +10,7 @@ Top-level imports stay stdlib-only so CLI parsing and offline checks need no sit
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from datetime import datetime, timezone
 import hashlib
 import html
@@ -1400,6 +1401,8 @@ def _use_hint(model_id: str, record: dict) -> dict:
 
 def append_license_log(doc_path: Path, record: dict) -> bool:
     """Append a verified fetched model row to docs/artpipe/LICENSES.md if its SHA-256 is not yet logged."""
+    from download_licenses import write_document
+
     text = doc_path.read_text(encoding="utf-8")
     if record["sha256"] in text:
         return False
@@ -1419,14 +1422,14 @@ def append_license_log(doc_path: Path, record: dict) -> bool:
             "No licence gate is applied at fetch time; the calling agent reviews the recorded terms before commercial delivery.\n\n"
             f"{columns}{row}\n"
         )
-        doc_path.write_text(text.rstrip() + "\n" + block, encoding="utf-8")
+        write_document(doc_path, text.rstrip() + "\n" + block)
     else:
         body = text[section.end():].partition("\n## ")[0]
         table = re.search(r"(?m)^\|.+$(?:\n^\|.+$)+", body)
         end = section.end() + (table.end() if table else len(body.rstrip()))
         if table is None:
             row = f"\n{columns}{row}"
-        doc_path.write_text(text[:end] + "\n" + row + text[end:], encoding="utf-8")
+        write_document(doc_path, text[:end] + "\n" + row + text[end:])
     return True
 
 
@@ -1676,7 +1679,7 @@ def fetch(
                 f"SHA-256 mismatch: expected {resolved['expected_sha256']}, got {inspected['sha256']}"
             )
 
-        with render_lock(lock_file):
+        with render_lock(lock_file), ExitStack() as undo:
             if model_records.has_profile(chosen_id, home) or chosen_id in fetched_records(home):
                 raise ValueError(f"Model ID {chosen_id!r} already exists; pass --as NEW_ID")
             final_type = model_type or resolved.get("hinted_type") or inspected["detected_type"]
@@ -1697,9 +1700,11 @@ def fetch(
                 raise ValueError(f"Target model folder already exists: {dest_dir.relative_to(home)}")
             # Create a brand-new empty destination directory and verify emptiness before placing weight.
             dest_dir.mkdir(parents=False, exist_ok=False)
+            undo.callback(dest_dir.rmdir)
             if list(dest_dir.iterdir()):
                 raise RuntimeError(f"Destination folder was not empty: {dest_dir}")
             dest_file = dest_dir / leaf
+            undo.callback(dest_file.unlink, missing_ok=True)
             shutil.move(str(final_stage), str(dest_file))
 
             # If weight landed under models/<slot> while comfyui/models/<slot> is a separate real directory,
@@ -1707,13 +1712,21 @@ def fetch(
             if rel_slot_root.startswith("models/"):
                 slot_leaf_dir = rel_slot_root.removeprefix("models/")
                 comfy_slot_root = home / "comfyui/models" / slot_leaf_dir
-                if comfy_slot_root.is_dir() and comfy_slot_root.resolve() != dest_parent.resolve():
-                    comfy_sub = comfy_slot_root / chosen_id
-                    comfy_sub.mkdir(parents=True, exist_ok=True)
+                if (comfy_slot_root.is_dir() and comfy_slot_root.resolve() != dest_parent
+                        and paths.shared_models(home, slot_leaf_dir) != dest_parent):
+                    comfy_sub = comfy_slot_root.resolve() / chosen_id  # may be linked to another drive
+                    try:
+                        comfy_sub.mkdir()
+                    except FileExistsError:
+                        if not comfy_sub.is_dir():
+                            raise
+                    else:
+                        undo.callback(comfy_sub.rmdir)
                     comfy_link = comfy_sub / leaf
                     if not comfy_link.exists():
                         rel_target = os.path.relpath(dest_file, comfy_sub)
                         comfy_link.symlink_to(rel_target)
+                        undo.callback(comfy_link.unlink, missing_ok=True)
 
             rel_path = dest_file.relative_to(home).as_posix()
             slot_file = f"{chosen_id}/{leaf}"
@@ -1762,6 +1775,7 @@ def fetch(
                 registered = {"schema": model_records.SCHEMA, "record": "model", "id": chosen_id,
                               "origin": "fetched"}
             model_records.save(home, model_records.with_fetch(registered, _sanitize_fetched_record(record)))
+            undo.pop_all()
 
             log_record.update(
                 sha256=record["sha256"],

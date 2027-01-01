@@ -1136,7 +1136,7 @@ def run_sweep(
             "out_dir": str(out_dir),
         }
 
-    art_exe = art_executable or os.environ.get("ARTPIPE_ART") or str(root / "art")
+    art_cmd = paths.cli_command(root=root, executable=art_executable or os.environ.get("ARTPIPE_ART"))
     budget = spec["budget"]
     budget_state = {"jobs_run": 0, "gpu_seconds": 0.0, "reviewer_calls": 0, "agent_looks": 0}
     all_rows = []
@@ -1192,7 +1192,7 @@ def run_sweep(
                 break
             job_doc, final_id = _build_single_job(item)
             t0 = time.monotonic()
-            res = _invoke_art_job(job_doc, art_cmd=[art_exe], cwd=root, priority=priority)
+            res = _invoke_art_job(job_doc, art_cmd=art_cmd, cwd=root, priority=priority)
             wall_s = round(time.monotonic() - t0, 2)
             all_rows.append(_finalize_run_item(item, res, final_id, wall_s, home, root, budget_state))
             _save_partial()

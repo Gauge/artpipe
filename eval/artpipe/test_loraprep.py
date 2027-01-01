@@ -26,6 +26,20 @@ DECODE_POINTS = [-0.81770696, -1.81020918, 0.38145384, -0.16398502, 0.35417659, 
 
 
 class PreparationTests(unittest.TestCase):
+    def test_supplied_captions_remove_the_caption_model_and_tokenizer_from_preflight(self):
+        import main
+        import steer
+
+        locks = main.locks()
+        step = {"kind": "loraprep", "id": "prep", "images": ["$image"],
+                "rights": [{"approved": True, "license": "CC0-1.0", "consent": "Synthetic fixture"}]}
+        generated = steer.dependencies([step], locks)
+        supplied = steer.dependencies([step | {"captions": ["blue robot"]}], locks)
+        self.assertTrue(any(row["group"] == "smolvlm" for row in generated["files"]))
+        self.assertIn("tokenizers", generated["packages"])
+        self.assertEqual(supplied["files"], [])
+        self.assertNotIn("tokenizers", supplied["packages"])
+
     def test_grey16_preserves_midtones(self):
         from capabilities.loraprep.run import prepare
 

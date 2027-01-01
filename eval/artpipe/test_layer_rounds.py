@@ -1970,6 +1970,16 @@ class SavesTest(unittest.TestCase):
         self.assertNotIn("picks", layer_steps.inherit_round_settings({**resumed, "picks": []}, first))
         validate(dict(resumed, picks=[dict(first["picks"][0], sheet="1f3a90c2")]))
 
+    def test_rejects_whose_inside_picks(self):
+        from capabilities.layerise.plan import validate
+
+        pick = {"round": 1, "thing": "pear", "take": "whole_2_draft_base", "sheet": "19971aff"}
+        step = {"kind": "layerise", "input": "picture.png", "resume": "rounds/00.json", "picks": [pick]}
+        owners = {"S1": "ground"}
+        validate({**step, "whose": owners})
+        with self.assertRaisesRegex(ValueError, "Put whose beside picks"):
+            validate({**step, "picks": [{**pick, "whose": owners}]})
+
     def test_the_owner_of_a_shade_is_named_with_the_drawing(self):
         """A shade that is the cover's, the next thing's or the ground's: it goes with whom the caller names, and the drawings are the saved ones."""
         from layer_saves import Saves

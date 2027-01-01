@@ -339,6 +339,18 @@ class CallerGuidanceTests(unittest.TestCase):
         self.assertIsNone(ram("ti2v", 49, variant="custom"))
         self.assertIsNone(ram("ti2v", 49, model="other"))
 
+    def test_guided_video_fit_accounts_for_its_measured_ram_reservation(self):
+        step = dict(id="drift", kind="guidedvideo", engine="a14b", frames=49, width=832, height=480)
+        device = {"vram_mib": 24576, "free_mib": 20999}
+        host = {"device_resolution": {"device": device}, "ram_mib": 96 * 1024, "ram_available_mib": 24 * 1024}
+
+        tight, = job_fit.rows([step], host, [], steer.backend, cache_checked=False)
+        self.assertEqual((tight["ram_reservation_mib"], tight["verdict"]), (44032, "here"))
+        self.assertIn("24576 MiB is available", tight["reason"])
+
+        reclaimed, = job_fit.rows([step], host, [], steer.backend, comfy_cache_mib={"ram": 20 * 1024})
+        self.assertEqual(reclaimed["verdict"], "now")
+
     def test_shared_ram_only_for_measured_jobs(self):
         def ram(kind, card=16384, **extra):
             step = dict(steer.example(kind), **extra)

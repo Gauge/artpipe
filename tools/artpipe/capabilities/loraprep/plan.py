@@ -17,3 +17,14 @@ def validate(step):
     if "captions" in step and (len(step["captions"]) != len(step["images"]) or not all(
             isinstance(c, str) and c.strip() for c in step["captions"])):
         raise ValueError("captions needs one nonempty caption per image")
+
+
+def needs(step):
+    packages = ["PIL", "numpy"]
+    if "captions" not in step:
+        packages.append("tokenizers")
+    return {"packages": packages}
+
+
+def weights(step, locks):
+    return [] if "captions" in step else [row for row in locks if row["group"] == "smolvlm"]

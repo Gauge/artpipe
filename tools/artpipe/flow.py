@@ -310,6 +310,9 @@ def used(step, row=None):
     """What made this picture, in one line, from the step and the numbers of its run."""
     import model_profiles as profiles
 
+    if step["kind"] == "edit" and step.get("rejoin") and not step.get("redraw"):
+        pick = step.get("pick")
+        return "rejoined saved draft" if pick is None else f"rejoined saved draft {pick}"
     parts = [_model(step) or step.get("engine") or step["kind"]]
     for key in ("steps", "guidance", "cfg", "denoise"):
         if isinstance(step.get(key), (int, float)):

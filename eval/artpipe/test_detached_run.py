@@ -24,7 +24,13 @@ if job == "crash":
     sys.exit("boom")
 out = pathlib.Path("out/RUN"); out.mkdir()
 print(json.dumps({"manifest": "output/artpipe/RUN/manifest.json", "next": "./art status RUN --wait"}), file=sys.stderr, flush=True)
-time.sleep(.6)
+if job == "wait":
+    for _ in range(100):
+        if (out / "release").exists():
+            break
+        time.sleep(.05)
+else:
+    time.sleep(.6)
 (out / "done").write_text(os.environ["ARTPIPE_DETACHED"])
 """
 
@@ -65,6 +71,22 @@ class DetachedRun(unittest.TestCase):
         self.assertEqual(last["code"], "runner_failed")
         self.assertIn("boom", last["error"])
         self.assertFalse(list(self.out.iterdir()))
+
+    def test_log_is_published_while_the_child_still_has_it_open(self):
+        run = self.out / "RUN"
+        begun, _, code = self.start("wait")
+        try:
+            self.assertIsNone(code)
+            self.assertNotIn("log", begun)
+            self.assertFalse((run / "done").exists())
+            self.assertIn('"next"', (run / "runner.log").read_text(encoding="utf-8"))
+            self.assertFalse(list(self.out.glob(".starting-*")))
+        finally:
+            (run / "release").touch()
+            for _ in range(100):
+                if (run / "done").exists():
+                    break
+                time.sleep(.05)
 
     def test_a_slow_start_is_answered_and_goes_on(self):
         begun, last, code = detached_run.start([sys.executable, "-c", "import time; time.sleep(.4); print('{\"ok\": false}')"],

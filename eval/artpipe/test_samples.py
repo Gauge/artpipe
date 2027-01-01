@@ -11,7 +11,7 @@ import threading
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -45,6 +45,30 @@ class Home(unittest.TestCase):
         samples.write(self.home / "output/samples" / name / "report.json", dict(doc, samples=rows))
 
 
+class WindowsProcessTests(Home):
+    def test_run_starts_without_a_hangup_signal(self):
+        signal = SimpleNamespace(SIGTERM=15, SIGINT=2, SIG_IGN=1, getsignal=lambda _: 0, signal=Mock())
+        args = SimpleNamespace(action="run", n=1, plan=False, priority=1, tickets=1, on=[], no_gpu=True, jobs=1)
+        report = SimpleNamespace(samples={}, meta={"seed": 8, "missing": []})
+        with (patch.object(samples, "signal", signal), patch.object(samples, "plan", return_value=(self.home, None)),
+              patch.object(samples, "Report", return_value=report), patch.object(samples, "execute") as execute):
+            self.assertTrue(samples.command(args)["ok"])
+        execute.assert_called_once()
+        self.assertEqual([call.args[0] for call in signal.signal.call_args_list], [15, 2])
+
+    def test_windows_cancels_the_tracked_process_tree(self):
+        child = Mock(pid=52)
+        child.poll.return_value = None
+        with patch.object(samples, "os", wraps=os) as windows, patch.object(samples.subprocess, "run") as run:
+            windows.name = "nt"
+            run.return_value.returncode = 0
+            samples.kill(child, force=True)
+        command = run.call_args.args[0]
+        self.assertEqual(Path(command[0]).name, "taskkill.exe")
+        self.assertEqual(command[1:], ["/PID", "52", "/T", "/F"])
+        child.kill.assert_not_called()
+
+
 class RecipeTests(Home):
     def test_every_recipe_follows_the_format_and_draws_safe_words(self):
         errors = {k: r["error"] for k, r in si.load().items() if "error" in r}
@@ -63,6 +87,23 @@ class RecipeTests(Home):
             self.assertEqual(mask.getpixel((380, 920)), 255)
             self.assertEqual(mask.getpixel((644, 920)), 255)
             self.assertEqual(mask.getpixel((0, 1023)), 0)
+
+    def test_every_inpaint_sample_declares_the_masked_edit_method(self):
+        import main
+
+        recipe = si.load()["inpaint"]
+        used = samples_choice.counter()
+        Image.new("RGB", (64, 64), "blue").save(self.home / "robot.png")
+        Image.new("L", (64, 64), 255).save(self.home / "mask.png")
+        for index in range(recipe["samples"]):
+            sample = dict(kind="inpaint", category="edit", id=f"inpaint-{index + 1}",
+                          **si.draw("inpaint", recipe, f"17:inpaint:{index}:0", index))
+            samples_choice.name_models(sample, used)
+            sample["made"] = {"picture": {"path": "robot.png"}, "mask": {"path": "mask.png"}}
+            with patch.object(main, "local", self.home.joinpath):
+                result = main.plan(samples.job_of(sample))
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["steps"][0]["method"], "fill")
 
     def test_a_case_that_shows_something_else_also_says_so_in_its_prompt(self):
         inputs = {"picture": {"make": "picture", "of": "object", "prompt": "{object}, whole. {style}."}}

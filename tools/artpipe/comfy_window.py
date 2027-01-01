@@ -16,7 +16,7 @@ import sys
 import threading
 import time
 
-from paths import code_root
+from paths import cli_command, code_root
 from render_lock import file_lock
 
 HELD = "ARTPIPE_BROKER_HELD"
@@ -205,8 +205,8 @@ class Window:
         running = {row["port"] for row in survey(self.root)}
 
         def one(server):
-            done = subprocess.run([str(code_root / "art"), "comfy", "stop"], cwd=code_root, capture_output=True,
-                                  text=True, env=self._env(server, **{HELD: "1"}), timeout=60)
+            done = subprocess.run(cli_command("comfy", "stop", root=code_root), cwd=code_root, capture_output=True,
+                                  encoding="utf-8", env=self._env(server, **{HELD: "1"}), timeout=60)
             if done.returncode:
                 return f"port {server['port']}: {(done.stdout + done.stderr).strip()[-300:]}"
         errors = self._each(one, [s for s in self.servers if s["port"] in running])
@@ -215,8 +215,8 @@ class Window:
 
     def _command(self, server, env):
         home = self.root if (self.root / "art").is_file() else code_root
-        command = [str(home / "art"), "comfy", "start", "--profile", server["profile"],
-                   "--idle-timeout", str(server["idle_timeout"]), "--startup-timeout", str(START_LIMIT)]
+        command = cli_command("comfy", "start", "--profile", server["profile"],
+                              "--idle-timeout", server["idle_timeout"], "--startup-timeout", START_LIMIT, root=home)
         if server["port"] == 8188 or not _service():     # 8188 starts its own unit
             return command, home
         # Otherwise the server would live and die with the terminal of this command.

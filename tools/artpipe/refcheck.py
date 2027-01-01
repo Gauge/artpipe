@@ -21,7 +21,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from paths import entry_name
+from paths import distinct_entry_names
 
 CHECKS = ("framing", "rows", "mirror", "hull", "pairs", "palette", "counts", "faults")
 
@@ -134,8 +134,10 @@ def read_rgba(path):
 def read_mask(path, size):
     import numpy as np
     from PIL import Image
+    from depth_map import eight_bit
 
-    with Image.open(path) as img:
+    with Image.open(path) as source:
+        img = eight_bit(source)
         if "A" in img.getbands() and img.mode != "LA":
             m = np.asarray(img.getchannel("A")) >= 128
         else:
@@ -233,12 +235,11 @@ def load_inventory(
     specs = views or doc.get("views") or []
     if not specs:
         raise ValueError(f"{path.name}: no views")
-    for raw in doc["elements"]:
-        entry_name(raw.get("id") or raw.get("element") or raw.get("name"), "element")
+    distinct_entry_names((raw.get("id") or raw.get("element") or raw.get("name") for raw in doc["elements"]), "element")
+    view_names = [spec.get("id") or spec.get("name") for spec in specs]
+    distinct_entry_names(view_names, "view")
     loaded = []
-    for spec in specs:
-        name = spec.get("id") or spec.get("name")
-        entry_name(name, "view")
+    for spec, name in zip(specs, view_names):
         image = _resolve(base, spec.get("image"), resolve)
         if not name or image is None or not image.is_file():
             raise ValueError(f"view {name!r}: image {spec.get('image')!r} not found")
@@ -1873,10 +1874,8 @@ def write_pass(rs, findings, facts, folder, actions=(), number=0):
     from PIL import Image
 
     folder = Path(folder)
-    for v in rs.views:
-        entry_name(v.name, "view")
-    for e in rs.elements:
-        entry_name(e.name, "element")
+    distinct_entry_names((v.name for v in rs.views), "view")
+    distinct_entry_names((e.name for e in rs.elements), "element")
     for sub in ("views", "masks", "elements", "highlights"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
     for v in rs.views:

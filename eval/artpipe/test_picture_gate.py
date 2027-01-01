@@ -258,7 +258,7 @@ class Unasked(unittest.TestCase):
             inv.download = 0
             inv.model_needs = []
             inv.step_problems = lambda step: []
-            inv.storage_error = lambda: None
+            inv.storage_error = lambda storage=None: None
             inv.restart_notice = lambda: None
             return inv
 

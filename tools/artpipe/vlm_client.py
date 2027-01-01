@@ -18,7 +18,6 @@ from __future__ import annotations
 import base64
 import contextlib
 import contextvars
-import errno
 import http.client
 import io
 import json
@@ -36,7 +35,6 @@ MAX_SLOTS = 1
 THINKING_TOKENS = 32768
 _INPROC_LOCK = threading.Lock()
 _INPROC_HELD: set[Path] = set()
-_WIN_LOCK_ERRNOS = frozenset(e for e in (errno.EACCES, errno.EDEADLK, errno.EAGAIN) if e is not None)
 _ROLE = contextvars.ContextVar("artpipe_vlm_role", default="vision")
 _CHECKED = contextvars.ContextVar("artpipe_vlm_endpoint", default=None)
 _DEADLINE = contextvars.ContextVar("artpipe_vlm_deadline", default=None)
@@ -178,14 +176,9 @@ def lock_dir(folder=None) -> Path:
 
 def _try_lock(fh) -> None:
     if os.name == "nt":
-        import msvcrt
-        fh.seek(0)
-        try:
-            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError as exc:
-            if exc.errno in _WIN_LOCK_ERRNOS or isinstance(exc, (PermissionError, BlockingIOError)):
-                raise BlockingIOError("slot in use") from exc
-            raise
+        from render_lock import _acquire_windows
+
+        _acquire_windows(fh, 0, time.sleep, False)
     else:
         import fcntl
         fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -193,9 +186,9 @@ def _try_lock(fh) -> None:
 
 def _unlock(fh) -> None:
     if os.name == "nt":
-        import msvcrt
-        fh.seek(0)
-        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        from render_lock import _release_windows
+
+        _release_windows(fh)
     else:
         import fcntl
         fcntl.flock(fh.fileno(), fcntl.LOCK_UN)

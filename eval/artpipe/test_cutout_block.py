@@ -29,6 +29,18 @@ import registry
 
 
 class CutoutBlockTests(unittest.TestCase):
+    def test_cpu_cutout_batch_works_without_unix_memory_accounting(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, {"resource": None}):
+            root = Path(folder)
+            source, output = root / "source.png", root / "cutout.png"
+            Image.new("RGBA", (16, 16), (90, 100, 110, 128)).save(source)
+            result = cutout.extract_batch([{"input": str(source), "out_cutout": str(output), "despill": False}],
+                                          engine="alpha")
+            self.assertIsNone(result["rss_mib"])
+            self.assertEqual(len(result["items"]), 1)
+            with Image.open(output) as image:
+                self.assertEqual(image.getpixel((8, 8)), (90, 100, 110, 128))
+
     def test_neural_budgets_cover_peak_and_cuda_overhead(self):
         manifest = registry.PLUGINS["cutout"]
         for engine, peak in (("birefnet", 3145.2), ("feynobg", 3193.7), ("pixelmatte", 3687.9)):

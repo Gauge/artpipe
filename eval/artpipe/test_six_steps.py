@@ -48,6 +48,19 @@ LAYERS = [dict(id="coat", name="long coat", kind="cloth", hangs=True, material="
           dict(id="hair", name="hair", kind="hair", material="hair", colour="#101010", under=["base"], seed=2)]
 
 
+class PortableCostTests(unittest.TestCase):
+    def test_running_a_step_does_not_require_unix_resource_accounting(self):
+        command = [sys.executable, "fixture.py"]
+        child = mock.Mock(pid=17)
+        child.wait.return_value = 0
+        with (mock.patch.dict(sys.modules, {"resource": None}), mock.patch.object(six.subprocess, "Popen", return_value=child) as start,
+              mock.patch.object(six.threading, "Thread"), mock.patch.object(six, "spend") as spend):
+            self.assertEqual(six.measure(Path("fixture"), "1-sheet", 0, command), 0)
+        start.assert_called_once_with(command)
+        self.assertIsNone(spend.call_args.kwargs["processor_seconds"])
+        self.assertIsNone(spend.call_args.kwargs["memory_peak_mib"])
+
+
 class SixSteps(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

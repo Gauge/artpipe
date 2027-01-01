@@ -33,7 +33,7 @@ import item_review
 import item_restore
 import item_profile
 import item_tone
-from paths import resolve_runtime_home
+from paths import cli_command, resolve_runtime_home
 
 ROOT = Path(__file__).resolve().parents[2]
 ANGLES = ("000", "090", "180", "270")
@@ -530,10 +530,10 @@ def run_drawing(job, stage, log, name="draw"):
         return image
     write(log / "job.json", job)
     write(stage / "job.json", job)
-    cmd = shlex.split(os.getenv("PEEL_THROUGH", "")) + [
-        "./art", "run", "--priority", os.getenv("PEEL_PRIORITY", "2"), str(stage / "job.json")]
+    cmd = shlex.split(os.getenv("PEEL_THROUGH", "")) + cli_command(
+        "run", "--priority", os.getenv("PEEL_PRIORITY", "2"), stage / "job.json", root=ROOT)
     with (log / "run.log").open("a") as err:
-        call = lambda: subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=err, text=True)
+        call = lambda: subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=err, encoding="utf-8")
         run = call()
         # A full memory says nothing about the drawing: finished steps are kept, so the same command goes on.
         if run.returncode and "ended from outside" in run.stdout:

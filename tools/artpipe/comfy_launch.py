@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 PYTHON = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
 START_DEADLINE = "ARTPIPE_COMFY_START_DEADLINE"
@@ -17,6 +18,19 @@ WORD_FINDER = "models/sam3/aemotion-5eac5d5"
 def interpreter(comfy):
     """Keep the venv entry point so Python sees its own site-packages."""
     return comfy / ".venv" / PYTHON
+
+
+def worker_interpreter(home):
+    """Choose the ML interpreter used by the isolated image workers."""
+    override = os.environ.get("ARTPIPE_ML_PYTHON")
+    if override and Path(override).is_file():
+        return Path(override)
+    env_home = os.environ.get("ARTPIPE_HOME")
+    for root in (Path(env_home) if env_home else home, home):
+        candidate = interpreter(root / "comfyui")
+        if candidate.is_file():
+            return candidate
+    return Path(sys.executable)
 
 
 def check_python(python, timeout):

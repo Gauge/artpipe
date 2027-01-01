@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
-from paths import code_root
+from paths import cli_command, code_root
 
 ORDER = (0, 180, 90, 270, 45, 135, 225, 315)
 POSE = [
@@ -100,22 +100,22 @@ def draw(work, spec):
         raise ValueError("The cached drawing has different inputs")
     path.write_text(encoded)
     if not output.is_file():
-        cmd = shlex.split(os.environ.get("PEEL_THROUGH", "")) + [
-            "./art",
+        cmd = shlex.split(os.environ.get("PEEL_THROUGH", "")) + cli_command(
             "run",
             "--priority",
             "1",
-            str(path.relative_to(code_root)),
-        ]
+            path.relative_to(code_root),
+            root=code_root,
+        )
         with (work / "log").open("a") as log:
             done = subprocess.run(
-                cmd, cwd=code_root, stdout=subprocess.PIPE, stderr=log, text=True
+                cmd, cwd=code_root, stdout=subprocess.PIPE, stderr=log, encoding="utf-8"
             )
         if done.returncode:
             raise failed(work, done.stdout)
         result = json.loads(done.stdout)
         if not result.get("ok"):
             raise ValueError(f"Drawing failed in {work.name}")
-        output.write_text(done.stdout)
-    result = json.loads(output.read_text())
+        output.write_text(done.stdout, encoding="utf-8")
+    result = json.loads(output.read_text(encoding="utf-8"))
     return Path(os.environ.get("ARTPIPE_HOME") or code_root) / result["results"]["view"]

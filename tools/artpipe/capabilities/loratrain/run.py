@@ -5,33 +5,13 @@ import struct
 import time
 from pathlib import Path
 
-from PIL import Image
-
 import model_profiles
 import visual
 from paths import runtime_path
 from step_cache import sha
-from .plan import base_job, single_image_note, train_index
+from .plan import base_job, samples, single_image_note
 
 SETTINGS = ("engine", "steps", "rank", "learning_rate", "batch_size", "megapixels", "trigger", "offloading", "seed")
-
-
-def samples(dataset):
-    """(image, caption) pairs of the train split, in index order."""
-    config, index = train_index(dataset)
-    rows = [json.loads(line) for line in index.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
-    pairs = [(index.parent / row["file_name"], row["text"].strip()) for row in rows]
-    if not pairs or any(not text for _, text in pairs):
-        raise ValueError("every training image needs a caption")
-    sizes = []
-    for path, _ in pairs:
-        with Image.open(path) as image:
-            sizes.append(image.size)
-    if len(set(sizes)) != 1:
-        usual = max(sorted(set(sizes)), key=sizes.count)
-        raise ValueError(f"training images differ in size {sorted(set(sizes))}. Crop them to one size in the loraprep step, "
-                         f'for example "buckets": [{list(usual)}]')
-    return config, pairs
 
 
 def caption(step, text):

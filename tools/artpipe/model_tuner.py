@@ -40,6 +40,7 @@ import host_info
 import model_fetch
 import model_profiles as profiles
 from model_records import TUNED
+from paths import cli_command
 import tune_metrics
 
 SCHEMA = "artpipe.tuned_profile/1"
@@ -94,7 +95,9 @@ def _default_art_bin() -> str:
 
 
 def _feature_python(home: Path) -> str:
-    venv_py = home / "comfyui/.venv/bin/python"
+    from comfy_launch import interpreter
+
+    venv_py = interpreter(home / "comfyui")
     if venv_py.is_file():
         return str(venv_py)
     import sys
@@ -939,8 +942,8 @@ def run_art_job_leased(
 ) -> subprocess.CompletedProcess:
     """Run a grouped benchmark in the child so each case can yield its lease."""
     env = dict(os.environ, ARTPIPE_BENCH_GROUP="1")
-    return subprocess.run([abin, "run", rel_job, "--priority", str(priority)], cwd=str(profiles.ROOT),
-                          capture_output=True, text=True, check=False, env=env)
+    command = cli_command("run", rel_job, "--priority", priority, executable=abin, root=profiles.ROOT)
+    return subprocess.run(command, cwd=str(profiles.ROOT), capture_output=True, encoding="utf-8", check=False, env=env)
 
 
 def _stage_job_file(job_doc: dict[str, Any], name: str, audit_copy: Path | None = None) -> str:
@@ -1839,10 +1842,10 @@ def run_drift_check(
 
     t0 = time.perf_counter()
     proc = subprocess.run(
-        [abin, "run", rel_job, "--priority", str(priority)],
+        cli_command("run", rel_job, "--priority", priority, executable=abin, root=profiles.ROOT),
         cwd=str(profiles.ROOT),
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
     wall_s = round(time.perf_counter() - t0, 2)

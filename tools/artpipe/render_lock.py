@@ -1,7 +1,7 @@
 """Cross-platform blocking file lock shared by ComfyUI renders and Qwen voice."""
 
 import contextlib
-import errno
+from functools import lru_cache
 import json
 import os
 import socket
@@ -13,11 +13,6 @@ from pathlib import Path
 from paths import runtime_home
 
 LOCK_PATH = runtime_home / "data/artpipe/render.lock"
-
-_WIN_RETRY_ERRNOS = frozenset(
-    e for e in (errno.EACCES, errno.EDEADLK, errno.EAGAIN) if e is not None
-)
-
 
 def _acquire_posix(fh, blocking, shared=False):
     import fcntl
@@ -32,27 +27,42 @@ def _release_posix(fh):
     fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
-def _acquire_windows(fh, msvcrt_mod, poll_interval, sleep_fn, blocking):
-    fd = fh.fileno()
+@lru_cache(maxsize=2)
+def _windows_lock_function(name):
+    import ctypes
+    from ctypes import wintypes
+
+    func = getattr(ctypes.WinDLL("kernel32", use_last_error=True), name)
+    func.argtypes = [wintypes.HANDLE, *([wintypes.DWORD] * 4)]
+    func.restype = wintypes.BOOL
+    return func
+
+
+def _windows_byte_lock(fh, *, lock):
+    import ctypes
+    import msvcrt
+
+    handle = msvcrt.get_osfhandle(fh.fileno())
+    function = _windows_lock_function("LockFile" if lock else "UnlockFile")
+    if not function(handle, 0, 0, 1, 0):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
+def _acquire_windows(fh, poll_interval, sleep_fn, blocking):
     while True:
-        fh.seek(0)
         try:
-            msvcrt_mod.locking(fd, msvcrt_mod.LK_NBLCK, 1)
+            _windows_byte_lock(fh, lock=True)
             return
         except OSError as exc:
-            if exc.errno in _WIN_RETRY_ERRNOS or isinstance(
-                exc, (PermissionError, BlockingIOError)
-            ):
-                if not blocking:
-                    raise BlockingIOError("GPU lock in use") from exc
-                sleep_fn(poll_interval)
-                continue
-            raise
+            if getattr(exc, "winerror", None) != 33:  # ERROR_LOCK_VIOLATION
+                raise
+            if not blocking:
+                raise BlockingIOError("File lock in use") from exc
+            sleep_fn(poll_interval)
 
 
-def _release_windows(fh, msvcrt_mod):
-    fh.seek(0)
-    msvcrt_mod.locking(fh.fileno(), msvcrt_mod.LK_UNLCK, 1)
+def _release_windows(fh):
+    _windows_byte_lock(fh, lock=False)
 
 
 def _is_windows():
@@ -163,15 +173,11 @@ def file_lock(path, *, poll_interval=0.05, blocking=True, track=True, shared=Fal
     is_windows = _is_windows()
     if shared and is_windows:
         raise BlockingIOError("Shared GPU locks require POSIX flock")
-    msvcrt_mod = None
-    if is_windows:
-        import msvcrt as msvcrt_mod
-
     with lock_path.open("a+b") as fh:
         locked = False
         try:
             if is_windows:
-                _acquire_windows(fh, msvcrt_mod, poll_interval, time.sleep, blocking)
+                _acquire_windows(fh, poll_interval, time.sleep, blocking)
             else:
                 _acquire_posix(fh, blocking, shared)
             locked = True
@@ -183,7 +189,7 @@ def file_lock(path, *, poll_interval=0.05, blocking=True, track=True, shared=Fal
         finally:
             if locked:
                 if is_windows:
-                    _release_windows(fh, msvcrt_mod)
+                    _release_windows(fh)
                 else:
                     _release_posix(fh)
 

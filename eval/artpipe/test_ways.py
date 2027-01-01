@@ -661,7 +661,8 @@ class Doctor(unittest.TestCase):
         host["devices"].append(dict(host["devices"][0], id="cuda:1"))
         host["device_resolution"] = host_info.resolve_device(host["devices"])
         ready = SimpleNamespace(problems=[], model_needs=[], models=model_registry.Registry(), fix=lambda: None,
-                                req=steer.dependencies([step], main.locks()), report=lambda: {})
+                                req=steer.dependencies([step], main.locks()), report=lambda: {},
+                                storage_error=lambda storage: None, download=0)
         with (mock.patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ""}),
               mock.patch.object(main, "diagnostic_hardware", return_value=host),
               mock.patch.object(installation, "Plan", return_value=ready),

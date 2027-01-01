@@ -84,6 +84,19 @@ class RefsetPlanTests(unittest.TestCase):
                          {"sheet.png": {"type": "image", "deliver": True}, "palette.png": {"type": "image", "deliver": True}})
         self.assertEqual(plan.needs(self.step), {"packages": ["PIL", "numpy", "cv2", "onnxruntime", "scipy"]})
 
+    def test_same_slug_items_keep_separate_output_images(self):
+        step = self.step | {"items": ["Blue jacket", "Blue-jacket"], "images": ["group:items"], "sheet": False}
+        _, _, images = plan._context(step)
+        names = [image["name"] for image in images]
+        self.assertEqual(len(names), len(set(names)))
+        by_subject = {subject: {image["name"] + ".png" for image in images if image.get("subject") == subject}
+                      for subject in step["items"]}
+        self.assertIn("item_blue_jacket.png", by_subject["Blue jacket"])
+        self.assertEqual(len(by_subject["Blue jacket"]), len(by_subject["Blue-jacket"]))
+        self.assertTrue(by_subject["Blue jacket"].isdisjoint(by_subject["Blue-jacket"]))
+        self.assertEqual({name for name in plan.outputs(step) if name.startswith("item_")},
+                         set.union(*by_subject.values()))
+
     def test_preflight_constructs_the_first_view_and_returns_only_the_local_graph(self):
         graph = {"node": {"class_type": "Fixture", "inputs": {}}}
         def build(job, dest, resolve, render):

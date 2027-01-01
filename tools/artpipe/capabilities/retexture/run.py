@@ -339,8 +339,9 @@ def selection(step, surface, pictures, dest, resolve, facts):
             i = list(VIEWS).index(first)
             facts["box_used"] = [used[0] + i % 3 * TILE, used[1] + i // 3 * TILE, used[2] + i % 3 * TILE, used[3] + i // 3 * TILE]
             facts["width_asked"], facts["width_reached"] = round(box[2] - box[0]), used[2] - used[0]
-            facts["warnings"] = [f"The box spans a gap or a change in depth. The change stays on the surface at its middle and is "
-                                 f"{used[2] - used[0]} pixels wide instead of {box[2] - box[0]:.0f}. Move the box onto one surface for the full width."]
+            facts.setdefault("warnings", []).append(
+                f"The box spans a gap or a change in depth. The change stays on the surface at its middle and is "
+                f"{used[2] - used[0]} pixels wide instead of {box[2] - box[0]:.0f}. Move the box onto one surface for the full width.")
             box = used
         inside = (x >= box[0]) & (x <= box[2]) & (y >= box[1]) & (y <= box[3])
         return inside & (w > 0), first
@@ -493,6 +494,8 @@ def run(step, dest, resolve, render):
     facts = {"schema": "artpipe.retexture/1", "mode": "repair" if fixing else "paint" if prompt else "preview",
              "triangles": len(surface.pos), "pictures": [list(s) for s in sizes], **uv,
              "shared_texels": [round(v, 4) for v in surface.shared], "views": []}
+    if notes := mesh.repeated(model):
+        facts["warnings"] = notes
     before = current(model, surface)
     if not prompt:
         out.write_bytes(Path(source).read_bytes())

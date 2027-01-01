@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import unicodedata
 import warnings
 
@@ -13,6 +14,14 @@ import no_servers
 
 
 code_root = Path(__file__).resolve().parents[2]
+
+
+def cli_command(*args, root=code_root, executable=None):
+    """Start this checkout's CLI directly, including Windows subprocesses without a shell."""
+    launcher = root / "art"
+    if os.name == "nt" and (executable is None or Path(executable) == launcher):
+        return [sys.executable, "-X", "utf8", str(root / "art.py"), *map(str, args)]
+    return [str(launcher if executable is None else executable), *map(str, args)]
 
 
 def _dev_runtime(repo, env):
@@ -112,6 +121,8 @@ def entry_name(name, entry):
         reason = "maximum length is 120 characters"
     elif re.search(r"[/\\:\x00-\x1f\x7f-\x9f]", name):
         reason = "no slashes, backslashes, colons or control characters"
+    elif os.name == "nt" and re.search(r'[<>"|?*]', name):
+        reason = 'Windows filenames cannot contain < > " | ? or *'
     elif name.endswith((".", " ")):
         reason = "cannot end in a dot or space"
     elif re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³]", name.partition(".")[0].rstrip(" ").upper()):
@@ -119,6 +130,16 @@ def entry_name(name, entry):
     else:
         return name
     raise ValueError(f"{entry} {name!r}: {reason}")
+
+
+def distinct_entry_names(names, entry):
+    """Check names before using them as siblings in the same output directory."""
+    seen = {}
+    for name in names:
+        key = os.path.normcase(entry_name(name, entry))
+        if key in seen:
+            raise ValueError(f"{entry} names {seen[key]!r} and {name!r} would use the same filename")
+        seen[key] = name
 
 
 def layer_char(ch):

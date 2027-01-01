@@ -1,9 +1,10 @@
 """The base engine picks the ComfyUI profile. Weights come from that profile's lock rows."""
+from importlib.util import find_spec
 import json
 from pathlib import Path
 
 import model_profiles
-from paths import Store, code_root, runtime_home
+from paths import Store, code_root, contained, runtime_home
 
 CONDITIONS = {"dataset": "Every training image must share one size. Use loraprep buckets"}
 
@@ -30,12 +31,64 @@ def validate(step):
         raise ValueError("trigger must not start or end with spaces")
 
 
+def dataset_member(folder, name, field):
+    if not isinstance(name, str) or not name.strip() or Path(name).is_absolute():
+        raise ValueError(f"{field} must be a relative path inside the dataset folder")
+    try:
+        return contained(folder.resolve(), name)
+    except ValueError as error:
+        raise ValueError(f"{field} must stay inside the dataset folder: {name}") from error
+
+
 def train_index(dataset):
     config = json.loads(dataset.read_text(encoding="utf-8-sig"))
-    split = config.get("splits", {}).get("train")
-    if not split:
+    splits = config.get("splits") if isinstance(config, dict) else None
+    split = splits.get("train") if isinstance(splits, dict) else None
+    if not isinstance(split, dict) or not split:
         raise ValueError("dataset has no train split")
-    return config, dataset.parent / split["index"]
+    return config, dataset_member(dataset.parent, split.get("index"), "train index")
+
+
+def samples(dataset, *, inspect_sizes=True):
+    """Read the training images and captions in index order."""
+    config, index = train_index(dataset)
+    pairs = []
+    with index.open(encoding="utf-8-sig") as rows:
+        for line, text in enumerate(rows, 1):
+            if not text.strip():
+                continue
+            try:
+                row = json.loads(text)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"train index line {line}: {error.msg}") from error
+            if not isinstance(row, dict):
+                raise ValueError(f"train index line {line} must be an object")
+            caption = row.get("text")
+            if not isinstance(caption, str) or not caption.strip():
+                raise ValueError(f"training image on train index line {line} needs a caption")
+            path = dataset_member(index.parent, row.get("file_name"), f"train index line {line} file_name")
+            if not path.is_file():
+                raise ValueError(f"train index line {line} file_name does not exist: {row['file_name']}")
+            pairs.append((path, caption.strip()))
+    if not pairs:
+        raise ValueError("train index has no images")
+    if inspect_sizes:
+        from PIL import Image
+
+        sizes = []
+        for path, _ in pairs:
+            with Image.open(path) as image:
+                sizes.append(image.size)
+        if len(set(sizes)) != 1:
+            usual = max(sorted(set(sizes)), key=sizes.count)
+            raise ValueError(f"training images differ in size {sorted(set(sizes))}. Crop them to one size in the "
+                             f'loraprep step, for example "buckets": [{list(usual)}]')
+    return config, pairs
+
+
+def check_inputs(step, inputs):
+    if path := inputs.path(step["dataset"]):
+        samples(path, inspect_sizes=find_spec("PIL") is not None)
 
 
 def single_image_note(step, count):

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from uuid import uuid4
 
 import callers
 
@@ -32,16 +33,51 @@ def rows(log):
                 yield row
 
 
+def _new_log(folder):
+    if os.name != "nt":
+        fd, name = tempfile.mkstemp(prefix=".starting-", suffix=".log", dir=folder)
+        return os.fdopen(fd, "wb"), Path(name)
+
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                       wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+    log = folder / f".starting-{uuid4().hex}.log"
+    # GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, CREATE_NEW, FILE_ATTRIBUTE_NORMAL.
+    # The child inherits this handle. Delete sharing lets the parent rename the file as soon as the run exists.
+    handle = create(str(log.resolve()), 0x40000000, 0x5, None, 1, 0x80, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_WRONLY | os.O_BINARY)
+    except OSError:
+        close(handle)
+        log.unlink(missing_ok=True)
+        raise
+    return os.fdopen(fd, "wb"), log
+
+
 def start(command, folder, *, cwd, stdin=None, patience=START_SECONDS):
     """(first manifest event or None, last JSON line or None, exit code or None)"""
     folder.mkdir(parents=True, exist_ok=True)
-    fd, name = tempfile.mkstemp(prefix=".starting-", suffix=".log", dir=folder)
-    log = Path(name)
+    stream, log = _new_log(folder)
     own = ({"start_new_session": True} if os.name == "posix" else
            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS})
-    with os.fdopen(fd, "wb") as stream:
-        child = subprocess.Popen(command, cwd=cwd, env={**callers.detached(os.environ), MARK: "1"}, stdout=stream, stderr=stream,
-                                 stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, **own)
+    try:
+        with stream:
+            child = subprocess.Popen(command, cwd=cwd, env={**callers.detached(os.environ), MARK: "1"}, stdout=stream, stderr=stream,
+                                     stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, **own)
+    except OSError:
+        log.unlink(missing_ok=True)
+        raise
     if stdin is not None:
         with contextlib.suppress(BrokenPipeError), child.stdin:
             child.stdin.write(stdin.encode("utf-8"))
@@ -57,8 +93,10 @@ def start(command, folder, *, cwd, stdin=None, patience=START_SECONDS):
                           "note": "The run is still starting. Do not start it again. The log names its manifest soon, or says why it was refused."}, None
         time.sleep(POLL_SECONDS)
     if begun:
-        with contextlib.suppress(OSError):      # Windows keeps an open log where it is
+        try:
             log.replace(folder / Path(begun["manifest"]).parent.name / "runner.log")
+        except OSError:
+            begun = {**begun, "log": str(log)}
         return begun, found[-1], code
     text = log.read_text(encoding="utf-8", errors="replace").strip()
     log.unlink(missing_ok=True)
@@ -76,5 +114,6 @@ def reply(args, folder, *, cwd, state):
     run_id = Path(begun["manifest"]).parent.name
     return {"ok": now["ok"], "detached": True, "manifest": begun["manifest"], "state": now["state"],
             **({"error": now["error"]} if now.get("error") else {}),
+            **({"log": begun["log"]} if "log" in begun else {}),
             "next": now.get("next", f"./art status {run_id}"),
             "cancel": f"./art cancel {run_id}"}

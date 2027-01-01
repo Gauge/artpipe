@@ -103,7 +103,8 @@ def expand(spec: dict, *, items=(), layers=(), materials=()) -> list[dict]:
         for value in values:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{key} entries must be nonempty strings")
-    out = []
+    out, generated = [], []
+    used = {image["name"] for image in spec["images"] if not image.get("per")}
     for image in spec["images"]:
         per = image.get("per")
         if not per:
@@ -117,6 +118,18 @@ def expand(spec: dict, *, items=(), layers=(), materials=()) -> list[dict]:
             if per == "layers":
                 entry["layers"] = lists["layers"][:index + 1]
             out.append(entry)
+            generated.append(entry)
+    reserved = {entry["name"] for entry in out}
+    for entry in generated:
+        base = name = entry["name"]
+        if name in used:
+            number = 2
+            name = f"{base}_{number}"
+            while name in used or name in reserved:
+                number += 1
+                name = f"{base}_{number}"
+            entry["name"] = name
+        used.add(name)
     return out
 
 

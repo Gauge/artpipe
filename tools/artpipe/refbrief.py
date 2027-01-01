@@ -17,8 +17,9 @@ import json
 from pathlib import Path
 import re
 import shutil
+from tempfile import TemporaryDirectory
 
-from paths import entry_name
+from paths import entry_name, publish_new
 
 SCHEMA = "artpipe.character_brief/1"
 ROLES = ("art_style", "render_look", "body_shape", "proportions", "skin_tone", "face", "hair", "outfit",
@@ -84,7 +85,7 @@ def save(folder, doc: dict) -> Path:
     _output_names(doc)
     doc["updated"] = now()
     tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    tmp.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
     return path
 
@@ -223,15 +224,8 @@ def add(folder, image, *, ref_id: str | None = None, note: str = "", source: str
     entry_name(rid, "reference")
     dest = folder_p / "references" / (rid + src.suffix.lower())
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, dest)
     from PIL import Image  # size only; Pillow ships with every Artpipe runtime
 
-    with Image.open(dest) as im:
-        size = list(im.size)
-    doc["references"][rid] = {"file": str(dest.relative_to(folder_p)), "source": source or str(src),
-                              "sha256": sha256(dest), "size": size, "licence": licence or "unknown",
-                              "note": note.strip(), "ignore": list(ignore), "views": {}, "flags": [],
-                              "added": now()}
     for i, spec in enumerate(roles):
         role = parse_role(spec, rid, i)
         if any(r["id"] == role["id"] for r in doc["roles"]):
@@ -240,7 +234,24 @@ def add(folder, image, *, ref_id: str | None = None, note: str = "", source: str
     if answer_key is not None:
         doc["answer_keys"].append({"ref": rid, "view": None if answer_key in ("", "all") else answer_key,
                                    "use": "grade generated views; never a generation input"})
-    save(folder, doc)
+    with TemporaryDirectory(dir=dest.parent, prefix=".reference-") as temp:
+        staged = Path(temp) / dest.name
+        shutil.copy2(src, staged)
+        with Image.open(staged) as im:
+            size = list(im.size)
+        doc["references"][rid] = {"file": str(dest.relative_to(folder_p)), "source": source or str(src),
+                                  "sha256": sha256(staged), "size": size, "licence": licence or "unknown",
+                                  "note": note.strip(), "ignore": list(ignore), "views": {}, "flags": [],
+                                  "added": now()}
+        try:
+            publish_new(staged, dest)
+        except FileExistsError as exc:
+            raise ValueError(f"Reference file {dest} already exists; pick another --id") from exc
+        try:
+            save(folder, doc)
+        except (OSError, ValueError):
+            dest.unlink(missing_ok=True)
+            raise
     return {"ok": True, "reference": rid, "roles": [r["id"] for r in doc["roles"] if r["ref"] == rid]}
 
 

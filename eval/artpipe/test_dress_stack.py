@@ -7,6 +7,22 @@ from capabilities.dress_stack.plan import validate
 
 
 class Driver(unittest.TestCase):
+    def test_plan_identifies_the_missing_stages_of_a_local_character(self):
+        import main
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "character.json").write_text("{}", encoding="utf-8")
+            (root / "1-sheet").mkdir()
+            (root / "2-layers").mkdir()
+            job = {"steps": [{"id": "dress", "kind": "dress_stack", "character": "character.json",
+                              "work": "output/dress-work"}]}
+            with patch.object(main, "local", root.joinpath), self.assertRaisesRegex(
+                    ValueError, "character.*3-base.*4-model.*5-rig"):
+                main.plan(job)
+
     def test_bad_supplement_does_not_discard_parent_or_next_band(self):
         from tempfile import TemporaryDirectory
         from capabilities.dress_stack.run import supplemental_bands

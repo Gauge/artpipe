@@ -1,6 +1,7 @@
 """Record verified downloads in the checkout's licence reference."""
 import json
 import re
+import secrets
 from urllib.parse import urlsplit
 
 from installation import LOG
@@ -27,6 +28,17 @@ def _row(record):
     if not re.fullmatch(r"[a-f0-9]{64}", digest) or type(size) is not int or size <= 0:
         raise ValueError(f"Invalid verification fields for {record['id']}")
     return f"| [`{path}`](<{source}>) | {license_name} | {size:,} | `{digest}` |"
+
+
+def write_document(path, text):
+    path = path.resolve()
+    staged = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    try:
+        with staged.open("x", encoding="utf-8") as stream:
+            stream.write(text)
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def record(home, doc_path, ids):
@@ -61,5 +73,5 @@ def record(home, doc_path, ids):
             known.add(row)
             added.append(id_)
     if added:
-        doc_path.write_text(before + END + after, encoding="utf-8")
+        write_document(doc_path, before + END + after)
     return {"ok": True, "recorded": added, "already_recorded": [id_ for id_ in wanted if id_ not in added]}

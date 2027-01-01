@@ -659,12 +659,32 @@ class Plan:
             names[group if whole else item.info["id"]] = None
         return shlex.join(["./art", "install", "--component", *names])
 
-    def storage_error(self):
+    def storage_error(self, storage=None):
         if self.download == 0:
             return None
         import setup_settings
-        return setup_settings.storage_block(setup_settings.storage_facts(self.home), self.download,
-                                            free_bytes=self.free)
+
+        directories = {}
+        for item in self.required:
+            if item.download:
+                folder = next(parent for parent in item.path.parents if parent.is_dir())
+                directories[folder] = directories.get(folder, 0) + item.download
+        volumes = {}
+        for folder, count in directories.items():
+            device = folder.stat().st_dev
+            free = shutil.disk_usage(folder).free
+            previous_folder, previous_free, previous_count = volumes.get(device, (folder, free, 0))
+            if previous_free < free:
+                folder, free = previous_folder, previous_free
+            volumes[device] = (folder, free, previous_count + count)
+        folder, free, count = min(volumes.values(), key=lambda row: row[1] - row[2])
+        block = setup_settings.storage_block(storage if storage is not None else setup_settings.storage_facts(self.home),
+                                             self.download, free_bytes=free, volume_bytes=count)
+        if block and free < count:
+            location = folder.relative_to(self.home).as_posix() if folder.is_relative_to(self.home) else str(folder)
+            block["volume_path"] = location
+            block["detail"] += f" Download location: {location}."
+        return block
 
     def setup_command(self):
         if self.setup_stages:
@@ -1001,7 +1021,25 @@ def dry_run(plan):
     return report
 
 
-def install(build, home, event, *, register=True):
+def require_download_permission(home, download_bytes, *, user_confirmed=False, command=None):
+    if not download_bytes:
+        return
+    import model_fetch
+    import setup_settings
+
+    permission = setup_settings.get("downloads", home=home)
+    if permission == "no":
+        raise model_fetch.FetchPolicyError(
+            "Model downloads are disabled by setup. Ask the owner to confirm answers with ./art setup.",
+            code="downloads_disabled", action="ask_user", fix_cmd="./art setup")
+    if permission == "ask_each_time" and not user_confirmed:
+        raise model_fetch.FetchPolicyError(
+            "Ask the owner to confirm this model download, then rerun with --user-confirmed.",
+            code="confirm_download", action="confirm_with_user", confirm_flag="--user-confirmed",
+            fix_cmd=command + " --user-confirmed" if command else None, download_bytes=download_bytes)
+
+
+def install(build, home, event, *, register=True, user_confirmed=False):
     """Recheck after waiting so concurrent installs cannot download the same pin twice."""
     with render_lock(paths.contained(home, "data/artpipe/install.lock")):
         plan = build(deep=True)
@@ -1015,13 +1053,8 @@ def install(build, home, event, *, register=True):
             exc.storage_error = block
             raise exc
         pending = [i for i in plan.required if i.state == "missing" and i.url]
-        if plan.download:
-            import model_fetch
-            import setup_settings
-            if setup_settings.get("downloads", home=home) == "no":
-                raise model_fetch.FetchPolicyError(
-                    "Model downloads are disabled by setup. Ask the owner to confirm answers with ./art setup.",
-                    code="downloads_disabled", action="ask_user", fix_cmd="./art setup")
+        require_download_permission(home, plan.download, user_confirmed=user_confirmed,
+                                    command=plan.install_command())
         mapping = None
         if plan.mapping and (home / "comfyui/main.py").is_file():
             if not register:

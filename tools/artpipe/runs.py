@@ -326,7 +326,7 @@ class Run:
 
         def read_checkpoint():
             try:
-                return json.loads(path.read_text())
+                return json.loads(path.read_text(encoding="utf-8"))
             except ValueError as exc:
                 raise ValueError(f"Cannot read {self.manifest}: {exc}. Keep the run folder and restore "
                                  "its manifest from backup, or rerun the original job as a new run.") from exc

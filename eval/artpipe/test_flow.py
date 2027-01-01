@@ -50,6 +50,12 @@ class TheAnswer(unittest.TestCase):
     def setUp(self):
         self.folder = self.enterContext(tempfile.TemporaryDirectory())
 
+    def test_rejoining_an_edit_describes_the_saved_draft_instead_of_the_default_seed(self):
+        step = {"id": "asset", "kind": "edit", "operation": "remove", "seed": 42,
+                "input": "input/scene.png", "rejoin": f"@{RUN}:asset/removal.json", "pick": "whole_2"}
+        self.assertEqual(flow.block([step])["used"], "rejoined saved draft whole_2")
+        self.assertIn("seed 42", flow.used({**step, "redraw": "failed"}))
+
     def test_it_stays_short_for_every_model(self):
         checked = set()
         for name in model_records.profile_names(local=False):
@@ -200,6 +206,29 @@ class TheStages(unittest.TestCase):
         for step in doc["steps"]:
             self.assertLessEqual(set(step), {"id", "kind", "seed", *contract.FIELDS[step["kind"]].split()})
         return doc["steps"][-1]
+
+    def test_carried_picture_commands_check_the_original_bytes(self):
+        source = self.source(MADE["sdxl"])
+        source_id, name = source[1:].split(":")
+        original = main.Run(self.root, source_id, self.root)
+        recovery_id = "20270101T000001Z-1a1b1c1d"
+        manifest = Path("output/artpipe") / recovery_id / "manifest.json"
+        (self.root / manifest).parent.mkdir()
+        (self.root / manifest).write_text(json.dumps({
+            "id": recovery_id, "manifest": manifest.as_posix(), "state": "failed",
+            "job": {"steps": [{"id": "other", "kind": "upscale"}], "carried": {name: original.pin(name)}},
+            "steps": [],
+        }))
+        picture = f"{recovery_id}/{name}"
+        with mock.patch.multiple(main, ROOT=self.root, OUT=self.root / "output/artpipe"):
+            with mock.patch.object(sys, "argv", ["art", "next", picture]):
+                self.assertEqual(main.main()["input"], source)
+            original.output_path(name).write_bytes(b"replaced pixels")
+            for command in (["next", picture], ["saw", picture, "Clean edges"]):
+                with mock.patch.object(sys, "argv", ["art", *command]):
+                    with self.assertRaisesRegex(ValueError, "Missing digest or changed output"):
+                        main.main()
+        self.assertEqual(flow.read(original.folder), [])
 
     def test_model_loras_words_and_settings_reach_the_graph(self):
         for goal in flow.GOALS:

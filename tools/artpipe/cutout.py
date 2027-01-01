@@ -395,15 +395,9 @@ def find_weights(engine: str) -> Path:
 
 def ml_python() -> Path:
     """Return the ML Python interpreter (`ARTPIPE_ML_PYTHON`, else ComfyUI `.venv`)."""
-    override = os.environ.get("ARTPIPE_ML_PYTHON")
-    if override and Path(override).is_file():
-        return Path(override)
-    if os.environ.get("ARTPIPE_HOME"):
-        p = Path(os.environ["ARTPIPE_HOME"]) / "comfyui/.venv/bin/python"
-        if p.is_file():
-            return p
-    p = _runtime_home() / "comfyui/.venv/bin/python"
-    return p if p.is_file() else Path(sys.executable)
+    from comfy_launch import worker_interpreter
+
+    return worker_interpreter(_runtime_home())
 
 
 def unmix_foreground(rgb_u8, alpha_f, *, bg_rgb=None, mixed_core=None, canvas=None):

@@ -271,7 +271,7 @@ def fit_options(host, selections, locks, *, selected=None, root=None, stats=None
     return issues
 
 
-def apply_doctor_checks(root, info, hardware, steps, estimates, problems, pinned, selected=None, stats=None):
+def apply_doctor_checks(root, info, hardware, steps, estimates, problems, pinned, *, inventory, selected=None, stats=None):
     """Attach configured-device validation, host fingerprint staleness, storage cap, and fit options."""
     import comfy_canary
     import setup_settings
@@ -325,16 +325,13 @@ def apply_doctor_checks(root, info, hardware, steps, estimates, problems, pinned
 
     storage = setup_settings.storage_facts(root, free_mib_override=hardware.get("disk_free_mib"))
     info["storage"] = storage
-    plan = info.get("install_plan", {})
-    download_bytes = plan.get("download_bytes", 0)
-    if block := setup_settings.storage_block(storage, download_bytes,
-                                             free_bytes=plan.get("free_bytes")):
+    if block := inventory.storage_error(storage):
         info["storage_error"] = block
         if "fix_cmd" in block:
             info["fix_cmd"] = block["fix_cmd"]
             if "model_storage_gb" not in problems:
                 problems.append("model_storage_gb")
-    elif download_bytes == 0 and storage["cap_exceeded"]:
+    elif inventory.download == 0 and storage["cap_exceeded"]:
         used = storage["models_used_bytes"] / 2**30
         label = setup_settings.storage_limit_label(storage["cap_set_by"])
         info["storage_notice"] = f"Installed models use {used:.2f} GiB. {label} applies to new downloads."

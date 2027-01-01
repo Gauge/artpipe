@@ -22,6 +22,13 @@ from capabilities.materialset import run as material
 
 
 class MaterialSetTests(unittest.TestCase):
+    def test_plan_applies_default_pbr_mode_to_a_nondefault_pattern(self):
+        step = {"id": "maps", "kind": "materialset", "pattern": "tiles", "size": 128}
+        implicit = main.plan({"steps": [step]})
+        explicit = main.plan({"steps": [step | {"mode": "pbr"}]})
+        self.assertTrue(implicit["ok"])
+        self.assertEqual(implicit["bundle"], explicit["bundle"])
+
     def _render(self, dest, **options):
         if "kit" not in options:
             options.setdefault("texels_per_meter", 32)

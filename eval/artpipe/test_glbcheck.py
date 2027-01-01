@@ -281,6 +281,28 @@ class GlbCheckTests(unittest.TestCase):
         self.assertEqual(report["geometry"]["compressed_primitives"], 1)
         self.assertIn("buffers[1] is an EXT_meshopt_compression fallback buffer; compressed bufferViews were not decoded.",
                       report["limitations"])
+
+    def test_world_bounds_include_compressed_and_uncompressed_primitives_in_one_mesh(self):
+        import copy
+
+        doc, blob = _minimal_triangle_doc_and_bin()
+        doc["nodes"][0]["translation"] = [2, 4, 6]
+        doc["extensionsUsed"] = ["EXT_meshopt_compression"]
+        doc["buffers"].append({"byteLength": 36, "extensions": {"EXT_meshopt_compression": {"fallback": True}}})
+        view = len(doc["bufferViews"])
+        doc["bufferViews"].append({"buffer": 1, "byteLength": 36, "byteStride": 12, "extensions": {
+            "EXT_meshopt_compression": {"buffer": 0, "byteOffset": 0, "byteLength": 36,
+                                       "byteStride": 12, "count": 3, "mode": "ATTRIBUTES"},
+        }})
+        acc = len(doc["accessors"])
+        doc["accessors"].append(dict(doc["accessors"][0], bufferView=view, min=[10, 2, 0], max=[11, 3, 0]))
+        primitives = doc["meshes"][0]["primitives"]
+        compressed = copy.deepcopy(primitives[0])
+        compressed["attributes"]["POSITION"] = acc
+        primitives.append(compressed)
+        report = glbcheck.inspect_glb(self._write_fixture("mixed.glb", _pack_glb(doc, blob)), check_quality=False)
+        self.assertEqual(report["geometry"]["compressed_primitives"], 1)
+        self.assertEqual(report["bounds"], {"min": [2., 4., 6.], "max": [13., 7., 6.], "size": [11., 3., 0.]})
         doc, blob = _minimal_triangle_doc_and_bin()
         doc["bufferViews"][0]["extensions"] = {}
         doc["extensionsUsed"] = ["EXT_meshopt_compression"]

@@ -38,6 +38,25 @@ class InterpolateTests(unittest.TestCase):
         im.save(path)
         return path
 
+    def test_frame_folder_playback_sets_the_interpolation_clock_and_anchor(self):
+        self.square(20, 0)
+        self.square(36, 1)
+        (self.src / "playback.json").write_text(json.dumps({"fps": 12, "loop": True, "pivot": [0.25, 0.75],
+                                                          "blend": "additive-src-alpha"}), encoding="utf-8")
+        dest = self.root / "result"
+        dest.mkdir()
+        with (mock.patch.object(interpolate, "rife_status", return_value={"rife_installed": True}),
+              mock.patch.object(interpolate, "subprocess") as worker):
+            worker.run.return_value.returncode = 0
+            result = interpolate.interpolate({"input": str(self.src), "multiplier": 2}, dest, Path, None)
+        config = json.loads(worker.run.call_args.kwargs["input"])
+        doc = json.loads(result.read_text(encoding="utf-8"))
+        self.assertEqual(doc["fps"], 24)
+        self.assertEqual(doc["anchor"], [31, 70])
+        self.assertEqual(doc["blend"], "additive-src-alpha")
+        self.assertTrue(doc["loop"])
+        self.assertEqual(config["count"], 4)
+
     def test_endpoint_timing_and_loop_direction(self):
         paths = [self.square(x, i) for i, x in enumerate((20, 28, 36))]
         for loop, count in ((False, 7), (True, 9)):

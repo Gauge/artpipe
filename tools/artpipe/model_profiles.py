@@ -12,7 +12,7 @@ import re
 import stat
 from pathlib import Path
 
-from host_info import budget, host_gap, inventory as _host_inventory
+from host_info import budget, host_gap, inventory as _host_inventory, resolve_device
 from paths import code_root as ROOT, contained, runtime_home, loader_path, shared_models
 import registry
 import model_records
@@ -21,7 +21,7 @@ import repair_families
 
 # Device class the shipped VRAM figures were measured on (host_info.device_class shape; no product names).
 REFERENCE_MEASURED_ON = {"vendor": "nvidia", "type": "cuda", "vram_gib": 16, "arch": "sm_120", "shared_memory": False}
-_HOST_SUMMARY_CACHE: dict[tuple[str, str], dict] = {}
+_HOST_SUMMARY_CACHE: dict[tuple[str, str, str | None], dict] = {}
 
 
 def _read_comfy_commit(base: Path) -> str | None:
@@ -40,9 +40,12 @@ def _read_comfy_commit(base: Path) -> str | None:
 
 def configured_host_summary(home: Path | None = None, *, stats: dict | None = None) -> dict:
     """Read-only configured device and host_fingerprint without making hardware decisions."""
+    from setup_settings import configured_gpu_device
+
     base = Path(home or runtime_home).resolve()
     setup_env = os.environ.get("ARTPIPE_SETUP_FILE", "")
-    ckey = (str(base), setup_env)
+    cfg_dev_pref = configured_gpu_device(base)
+    ckey = (str(base), setup_env, cfg_dev_pref)
     if stats is None and ckey in _HOST_SUMMARY_CACHE:
         return _HOST_SUMMARY_CACHE[ckey]
 
@@ -63,7 +66,6 @@ def configured_host_summary(home: Path | None = None, *, stats: dict | None = No
             h_doc["devices"] = []
 
     cfg_placement = "default"
-    cfg_dev_pref = None
     setup_p = Path(setup_env).expanduser().resolve() if setup_env else (base / "data/artpipe/setup.json")
     if setup_p.is_file():
         try:
@@ -75,22 +77,17 @@ def configured_host_summary(home: Path | None = None, *, stats: dict | None = No
                     raw_pl = raw_pl.get("value")
                 if isinstance(raw_pl, str) and raw_pl.strip():
                     cfg_placement = raw_pl.strip()
-                raw_dv = ans.get("device") or ans.get("gpu_device")
+                raw_dv = ans.get("device")
                 if isinstance(raw_dv, dict):
                     raw_dv = raw_dv.get("value")
-                if isinstance(raw_dv, str) and raw_dv.strip():
+                if cfg_dev_pref is None and not os.environ.get("ARTPIPE_GPU_DEVICE") and isinstance(raw_dv, str) and raw_dv.strip():
                     cfg_dev_pref = raw_dv.strip()
         except (OSError, ValueError):
             pass
 
     devs = [d for d in (h_doc.get("devices") or []) if isinstance(d, dict)]
-    chosen_raw = None
-    if cfg_dev_pref and cfg_dev_pref.lower() == "cpu":
-        chosen_raw = None
-    elif cfg_dev_pref and devs:
-        chosen_raw = next((d for d in devs if cfg_dev_pref.lower() in str(d.get("name", "")).lower()), devs[0])
-    elif devs:
-        chosen_raw = devs[0]
+    resolution = resolve_device(devs, cfg_dev_pref, os_name=h_doc.get("os"), arch=h_doc.get("arch")) if cfg_dev_pref else {}
+    chosen_raw = resolution["device"] if resolution else next(iter(devs), None)
 
     if chosen_raw is not None:
         dev_rec = {
@@ -101,6 +98,9 @@ def configured_host_summary(home: Path | None = None, *, stats: dict | None = No
         }
         compute_cap = chosen_raw.get("compute_capability")
         driver = chosen_raw.get("driver")
+    elif resolution.get("ok") is False:
+        dev_rec = {"name": cfg_dev_pref, "type": "unknown", "vram_mib": None, "shared_memory": False}
+        compute_cap = driver = None
     else:
         dev_rec = {
             "name": f"cpu ({h_doc.get('os', 'unknown')}/{h_doc.get('arch', 'unknown')})",
@@ -125,8 +125,7 @@ def configured_host_summary(home: Path | None = None, *, stats: dict | None = No
     }
     fp_id = "sha256:" + hashlib.sha256(json.dumps(fp_fields, sort_keys=True).encode("utf-8")).hexdigest()[:16]
     # The id keeps its own fields so that recorded profiles stay valid. The rule for a complete one is doctor's.
-    mode = "configured_cpu" if (cfg_dev_pref or "").lower() == "cpu" else None
-    if gap := host_gap({"gpu_type": dev_rec["type"], **fp_fields}, {"mode": mode}, why):
+    if gap := host_gap({"gpu_type": dev_rec["type"], **fp_fields}, resolution, why):
         fp_fields["unidentified"] = gap
     out = {
         "host": h_doc,

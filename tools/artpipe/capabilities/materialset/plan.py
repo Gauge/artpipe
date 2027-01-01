@@ -186,9 +186,10 @@ def plan_notes(step):
     """A pattern that nothing will draw."""
     if step.get("pattern", "bricks") == "bricks":
         return []
-    if step["mode"] != "pbr":
-        return [f"{step.get('id', 'materialset')}: pattern {step['pattern']} draws nothing in {step['mode']} mode, which has its own "
-                f"{'strips' if step['mode'] == 'trim' else 'shapes'}. For your own pictures name `parts`, for the pattern use mode pbr."]
+    mode = step.get("mode", "pbr")
+    if mode != "pbr":
+        return [f"{step.get('id', 'materialset')}: pattern {step['pattern']} draws nothing in {mode} mode, which has its own "
+                f"{'strips' if mode == 'trim' else 'shapes'}. For your own pictures name `parts`, for the pattern use mode pbr."]
     if other := next((key for key in ("input", "field", "layers") if key in step), None):
         return [f"{step.get('id', 'materialset')}: pattern {step['pattern']} draws nothing beside {other}, which sets the surface."]
     return []

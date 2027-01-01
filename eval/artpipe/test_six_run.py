@@ -18,6 +18,42 @@ DRAWN_WELL = six_run.drawn_well
 ART = six_run.art
 
 
+class PortableLockTests(unittest.TestCase):
+    def test_windows_locks_the_folder_and_its_character_id_until_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            folder = home / "fixture"
+            other = home / "other"
+            for path in (folder, other):
+                path.mkdir()
+                (path / "character.json").write_text('{"id":"one"}', encoding="utf-8")
+            with (mock.patch.object(six_run, "code_root", home), mock.patch.object(six_run, "_is_windows", return_value=True, create=True),
+                  mock.patch.dict(sys.modules, {"fcntl": None})):
+                # Exercise cooperative file locks through the same seam Wine uses, without importing POSIX fcntl here.
+                from contextlib import contextmanager
+                import render_lock
+
+                held = set()
+
+                @contextmanager
+                def lock(path, **_):
+                    if path in held:
+                        raise BlockingIOError("busy fixture")
+                    held.add(path)
+                    try:
+                        yield
+                    finally:
+                        held.remove(path)
+
+                with (mock.patch.object(render_lock, "file_lock", lock), six_run.alone(folder) as acquired):
+                    self.assertTrue(acquired)
+                    with six_run.alone(folder) as again:
+                        self.assertFalse(again)
+                    with six_run.alone(other) as same_id:
+                        self.assertFalse(same_id)
+                self.assertFalse(held)
+
+
 class SixRun(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

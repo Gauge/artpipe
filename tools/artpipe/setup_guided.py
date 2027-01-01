@@ -147,7 +147,9 @@ def start(launcher, cards):
             raise ValueError(result.get("error") or f"Run {launcher} comfy start for details")
         links = result.get("templates", {})
         if not links:
-            raise ValueError("The running ComfyUI did not report the Artpipe templates")
+            address = result.get("address") or f"{HOST}:{PORT}"
+            tell(f"ComfyUI is running at {address}. It did not list the Artpipe templates.")
+            tell("Open a workflow JSON from comfyui_nodes/Artpipe/example_workflows/ in the canvas.")
     else:
         profile = "" if cards else " --profile cpu"
         tell(f"Start it later with {launcher} comfy start{profile}.")
@@ -206,7 +208,7 @@ def install(art, launcher):
             return 130
         raise ValueError(report["error"])
     if download_models or not missing:
-        installation.install(build, runtime_home, progress)
+        installation.install(build, runtime_home, progress, user_confirmed=True)
         record_downloads(plan)
         tell("The starter workflow models are ready.")
     else:

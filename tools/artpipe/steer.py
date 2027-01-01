@@ -1180,6 +1180,10 @@ def resources(steps):
                 names["comfy/" + model] = None
         if j["kind"] == "videofill" and j.get("engine") == "still":
             names["comfy/klein"] = None
+        if j["kind"] == "refsheet":
+            from capabilities.refsheet.plan import dependency_steps
+
+            names.update(dict.fromkeys(resources(dependency_steps(j))))
         if j["kind"] == "mesh" or (j["kind"] == "litsprite" and j.get("preview")):
             names["blender"] = None
         if profiles.needs_cutout(j):
@@ -1311,6 +1315,10 @@ def dependencies(steps, locks):
     """Check selected files, tools and node families without starting a server."""
     full = steps is None
     needs = resources(steps or [])
+    if steps and any(step["kind"] == "refsheet" for step in steps):
+        from capabilities.refsheet.plan import dependency_steps
+
+        steps = [*steps, *(job for step in steps if step["kind"] == "refsheet" for job in dependency_steps(step))]
     models = set(NODES) if full else {n.split("/")[1] for n in needs if n.startswith("comfy/")}
     if not full:
         for j in steps:

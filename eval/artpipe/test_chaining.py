@@ -37,6 +37,30 @@ class Chains(unittest.TestCase):
         self.enterContext(mock.patch.object(execution, "fingerprint", return_value={"test": "1"}))
         self.enterContext(contextlib.redirect_stderr(io.StringIO()))
 
+    def test_checkpoint_retries_a_windows_sharing_conflict(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "manifest.json"
+            target.write_text('{"state":"queued"}', encoding="utf-8")
+            blocked = PermissionError("busy fixture")
+            blocked.winerror = 5
+            original = Path.replace
+
+            def replace(source, dest):
+                if replace.attempts == 0:
+                    replace.attempts += 1
+                    raise blocked
+                return original(source, dest)
+
+            replace.attempts = 0
+            with (mock.patch.object(main, "os", wraps=os) as windows, mock.patch.object(Path, "replace", replace),
+                  mock.patch.object(main.time, "sleep") as pause):
+                windows.name = "nt"
+                main.write(target, {"state": "done", "label": "étude 雪"})
+            pause.assert_called_once()
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"state": "done", "label": "étude 雪"})
+
+    """Boundary cases of paths.py that need no Git, server or weights."""
+
     def cli(self, *args):
         with mock.patch.object(sys, "argv", ["art", *args]):
             return main.main()

@@ -96,10 +96,11 @@ def template_cards(root):
 
 
 def models(root, *args):
-    command = ([sys.executable, str(code_root / "art.py"), *args] if os.name == "nt"
-               else [str(code_root / "art"), *args])
+    from paths import cli_command
+
+    command = cli_command(*args, root=code_root)
     env = dict(os.environ, ARTPIPE_HOME=str(root))
-    result = subprocess.run(command, cwd=code_root, env=env, stdout=subprocess.PIPE, text=True)
+    result = subprocess.run(command, cwd=code_root, env=env, stdout=subprocess.PIPE, encoding="utf-8")
     try:
         data = json.loads(result.stdout)
     except ValueError:

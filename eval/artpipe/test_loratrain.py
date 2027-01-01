@@ -248,6 +248,35 @@ class LoraTrainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^dataset has no train split$"):
             run.samples(empty)
 
+    def test_plan_rejects_the_same_invalid_local_datasets_as_training(self):
+        import main
+
+        mixed = dataset(self.root / "mixed", [(64, 96), (96, 64)], ["blue robot", "red robot"])
+        blank = dataset(self.root / "blank", [(64, 96)], [" "])
+        for path, message in ((mixed, "training images differ in size"), (blank, "needs a caption")):
+            job = {"steps": [self.step(dataset=str(path))]}
+            with self.subTest(dataset=path.parent.name), self.assertRaisesRegex(ValueError, message):
+                main.plan(job)
+
+    def test_training_dataset_paths_cannot_leave_the_dataset_folder(self):
+        from capabilities.loratrain import run
+
+        outside = dataset(self.root / "original", [(64, 64)], ["blue robot"])
+        imported = dataset(self.root / "imported", [(64, 64)], ["blue robot"])
+        config = json.loads(imported.read_text())
+        split = config["splits"]["train"]
+        local_index = imported.parent / split["index"]
+        other_index = outside.parent / split["index"]
+        for path in (str(other_index), "../original/" + split["index"]):
+            poisoned = {"splits": {"train": {"index": path}}}
+            imported.write_text(json.dumps(poisoned))
+            with self.subTest(index=path), self.assertRaisesRegex(ValueError, "train index.*dataset folder"):
+                run.samples(imported)
+        imported.write_text(json.dumps(config))
+        local_index.write_text(json.dumps({"file_name": str(other_index.parent / "000000.png"), "text": "blue robot"}))
+        with self.assertRaisesRegex(ValueError, "file_name.*dataset folder"):
+            run.samples(imported)
+
     def test_single_training_image_warns_in_plan_and_successful_run(self):
         from unittest.mock import patch
         import main

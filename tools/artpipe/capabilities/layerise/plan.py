@@ -230,6 +230,8 @@ def _split(step):
     if (picks := step.get("picks")) is not None and not (isinstance(picks, list) and picks and all(
             isinstance(p, dict) and isinstance(p.get("round"), int) and p["round"] > 0 and isinstance(p.get("thing"), str) and PICK.fullmatch(str(p.get("take"))) for p in picks)):
         raise ValueError(f'picks must be a list like [{{"round": 1, "thing": "rock_1", "take": "tight_2"}}], take a shown candidate ID such as whole_1 or whole_1_draft_base; alone_1 to alone_4 or seen for a held thing itself; apart or joined for a place T')
+    if any("whose" in p for p in picks or ()):
+        raise ValueError('Put whose beside picks in the layerise step, for example "whose": {"S1": "ground"}.')
     if any(not (p.get("sheet") is None or isinstance(p["sheet"], str) and re.fullmatch(r"[0-9a-f]{8}", p["sheet"])) for p in picks or ()):
         raise ValueError("sheet in picks is the sign printed on the sheet of that thing, 8 letters and digits, such as 1f3a90c2")
     layer_steps.require_pick_sheets(step)

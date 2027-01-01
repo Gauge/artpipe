@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -1173,7 +1174,14 @@ def encode_glbpack(
         if src.suffix.lower() != ".glb":
             # gltfpack reads by extension. A .vrm is a GLB.
             alias = Path(scratch) / "source.glb"
-            alias.symlink_to(src.resolve())
+            original = src.resolve()
+            try:
+                alias.symlink_to(original)
+            except OSError:
+                try:
+                    alias.hardlink_to(original)
+                except OSError:
+                    shutil.copyfile(original, alias)
             cmd[2] = str(alias)
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     if proc.returncode != 0:

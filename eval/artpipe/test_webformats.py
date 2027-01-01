@@ -388,6 +388,31 @@ class WebFormatsTests(unittest.TestCase):
             self.assertEqual((summary["compression"], summary["level"], summary["size_ratio"]), ("meshopt", "normal", .21))
             self.assertEqual(summary["extensions_used"], ["fixture"])
 
+    def test_glbpack_stages_vrm_without_symlink_permission(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            src = root / "figure.vrm"
+            src.write_bytes(b"source GLB fixture")
+            dest = root / "packed.glb"
+
+            def pack(command, **_):
+                alias = Path(command[2])
+                self.assertEqual(alias.suffix, ".glb")
+                self.assertEqual(alias.read_bytes(), src.read_bytes())
+                dest.write_bytes(alias.read_bytes())
+                return mock.Mock(returncode=0)
+
+            report = {"extensions": {"used": [], "required": []}, "geometry": {"triangles": 1}, "bounds": {}}
+            with (mock.patch.object(Path, "symlink_to", side_effect=PermissionError("symlinks disabled")),
+                  mock.patch.object(webformats, "_gltfpack_binary", return_value="pack-fixture"),
+                  mock.patch.object(webformats.subprocess, "run", side_effect=pack),
+                  mock.patch.object(webformats, "restore_extensions", return_value=[]),
+                  mock.patch.object(glbcheck, "_inspect", return_value=(report, []))):
+                webformats.encode_glbpack(src, dest)
+                with mock.patch.object(Path, "hardlink_to", side_effect=OSError("different volume")):
+                    webformats.encode_glbpack(src, dest)
+            self.assertEqual(dest.read_bytes(), src.read_bytes())
+
     def test_glbpack_takes_a_model_that_was_open_before_and_refuses_new_tears(self):
         with tempfile.TemporaryDirectory() as folder:
             src, dest = Path(folder) / "in.glb", Path(folder) / "out.glb"

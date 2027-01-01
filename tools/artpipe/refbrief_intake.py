@@ -112,17 +112,23 @@ def _split_global(note: str, refs: dict) -> dict:
     'other' the rest; a file name or reference ID names that image."""
     out = {rid: [] for rid in refs}
     sheets = [r for r, v in refs.items() if len(v.get("views") or {}) > 1]
-    for clause in re.split(r"[;.]|,\s*(?:and\s+)?|\band\b", note or ""):
-        c = clause.strip().lower()
+    aliases = {}
+    for rid, ref in refs.items():
+        source = Path(ref.get("source") or "")
+        aliases[rid] = {name.casefold() for name in (rid, source.name, source.stem) if name}
+    claimed = set()
+    for clause in re.split(r";|\.(?=\s|$)|,\s*(?:and\s+)?|\s+and\s+", note or ""):
+        c = clause.strip().casefold()
         if not c:
             continue
-        named = [r for r, v in refs.items() if r in c or Path(v.get("source") or "").stem.lower() in c]
-        if not named and "sheet" in c:
+        named = [rid for rid, names in aliases.items()
+                 if any(re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", c) for name in names)]
+        if not named and re.search(r"\bsheet\b", c):
             named = sheets
         if not named and re.search(r"\b(other|second|remaining|rest)\b", c):
-            claimed = {r for r, parts in out.items() if parts}
             named = [r for r in refs if r not in claimed and r not in sheets] or [r for r in refs if r not in claimed]
-        for r in named or []:
+        claimed.update(named)
+        for r in named or refs:
             out[r].append(clause.strip())
     return {r: "; ".join(p) for r, p in out.items()}
 
@@ -159,10 +165,11 @@ def plan_roles(doc: dict, notes: dict) -> dict:
         views = refs[rid].get("views") or {}
         front = _front(views)
         own = set(parsed[rid]["roles"])
-        if rid == style:
-            own |= {"art_style", "render_look"}
-        if rid == design:
-            own |= {"outfit"}
+        if not parsed[rid]["only"]:
+            if rid == style:
+                own |= {"art_style", "render_look"}
+            if rid == design:
+                own.add("outfit")
         mine = sorted(own)
         defaults = []
         if rid == design and not parsed[rid]["only"]:
@@ -301,8 +308,7 @@ def intake(folder, pairs=(), *, note_all="", name=None, items=None, ask=False, d
     t0 = time.time()
     folder_p = refbrief.brief_path(folder).parent
     vlm = {"calls": 0}
-    new = bool(pairs)
-    if new:
+    if pairs:
         if refbrief.brief_path(folder).exists() and refbrief.load(folder)["references"]:
             raise ValueError(f"{folder} already has references. Run ./art brief intake {folder} (no images) to "
                              "measure again, or give a new folder")
@@ -316,13 +322,22 @@ def intake(folder, pairs=(), *, note_all="", name=None, items=None, ask=False, d
             refbrief.add(folder, image, ref_id=rid, note=note or note_all or "no note: roles by default",
                          licence=None)
             notes[rid] = note
-        _progress("prepare", images=len(pairs))
+        doc = refbrief.load(folder)
+        doc["intake_pending"] = {"notes": notes, "note_all": note_all, "items": items, "ask": ask}
+        refbrief.save(folder, doc)
+    doc = refbrief.load(folder)
+    if (pending := doc.get("intake_pending")) and "notes" in pending:
+        notes, note_all = pending["notes"], pending["note_all"]
+        items = items or pending["items"]
+        ask = ask or pending["ask"]
+        _progress("prepare", images=len(notes))
         prep = rs.prepare(folder, pose_fn=pose_fn, ask=ask)
         if ask:
             vlm["calls"] += sum(len(r["views"]) for r in prep["references"].values())
         doc = refbrief.load(folder)
-        if note_all and not any(notes.values()):
-            notes = _split_global(note_all, doc["references"])
+        if note_all:
+            common_notes = _split_global(note_all, doc["references"])
+            notes = {rid: note or common_notes[rid] for rid, note in notes.items()}
         plan = plan_roles(doc, notes)
         doc["roles"] = [refbrief.parse_role(dict(r, by="agent"), r["ref"], i) for i, r in enumerate(plan["roles"])]
         doc["answer_keys"] = plan["answer_keys"]
@@ -335,9 +350,13 @@ def intake(folder, pairs=(), *, note_all="", name=None, items=None, ask=False, d
                     r["items"] = [i for i in items if i not in ACCESSORY_WORDS + PROP_WORDS]
                 if r["role"] == "accessories" and r["ref"] == plan["design"]:
                     r["items"] = [i for i in items if i in ACCESSORY_WORDS + PROP_WORDS]
+        doc["intake_pending"] = {"prepare_roles": True}
         refbrief.save(folder, doc)
-        rs.prepare(folder, pose_fn=pose_fn)   # again, now that roles exist: role-dependent flags (size, hidden parts)
-    doc = refbrief.load(folder)
+    if doc.get("intake_pending", {}).get("prepare_roles"):
+        rs.prepare(folder, pose_fn=pose_fn)
+        doc = refbrief.load(folder)
+        doc.pop("intake_pending")
+        refbrief.save(folder, doc)
     home = folder_p
     # One SAM 3 batch: every role's phrases, plus the item sweep on views whose item roles name none.
     jobs, sweep, item_views = {}, set(), set()

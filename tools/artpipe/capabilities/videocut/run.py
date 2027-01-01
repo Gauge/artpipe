@@ -23,16 +23,20 @@ AUDIO_RATE = 48000
 def _probe_video(path: Path) -> dict:
     proc = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
-         "stream=index,codec_type,width,height,r_frame_rate,avg_frame_rate,start_time,channels:stream_disposition=default",
+         "stream=index,codec_type,width,height,r_frame_rate,avg_frame_rate,start_time,channels:stream_disposition=default,attached_pic",
          "-of", "json", str(path)],
         capture_output=True, text=True, check=True,
     )
     info = json.loads(proc.stdout)
-    vstream = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
+    picture = (stream for stream in info.get("streams", []) if stream.get("codec_type") == "video"
+               and not stream.get("disposition", {}).get("attached_pic"))
+    vstream = max(picture, key=lambda stream: (stream.get("disposition", {}).get("default", 0),
+                                               stream.get("width", 0) * stream.get("height", 0)), default=None)
     if vstream is None:
         raise ValueError(f"{path.name} has no video stream")
-    audio = (s for s in info.get("streams", []) if s.get("codec_type") == "audio")
-    astream = max(audio, key=lambda s: (s.get("disposition", {}).get("default", 0), s.get("channels", 0)), default=None)
+    sound = (stream for stream in info.get("streams", []) if stream.get("codec_type") == "audio")
+    astream = max(sound, key=lambda stream: (stream.get("disposition", {}).get("default", 0),
+                                            stream.get("channels", 0)), default=None)
     late = float(astream.get("start_time") or 0) - float(vstream.get("start_time") or 0) if astream else 0.0
     rates = []
     for key in ("avg_frame_rate", "r_frame_rate"):
@@ -43,6 +47,7 @@ def _probe_video(path: Path) -> dict:
     return {
         "fps": fps,
         "size": (int(vstream["width"]), int(vstream["height"])),
+        "video_index": vstream["index"],
         "audio_index": astream["index"] if astream else None,
         "audio_late_s": late,
         # Phones film with a changing rate: the frames then need their own times, not one step each.
@@ -82,7 +87,7 @@ def _load_source(path: Path, staging: Path, idx: int, keep_audio: bool) -> dict:
     fdir.mkdir(parents=True, exist_ok=True)
     threads = str(capacity.threads(4))
     proc = subprocess.run(
-        ["ffmpeg", "-nostdin", "-v", "error", "-threads", threads, "-i", str(path),
+        ["ffmpeg", "-nostdin", "-v", "error", "-threads", threads, "-i", str(path), "-map", f"0:{probe['video_index']}",
          *(["-fps_mode", "passthrough"] if probe["steady"] else ["-vf", f"fps={film_encode.frame_rate(probe['fps'])}:start_time=0"]),
          *film_colour.READ, str(fdir / "%06d.png")],
         capture_output=True, text=True,
@@ -159,14 +164,18 @@ def _atempo_chain(speed: float) -> str:
 def _stretch_audio(samples: np.ndarray, speed: float, target_samples: int) -> np.ndarray:
     if len(samples) == 0 or target_samples <= 0:
         return np.zeros((max(0, target_samples), 2), dtype=np.float32)
-    if abs(speed - 1.0) > 1e-3 and len(samples) >= 256:
+    if abs(speed - 1.0) > 1e-3:
+        # atempo gives nothing back for less than one of its windows. The silence behind the cut is trimmed below.
+        padding = np.zeros((int(8192 * max(1.0, speed)), 2), dtype=np.float32)
         proc = subprocess.run(
-            ["ffmpeg", "-nostdin", "-v", "error", "-f", "f32le", "-ar", str(AUDIO_RATE), "-ac", "2",
+            ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-f", "f32le", "-ar", str(AUDIO_RATE), "-ac", "2",
              "-i", "pipe:0", "-af", _atempo_chain(speed), "-f", "f32le", "pipe:1"],
-            input=samples.astype("<f4").tobytes(), capture_output=True,
+            input=np.concatenate([samples, padding]).astype("<f4").tobytes(), capture_output=True,
         )
-        if proc.returncode == 0 and len(proc.stdout) >= 8:
-            samples = np.frombuffer(proc.stdout, dtype="<f4").reshape(-1, 2).copy()
+        if proc.returncode or len(proc.stdout) < 8:
+            problem = proc.stderr.decode(errors="replace").strip()[-400:]
+            raise RuntimeError(f"Audio stretch failed at {speed:g}×: {problem}")
+        samples = np.frombuffer(proc.stdout, dtype="<f4").reshape(-1, 2).copy()
     if len(samples) >= target_samples:
         return samples[:target_samples].copy()
     out = np.zeros((target_samples, 2), dtype=np.float32)

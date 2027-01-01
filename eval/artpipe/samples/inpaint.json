@@ -42,6 +42,7 @@
     {
       "id": "sample",
       "goal": "inpaint",
+      "method": "fill",
       "input": "$picture",
       "mask": "$mask",
       "prompt": "One {_ob} {setting}. {style}."

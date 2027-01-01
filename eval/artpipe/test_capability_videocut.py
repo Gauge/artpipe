@@ -17,6 +17,26 @@ from capabilities.videocut import plan, run
 
 
 class VideocutTests(unittest.TestCase):
+    def test_picture_frames_and_sound_share_the_clock_of_the_selected_video_stream(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clip = root / "two-video-streams.mkv"
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-threads", "1", "-filter_threads", "1", "-filter_complex_threads", "1",
+                "-f", "lavfi", "-i", "color=red:s=32x24:r=4:d=0.5",
+                "-itsoffset", "0.5", "-f", "lavfi", "-i", "color=blue:s=64x48:r=8:d=0.5",
+                "-itsoffset", "0.5", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=0.5",
+                "-map", "0:v", "-map", "1:v", "-map", "2:a", "-c:v", "ffv1", "-threads", "1", "-c:a", "pcm_s16le",
+                "-disposition:v:0", "0", "-disposition:v:1", "default", str(clip),
+            ], check=True)
+            source = run._load_source(clip, root, 0, True)
+            self.assertEqual(source["fps"], 8)
+            self.assertEqual(source["size"], (64, 48))
+            self.assertEqual(len(source["paths"]), 4)
+            with Image.open(source["paths"][0]) as image:
+                self.assertGreater(image.convert("RGB").getpixel((16, 8))[2], 230)
+            self.assertLess(np.flatnonzero(np.abs(source["audio"][:, 0]) > .01)[0], 100)
+
     def _make_seq(self, root: Path, name: str, count: int, color: tuple[int, int, int], fps: int = 10) -> Path:
         folder = root / name
         (folder / "frames").mkdir(parents=True)
@@ -110,6 +130,17 @@ class VideocutTests(unittest.TestCase):
                 sound = np.abs(np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(int))
             self.assertGreater((sound > 100).mean(), .8)
             self.assertFalse((self._cut(root, empty) / "audio.wav").exists())
+
+    def test_a_very_short_sound_keeps_its_place_at_another_speed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clip = self._make_mp4_with_tone(root, "short sound", hz=1000)
+            for speed in (.5, 2):
+                with self.subTest(speed=speed):
+                    dest = self._cut(root, clip, fps=50, cuts=[{"start": .1, "end": .1 + .02 * speed, "speed": speed}])
+                    with wave.open(str(dest / "audio.wav")) as w:
+                        sound = np.abs(np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(int))
+                    self.assertGreater((sound > 100).mean(), .5)
 
     def test_colours_survive_a_chain_of_films(self):
         with tempfile.TemporaryDirectory() as tmp:

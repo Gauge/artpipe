@@ -264,7 +264,7 @@ def storage_limit_label(by):
             "agent": "The agent's model storage limit"}.get(by, "The model storage limit in setup")
 
 
-def storage_block(storage, download_bytes, *, free_bytes=None):
+def storage_block(storage, download_bytes, *, free_bytes=None, volume_bytes=None):
     """Explain why a new model download exceeds the cap or available disk space."""
     if download_bytes <= 0:
         return None
@@ -272,11 +272,12 @@ def storage_block(storage, download_bytes, *, free_bytes=None):
     required = used + download_bytes
     cap = storage["cap_bytes"]
     free = storage["disk_free_bytes"] if free_bytes is None else free_bytes
+    disk_need = download_bytes if volume_bytes is None else volume_bytes
     cap_blocks = cap is not None and required > cap
-    disk_blocks = free is not None and download_bytes > free
+    disk_blocks = free is not None and disk_need > free
     if not (cap_blocks or disk_blocks):
         return None
-    extra = max(0, download_bytes - free) if free is not None else None
+    extra = max(0, disk_need - free) if free is not None else None
     result = {"download_bytes": download_bytes, "download_mib": -(-download_bytes // 2**20),
               "download_gib": download_bytes / 2**30,
               "models_used_bytes": used, "models_used_mib": storage["models_used_mib"],
@@ -299,7 +300,9 @@ def storage_block(storage, download_bytes, *, free_bytes=None):
                         f"Ask the owner before raising model_storage_gb to at least {minimum:g}.")
     if disk_blocks:
         result.setdefault("code", "insufficient_model_disk_space")
-        need_gib = f"{download_bytes / 2**30:.2f} GiB" if download_bytes >= 2**30 / 100 else "less than 0.01 GiB"
+        if disk_need != download_bytes:
+            result["volume_download_bytes"] = disk_need
+        need_gib = f"{disk_need / 2**30:.2f} GiB" if disk_need >= 2**30 / 100 else "less than 0.01 GiB"
         have_gib = f"{free / 2**30:.2f} GiB"
         more_gib = f"{-(-extra * 100 // 2**30) / 100:.2f} GiB"
         messages.append(f"The job needs {need_gib} free for models and has {have_gib}. "

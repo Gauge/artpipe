@@ -4,8 +4,9 @@ A step's recipe is workflows/artpipe/six/STEP.json: an ordinary job plus `delive
 into the step's folder. docs/artpipe/SIX-STEPS.md describes it.
 """
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 import json
 import os
@@ -366,21 +367,40 @@ def collect(root, step, run):
     six.stamp(root, step, tries=run["tries"], **{**own, "run": Path(run["manifest"]).parent.name})
 
 
+def _is_windows():
+    return os.name == "nt"
+
+
 @contextmanager
 def alone(root):
-    """True while no other call works on this folder. The locks end with the process that holds them.
-    One is a file beside the work under output, for each id; the other is the character's folder itself, which has no lock file somebody could delete."""
-    import fcntl
-
+    """Lock the character's folder and its ID until this call ends."""
     if not root.is_dir():
         yield True
         return
+    locks = code_root / "output/six/_locks"
+    try:
+        path = locks / f"{place_of(root)}.lock"
+    except (OSError, ValueError, KeyError, TypeError):
+        path = None      # no readable character.json: the answer names that
+    if _is_windows():
+        from render_lock import file_lock
+
+        folder_key = sha256(os.fsencode(os.path.normcase(root.resolve()))).hexdigest()
+        with ExitStack() as stack:
+            try:
+                stack.enter_context(file_lock(locks / f".folder-{folder_key}.lock", blocking=False, track=False))
+                if path is not None:
+                    stack.enter_context(file_lock(path, blocking=False, track=False))
+            except BlockingIOError:
+                yield False
+            else:
+                yield True
+        return
+
+    import fcntl
+
     held = [os.open(root, os.O_RDONLY)]
     try:
-        try:
-            path = code_root / "output/six/_locks" / f"{place_of(root)}.lock"
-        except (OSError, ValueError, KeyError, TypeError):
-            path = None      # no readable character.json: the answer names that
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)
             held.append(os.open(path, os.O_RDWR | os.O_CREAT, 0o666))

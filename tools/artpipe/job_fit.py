@@ -767,6 +767,12 @@ def rows(steps, host, selections, backend, *, issues=(), inventory=None, server_
                 f"an estimate of {need_ram} MiB of main RAM, mostly weights that are read from the file,")
             verdict, reason = "here", (f"{figure} is more than "
                                        f"the {ram} MiB installed: it starts once no other job runs, and may be slow")
+        elif ((reservation := row.get("ram_reservation_mib")) and ram is not None and free_ram is not None
+              and free_ram + reclaim_ram < reservation <= ram):
+            verdict, reason = "here", (f"This step reserves {reservation} MiB of main RAM. "
+                                       f"{free_ram + reclaim_ram} MiB is available.")
+            if not cache_checked and comfy_gpu:
+                reason += CACHE_UNSEEN
         elif need_ram and (free_ram is None or free_ram + reclaim_ram < need_ram):
             verdict, reason = "here", "free RAM or verify available RAM"
             if not cache_checked and comfy_gpu:

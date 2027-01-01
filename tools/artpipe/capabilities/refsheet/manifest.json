@@ -96,7 +96,7 @@
    "deliver": true
   }
  },
- "backend": "python",
+ "backend": "python+comfy",
  "needs": {
   "packages": [
    "numpy",

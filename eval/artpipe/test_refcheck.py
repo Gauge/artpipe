@@ -1,5 +1,7 @@
 """Reference set checks and fixes, measured on written pixels of a procedural ground-truth set."""
 import json
+import ntpath
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -49,6 +51,21 @@ class Base(unittest.TestCase):
 
 
 class GoodSet(Base):
+    def test_windows_refuses_view_and_element_names_that_share_a_filename(self):
+        import paths
+
+        red = np.full((4, 4, 4), (255, 0, 0, 255), dtype=np.uint8)
+        blue = np.full((4, 4, 4), (0, 0, 255, 255), dtype=np.uint8)
+        front, back = refcheck.View("Front", 0, red), refcheck.View("front", 180, blue)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(paths, "os", wraps=os) as windows:
+            windows.path = ntpath
+            target = Path(folder) / "result"
+            for view_set, message in ((refcheck.RefSet([front, back], []), "view names"),
+                                      (refcheck.RefSet([front], [refcheck.Element("Tip"), refcheck.Element("tip")]), "element names")):
+                with self.assertRaisesRegex(ValueError, message + ".*same filename"):
+                    refcheck.write_pass(view_set, [], {}, target)
+                self.assertFalse(target.exists())
+
     def test_consistent_set_passes_every_check(self):
         findings, _ = refcheck.check_all(self.load())
         self.assertGreater(len(findings), 150)
@@ -61,6 +78,13 @@ class GoodSet(Base):
         tail = next(e for e in rs.elements if e.name == "tail_left")
         self.assertEqual(tail.pair, "tail_right")
         self.assertTrue(tail.masks["front"].any())
+
+    def test_a_16_bit_inventory_mask_uses_half_scale_as_its_threshold(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "item-mask.png"
+            Image.fromarray(np.array([[0, 1024, 32767, 32768, 65535]], dtype=np.uint16)).save(path)
+            mask = refcheck.read_mask(path, (5, 1))
+        np.testing.assert_array_equal(mask, [[False, False, False, True, True]])
 
     def test_tolerance_names_are_checked(self):
         with self.assertRaises(ValueError):

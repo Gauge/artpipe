@@ -596,17 +596,9 @@ def ml_python() -> Path:
     """Return the ML Python interpreter for isolated `python -I` model subprocesses.
 
     ARTPIPE_ML_PYTHON overrides it; development launchers set it to a locally staged copy."""
-    override = os.environ.get("ARTPIPE_ML_PYTHON")
-    if override and Path(override).is_file():
-        return Path(override)
-    cands = []
-    if os.environ.get("ARTPIPE_HOME"):
-        cands.append(Path(os.environ["ARTPIPE_HOME"]) / "comfyui/.venv/bin/python")
-    cands.append(_runtime_home() / "comfyui/.venv/bin/python")
-    for c in cands:
-        if c.is_file():
-            return c
-    return Path(sys.executable)
+    from comfy_launch import worker_interpreter
+
+    return worker_interpreter(_runtime_home())
 
 
 def _package_roots() -> list[Path]:
@@ -5426,7 +5418,7 @@ def _ensure_ml_sys_path() -> None:
         sys.path.insert(0, str(here))
 
 
-def _rss_mib() -> float:
+def _rss_mib() -> float | None:
     try:
         with open("/proc/self/status", "r", encoding="utf-8") as f:
             for line in f:
@@ -5435,8 +5427,9 @@ def _rss_mib() -> float:
                         return round(int(line.split()[1]) / 1024.0, 1)
     except OSError:
         pass
-    import resource
-    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
+    from step_measure import rss_peak_mib
+
+    return rss_peak_mib()
 
 
 def _search_job(engine, batch, vram_mib, *, find_unnamed=False, instances=False):

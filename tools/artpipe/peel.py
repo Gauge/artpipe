@@ -953,11 +953,14 @@ def art(f, name, steps):
             job.write_text(json.dumps({"name": f"peel-{f['figure']}-{name}", "steps": [{k: bring(v) for k, v in step.items()} for step in group]}, indent=1))
             send = inside / f"{f['figure']}-{job.name}"
             shutil.copy(job, send)
-            cmd = shlex.split(os.environ.get("PEEL_THROUGH", "")) + ["./art", "run", "--priority", os.environ.get("PEEL_PRIORITY", "2"), str(send)]
+            from paths import cli_command
+
+            cmd = shlex.split(os.environ.get("PEEL_THROUGH", "")) + cli_command(
+                "run", "--priority", os.environ.get("PEEL_PRIORITY", "2"), send, root=ROOT)
             t0, got = time.time(), None
             for again in (True, False):                              # a run that lost its server or its turn gets a second one
                 with open(job.with_suffix(".log"), "a") as log:
-                    got = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=log, text=True, env=cards(i))
+                    got = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=log, encoding="utf-8", env=cards(i))
                 if not got.returncode and json.loads(got.stdout or "{}").get("ok"):
                     break
                 if not again:

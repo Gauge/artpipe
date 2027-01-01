@@ -28,6 +28,11 @@ import worker_run  # noqa: E402,F401  (segment imports it late, where a test has
 
 
 class SegmentRuntimeTests(unittest.TestCase):
+    def test_optional_rss_does_not_require_proc_or_resource(self):
+        with (patch.object(segment, "open", create=True, side_effect=FileNotFoundError),
+              patch.dict(sys.modules, {"resource": None})):
+            self.assertIsNone(segment._rss_mib())
+
     def test_model_mask_size_checked_before_clipping(self):
         with self.assertRaisesRegex(ValueError, "mask size"):
             segment.select_instances([("item", [.9], [np.ones((2, 3), bool)])], fg=np.ones((5, 7), bool))

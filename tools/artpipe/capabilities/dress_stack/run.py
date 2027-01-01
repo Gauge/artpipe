@@ -16,7 +16,7 @@ from capabilities.objectfit.blender import pinned, version as blender_version
 from capabilities.objectfit.character import staged, fit_kind
 from capabilities.objectfit.sits import trims
 from .measure import ANGLES, classify, select, read, save
-from .plan import validate
+from .plan import CHARACTER_STAGES, validate
 
 SUPPORT_POSES = ["rest", "walk", "long_step", "arms_forward", "arms_up", "squat"]
 POSES = ["rest", "walk", "long_step", "arms_up", "squat", "fist", "blink", "mouth_open"]
@@ -188,8 +188,7 @@ def run(step, dest, resolve, render):
     work = (code_root / step["work"]).resolve()
     if not work.is_relative_to((code_root / "output").resolve()):
         raise ValueError("Invalid work folder")
-    stages = ["1-sheet", "2-layers", "3-base", "4-model", "5-rig"]
-    source = [folder / p for p in ["character.json", *stages]]
+    source = [folder / p for p in ("character.json", *CHARACTER_STAGES)]
     source.extend(sorted((folder / "6-objects").glob("*/_shape")))
     source.extend(sorted((folder / "6-objects").glob("*/_fitting")))
     accepted = folder/"6-objects"/"_accepted-proof"

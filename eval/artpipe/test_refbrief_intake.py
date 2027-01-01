@@ -37,6 +37,13 @@ class NoteTests(unittest.TestCase):
         self.assertIn("outfit", out["s"])
         self.assertIn("style", out["a"])
 
+    def test_shared_note_without_a_named_image_applies_to_every_image(self):
+        note = "Keep the blue colors"
+        refs = {"a": {"source": "café.png"}, "b": {}}
+        self.assertEqual(RI._split_global(note, refs), {"a": note, "b": note})
+        self.assertEqual(RI._split_global("Use café.png for colors", refs),
+                         {"a": "Use café.png for colors", "b": ""})
+
     def test_pair_args(self):
         with tempfile.TemporaryDirectory() as tmp:
             a, b = Path(tmp) / "a.png", Path(tmp) / "b.webp"
@@ -102,6 +109,42 @@ def sweep_predictor(pil, phrases):
 
 
 class FlowTests(unittest.TestCase):
+    def test_intake_resumes_missing_prepare_from_the_saved_note_and_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sheet = root / "sheet.png"
+            Image.fromarray(T.sheet_image()).save(sheet)
+            folder = root / "brief"
+
+            def unavailable(_image):
+                raise OSError("fixture pose files missing")
+
+            with self.assertRaisesRegex(OSError, "fixture pose files missing"):
+                RI.intake(folder, [(str(sheet), "proportions only")],
+                          predictor=sweep_predictor, pose_fn=unavailable)
+            saved = refbrief.load(folder)["references"]["sheet"]
+            sheet.unlink()
+            result = RI.intake(folder, predictor=sweep_predictor, pose_fn=T.fake_pose())
+            doc = refbrief.load(folder)
+            self.assertTrue(result["ok"])
+            self.assertEqual(doc["references"]["sheet"]["sha256"], saved["sha256"])
+            self.assertTrue(doc["references"]["sheet"]["views"])
+            self.assertEqual(doc["intake"]["notes"], {"sheet": "proportions only"})
+            self.assertEqual({row["role"] for row in doc["roles"]}, {"proportions"})
+
+    def test_shared_note_fills_in_only_images_without_a_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image = Image.fromarray(T.sheet_image())
+            sheet, alternate = root / "sheet.png", root / "alternate.png"
+            image.save(sheet)
+            image.save(alternate)
+            folder = root / "brief"
+            RI.intake(folder, [(str(sheet), "outfit"), (str(alternate), "")],
+                      note_all="lighting", predictor=sweep_predictor, pose_fn=T.fake_pose())
+            notes = refbrief.load(folder)["intake"]["notes"]
+            self.assertEqual(notes, {"sheet": "outfit", "alternate": "lighting"})
+
     def test_one_call_brief_needs_no_image_view_and_approves(self):
         with tempfile.TemporaryDirectory() as tmp:
             sheet = Path(tmp) / "sheet.png"
@@ -193,6 +236,11 @@ class ReadinessTests(unittest.TestCase):
 
 
 class IntakeRoutingContractTests(unittest.TestCase):
+    def test_only_keeps_the_requested_roles_on_the_single_reference(self):
+        doc = {"references": {"sketch": {"views": {"front": {"label": "front"}, "back": {"label": "back"}}}}}
+        plan = RI.plan_roles(doc, {"sketch": "proportions only"})
+        self.assertEqual([(row["role"], row["view"]) for row in plan["roles"]], [("proportions", "front")])
+
     def test_named_style_roles_dont_require_an_outfit_or_copy_style_to_other_references(self):
         refs = {
             "frontset": {"views": {"best": {"label": "front", "figure_score": .7},

@@ -884,6 +884,20 @@ class TestComfyGraphNodesAndProfilePickup(unittest.TestCase):
             self.assertEqual(recs["demo-lora"]["use"]["supplied_path"], "comfyui/models/loras/demo-lora/demo.safetensors")
             self.assertNotIn("/secret/", json.dumps(recs))
 
+    def test_model_profiles_use_the_selected_gpu_for_device_facts(self):
+        devices = [{"id": "cuda:0", "name": "First GPU", "type": "cuda", "vram_mib": 16384},
+                   {"id": "cuda:1", "name": "Second GPU", "type": "cuda", "vram_mib": 24576}]
+        host = {"devices": devices, "os": "linux", "arch": "x86_64"}
+        with tempfile.TemporaryDirectory() as directory, patch.object(profiles, "_host_inventory", return_value=host):
+            home = Path(directory)
+            with patch.dict("os.environ", {"ARTPIPE_GPU_DEVICE": "cuda:0"}, clear=True):
+                first = profiles.configured_host_summary(home)
+            with patch.dict("os.environ", {"ARTPIPE_GPU_DEVICE": "cuda:1"}, clear=True):
+                second = profiles.configured_host_summary(home)
+        self.assertEqual((first["configured_device"]["name"], first["configured_device"]["vram_mib"]), ("First GPU", 16384))
+        self.assertEqual((second["configured_device"]["name"], second["configured_device"]["vram_mib"]), ("Second GPU", 24576))
+        self.assertNotEqual(first["host_fingerprint"]["id"], second["host_fingerprint"]["id"])
+
 
 class TestReproCanarySelection(unittest.TestCase):
     def test_checkpoint_and_vae_matching_rejects_finetunes_quants_and_custom_vaes(self):
@@ -1074,6 +1088,17 @@ class TestA1111WeightTranslation(unittest.TestCase):
 
 
 class TestTuneOfflineContracts(unittest.TestCase):
+    def test_feature_worker_uses_a_windows_comfyui_interpreter(self):
+        import comfy_launch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            python = home / "comfyui/.venv/Scripts/python.exe"
+            python.parent.mkdir(parents=True)
+            python.touch()
+            with mock.patch.object(comfy_launch, "PYTHON", Path("Scripts/python.exe")):
+                self.assertEqual(model_tuner._feature_python(home), str(python))
+
     def setUp(self):
         from PIL import Image
 
@@ -1576,7 +1601,7 @@ class TestTuneOfflineContracts(unittest.TestCase):
         self.assertEqual(facts["stored_device"], "other accelerator")
         spawn.assert_called_once_with(["fixture-art", "run", "output/tuning/_staging/jobs/drift_target.json",
                                        "--priority", "3"], cwd=str(self.home),
-                                      capture_output=True, text=True, check=False)
+                                      capture_output=True, encoding="utf-8", check=False)
         load.assert_called_once_with([self.ref, img], self.home)
         self.assertEqual(json.loads((self.home / "output/tuning/drift/target/drift.json").read_text()), facts)
 

@@ -1,10 +1,12 @@
 """CPU unit tests for tools/artpipe/body_joints.py and SAM 3D Body integration in keypoints.py."""
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 
@@ -70,6 +72,16 @@ def _make_pose_arrays(
 
 
 class TestBodyJoints(unittest.TestCase):
+    def test_sampler_reaches_weight_validation_without_resource_module(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            job = root / "worker.json"
+            job.write_text(json.dumps({"weights": str(root / "fixture.safetensors"), "comfy_root": str(root)}), encoding="utf-8")
+            with (patch.object(sys, "path", list(sys.path)), patch.dict(sys.modules, {"resource": None, "torch": MagicMock()}),
+                  patch.object(bj, "verify_weights", side_effect=ValueError("weight check reached")),
+                  self.assertRaisesRegex(ValueError, "weight check reached")):
+                bj._worker_main(str(job))
+
     def test_visibility_survives_pose_matching_without_driving_the_cut(self):
         from part_people import saved_pose
 

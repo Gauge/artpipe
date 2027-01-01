@@ -169,11 +169,16 @@ def compact(doc, buffer):
 
     if any(name.startswith(("VRM", "KHR_texture_basisu")) for name in doc.get("extensionsUsed", [])):
         return  # these reference images in ways this does not follow
-    textures = sorted(set(references(doc["materials"])))
+    materials = doc.get("materials", [])
+    images = doc.get("images", [])
+    texture_table = doc.get("textures", [])
+    if not images and not texture_table:
+        return
+    textures = sorted(set(references(materials)))
     remap = {old: new for new, old in enumerate(textures)}
-    kept = [doc["textures"][i] for i in textures]
+    kept = [texture_table[i] for i in textures]
     used = sorted({image_index({"textures": kept}, {"index": i}) for i in range(len(kept))})
-    dead = {image["bufferView"] for i, image in enumerate(doc["images"]) if i not in used and "bufferView" in image}
+    dead = {image["bufferView"] for i, image in enumerate(images) if i not in used and "bufferView" in image}
     alive = [i for i in range(len(buffer.views)) if i not in dead]
     move = {old: new for new, old in enumerate(alive)}
 
@@ -198,7 +203,7 @@ def compact(doc, buffer):
             for item in value:
                 retarget(item)
 
-    retarget(doc["materials"])
+    retarget(materials)
     order = {old: new for new, old in enumerate(used)}
     for texture in kept:
         if "source" in texture:
@@ -206,7 +211,10 @@ def compact(doc, buffer):
         webp = texture.get("extensions", {}).get("EXT_texture_webp")
         if webp:
             webp["source"] = order[webp["source"]]
-    doc["textures"], doc["images"] = kept, [doc["images"][i] for i in used]
+    for key, rows in (("textures", kept), ("images", [images[i] for i in used])):
+        doc[key] = rows
+        if not rows:
+            del doc[key]  # glTF has no empty lists
     rename({k: v for k, v in doc.items() if k != "bufferViews"})
     data = bytearray()
     views = []

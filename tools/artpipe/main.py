@@ -135,9 +135,17 @@ def space_error(exc, doc, label):
 def write(path, obj):
     temp = path.with_suffix(".tmp")
     temp.write_text(
-        json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
     )
-    temp.replace(path)
+    for delay in (0.02, 0.05, 0.1, 0.2, 0.4, None):
+        try:
+            temp.replace(path)
+            return
+        except PermissionError as exc:
+            # A Windows reader can block replacement until its handle closes.
+            if os.name != "nt" or getattr(exc, "winerror", None) not in (5, 32) or delay is None:
+                raise
+            time.sleep(delay)
 
 
 def event(**fields):
@@ -1991,8 +1999,8 @@ def doctor(deep, steps=None, *, kinds=None):
         info["batches"] = comfy_memory.batches(runtime_home, steps, selected, stats, hardware, info.get("costs", ()))
     else:
         info.update(models.summary())
-    capacity.apply_doctor_checks(runtime_home, info, hardware, steps, estimates, problems, pinned, selected=selected,
-                                 stats=stats)
+    capacity.apply_doctor_checks(runtime_home, info, hardware, steps, estimates, problems, pinned,
+                                 inventory=inventory, selected=selected, stats=stats)
     active = holder(runtime_home / "data/artpipe/render.lock")
     card_busy = bool(active or any(info.get("queue", {}).values()) or info.get("server_probe") == "comfyui_busy")
     if steps is not None:
@@ -2331,13 +2339,17 @@ def _external_image(path):
             if image.width * image.height > _EXTERNAL_IMAGE_PIXELS or getattr(image, "n_frames", 1) != 1:
                 raise ValueError("Import animated images and images over 16 Mi pixels into the checkout explicitly.")
             pixels = ImageOps.exif_transpose(image)
+            save_options = {}
             if "transparency" in pixels.info:
-                pixels = pixels.convert("RGBA")
+                if image.format == "PNG" and (pixels.mode == "I" or pixels.mode.startswith("I;16")):
+                    save_options["transparency"] = pixels.info["transparency"]
+                else:
+                    pixels = pixels.convert("RGBA")
             if pixels.mode == "CMYK":
                 pixels = pixels.convert("RGB")
             pixels.info.clear()
             result = io.BytesIO()
-            pixels.save(result, format="PNG")
+            pixels.save(result, format="PNG", **save_options)
             return result.getvalue()
     except (OSError, Image.DecompressionBombError) as exc:
         raise ValueError("Only readable PNG, JPEG and WebP images can be imported automatically. Copy other inputs into the checkout explicitly.") from exc
@@ -2815,12 +2827,11 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
                 with stream:
                     json.dump(doc, stream, indent=2, ensure_ascii=False, allow_nan=False)
                     stream.write("\n")
-                publish_new(temp, path)
+                try:
+                    publish_new(temp, path)
+                except FileExistsError:
+                    continue
                 break
-            except FileExistsError:
-                if not path.parent.is_dir():
-                    raise
-                continue
             except OSError as exc:
                 space_error(exc, doc, f"saved job {name}")
                 exc.saved = False
@@ -3009,7 +3020,8 @@ def install_command(args):
     if args.command == "install":
         if args.dry_run:
             return installation.dry_run(build(deep=True))
-        return installation.install(build, runtime_home, event, register=not args.no_register_model_paths)
+        return installation.install(build, runtime_home, event, register=not args.no_register_model_paths,
+                                    user_confirmed=args.user_confirmed)
     inventory = build()
     report = inventory.report()
     if block := inventory.storage_error():
@@ -3359,6 +3371,7 @@ def main():
     setup.add_argument("kinds", metavar="KIND", nargs="*", help="install pinned tools plus these capabilities' models")
     setup.add_argument("--tools", action="store_true", help="install tools selected by KIND, --job or --stage")
     setup.add_argument("--job", help="select the exact dependencies of a job")
+    setup.add_argument("--user-confirmed", action="store_true", help="confirm the model downloads for this setup command")
     setup.add_argument("--stage", action="append", help="install the named tool stage and its prerequisites (repeatable)")
     setup.add_argument("--set", nargs="+", metavar="KEY=VALUE", help="record setup answers or device settings")
     setup.add_argument("--unattended", action="store_true",
@@ -3459,13 +3472,14 @@ def main():
     tune_cmd.add_argument("--replace-recorded", action="store_true", help="with --sweep: let weaker evidence (preliminary or fewer cases) replace an existing --tasks row; the old row is kept in history")
     tune_cmd.add_argument("--write-checked-in", action="store_true", help="with --sweep: also update workflows/artpipe/character2d/tasks.json")
     tune_cmd.add_argument("--validate-tuner", action="store_true", help="validate ./art tune against 12 planted known-bad configs across 4+ families")
-    tune_cmd.add_argument("--max-gpu-minutes", type=float, default=15.0, help="GPU runtime cap in minutes (default 15)")
+    tune_cmd.add_argument("--max-gpu-minutes", type=float, default=15.0, help="once the first round has used these GPU minutes, the second runs one seed instead of three (default 15)")
     tune_cmd.add_argument("--no-review", action="store_true", default=True, help="score strictly on validated known-answer checks (default)")
     tune_cmd.add_argument("--offline", action="store_true", help="skip live Civitai API queries and use cached/checked-in priors only")
     tune_cmd.add_argument("--priority", type=int, default=1, help="GPU queue priority (default 1)")
     tune_cmd.add_argument("--out", dest="tune_out", help="optional output directory override")
     install = sub.add_parser("install", help="fetch only missing pinned model files")
     install.add_argument("--dry-run", action="store_true", help="verify pins and list planned downloads offline")
+    install.add_argument("--user-confirmed", action="store_true", help="confirm the model downloads for this install")
     install.add_argument("kinds", nargs="*", metavar="KIND")
     install_flags(install)
     install.add_argument("--no-register-model-paths", action="store_true", help=argparse.SUPPRESS)
@@ -3556,6 +3570,7 @@ def main():
         record = Run(ROOT, name, OUT.parents[1])
         if step in record.carried:
             record = Bindings(ROOT, OUT.parents[1]).origin(step, record.carried[step])
+            record.verified(step)
         if args.command == "saw":
             return flow.say(record, step, " ".join(args.text))
         return flow.full(record, step, picture_recipes())
@@ -3633,7 +3648,9 @@ def main():
             import setup_guided
 
             return setup_guided.command(art=sys.modules[__name__], alone=not (
-                selecting or args.set or args.unattended or args.by != "caller"))
+                selecting or args.set or args.unattended or args.user_confirmed or args.by != "caller"))
+        if args.user_confirmed and (not (args.kinds or args.job) or args.tools or args.stage):
+            raise ValueError("--user-confirmed requires setup KIND or setup --job JOB with model downloads")
         if args.unattended:
             if args.set or selecting or args.by != "caller":
                 raise ValueError("Use ./art setup --unattended on its own")
@@ -3655,6 +3672,12 @@ def main():
         steps = validate(chosen(read_job(args.job)), slots={})["steps"] if args.job else installation.defaults(args.kinds)
         inventory = installation.Plan(runtime_home, model_registry.Registry(locks()), steps, missing_packages)
         model_args = () if args.tools else (["--job", args.job] if args.job else args.kinds)
+        if model_args:
+            installation.require_download_permission(
+                runtime_home, inventory.download, user_confirmed=args.user_confirmed,
+                command=shlex.join(["./art", "setup", *model_args]))
+            if args.user_confirmed:
+                model_args = [*model_args, "--user-confirmed"]
         return setup_runtime.command(inventory.setup_stages, model_args,
                                      storage_error=inventory.storage_error() if model_args else None)
     if args.command == "licenses":

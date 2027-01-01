@@ -57,12 +57,17 @@ def input_fixtures(folder):
     write_json(atlas, {"meta": {"image": image.name, "size": {"w": 512, "h": 512}},
                        "frames": [{"filename": f"{i}.png", "frame": {"x": i * 64, "y": 0, "w": 64, "h": 64},
                                    "duration": 100, "pivot": {"x": 0.5, "y": 0.5}} for i in range(4)]})
-    graph = folder / "graph.json"
+    # dress_stack plans only a character.json beside its finished stages.
+    for stage in ("1-sheet", "2-layers", "3-base", "4-model", "5-rig"):
+        (folder / stage).mkdir()
+    graph = folder / "character.json"
     write_json(graph, {"6": {"class_type": "CLIPTextEncode", "inputs": {"text": "A cup"}},
                        "9": {"class_type": "SaveImage", "inputs": {"filename_prefix": "fixture"}}})
     sidecars = ("cues", "layerset", "layerelements", "dataset", "dirsprite")
     for kind in sidecars:
         write_json(folder / f"{kind}.json", {"layers": []} if kind == "layerset" else {})
+    write_json(folder / "dataset.json", {"splits": {"train": {"index": "train.jsonl"}}})
+    write_json(folder / "train.jsonl", {"file_name": image.name, "text": "A gray square"})
     files = {"image": image, "audio": audio, "glb": glb, "video": video, "atlas": atlas,
              "directory": frames, "json": graph, "font": font, "splat": splat,
              **{kind: folder / f"{kind}.json" for kind in sidecars}}

@@ -423,6 +423,48 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(download_licenses.record(self.home, doc, ["local.test"])["already_recorded"], ["local.test"])
         self.assertEqual(doc.read_text(), saved)
 
+    def test_full_disk_preserves_the_existing_licence_document(self):
+        import errno
+        from contextlib import contextmanager
+        from types import SimpleNamespace
+
+        import download_licenses
+        import model_fetch
+
+        doc = self.home / "LICENSES.md"
+        original = "# Licences\n\nExisting rows must survive.\n"
+        doc.write_text(original, encoding="utf-8")
+        log = self.home / install.LOG
+        log.parent.mkdir(parents=True, exist_ok=True)
+        row = {"id": "local.test", "source": "https://example.org/model", "license": "MIT",
+               "sha256": "a" * 64, "bytes": 4, "path": "models/test.safetensors", "status": "verified"}
+        log.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        open_path = Path.open
+
+        @contextmanager
+        def partial_file(path, mode, *args, **kwargs):
+            with open_path(path, mode, *args, **kwargs) as file:
+                def write(text):
+                    file.write(text[:8])
+                    raise OSError(errno.ENOSPC, "fixture disk full")
+
+                yield SimpleNamespace(write=write)
+
+        def write_partial(path, mode="r", *args, **kwargs):
+            writer = partial_file if path.parent == doc.parent and mode in ("w", "x") else open_path
+            return writer(path, mode, *args, **kwargs)
+
+        fetch_row = dict(row, source_url=row["source"], version="1", license={"name": "MIT"})
+        writers = [lambda: download_licenses.record(self.home, doc, [row["id"]]),
+                   lambda: model_fetch.append_license_log(doc, fetch_row)]
+        for name, save in zip(("licenses", "fetch"), writers):
+            with self.subTest(writer=name):
+                doc.write_text(original, encoding="utf-8")
+                with mock.patch.object(Path, "open", write_partial), self.assertRaisesRegex(OSError, "fixture disk full"):
+                    save()
+                self.assertEqual(doc.read_text(encoding="utf-8"), original)
+                self.assertEqual([path.name for path in doc.parent.glob("*.tmp")], [])
+
     @classmethod
     def setUpClass(cls):
         cls.db = model_registry.Registry()
@@ -1033,6 +1075,41 @@ class InstallTests(unittest.TestCase):
 
     def apply(self, build):
         return install.install(build, self.home, mock.Mock())
+
+    def test_pinned_download_requires_one_time_confirmation(self):
+        import setup_settings
+        from model_fetch import FetchPolicyError
+
+        setup_settings.store(["downloads=ask_each_time", "model_storage_gb=1"], self.home, by="user")
+        payload = b"pinned"
+        build = self.pin(payload)
+        event = mock.Mock()
+        self.http.side_effect = [response(payload)]
+        with self.assertRaises(FetchPolicyError) as refused:
+            install.install(build, self.home, event)
+        self.assertEqual(refused.exception.code, "confirm_download")
+        self.assertEqual(refused.exception.confirm_flag, "--user-confirmed")
+        self.http.assert_not_called()
+        result = install.install(build, self.home, event, user_confirmed=True)
+        self.assertEqual(result["downloaded_bytes"], len(payload))
+        self.assertTrue(install.install(build, self.home, event)["ready"])
+        self.http.assert_called_once()
+
+    def test_install_checks_free_bytes_at_the_download_destination(self):
+        models = self.home / "models"
+        models.mkdir()
+        build = self.pin(b"pinned")
+        for root_free, model_free, ok in ((100, 1, False), (1, 100, True)):
+            def disk_usage(path):
+                return mock.Mock(free=model_free if path == models else root_free)
+
+            with self.subTest(root_free=root_free, model_free=model_free), \
+                    mock.patch.object(install.shutil, "disk_usage", side_effect=disk_usage):
+                report = install.dry_run(build())
+                self.assertEqual(report["ok"], ok, report)
+                if not ok:
+                    self.assertEqual(report["storage_error"]["free_bytes"], model_free)
+                    self.assertEqual(report["storage_error"]["additional_free_bytes"], 5)
 
     def test_staged_inventory_and_install_share_one_verified_original(self):
         (self.home / "comfyui").mkdir()

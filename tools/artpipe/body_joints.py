@@ -580,12 +580,12 @@ def _worker_main(job_file: str) -> int:
     job = json.loads(Path(job_file).read_text(encoding="utf-8"))
     _comfy_last(job["comfy_root"])
 
-    import resource
     import numpy as np
     import torch
     from PIL import Image, ImageOps
     from broker_runner import Cancelled, gpu
     from host_info import worker_card
+    from step_measure import rss_peak_mib
     from worker_run import deadline, progress
 
     verify_weights(Path(job["weights"]))
@@ -689,11 +689,10 @@ def _worker_main(job_file: str) -> int:
         if cancelled.is_set():
             raise Cancelled("SAM 3D Body job cancelled")
 
-        peak_ram_mib = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
         peak_vram_mib = round(torch.cuda.max_memory_reserved(load_device) / (1024 ** 2), 1) if torch.cuda.is_available() else 0.0
         (out_dir / "sam3d.json").write_text(json.dumps({
             "n_people": len(boxes),
-            "peak_ram_mib": peak_ram_mib,
+            "peak_ram_mib": rss_peak_mib(),
             "peak_vram_mib": peak_vram_mib,
         }, indent=1), encoding="utf-8")
         comfy.model_management.unload_all_models()

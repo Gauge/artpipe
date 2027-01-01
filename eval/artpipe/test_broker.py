@@ -985,6 +985,7 @@ class LockDiagnostics(unittest.TestCase):
               mock.patch.object(main.profiles, "licenses", return_value={})):
             registry.return_value.summary.return_value = {}
             plan.return_value.req = {"files": [], "nodes": set(), "server_flags": [], "server_packages": []}
+            plan.return_value.storage_error.return_value = None
             plan.return_value.problems = []
             plan.return_value.report.return_value = {}
             for seconds in (0, 5, 599, 600, 601, 9000):

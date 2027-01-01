@@ -88,25 +88,10 @@ def log_path(path=None) -> Path:
 
 @contextmanager
 def _locked(path: Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with _THREAD, open(path.with_name(path.name + ".lock"), "a+b") as fh:
-        if os.name == "nt":
-            import msvcrt
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            if os.name == "nt":
-                import msvcrt
-                fh.seek(0)
-                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    from render_lock import file_lock
+
+    with _THREAD, file_lock(path.with_name(path.name + ".lock"), track=False):
+        yield
 
 
 def verdict_of(answer) -> tuple[str | None, float | None]:

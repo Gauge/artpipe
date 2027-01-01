@@ -696,6 +696,24 @@ class PlanTests(unittest.TestCase):
         self.assertIn("torch", plan.needs({"kind": "light_split", "engine": "marigold"})["packages"])
         self.assertEqual(plan.needs({"kind": "light_split", "engine": "cpu"}), {})
 
+    def test_the_workers_windows_site_packages_can_supply_diffusers(self):
+        import os
+        from unittest.mock import patch
+        import light_models
+        import segment
+
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = Path(tmp) / "comfyui/.venv"
+            python = venv / "Scripts/python.exe"
+            python.parent.mkdir(parents=True)
+            python.touch()
+            pipeline = venv / "Lib/site-packages/diffusers/pipelines/marigold/pipeline_marigold_intrinsics.py"
+            pipeline.parent.mkdir(parents=True)
+            pipeline.touch()
+            with (patch.dict(os.environ, {"ARTPIPE_HOME": tmp, "ARTPIPE_EXTRA_PACKAGES": "", "ARTPIPE_DIFFUSERS_PYTHON": ""}),
+                  patch.object(segment, "ml_python", return_value=python)):
+                self.assertEqual(light_models.diffusers_python(), (str(python), None))
+
     def test_one_worker_serves_both_models(self):
         from unittest.mock import patch
 
