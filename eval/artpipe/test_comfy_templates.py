@@ -15,12 +15,14 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/dev"))
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+sys.path.insert(0, str(Path(__file__).parent))
 
 import comfy_launch
 import comfy_layout
 import comfy_server
 import comfy_templates as make
 import comfy_workflows
+import smoke_guided_windows as smoke
 
 SCHEMA = json.loads((Path(__file__).parent / "fixtures/comfy_template_schema.json").read_text(encoding="utf-8"))
 
@@ -235,6 +237,24 @@ class Templates(unittest.TestCase):
                 previews = [node["inputs"]["mask"] for node in graph.values()
                             if node["class_type"] == "ImageCompositeMasked"]
                 self.assertEqual(previews, [mask, mask])
+
+    def test_the_windows_setup_check_fits_the_shipped_cutouts(self):
+        """The live check swaps the picture and the detector of each cutout, then reads one file and two previews."""
+        for name, detector in ((comfy_workflows.NAMED, "SAM3_Detect"), (comfy_workflows.FOREGROUND, "RemoveBackground")):
+            with self.subTest(template=name):
+                doc = json.loads((make.PACK / f"{name}.json").read_text(encoding="utf-8"))
+                graph = make.prompt_from_template(doc, SCHEMA)
+                smoke.use_picture(graph, "own.png")
+                smoke.use_known_mask(graph, detector, "mask.png")
+                pictures = [node["inputs"]["image"] for node in graph.values() if node["class_type"] in make.IMAGE_LOADERS]
+                self.assertEqual(pictures, ["own.png"])
+                kinds = [node["class_type"] for node in graph.values()]
+                self.assertEqual([kinds.count(kind) for kind in ("LoadImageMask", "SaveImage", "PreviewImage")], [1, 1, 2])
+                self.assertFalse({detector, "CheckpointLoaderSimple", "CLIPTextEncode", "LoadBackgroundRemovalModel"} & set(kinds))
+                for node in graph.values():
+                    for value in node["inputs"].values():
+                        if make.link(value):
+                            self.assertIn(value[0], graph)
 
     def test_first_note_says_where_each_model_file_comes_from(self):
         for filename in sorted(make.PACK.glob("*.json")):

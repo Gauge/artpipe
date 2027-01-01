@@ -91,6 +91,23 @@ def load_template(address, name):
     return prompt_from_template(template, catalog)
 
 
+def use_picture(graph, filename):
+    """Put a picture into the template's own loader, whichever node the template uses for it."""
+    from comfy_templates import IMAGE_LOADERS
+
+    load, = (node for node in graph.values() if node["class_type"] in IMAGE_LOADERS)
+    load["inputs"]["image"] = filename
+
+
+def use_known_mask(graph, detector, selection):
+    """Replace the detector with a mask file and drop the nodes that need a model."""
+    prediction, = (key for key, node in graph.items() if node["class_type"] == detector)
+    graph[prediction] = {"class_type": "LoadImageMask", "inputs": {"image": selection, "channel": "red"}}
+    for key in list(graph):
+        if graph[key]["class_type"] in {"CheckpointLoaderSimple", "CLIPTextEncode", "LoadBackgroundRemovalModel"}:
+            graph.pop(key)
+
+
 def check_mask_polarity(address, input_dir, graphs=None):
     """Run the real save and preview nodes on the processor using a known mask."""
     from PIL import Image, ImageDraw
@@ -106,13 +123,8 @@ def check_mask_polarity(address, input_dir, graphs=None):
     mask.save(input_dir / selection)
     for name, detector in ((NAMED, "SAM3_Detect"), (FOREGROUND, "RemoveBackground")):
         graph = load_template(address, name) if graphs is None else graphs[name]
-        load, = (n for n in graph.values() if n["class_type"] == "LoadImage")
-        load["inputs"]["image"] = source
-        prediction, = (key for key, node in graph.items() if node["class_type"] == detector)
-        graph[prediction] = {"class_type": "LoadImageMask", "inputs": {"image": selection, "channel": "red"}}
-        for key in list(graph):
-            if graph[key]["class_type"] in {"CheckpointLoaderSimple", "CLIPTextEncode", "LoadBackgroundRemovalModel"}:
-                graph.pop(key)
+        use_picture(graph, source)
+        use_known_mask(graph, detector, selection)
         save, = (key for key, node in graph.items() if node["class_type"] == "SaveImage")
         graph[save]["inputs"]["filename_prefix"] = f"mask-polarity/{name}"
         result = run_graph(address, graph)
@@ -151,8 +163,7 @@ def cutout(root, env, art, address):
     original.save(inputs / filename)
 
     graph = load_template(address, FOREGROUND)
-    load, = (node for node in graph.values() if node["class_type"] == "LoadImage")
-    load["inputs"]["image"] = filename
+    use_picture(graph, filename)
     save, = (key for key, node in graph.items() if node["class_type"] == "SaveImage")
     start = time.monotonic()
     output = run_graph(address, graph).get(save, {})
