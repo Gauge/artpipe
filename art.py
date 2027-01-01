@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Portable cross-platform launcher for tools/artpipe/main.py."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -10,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+from startup_env import REPORTING_OFF, disable_reporting
 from paths import contained, resolve_runtime_home, runtime_home
 
 
@@ -31,11 +33,12 @@ def build_env(root=ROOT, base_env=None, *, scratch=None, tools=None):
         env["PATH"] = os.pathsep.join([*local_bins, env.get("PATH", os.defpath)])
     env.update(
         {
+            "ARTPIPE_CLI_LAUNCHED": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
             "PYTHONNOUSERSITE": "1",
             "HF_HUB_OFFLINE": "1",
             "TRANSFORMERS_OFFLINE": "1",
-            "HF_HUB_DISABLE_TELEMETRY": "1",
+            **REPORTING_OFF,
             "HF_HOME": str(hf_home),
             "TORCH_HOME": str(torch_home),
             "XDG_CACHE_HOME": str(cache),
@@ -114,6 +117,7 @@ def enter_runtime_view(root, home, args):
 
 
 def main(argv=None, *, in_venv=None):
+    disable_reporting()
     started = time.monotonic()
     args = sys.argv[1:] if argv is None else list(argv)
     enter_runtime_view(ROOT, runtime_home, args)
@@ -123,12 +127,12 @@ def main(argv=None, *, in_venv=None):
         ensure_dirs(scratch)
     except OSError as exc:
         import errno
-        import json
-
         message = f"Cannot create Artpipe folders at {exc.filename or scratch} ({exc.strerror})"
         if exc.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
             message += ", use a writable project and runtime home"
-        print(json.dumps({"ok": False, "code": "runtime_error", "error": message}))
+        action = ("Free space on the runtime volume and repeat the command." if exc.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", None))
+                  else "Check that the project and runtime directory exist and can be written, then repeat the command.")
+        print(json.dumps({"ok": False, "code": "runtime_error", "error": message, "action": action}))
         return 1
     return launch(args, build_env(ROOT, scratch=scratch), started, in_venv)
 
@@ -138,7 +142,10 @@ def launch(args, env, started, in_venv):
     env["ARTPIPE_HOME"] = str(runtime_home)
     python_exe = find_python(ROOT, env, in_venv=in_venv, usable=supported_python)
     if not os.path.isfile(python_exe):
-        print(f"art.py: Python interpreter not found: {python_exe}", file=sys.stderr)
+        message = f"art.py: Python interpreter not found: {python_exe}"
+        print(message, file=sys.stderr)
+        print(json.dumps({"ok": False, "code": "python_not_found", "error": message,
+                          "action": "Set ARTPIPE_PYTHON to an installed Python 3.11.4+ interpreter and repeat the command."}))
         return 1
     script = ROOT / "tools" / "artpipe" / "main.py"
     # Artpipe's documents and JSON output are UTF-8 regardless of the Windows code page.

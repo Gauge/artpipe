@@ -1,0 +1,279 @@
+# Reviewed file removals in tools/artpipe, checked by test_file_deletions.py.
+# Each line records one call. Repeated lines are intentional and checked by multiplicity.
+
+# Shared writer. Only the temporary file allocated by NamedTemporaryFile can be removed.
+owned_paths.py  atomic_text  tmp.unlink(missing_ok=True)
+
+# Character refresh. The canonical folder marker and copy manifest bind each current digest to this source.
+# Check the whole tree for links and nested characters before changing any path. Only empty, recorded parents are pruned.
+six_run.py  stage  dest.unlink()
+six_run.py  stage  parent.rmdir()
+
+# Character run journal. The character lock and marker guard the job table. Remote notes name this same source.
+# Collection retires its note, launch rolls back its own failed reservation, and explicit --again clears the stopped step.
+six_run.py  note  record(root, what).unlink(missing_ok=True)
+six_run.py  living  path.unlink()
+six_run.py  launch  kept.unlink(missing_ok=True)
+six_run.py  _again  (folder / '_run.json').unlink(missing_ok=True)
+six_run.py  _again  record(root, step).unlink(missing_ok=True)
+
+# Release refresh. Require the same release, a recognized input name, an unlinked path and the staged digest before pruning.
+item_stage.py  stage  stale.unlink()
+
+# Slot changes remove only their own mkdtemp directory under the registry lock. Failed restoration keeps it intact.
+set_registry.py  _slot_change  shutil.rmtree(tmp)
+
+# Reference intake rolls back only the new file published by this call when saving the brief fails.
+refbrief.py  add  dest.unlink(missing_ok=True)
+
+# Fitting checks the work tree against a digest checkpoint keyed by the input signature. Restore the temporary slot inventory in finally.
+# Opening masks are generated sidecars. Recovery only retires its own temporary hard link to the exact pose array.
+capabilities/dress_stack/restart.py  _recover  linked.unlink()
+capabilities/dress_stack/run.py  openings  sidecar.unlink(missing_ok=True)
+capabilities/dress_stack/run.py  fit_group  inventory.unlink(missing_ok=True)
+
+# Refsheet retries drop only unsuccessful answers in the digest-checked cache. An explicit supplied list is read separately.
+capabilities/refsheet/run.py  settle.asked  path.unlink()
+capabilities/refsheet/run.py  build.front_list  path.unlink()
+
+# Peel retires only digest-recorded shadow, inside and mend images. Check declared inputs and links before any change.
+peel.py  _optional  path.unlink()
+
+# Replace generated per-view masks in the layer output when measurements change or become empty. Explicit mask export requires an empty folder.
+item_materials.py  write_marks  out.unlink(missing_ok=True)
+item_owners.py  ledger  path.unlink(missing_ok=True)
+item_wrap_marks.py  write  target.unlink(missing_ok=True)
+
+# Only discard the result just written for a failed drawing in its job-specific log.
+item_draw.py  run_drawing  result.unlink()
+
+# Segmentation spill files and soft crops are private allocations. Both normal and failed prediction paths release them.
+segment.py  _SoftCrop.unlink  self.path.unlink(missing_ok=True)
+segment.py  _InsideWorkerEngine.predict_image._cleanup_result  sc_obj.unlink()
+segment.py  _InsideWorkerEngine.predict_image._stream_part_phrases  t[2].unlink()
+segment.py  _InsideWorkerEngine.predict_image._stream_part_phrases  t[2].unlink()
+segment.py  _InsideWorkerEngine.predict_image._stream_part_phrases  t[2].unlink()
+segment.py  _InsideWorkerEngine.predict_image._stream_part_phrases  sc_obj.unlink()
+segment.py  _entry_steps  det[2].unlink()
+segment.py  _entry_steps  sf.unlink(missing_ok=True)
+segment.py  _entry_steps  shutil.rmtree(spill_dir, ignore_errors=True)
+segment.py  _entry_steps  sf.unlink(missing_ok=True)
+segment.py  _entry_steps  shutil.rmtree(spill_dir, ignore_errors=True)
+
+# Detach only hardlinks in the active round before an in-place writer. The store and other rounds retain their names.
+layer_saves.py  detach_linked  path.unlink()
+
+# Evict only a corrupt array from the cache by its 32-hex content id. Reject a linked array folder or file.
+layer_saves.py  Saves._unpack  path.unlink(missing_ok=True)
+
+# Generated alpha or comparison sidecar for the current layer stage. Clear stale metadata when the corresponding layer changes.
+layer_fill_shared.py  _save_source_alpha  path.unlink(missing_ok=True)
+layer_fill_shared.py  _alike_beside  path.unlink(missing_ok=True)
+
+# Private stage or backup directories allocated for this fill, repair or split. Caller-supplied work is retained.
+layer_fill_model.py  _LayerBackup.__init__  shutil.rmtree(self._root, ignore_errors=True)
+layer_fill_model.py  _LayerBackup.cleanup  shutil.rmtree(self._root, ignore_errors=True)
+layer_fill_model.py  refine  shutil.rmtree(stage, ignore_errors=True)
+layer_fill_model.py  _guarded  shutil.rmtree(own_stage, ignore_errors=True)
+layer_fill_model.py  guarded  shutil.rmtree(stage, ignore_errors=True)
+layer_fill_shared.py  fill_behind  shutil.rmtree(work_dir, ignore_errors=True)
+layer_held.py  complete  shutil.rmtree(folder, ignore_errors=True)
+layer_paint.py  hidden  shutil.rmtree(stage, ignore_errors=True)
+layer_splitter.py  split  shutil.rmtree(stage, ignore_errors=True)
+layer_torn.py  behind  shutil.rmtree(folder, ignore_errors=True)
+
+# A temporary peer for one generated image, array or video is created in the destination and released after publication or failure.
+capabilities/objectfit/surface_cache.py  save  Path(tmp.name).unlink(missing_ok=True)
+capabilities/retexture/mesh.py  save  draft.unlink()
+capabilities/videodepth/run.py  _safe_vda_state_dict  tmp_st.unlink(missing_ok=True)
+capabilities/videodepth/run.py  _safe_vda_state_dict  tmp_rec.unlink(missing_ok=True)
+item_crossings.py  Depth.read  draft_path.unlink(missing_ok=True)
+layer_check.py  _keep_look  temp.unlink(missing_ok=True)
+layer_saves.py  _atomic_write  tmp.unlink(missing_ok=True)
+layer_saves.py  _link_replace  tmp.unlink(missing_ok=True)
+layer_saves.py  _link_replace  tmp.unlink(missing_ok=True)
+video_clip.py  write  temporary.unlink(missing_ok=True)
+
+# Bootstrap removes only the newly created empty extraction directory after moving out Python.
+bootstrap_python.ps1  <script>  Remove-Item -LiteralPath $stage
+
+# Explicit environment restore, retire and rollback under the installation lock. Only listed managed paths and freshly created links are undone.
+comfy_env.py  _optional_file  stack.callback(path.unlink, missing_ok=True)
+comfy_env.py  _optional_file  path.unlink(missing_ok=True)
+comfy_env.py  _retire  path.unlink()
+comfy_env.py  _restore  stack.callback(link.unlink)
+
+# Only the fixed sandbox after explicit reset or rebuild, or a changed recorded lock. A listening instance blocks removal.
+comfy_sandbox.py  _remove  shutil.rmtree(base)
+
+# Rollback of an attempted node checkout confined to the sandbox. Git prunes stale worktree registrations in the sandbox mirror.
+comfy_sandbox.py  _discard  shutil.rmtree(dest, ignore_errors=True)
+
+# Reserved .partial sibling for a managed server download. Unlink the entry before exclusive creation, never follow it.
+# Publish without replacing the requested output and discard any incomplete transfer.
+comfy_server.py  _download  partial.unlink(missing_ok=True)
+comfy_server.py  _download  partial.unlink(missing_ok=True)
+
+# Fixed service, viewer or lock bookkeeping under the local state directory. Cleanup is tied to the managed instance or lock lifecycle.
+comfy_sandbox.py  Lane.server  record.unlink()
+comfy_server.py  _await_managed  LOCK.unlink(missing_ok=True)
+comfy_server.py  _stop_idle  LOCK.unlink()
+render_lock.py  _owner_record  p.unlink()
+viewer3d.py  start  state_path.unlink(missing_ok=True)
+viewer3d.py  command  state_path.unlink(missing_ok=True)
+
+# Temporary sibling generated for staging or atomic state publication. Rollback does not target a supplied source.
+comfy_env.py  _atomic  tmp.unlink(missing_ok=True)
+comfy_env.py  _link  temp.unlink(missing_ok=True)
+comfy_launch.py  install_sample  staged.unlink(missing_ok=True)
+download_licenses.py  write_document  staged.unlink(missing_ok=True)
+main.py  _stage_external_inputs  temp.unlink(missing_ok=True)
+main.py  plan  temp.unlink(missing_ok=True)
+model_records.py  save  tmp_path.unlink(missing_ok=True)
+portable.py  _commit  temp.unlink(missing_ok=True)
+viewer3d.py  write_state  staged.unlink(missing_ok=True)
+weight_pins.py  _write  tmp.unlink(missing_ok=True)
+
+# Fetch transaction owns the new staging tree. Its rollback callbacks only remove files, links and empty directories created by this fetch.
+model_fetch.py  fetch  undo.callback(dest_dir.rmdir)
+model_fetch.py  fetch  undo.callback(dest_file.unlink, missing_ok=True)
+model_fetch.py  fetch  undo.callback(comfy_sub.rmdir)
+model_fetch.py  fetch  undo.callback(comfy_link.unlink, missing_ok=True)
+model_fetch.py  fetch  shutil.rmtree(stage_dir, ignore_errors=True)
+
+# Private extraction stage owned by this installation attempt. Existing installations are checked separately before publication.
+installation.py  _unpack  shutil.rmtree(stage)
+installation.py  _unpack_wheel  shutil.rmtree(stage)
+
+# Explicit installation owns reserved partial download and extraction names under the installation root.
+# Remove only transferred or incomplete bytes during hash verification or extraction. Keep the installed artifact separate.
+installation.py  _member  out.unlink(missing_ok=True)
+installation.py  _member  out.unlink()
+installation.py  _member  item.part.unlink()
+installation.py  _download  item.part.unlink()
+qwen_env.py  _get  tmp.unlink()
+setup_tools.py  download  partial.unlink()
+setup_tools.py  download  partial.unlink()
+
+# The fresh CAD worker venv is still in staging. Remove the listed unused assets before publishing it.
+setup_tools.py  Tools.worker  shutil.rmtree(folder)
+
+# Explicit replacement of a stamped worker. A private backup survives a failed swap and is released after success.
+setup_tools.py  replace_printprep  backup.rmdir()
+setup_tools.py  replace_printprep  shutil.rmtree(backup)
+
+# Private download or preview names are chosen without reusing existing files. Source images and previous downloads stay.
+liked_sweep.py  run.partition  tmp.unlink(missing_ok=True)
+liked_sweep.py  sample_page  temp.unlink(missing_ok=True)
+
+# Per-process, time-qualified exchange files for one feature subprocess, under the runtime temporary folder.
+model_tuner.py  _extract_siglip_subprocess  tmp_in.unlink(missing_ok=True)
+model_tuner.py  _extract_siglip_subprocess  tmp_out.unlink(missing_ok=True)
+model_tuner.py  _extract_features_subprocess  tmp_in.unlink(missing_ok=True)
+model_tuner.py  _extract_features_subprocess  tmp_out.unlink(missing_ok=True)
+
+# The exclusive run owns the detached startup log, consumed cancellation marker and retry reservation.
+# Cache restore may remove only an empty per-step destination before restoring it.
+detached_run.py  _new_log  log.unlink(missing_ok=True)
+detached_run.py  start  log.unlink(missing_ok=True)
+detached_run.py  start  log.unlink(missing_ok=True)
+run_cancel.py  asked  (folder / ASKED).unlink()
+runs.py  Run.sole_retry  note.unlink(missing_ok=True)
+step_cache.py  Cache.restore  dest.rmdir()
+
+# Bundle assembly is done in an exclusively allocated temporary directory. Cleanup leaves the source run intact.
+runs.py  Run.bundle  shutil.rmtree(temp)
+
+# Inside the isolated job area remove rejected non-regular entries themselves and the freshly staged helper. Never traverse their targets.
+workbench/closed.py  tidy  path.rmdir()
+workbench/closed.py  tidy  path.unlink()
+workbench/closed.py  stage_script  staged.unlink(missing_ok=True)
+workbench/closed.py  stage_script  scratch.rmdir()
+
+# Workbench commands use reserved outputs or private temporary folders. Cleanup retires generated trial, render, script and export intermediates.
+# Render names are single components. Empty proposal folders use non-recursive removal.
+workbench/delivery.py  blender  helper.unlink(missing_ok=True)
+workbench/delivery.py  keep_scene  Path(temp).unlink(missing_ok=True)
+workbench/fitviews.py  fit_surface  tried.unlink()
+workbench/fitviews.py  propose  (folder / 'layout.glb').unlink(missing_ok=True)
+workbench/fitviews.py  run  fitted['folder'].rmdir()
+workbench/fitviews.py  run  (args.out / 'proposals').rmdir()
+workbench/form_build.py  build  rough.unlink()
+workbench/form_build.py  build  faults_picture.unlink(missing_ok=True)
+workbench/oneshot_correct.py  _blender_smart_uv  sc_path.unlink(missing_ok=True)
+workbench/oneshot_correct.py  export_uv_glb  raw_p.unlink(missing_ok=True)
+workbench/printprep_ops.py  Job.save  pending.unlink(missing_ok=True)
+workbench/sheet_render.py  draw_registered  (work / f'{name}.png').unlink(missing_ok=True)
+workbench/sheet_render.py  matched_renders  output.unlink(missing_ok=True)
+
+# Blender collection membership only. This unlink does not affect a filesystem path.
+impostor_scene.py  main  collection.objects.unlink(obj)
+
+# Only generated retries under the exclusive step directory compete for the selected take.
+video.py  _takes  shutil.rmtree(folder, ignore_errors=True)
+video.py  _takes  shutil.rmtree(fresh)
+
+# The runner exclusively creates the run and each step destination. These operations retire generated intermediates or rejected trials
+# inside that step or a private scratch directory. Source paths supplied to the step stay separate.
+audiopack.py  _common_pair_gain  probe.unlink()
+audiopack.py  _encode  dest.unlink()
+audiopack.py  _encode  dest.unlink()
+capabilities/billboardfx/run.py  run  raw.unlink()
+capabilities/cast/worker.py  synthesize  (folder / 'audio.json').unlink()
+capabilities/charrig/run.py  film  p.unlink()
+capabilities/charrig/run.py  film  clip.rmdir()
+capabilities/compose/run.py  run  shutil.rmtree(dest / '_ora_src', ignore_errors=True)
+capabilities/cutout/run.py  _reviewed  (dest / name).unlink(missing_ok=True)
+capabilities/cutout/run.py  _run  (dest / name).unlink(missing_ok=True)
+capabilities/dialoguebank/run.py  run  shutil.rmtree(work_root, ignore_errors=True)
+capabilities/environment/run.py  run  (dest / 'linear.npy').unlink()
+capabilities/environment/run.py  run  raw.unlink()
+capabilities/faceanim/run.py  run  (dest / 'shaped.glb').unlink(missing_ok=True)
+capabilities/foliage/run.py  distant  (dest / name).unlink(missing_ok=True)
+capabilities/greybody/run.py  _build  depth.unlink(missing_ok=True)
+capabilities/guidedvideo/run.py  run  path.unlink()
+capabilities/inkpaint/run.py  run  (dest / 'fill.png').unlink()
+capabilities/light_split/run.py  run  path.unlink()
+capabilities/lod/run.py  run  (dest / 'moved.json').unlink()
+capabilities/machine/make.py  pictures  shutil.rmtree(small, ignore_errors=True)
+capabilities/machine/make.py  make  (dest / 'scene.json').unlink()
+capabilities/machine/make.py  make  (dest / 'scene.npz').unlink()
+capabilities/mapatlas/run.py  run  packed.unlink()
+capabilities/materialset/run.py  _generate_pbr  shutil.rmtree(tmp_dir, ignore_errors=True)
+capabilities/meshdetail/run.py  run  file.unlink()
+capabilities/meshdetail/run.py  run  work.rmdir()
+capabilities/meshfix/run.py  run  shutil.rmtree(dest / 'work', ignore_errors=True)
+capabilities/meshfix/run.py  run  (dest / 'closed.glb').unlink()
+capabilities/meshfix/run.py  run  (dest / 'done.json').unlink()
+capabilities/meshimport/run.py  run  (dest / 'gone.json').unlink()
+capabilities/portraitset/run.py  run  shutil.rmtree(scratch, ignore_errors=True)
+capabilities/refset/run.py  run  shutil.rmtree(scratch, ignore_errors=True)
+capabilities/sfx_moss/run.py  run  raw.unlink()
+capabilities/textmotion/run.py  infer  path.unlink()
+capabilities/textmotion/run.py  dress  shutil.rmtree(folder)
+capabilities/uikit/run.py  run  (dest / page['image']).unlink()
+capabilities/voicefill/run.py  synthesize_replacement  (dest / '_worker_result.json').unlink(missing_ok=True)
+capabilities/voicefill/run.py  synthesize_replacement  (dest / '_worker_wave.f32').unlink(missing_ok=True)
+capabilities/voicefill/run.py  run  wav16_for_align.unlink(missing_ok=True)
+cutout.py  _record_offers  (Path(dest) / name).unlink(missing_ok=True)
+cutout.py  finalize_rgba  p.unlink()
+cutout_review.py  render  (dest / filename).unlink(missing_ok=True)
+design_views.py  run_views  shutil.rmtree(scratch, ignore_errors=True)
+dirsprite.py  _finish  raw.unlink()
+hand_repair.py  run  shutil.rmtree(dest / 'crop')
+impostor.py  bake  path.unlink()
+impostor_scene.py  capture  path.unlink()
+model_exchange.py  exchange  request.unlink(missing_ok=True)
+part_split.py  run_step  path.unlink()
+relight.py  run_relight  flat.unlink()
+remove_shared.py  run  stale_pass.unlink()
+remove_shared.py  run  primary.unlink()
+repaint.py  resolve_element_mask  tmp_cut.unlink(missing_ok=True)
+repaint.py  run_repaint  (dest / '_matted_input.png').unlink(missing_ok=True)
+rigging.py  execute  prepared.unlink(missing_ok=True)
+rigging.py  execute  (dest / 'motion.glb').unlink(missing_ok=True)
+textblock.py  run_textblock  shutil.rmtree(masks_dir)
+turn3d.py  run_step  source.unlink()
+vfx3d.py  _finish  tail.unlink()
+voxstack.py  voxstack  scratch.unlink()
+workbench_run.py  run  log.unlink()

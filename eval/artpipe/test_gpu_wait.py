@@ -109,7 +109,7 @@ class GPUWaitTests(unittest.TestCase):
         record = MagicMock(current={"id": "look"})
         pending = {"steps": [self.job.copy(), other]}
         record.remaining.return_value = pending
-        with (patch.object(main, "Run", return_value=record), patch.object(main, "run") as run,
+        with (patch.object(main, "Run", return_value=record), patch.object(main, "run", return_value={"ok": True}) as run,
               patch.object(sys, "argv", ["art", "retry", self.run_id, "--device", "cpu"])):
             main.main()
         self.assertEqual(run.call_args.args[0]["steps"], [{**self.job, "device": "cpu"}, other])

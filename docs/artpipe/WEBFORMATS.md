@@ -6,7 +6,7 @@ verified: eac92cad8
 # Web and engine formats
 Read when: exporting WebP, AVIF, KTX2, packed GLB or TexturePacker JSON
 
-Request delivery formats explicitly; check `./art describe KIND` to see which inline options a step accepts. Replace example paths with your own project-relative files.
+Request formats explicitly. The full description for a kind lists its inline options. For GLB packing, use `./art describe glbpack --full`. Replace example paths with your project-relative files.
 
 ## TexturePacker JSON (`tpjson`)
 
@@ -27,7 +27,7 @@ Encodes images/atlases to Khronos KTX2 (`etc1s` via `basis-lz` or `uastc` with o
 
 Compresses self-contained `.glb` meshes via `gltfpack` (`packages/gltfpack/gltfpack`, MIT; `KHR_mesh_quantization`, optional `EXT_meshopt_compression` requiring `meshopt_decoder` in loaders) and checks with `glbcheck`.
 
-- Standalone: `./art plan '{"goal":"glbpack","input":"input/prop.glb","compression":"meshopt","level":"high"}'` (`"compression": "none"` for quantization only).
+- Use `compression: "none"` for quantization only or `"meshopt"` when the viewer provides its decoder.
 - Inline (`mesh`, `meshprep`, `parallax`): `"glbpack": "quant"|"meshopt"` writes `<stem>.packed.glb`.
 - Add `"exchange": ["usd","usdz","abc","fbx","stl"]` to export from the original GLB alongside `packed.glb` (`exchange.json`; Blender samples the first clip; keep `usd/` with textures; STL exports millimetres + `scale.json`). For VRM 1.0, use a prepared rest pose with the required joints in one connected skin. Supply the actual creator and approved metadata, for example `"exchange":["vrm"],"vrm":{"name":"Example","authors":["Creator"],"licenseUrl":"https://vrm.dev/licenses/1.0/"}`; `glbpack` keeps meshes, morphs and existing expressions/look-at/first-person data, drops clips/cameras, and infers no springs ([GLB checks](kinds/glbcheck.md#exchange-and-physical-dimensions)).
 

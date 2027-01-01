@@ -50,12 +50,15 @@ class RunPlaceTests(unittest.TestCase):
     def _step(self, n=1, **extra):
         job = {"model": "klein", "weights": {"models/a.safetensors": 9 * 2**30}, "port": 8188, "manifest": "output/run/manifest.json", "name": "run",
                "step": f"step{n}", "followed_by": f"step{n + 1}", "client": broker.owner(), "shape": {"width": 1024},
+               "callers": [broker.owner()],
                "resources": {"ram_mib": 12 * GIB, "vram_mib": 9000}}
         return {**job, **extra}
 
-    def _wait(self, priority=2, **extra):
+    def _wait(self, priority=2, *, separate=False, **extra):
         """Another program's ticket, and what its next look at the queue brings."""
         job = {"model": "sam3", "client": broker.owner(self._process().pid), "resources": {"ram_mib": 2 * GIB}, **extra}
+        if not separate:
+            job["callers"] = [broker.owner()]
         return self.other_queue.submit(job, priority)
 
     def _claim(self, queue, key):
@@ -83,6 +86,33 @@ class RunPlaceTests(unittest.TestCase):
         with (queue or self.run_queue)._db() as db:
             return [broker.json.loads(row["job"])["step"] for row in db.execute(
                 "SELECT job FROM jobs WHERE state='queued' AND json_extract(job,'$.kept.until') IS NOT NULL")]
+
+    def test_another_caller_gets_a_turn_before_a_large_series_continues(self):
+        self._check_competing_series(submitted_ahead=False)
+
+    def test_a_short_job_passes_a_siblings_prequeued_large_series(self):
+        self._check_competing_series(submitted_ahead=True)
+
+    def _check_competing_series(self, submitted_ahead):
+        outer = broker.owner()
+        memory = {"ram_mib": 32 * GIB, "vram_mib": 9000}
+        with self._available(42 * GIB):
+            first = self._step(resources=memory, callers=[outer])
+            following = self._step(2, resources=memory, followed_by=None, callers=[outer],
+                                   client=broker.owner(self._process().pid))
+            running = self._claim(self.run_queue, self.run_queue.submit(first, 2))
+            self.assertIsNotNone(running)
+            ahead = self.run_queue.submit(following, 2) if submitted_ahead else None
+            short = self._wait(separate=True)
+            self.assertIsNone(self._claim(self.other_queue, short))
+            self.now += 25
+            self.run_queue.finish(running, {"ok": True})
+            self.assertEqual(self._places(), [])
+
+            ahead = ahead or self.run_queue.submit(following, 2)
+            self.assertIsNone(self._claim(self.run_queue, ahead))
+            self._turn(self.other_queue, short)
+            self._turn(self.run_queue, ahead)
 
     def test_the_next_step_starts_before_those_that_wait_for_three_minutes_of_card_time(self):
         waits = self._run(50, others=True)
@@ -206,6 +236,17 @@ class RunPlaceTests(unittest.TestCase):
         self.assertEqual(self._places(), [])
         self.assertIsNotNone(self._claim(self.other_queue, waits))
 
+    def test_another_checkout_cannot_release_a_reservation_by_manifest(self):
+        self._run(5, others=True)
+        with self.run_queue._db() as db:
+            row = db.execute("SELECT id,job FROM jobs WHERE json_extract(job,'$.kept.until') IS NOT NULL").fetchone()
+        held = broker.json.loads(row["job"])
+        with patch.object(broker.paths, "code_root", self.home / "other"):
+            self.run_queue.leave_place({}, held["manifest"])
+        self.assertEqual(self._places(), ["step2"])
+        self.assertEqual(held["checkout"], str(broker.paths.code_root))
+        self.assertTrue(self.run_queue.cancel(row["id"]))
+
     def _available(self, mib):
         return patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: mib if available else 64000)
 
@@ -216,8 +257,8 @@ class RunPlaceTests(unittest.TestCase):
         second = self._queue("data/artpipe/cuda-1")
         job = {"model": "sam3", "client": broker.owner(), "resources": {"ram_mib": 6 * GIB}}
         # The last one is another server, which holds as much of something else.
-        for pid, held, free, fits in ((7, 10 * GIB, 14 * GIB, True), (7, 10 * GIB, 13 * GIB, False), (7, 0, 14 * GIB, False), (7, 0, 24 * GIB, True),
-                                      (8, 10 * GIB, 14 * GIB, False)):
+        for pid, held, free, fits in ((7, 10 * GIB, 16 * GIB, True), (7, 10 * GIB, 15 * GIB, False), (7, 0, 16 * GIB, False), (7, 0, 26 * GIB, True),
+                                      (8, 10 * GIB, 16 * GIB, False)):
             self.pid[8188], self.held[pid] = pid, held + comfy_memory.SERVER_REST_MIB
             with self.subTest(pid=pid, held=held, free=free), self._available(free):
                 reason = second._ram_wait(job)
@@ -228,7 +269,7 @@ class RunPlaceTests(unittest.TestCase):
         self.assertEqual(list(broker.Broker._peers(self.home, second.path)), [])
 
     def test_what_the_step_before_left_counts_only_if_it_is_certainly_still_there(self):
-        """The server holds the 9 GiB of the model, a job on the other card needs 6 GiB, and 15.5 GiB are free."""
+        """Hold 9 GiB of the next model with 6 GiB reserved on the other card and 17.5 GiB available."""
         second = self._queue("data/artpipe/cuda-1")
         self.assertIsNotNone(self._claim(second, second.submit({"model": "sam3", "client": broker.owner(), "resources": {"ram_mib": 6 * GIB}}, 2)))
         held = 11 * GIB + comfy_memory.SERVER_REST_MIB
@@ -265,7 +306,7 @@ class RunPlaceTests(unittest.TestCase):
                 waits = self._run(5, self._step(**{"lane": "main", "ram_weights": weights, **before}), others=True)
                 key = self.run_queue.submit(self._step(2, followed_by=None, **{"lane": "main", "ram_weights": weights, **after}), 2)
                 happens()
-                with self._available(15.5 * GIB):
+                with self._available(17.5 * GIB):
                     self.assertEqual(self.run_queue._left_for(self.run_queue.status(key)["job"]), 9 * GIB if fits else 0)
                     lease = self._claim(self.run_queue, key)
                     self.assertEqual(lease is not None, fits)

@@ -8,11 +8,15 @@ Usage: python -I unusual_checks_r10.py measure --home HOME --out DIR ; python -I
 from __future__ import annotations
 import argparse, json, math, re, sys
 from pathlib import Path
-import numpy as np
-from PIL import Image
 
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 ERR_TAG = re.compile(r"extra_|missing_|fewer_|bad_|deform|mutat|multiple_(arms|legs|heads|views)|error|distort|anatomical|conjoined|fused", re.I)
 QUESTIONS = {
     "hands": 'Is the hand in this crop technically malformed (wrong number of fingers, fused or missing fingers, impossible joints)? Reply with JSON only: {"flaw": true or false}',

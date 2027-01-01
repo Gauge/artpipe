@@ -83,7 +83,11 @@ class RenderLockNativePosixTests(unittest.TestCase):
                 "import sys, time",
                 f"sys.path.insert(0, {str(ROOT / 'tools/artpipe')!r})",
                 "from render_lock import render_lock",
-                "print('ready', flush=True)",
+                "try:",
+                "    with render_lock(sys.argv[1], blocking=False):",
+                "        raise AssertionError('child took the parent lock')",
+                "except BlockingIOError:",
+                "    print('blocked', flush=True)",
                 "with render_lock(sys.argv[1]):",
                 "    print(time.monotonic(), flush=True)",
             ]
@@ -94,8 +98,7 @@ class RenderLockNativePosixTests(unittest.TestCase):
             self.addCleanup(proc.stdout.close)
             try:
                 self.assertTrue(select.select([proc.stdout], [], [], 300)[0], "child never started")
-                self.assertEqual(proc.stdout.readline(), "ready\n")
-                self.assertFalse(select.select([proc.stdout], [], [], .15)[0], "child acquired a held lock")
+                self.assertEqual(proc.stdout.readline(), "blocked\n")
                 released_at = time.monotonic()
             except Exception:
                 proc.kill()

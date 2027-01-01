@@ -30,6 +30,7 @@ import comfy_policy
 import comfy_server
 from paths import code_root, runtime_home as ROOT
 from render_lock import render_lock
+from startup_env import REPORTING_OFF
 
 # Preserve the wire and record keys used by existing sandbox clients.
 TRIAL_NODES_KEY = "experi" "mental"
@@ -301,7 +302,7 @@ sys.path.insert(0, os.path.dirname(sys.argv[0]))
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
     flags = comfy_launch.start_flags(Path(cwd), cmd[3:], code_root, ROOT, cmd[cmd.index("--port") + 1] if "--port" in cmd else PORT)
-    proc = subprocess.Popen([*cmd[:3], "-c", gate, *cmd[3:], *flags], cwd=cwd, env=environ,
+    proc = subprocess.Popen([*cmd[:3], "-c", gate, *cmd[3:], *flags], cwd=cwd, env=dict(environ, **REPORTING_OFF),
                             stdin=subprocess.PIPE, stdout=log, stderr=log)
     try:
         record_child(proc.pid)
@@ -435,7 +436,9 @@ def prepare(root=ROOT, *, rebuild=False, packages=None, approve=None):
                 return {"ok": True, "sandbox": base.relative_to(root).as_posix(), "reused": True,
                         TRIAL_NODES_KEY: state["nodes"]}
             rebuild = True
-        if base.exists() and (rebuild or not path.is_file()):
+        if base.exists() and not rebuild and any(base.iterdir()):
+            raise ValueError("Unrecognized sandbox contents. Inspect the folder before requesting an explicit rebuild.")
+        if base.exists() and rebuild:
             _remove(base)
         start = time.monotonic()
         base.mkdir(parents=True, exist_ok=True)

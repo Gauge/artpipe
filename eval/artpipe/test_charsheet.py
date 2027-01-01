@@ -621,8 +621,9 @@ class DesignViewsValidationTests(unittest.TestCase):
             ["front"])
 
     def test_validate_views_rejects_invalid_size(self):
-        design_views.validate_views_list([{"name": "front", "prompt": "x", "size": [128, 192]}])
-        for bad_size in ([100, 100], [0, 0], "128x128"):
+        for size in ([128, 192], "128x192"):
+            design_views.validate_views_list([{"name": "front", "prompt": "x", "size": size}])
+        for bad_size in ([100, 100], [0, 0], "100x100", "large"):
             with self.assertRaises(ValueError):
                 design_views.validate_views_list([{"name": "front", "prompt": "x", "size": bad_size}])
 

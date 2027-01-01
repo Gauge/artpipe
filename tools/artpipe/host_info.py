@@ -50,6 +50,47 @@ def _physical_ram_mib(available=False) -> int | None:
                 return int(st.f1 if available else st.f0) // 2**20
     except (AttributeError, OSError):
         pass
+    if available:
+        try:
+            import psutil
+            return psutil.virtual_memory().available // 2**20
+        except (ImportError, OSError, AttributeError):
+            pass
+    return None
+
+
+def process_peak_mib() -> float | None:
+    """Peak resident working set of this process, without its children's memory."""
+    if sys.platform == "linux":
+        try:
+            for line in Path("/proc/self/status").read_text(encoding="ascii").splitlines():
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1]) / 1024
+        except (OSError, ValueError, IndexError):
+            pass
+    elif sys.platform == "win32":
+        from ctypes import wintypes
+
+        class MemoryCounters(ctypes.Structure):
+            _fields_ = [("size", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
+                (name, ctypes.c_size_t) for name in (
+                    "peak_working_set", "working_set", "peak_paged_pool", "paged_pool",
+                    "peak_nonpaged_pool", "nonpaged_pool", "pagefile", "peak_pagefile"
+                )
+            ]
+
+        counters = MemoryCounters(size=ctypes.sizeof(MemoryCounters))
+        current = ctypes.windll.kernel32.GetCurrentProcess
+        current.restype = wintypes.HANDLE
+        query = ctypes.windll.psapi.GetProcessMemoryInfo
+        query.argtypes = [wintypes.HANDLE, ctypes.POINTER(MemoryCounters), wintypes.DWORD]
+        query.restype = wintypes.BOOL
+        if query(current(), ctypes.byref(counters), counters.size):
+            return counters.peak_working_set / 2**20
+    elif sys.platform == "darwin":
+        import resource
+
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
     return None
 
 

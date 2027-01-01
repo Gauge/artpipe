@@ -682,9 +682,11 @@ for job in cfg["jobs"]:
 
 def _capped_threads(requested: int = 12) -> int:
     import time
+    from capacity import threads
+
     hr = time.localtime().tm_hour
     cap = 8 if hr >= 23 or hr < 6 else 12
-    return max(1, min(int(requested), cap, os.cpu_count() or cap))
+    return max(1, min(int(requested), cap, threads(cap)))
 
 
 def render_scenes_batch(
@@ -711,6 +713,7 @@ def render_scenes_batch(
             todo.append(sp)
 
     if todo:
+        worker_threads = _capped_threads(threads)
         assets_dict = {
             aid: {
                 "id": a.id,
@@ -780,7 +783,7 @@ def render_scenes_batch(
                     json.dumps({
                         "subjects_dir": str(Path(subjects_dir).resolve()) if subjects_dir else None,
                         "assets_home": str(Path(assets_home).resolve()) if assets_home else None,
-                        "threads": _capped_threads(threads),
+                        "threads": worker_threads,
                         "synthetic_fallback": synthetic_fallback,
                         "exr_scratch": str((td_p / "exr").resolve()),
                         "assets": assets_dict,
@@ -803,7 +806,7 @@ def render_scenes_batch(
                         mounts.append(f"--filesystem={Path(assets_home).resolve()}:ro")
                     cmd[idx:idx] = mounts
                 cmd += [
-                    "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                    "-b", "-t", str(worker_threads), "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
                     "--python", str(script_path), "--", str(manifest_path),
                 ]
 

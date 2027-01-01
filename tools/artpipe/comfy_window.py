@@ -17,6 +17,7 @@ import threading
 import time
 
 from paths import cli_command, code_root
+from startup_env import REPORTING_OFF
 from render_lock import file_lock
 
 HELD = "ARTPIPE_BROKER_HELD"
@@ -190,6 +191,7 @@ class Window:
         env = {k: v for k, v in os.environ.items()
                if not k.startswith("ARTPIPE_") and k not in ("COMFY_PORT", "CUDA_VISIBLE_DEVICES", "PYTHONPATH")}
         env.update(ARTPIPE_HOME=str(self.root), COMFY_PORT=str(server["port"]), **extra)
+        env.update(REPORTING_OFF)
         if server["device"]:
             env["ARTPIPE_GPU_DEVICE"] = server["device"]
         return env
@@ -221,6 +223,7 @@ class Window:
             return command, home
         # Otherwise the server would live and die with the terminal of this command.
         given = {k: env[k] for k in ("ARTPIPE_HOME", "COMFY_PORT", "ARTPIPE_GPU_DEVICE") if k in env}
+        given.update(REPORTING_OFF)
         return ["systemd-run", "--user", "--quiet", "--collect",
                 f"--unit=artpipe-comfyui-{server['port']}-{int(time.time())}", "--property=Type=forking",
                 "--property=ExitType=cgroup", f"--property=TimeoutStartSec={START_LIMIT + 15}",

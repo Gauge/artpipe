@@ -6,15 +6,15 @@ verified: 849f31f9f
 # Shapes of the objects in the six steps
 Read when: preparing per-layer drawings, raw 3D shapes or rigid finishes for step 6 of a character folder.
 
-Part of [one character in six steps](SIX-STEPS.md). Once `2-layers/ID/` holds a layer's pictures, `./art character ROOT` builds `6-objects/ID/_shape/` (`surface.glb`, `color.glb`, `shape.json`) via `workflows/artpipe/six/6-shapes.json` (existing user-supplied shape folders are left untouched).
+Part of [one character in six steps](SIX-STEPS.md). Once `2-layers/ID/` holds a layer's pictures, the character workflow builds `6-objects/ID/_shape/` (`surface.glb`, `color.glb`, `shape.json`) via `workflows/artpipe/six/6-shapes.json` (existing user-supplied shape folders are left untouched).
 
-Special builders: angled flat attachment `python tools/artpipe/item_flat.py ROOT ID OUT --seed N --run`; open shoe/cuff `python tools/artpipe/item_open.py SURFACE STRAIGHT OUT` (use a fresh output directory); belts/straps [BANDS.md](BANDS.md).
+Special builders: use `item_flat.py` for an angled attachment, `item_open.py` for an open shoe or cuff in a fresh output directory, and [Bands](BANDS.md) for belts and straps.
 
 ## Rigid finishes in step 6
 
-Raw queue outputs save under `6-objects/ID/_shape/_raw/` and finish into the working copy. Re-run finishes on stored shapes without GPU jobs via `./art character ROOT --finish-shapes`. Finishing keeps axis scaling within 4% per axis (review `finish` in `shape.json` above 3%); opposing transverse shadows split into `upper.glb` and `lower.glb`.
+Raw queue outputs save under `6-objects/ID/_shape/_raw/` and finish into the working copy. Re-run finishes on stored shapes without GPU jobs with the character workflow's `--finish-shapes` option. Finishing keeps axis scaling within 4% per axis (review `finish` in `shape.json` above 3%); opposing transverse shadows split into `upper.glb` and `lower.glb`.
 
-Footwear fits both outlines jointly across views; check `rigid_checks` (per-view ≤ 12 mm, neighbour clearance ≤ 2 mm; `body_in_shoe_mm` goes to body review and never refuses a shoe). Run `python tools/artpipe/item_card_fit.py PLAN.json` (`cards`, `raw`) for a read-only card check. Repeat `./art character ROOT` to resume interrupted mesh collection.
+Footwear fits both outlines jointly across views; check `rigid_checks` (per-view ≤ 12 mm, neighbour clearance ≤ 2 mm; `body_in_shoe_mm` goes to body review and never refuses a shoe). Use `item_card_fit.py` with a plan containing `cards` and `raw` for a read-only check. Run the character workflow again to resume mesh collection.
 
 ## Drawing inputs (`2-layers/ID/`)
 
@@ -42,13 +42,10 @@ For `hair`, `line.json` sets `combing` (`tie`, or `part` with per-view `part` li
 
 For parts passing both in front of and behind another object, see [LOCAL-DEPTH.md](LOCAL-DEPTH.md).
 
-```sh
-python tools/artpipe/item_draw.py ROOT ID [--peel-root RELEASE]
-python tools/artpipe/item_draw.py ROOT ID --paint-to OUTPUT [--collar-shadow]
-```
+Use `item_draw.py` with the character folder and layer ID.
 
 `--peel-root RELEASE` stages registered views and masks without importing isolated pictures. `--paint-to OUTPUT` prepares four approved isolated pictures for paint (`paint.json` records roughness and nonmetallic factor for ceramic, enamel and glass); `--collar-shadow` softens broad collar shadow in profiles only. Set `PEEL_THROUGH` when peel uses a queue wrapper. Each layer's `_work/` stores jobs, results and selected rounds for restart.
 
 - **Sheet reuse vs redraw:** reuses the dressed sheet directly when ≥ 90% area and ≥ 60% outline are visible (no covered patch > 5%); tries a local cloth edit (12 px margin) at ≥ 80% visible with one compact obstruction; otherwise generates a full view. Place a reviewed override at `2-layers/ID/own_VIEW.png` or alternates in `_takes/VIEW/`.
 - **Registration and mending:** front leads, then back/profiles with front as reference (6 px feature tolerance; refused candidates save in `_work/registration-refused/VIEW.png`). Registered cloth aligns to one median Lab tone (excluding bare skin; regenerates if scale shifts > 15%) and logs errors in `isolation.json`. Failed views are [mended](LOCAL-DEPTH.md#a-fault-is-mended) up to four rounds; an empty/missing front stops the run.
-- **Labels, bands and beards:** crops < 40 px or < 3% of the largest view stay placement evidence only; unresolved duplicate masks stay on the earliest peel layer (`identity_status: "unresolved"`). Attached items need their own `labels/VIEW/ID.png` before the parent peels. For `form: beard`, run `python tools/artpipe/beard_wrap.py ROOT [ID]` after `5-rig` to write bound `object.glb`, `palette.json`, `expressions.png` and `expressions.json` under `6-objects/ID/`.
+- **Labels, bands and beards:** crops < 40 px or < 3% of the largest view stay placement evidence only; unresolved duplicate masks stay on the earliest peel layer (`identity_status: "unresolved"`). Attached items need their own `labels/VIEW/ID.png` before the parent peels. For `form: beard`, use `beard_wrap.py` with the character folder and optional layer ID after `5-rig` to write bound `object.glb`, `palette.json`, `expressions.png` and `expressions.json` under `6-objects/ID/`.

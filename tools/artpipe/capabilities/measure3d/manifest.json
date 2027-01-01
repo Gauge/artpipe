@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "kind": "measure3d",
+  "group": "spatial",
+  "job": {
+    "tool": "check"
+  },
+  "summary": "Measure a picture or use registered cameras.",
+  "inputs": {
+    "picture": {
+      "types": [
+        "image"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "cutout": {
+      "types": [
+        "image"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "spec": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Existing workbench evidence or order JSON."
+    },
+    "views": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "more_views": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input.",
+      "many": true
+    },
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "Self-contained GLB."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "picture",
+        "intake",
+        "solve",
+        "join",
+        "meet",
+        "lift",
+        "profile",
+        "zoom",
+        "placement"
+      ],
+      "help": "Select the operation."
+    },
+    "options": {
+      "type": "object",
+      "default": null,
+      "help": "Extra fields listed for the selected mode."
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "picture": "$picture"
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Measure from pictures](../../../../docs/artpipe/MEASURE.md)"
+}

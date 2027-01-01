@@ -6,10 +6,6 @@ verified: 573d3c586
 # glbcheck: validate a binary glTF model
 Read when: checking a model or an exchange export before delivery
 
-```sh
-./art make glbcheck '{"input":"input/prop.glb","max_triangles":16000,"require_animation":false}'
-```
-
 Provide a self-contained `.glb` file or a step reference. `./art describe glbcheck --full` lists the limits. `max_triangles` checks the larger of raw and instanced counts. The step writes `glbcheck.json`, including diagnostics on failure, and does not provide an asset to bundle.
 
 Check the codes, sizes, counts and warnings. Invalid containers, out-of-range indices, external resources, undecodable textures, non-finite values, node cycles and missing usable triangles can fail. Warnings identify visual risks such as reversed normals, collapsed texture coordinates, distorted rest skins, inert clips and joint jumps. The report can pass a model with the wrong pose or scale for your project. Compare bounds and inspect the asset.

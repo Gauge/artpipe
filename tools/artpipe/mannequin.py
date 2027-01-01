@@ -262,6 +262,9 @@ def save(result: dict, dest: str | Path, prefix="") -> dict:
     from PIL import Image
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
+    from owned_paths import component, unused
+    component(prefix + "keypoints.json")
+    unused(dest / f"{prefix}keypoints.json", *(dest / f"{prefix}{name}.png" for name in PASSES))
     files = {}
     for name in PASSES:
         path = dest / f"{prefix}{name}.png"

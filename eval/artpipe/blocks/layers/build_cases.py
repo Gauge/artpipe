@@ -20,6 +20,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import layer_scenes  # noqa: E402
 
 SET = "layer_scenes"

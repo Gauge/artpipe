@@ -91,6 +91,15 @@ def _references(path, doc):
         yield doc.get("reference")
         for view in doc["views"]:
             yield view.get("file")
+    elif path.name == "recipe.json" and doc.get("version") == 1 and isinstance(doc.get("assets"), list):
+        for asset in doc["assets"]:
+            if isinstance(asset, dict):
+                yield asset.get("file")
+    elif isinstance(doc.get("views"), list) and any(isinstance(view, dict) and "image" in view for view in doc["views"]):
+        for view in doc["views"]:
+            if isinstance(view, dict):
+                yield view.get("image")
+                yield view.get("mask")
     elif isinstance(doc.get("splits"), dict) and doc["splits"].get("train"):         # training reads this split alone
         index = doc["splits"]["train"]["index"]
         yield index

@@ -9,6 +9,7 @@ from math import isfinite
 import os
 from pathlib import Path
 import re
+import shlex
 import tempfile
 import time
 
@@ -37,6 +38,22 @@ RULES = ("strict", "text_hands")
 # text_hands costs the 4B half of its catches, so strict holds until gate_rule names the other.
 HANDS = re.compile(r"\b(hands?|fingers?|thumbs?)\b", re.I)
 ENDPOINT_TEMPERATURE = 0.6   # used when the endpoint keeps the default 0, where every look would be the same
+MODEL_IN_USE = "model_in_use"
+
+
+class ModelInUse(RuntimeError):
+    def __init__(self, profile):
+        self.profile = profile
+        super().__init__("The picture checker could not run because another local model is in use, so please look at the picture yourself.")
+
+
+def _require_answer(result, ep):
+    if result.get("outcome") not in ("request_failed", "stalled"):
+        return
+    if (result["outcome"] == "request_failed" and ep["type"] == "openai"
+            and ep.get("location") in ("local", "self-hosted") and result.get("error_type") == MODEL_IN_USE):
+        raise ModelInUse(result.get("model_in_service"))
+    raise RuntimeError(f"the gate model {ep.get('model')} did not answer: {result.get('error')}")
 
 
 def question_for(subject):
@@ -75,11 +92,10 @@ def look(path, wish, ep, priority=PRIORITY):
 
     question = look_question(wish)
     if ep["type"] != "local":
-        with vlm_client.use_role("gate"):
+        with vlm_client.use_role("gate", endpoint=ep):
             r = vlm_client.ask_result(question, [path], thinking=True, parse=parse_look, seed=0,
                                       temperature=ep.get("temperature") or ENDPOINT_TEMPERATURE)
-        if r.get("outcome") in ("request_failed", "stalled"):
-            raise RuntimeError(f"the gate model {ep.get('model')} did not answer: {r.get('error')}")
+        _require_answer(r, ep)
         return r.get("parsed") if r["ok"] else None
     from capabilities.lookreview.run import read_image
 
@@ -321,13 +337,12 @@ def _answers(path, ep, looks, priority=PRIORITY, *, subject=""):
 
     question = question_for(subject)
     if ep["type"] != "local":
-        with vlm_client.use_role("gate"):
+        with vlm_client.use_role("gate", endpoint=ep):
             for n in range(looks):
                 r = vlm_client.ask_result(question, [path], thinking=True,
                                           parse=lambda text: parse_flaws(text, subject=bool(subject)), seed=n,
                                           temperature=ep.get("temperature") or ENDPOINT_TEMPERATURE)
-                if r.get("outcome") in ("request_failed", "stalled"):
-                    raise RuntimeError(f"the gate model {ep.get('model')} did not answer: {r.get('error')}")
+                _require_answer(r, ep)
                 yield r.get("parsed") if r["ok"] else None, bool(r.get("cached")), ep.get("model")
         return
     from capabilities.lookreview.run import read_image
@@ -369,12 +384,55 @@ def check(path, *, looks=None, ep=None, answers=_answers, priority=PRIORITY, rul
             "cached": cached, "seconds": round(time.monotonic() - start, 3), "subject_checked": bool(subject) and ok}
 
 
+def _pending_picture(path, root, home):
+    from after_run import reviewable
+    from runs import Run
+
+    row = {"image": path, "ok": False, "accept": False, "review_state": "required"}
+    picture = Path(path).resolve()
+    for output in (home / "output/artpipe", root / "output/artpipe"):
+        if picture.is_relative_to(output):
+            parts = picture.relative_to(output).parts
+            if len(parts) >= 3 and (output / parts[0] / "manifest.json").is_file():
+                run, step = parts[:2]
+                try:
+                    record = Run(root, run, home)
+                    if record.folder == output / run and step in record.done and reviewable(record, step):
+                        row["next"] = shlex.join(["./art", "next", f"{run}/{step}"])
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass  # An unavailable checkpoint still leaves the picture openable.
+            break
+    return row
+
+
+def _self_review(paths, rows, refusal):
+    from paths import code_root, resolve_runtime_home
+
+    home = resolve_runtime_home()
+    pending = [_pending_picture(path, code_root, home) for path in paths]
+    reply = {"ok": False, "code": MODEL_IN_USE, "error": str(refusal), "action": "review_picture",
+             "review_state": "required", "open": [str(Path(path).absolute()) for path in paths]}
+    if refusal.profile:
+        reply["model_in_service"] = refusal.profile
+    if command := next((row["next"] for row in pending if "next" in row), None):
+        reply["next"] = command
+    if not rows and len(pending) == 1:
+        return {**pending[0], **reply}
+    return {**reply, "accepted": [row["image"] for row in rows if row["accept"]], "results": rows + pending}
+
+
 def inspect(paths):
     """The `./art inspect IMAGE --vision-mode gate` report: one hint per picture."""
     ep = ready()
+    paths = list(map(str, paths))
     if ep["type"] == "local":
         _first_looks(paths)
-    rows = [{"image": str(path), **check(path, ep=ep)} for path in paths]
+    rows = []
+    for index, path in enumerate(paths):
+        try:
+            rows.append({"image": path, **check(path, ep=ep)})
+        except ModelInUse as refusal:
+            return _self_review(paths[index:], rows, refusal)
     if len(rows) == 1:
         return {**rows[0], "hint": HINT}
     return {"ok": all(row["ok"] for row in rows), "accepted": [row["image"] for row in rows if row["accept"]],

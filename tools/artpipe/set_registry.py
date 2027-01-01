@@ -6,7 +6,10 @@ Top-level imports stay stdlib-only so CLI parsing and offline checks run without
 from __future__ import annotations
 
 import copy
+from contextlib import contextmanager, ExitStack
+from owned_paths import atomic_text, destination, unlinked, unused
 from datetime import datetime, timezone
+from functools import wraps
 import hashlib
 import json
 import math
@@ -54,17 +57,44 @@ def is_registry(doc) -> bool:
 
 def registry_paths(target) -> tuple[Path, Path]:
     """Return (registry_dir, registry_json_path) for a folder or JSON path."""
-    p = Path(target).expanduser().resolve()
+    p = Path(target).expanduser()
+    unlinked(p)
+    p = p.resolve()
     if p.suffix.lower() == ".json":
         return p.parent, p
     return p, p / "registry.json"
 
 
+@contextmanager
+def _registry_lock(reg_dir):
+    """Lock a stable sibling. Publishing an index replaces its inode."""
+    from render_lock import file_lock
+
+    lock = destination(reg_dir, ".artpipe-set.lock")
+    with ExitStack() as stack:
+        try:
+            stack.enter_context(file_lock(lock, blocking=False, track=False))
+        except BlockingIOError:
+            raise ValueError(f"Registry {reg_dir} is busy. Retry the command after the current change finishes.") from None
+        yield
+
+
+def _registry_writer(action):
+    """Hold the same lock from before load through publication and any rollback."""
+    @wraps(action)
+    def write(target, *args, **kwargs):
+        reg_dir, reg_file = registry_paths(target)
+        if not reg_file.is_file():
+            raise FileNotFoundError(f"Registry not found: {reg_file}")
+        with _registry_lock(reg_dir):
+            return action(reg_file, *args, **kwargs)
+
+    return write
+
+
 def _write_json(path: Path, doc: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    atomic_text(path, json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def _read_json(path: Path):
@@ -140,50 +170,52 @@ def init(
     if isinstance(min_blind_reviews, bool) or not isinstance(min_blind_reviews, int) or min_blind_reviews < 1:
         raise ValueError("min_blind_reviews must be at least 1: accepting always needs a blind review")
     reg_dir.mkdir(parents=True, exist_ok=True)
-    for sub in ("images", "recipes", "candidates", "archive", "inputs"):
-        contained(reg_dir, sub).mkdir(parents=True, exist_ok=True)
+    with _registry_lock(reg_dir):
+        for sub in ("images", "recipes", "candidates", "archive", "inputs"):
+            contained(reg_dir, sub).mkdir(parents=True, exist_ok=True)
 
-    if reg_file.is_file():
-        _, _, doc = load(reg_file)
-    else:
-        doc = {
-            "schema": SCHEMA,
-            "name": name or reg_dir.name,
-            "title": title or (name or reg_dir.name),
-            "source": None,
-            "policy": dict(DEFAULT_POLICY),
-            "created_at": now_iso(now),
-            "updated_at": now_iso(now),
-            "slots": {},
+        if reg_file.is_file():
+            _, _, doc = load(reg_file)
+        else:
+            doc = {
+                "schema": SCHEMA,
+                "name": name or reg_dir.name,
+                "title": title or (name or reg_dir.name),
+                "source": None,
+                "policy": dict(DEFAULT_POLICY),
+                "created_at": now_iso(now),
+                "updated_at": now_iso(now),
+                "slots": {},
+            }
+        if name:
+            doc["name"] = name
+        if title:
+            doc["title"] = title
+        doc["policy"] = {
+            **DEFAULT_POLICY,
+            **doc.get("policy", {}),
+            "min_score": float(min_score),
+            "min_blind_reviews": int(min_blind_reviews),
         }
-    if name:
-        doc["name"] = name
-    if title:
-        doc["title"] = title
-    doc["policy"] = {
-        **DEFAULT_POLICY,
-        **doc.get("policy", {}),
-        "min_score": float(min_score),
-        "min_blind_reviews": int(min_blind_reviews),
-    }
-    if source_image:
-        src = Path(source_image).expanduser().resolve()
-        size = _image_size(src)
-        digest = sha256_file(src)
-        leaf = f"inputs/source{src.suffix.lower()}"
-        dest = contained(reg_dir, leaf)
-        if src != dest:
-            shutil.copyfile(src, dest)
-        doc["source"] = {
-            "image": leaf,
-            "sha256": digest,
-            "size": size,
-            "caption": source_caption or "",
-        }
-    elif source_caption and isinstance(doc.get("source"), dict):
-        doc["source"]["caption"] = source_caption
-    doc["updated_at"] = now_iso(now)
-    _write_json(reg_file, doc)
+        if source_image:
+            src = Path(source_image).expanduser().resolve()
+            size = _image_size(src)
+            digest = sha256_file(src)
+            leaf = f"inputs/source{src.suffix.lower()}"
+            dest = contained(reg_dir, leaf)
+            if src != dest and (not dest.exists() or sha256_file(dest) != digest):
+                unused(dest)
+                shutil.copyfile(src, dest)
+            doc["source"] = {
+                "image": leaf,
+                "sha256": digest,
+                "size": size,
+                "caption": source_caption or "",
+            }
+        elif source_caption and isinstance(doc.get("source"), dict):
+            doc["source"]["caption"] = source_caption
+        doc["updated_at"] = now_iso(now)
+        _write_json(reg_file, doc)
     return {"ok": True, "path": str(reg_file), "name": doc["name"], "policy": doc["policy"]}
 
 
@@ -346,7 +378,7 @@ def _brief_files(path: Path) -> list[str] | None:
 def _place_brief(src: Path, files: list[str], dest: Path, *, link: bool) -> Path:
     """Copy (or hard-link) a brief and the files it names into dest, keeping its layout."""
     for rel in [src.name, *files]:
-        target = dest / rel
+        target = destination(dest, rel)
         if target.is_file():
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -360,16 +392,19 @@ def _place_brief(src: Path, files: list[str], dest: Path, *, link: bool) -> Path
     return dest / src.name
 
 
-def _stage_input(src: Path, tmp_path: Path, counter: int) -> Path:
+def _stage_input(src: Path, tmp_path: Path, counter: int, *, link=True) -> Path:
     """Stage one input file under tmp_path; a brief brings the files it names."""
     files = _brief_files(src)
     if files is not None:
-        return _place_brief(src, files, tmp_path / f"{counter:03d}-{src.parent.name}", link=True)
+        return _place_brief(src, files, tmp_path / f"{counter:03d}-{src.parent.name}", link=link)
     staged = tmp_path / f"{counter:03d}-{src.name}"
-    try:
-        os.link(src, staged)
-    except OSError:
-        shutil.copyfile(src, staged)
+    if link:
+        try:
+            os.link(src, staged)
+            return staged
+        except OSError:
+            pass
+    shutil.copyfile(src, staged)
     return staged
 
 
@@ -381,6 +416,7 @@ def _stage_and_validate_job(
     home: Path,
     validate_fn,
     output_ref: str | None = None,
+    stage: Path | None = None,
 ) -> tuple[bool, str | None, list[int]]:
     """Expand and validate a recipe job by staging registry-local inputs into checkout tmp."""
     try:
@@ -423,7 +459,7 @@ def _stage_and_validate_job(
                     continue
                 if Path(val).is_relative_to("output/artpipe") or Path(val).is_relative_to("output/review"):
                     continue
-                src = _resolve_input_source(val, [reg_dir, home, checkout])
+                src = _resolve_input_source(val, [stage, reg_dir, home, checkout])
                 if src is None:
                     return False, f"missing input file {val}", seeds
                 if not any(src.is_relative_to(root) for root in allowed):
@@ -450,11 +486,16 @@ def _bundle_recipe_file(
     home: Path,
     validate_fn,
     output_ref: str | None = None,
+    stage: Path | None = None,
 ) -> tuple[dict, bool, str | None, list[int]]:
-    """Copy a recipe JSON into dest_rel inside reg_dir, bundling external file inputs into reg_dir/inputs/."""
+    """Read relative to the live registry, but bundle new files in the private slot stage."""
     src_file = Path(recipe_path).expanduser().resolve()
     if not src_file.is_file():
         raise FileNotFoundError(f"Recipe file not found: {recipe_path}")
+    output = stage or reg_dir
+    dest = destination(output, dest_rel)
+    if dest_rel.startswith("candidates/"):
+        unused(dest)
     raw_doc = _read_json(src_file)
     if not isinstance(raw_doc, dict):
         raise ValueError("Recipe file must hold a JSON object")
@@ -462,7 +503,6 @@ def _bundle_recipe_file(
     try:
         bundled = steer.expand(copy.deepcopy(raw_doc))
     except Exception as exc:
-        dest = contained(reg_dir, dest_rel)
         _write_json(dest, raw_doc)
         return raw_doc, False, str(exc), []
 
@@ -500,22 +540,21 @@ def _bundle_recipe_file(
                     h.update(rel.encode() + b"\0" + sha256_file(found.parent / rel).encode())
                 safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", found.parent.name)
                 in_dir = f"inputs/{h.hexdigest()[:12]}-{safe_name}"
-                _place_brief(found, brief_files, contained(reg_dir, in_dir), link=False)
+                _place_brief(found, brief_files, contained(output, in_dir), link=False)
                 owner[key] = f"{in_dir}/{found.name}"
             else:
                 digest = sha256_file(found)[:12]
                 safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", found.name)
                 in_rel = f"inputs/{digest}-{safe_name}"
-                in_dest = contained(reg_dir, in_rel)
+                in_dest = destination(output, in_rel)
                 if not in_dest.is_file():
                     in_dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(found, in_dest)
                 owner[key] = in_rel
 
-    dest = contained(reg_dir, dest_rel)
     _write_json(dest, bundled)
     ok, err, seeds = _stage_and_validate_job(
-        bundled, reg_dir=reg_dir, checkout=checkout, home=home, validate_fn=validate_fn, output_ref=output_ref
+        bundled, reg_dir=reg_dir, checkout=checkout, home=home, validate_fn=validate_fn, output_ref=output_ref, stage=stage
     )
     return bundled, ok, err, seeds
 
@@ -529,33 +568,222 @@ def _next_seq(slot_entry: dict) -> int:
     return existing + 1
 
 
-def _archive_record(reg_dir: Path, slot_id: str, slot_entry: dict, record: dict, *, reason: str, status: str, now=None) -> None:
-    """Move or copy a replaced image and its recipe into archive/<slot>/ and append to slot['archive']."""
+def _registry_inputs(root, recipe):
+    """Resolve the same typed inputs and bundled brief files used by the recipe loader."""
+    for step in _read_json(recipe).get("steps", ()):
+        if not isinstance(step, dict) or "kind" not in step:
+            continue
+        for owner, key in contract.paths(step):
+            value = owner[key]
+            if not isinstance(value, str) or value.startswith(("@", "$")):
+                continue
+            src = _resolve_input_source(value, [root])
+            if src is not None and src.is_relative_to(root):
+                yield src
+                for rel in _brief_files(src) or ():
+                    yield (src.parent / rel).resolve()
+
+
+def _protect_recipe_inputs(root, stage, doc, changing, recipe_file):
+    """Check the recipes that will be indexed, including already bundled candidates."""
+    if not changing:
+        return
+    for slot in doc["slots"].values():
+        for record in (slot, slot.get("candidate"), *slot.get("archive", ())):
+            if not record or not record.get("image"):
+                continue
+            name = (record.get("recipe") or {}).get("file")
+            if not name:
+                continue
+            path = destination(stage, name)
+            if not path.is_file():
+                path = destination(root, name)
+            if not path.is_file():
+                continue
+            for src in _registry_inputs(root, path):
+                if src in changing:
+                    supplied = recipe_file and path.is_relative_to(stage) and not name.startswith("archive/")
+                    raise ValueError(f"Recipe {recipe_file if supplied else name} needs {src.relative_to(root).as_posix()}. "
+                                     "Use a separate input before replacing or retiring that file.")
+
+
+@contextmanager
+def _slot_change(reg_file, doc, *, retire=None, replace=None, image=None, recipe_file=None):
+    """Stage one slot's delta. Only verified files may leave the live tree.
+
+    Validate the whole batch (including index serialization) before publishing.
+    Keep the old files until the index commits, and undo moves on ordinary errors.
+    """
+    root = reg_file.parent
+    retire = retire or {}
+    replace = replace or {}
+    sources = {Path(p).expanduser().resolve() for p in (image, recipe_file) if p}
+    for name in (*retire, *replace):
+        if destination(root, name).resolve() in sources:
+            raise ValueError(f"Input {name} would be retired. Supply the original source instead.")
+    unlinked(reg_file)
+    original = sha256_file(reg_file)
+    # Automatic cleanup must never discard the last copy after a failed restore.
+    tmp = Path(tempfile.mkdtemp(dir=root, prefix=".set-"))
+    cleanup = True
+    try:
+        stage = tmp / "new"
+        stage.mkdir()
+        yield stage
+        changing = {root / name for name in retire}
+        changing.update(root / name for name, digest in replace.items() if sha256_file(stage / name) != digest)
+        _protect_recipe_inputs(root, stage, doc, changing, recipe_file)
+        index = tmp / "index.json"
+        _write_json(index, doc)
+        pending = {}
+        for src in stage.rglob("*"):
+            if not src.is_file():
+                continue
+            name = src.relative_to(stage).as_posix()
+            dest = destination(root, name)
+            if name.startswith("inputs/") and dest.is_file() and sha256_file(dest) == sha256_file(src):
+                continue  # An unchanged content-addressed input is shared, never replaced.
+            if name not in replace:
+                unused(dest)
+            pending[name] = src
+        for name, digest in {**retire, **replace}.items():
+            path = destination(root, name)
+            if not path.is_file() or sha256_file(path) != digest:
+                raise ValueError(f"Unverified or edited slot file: {path}")
+        unlinked(reg_file)
+        if sha256_file(reg_file) != original:
+            raise ValueError("The registry changed while preparing this slot. Retry the command.")
+
+        undo = []
+        try:
+            for number, name in enumerate([*pending, *retire]):
+                dest = destination(root, name)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if name in retire or name in replace:
+                    backup = tmp / "previous" / name
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(dest, backup)
+                    undo.append((backup, dest))
+                if name in pending:
+                    # Reserve, then move the staged bytes without copying the file again.
+                    with dest.open("xb"):
+                        undo.append((dest, tmp / f"discard-{number}"))
+                    os.replace(pending[name], dest)
+            os.replace(index, reg_file)
+        except BaseException as failure:
+            cleanup = False
+            for src, dest in reversed(undo):
+                try:
+                    os.replace(src, dest)
+                except OSError as restore:
+                    raise OSError(f"Publication failed ({failure}). Cannot restore {src} to {dest} ({restore}). "
+                                  f"All recovery files retained in {tmp}.") from restore
+            cleanup = True
+            raise
+    finally:
+        if cleanup:
+            shutil.rmtree(tmp)
+
+
+def _check_candidate_paths(reg_dir, slot, record):
+    """Only generated candidate names in this slot can be retired. Legacy shared inputs stay."""
+    _check_slot_id(slot)
+    retire = {}
+    for name, recipe in ((record.get("image"), False), ((record.get("recipe") or {}).get("file"), True)):
+        if not name:
+            continue
+        path = destination(reg_dir, name)
+        if Path(name).parts[0] != "candidates":
+            continue
+        digest = record.get("sha256") or ""
+        suffix = r"\.recipe\.json" if recipe else r"\.[a-z0-9]+"
+        expected = record.get("recipe_sha256") if recipe else digest
+        if (not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or not re.fullmatch(rf"candidates/{slot}/[0-9]{{4,}}-{digest[:12]}{suffix}", name)
+                or not path.is_file() or sha256_file(path) != expected):
+            raise ValueError(f"Unrecognized candidate for {slot}: {name}")
+        retire[name] = expected
+    return retire
+
+
+def _archived_digest(reg_dir, slot_id, entry, suffix):
+    """A suffix change or a manual import can leave a previously accepted file in place."""
+    archive = entry.get("archive", [])
+    recipe = suffix == ".recipe.json"
+    for seq in range(len(archive), 0, -1):
+        row = archive[seq - 1]
+        if row.get("reason") != "replaced_accepted" or row.get("status") != "accepted":
+            continue
+        image = row.get("image") or ""
+        name = (row.get("recipe") or {}).get("file") if recipe else image
+        if not name or (not recipe and Path(image).suffix != suffix):
+            continue
+        digest = row.get("sha256") or ""
+        base = f"archive/{slot_id}/{seq:04d}-{digest[:12]}"
+        if (name != base + suffix or image != base + Path(image).suffix
+                or Path(image).suffix not in IMAGE_EXTS):
+            break
+        image_path = destination(reg_dir, image)
+        if not image_path.is_file() or sha256_file(image_path) != digest:
+            break
+        if not recipe:
+            return digest
+        recipe_path = destination(reg_dir, name)
+        if recipe_path.is_file() and sha256_file(recipe_path) == row.get("recipe_sha256"):
+            return row["recipe_sha256"]
+        break  # Never fall back to older history when the last matching pair fails verification.
+    return None
+
+
+def _final_files(reg_dir, slot_id, entry, ext, recipe):
+    """Authorize each replacement by its active digest or its last archived copy."""
+    replace = {}
+    files = [(f"images/{slot_id}{ext}", entry.get("image"), "sha256", ext)]
+    if recipe:
+        files.append((f"recipes/{slot_id}.json", (entry.get("recipe") or {}).get("file"), "recipe_sha256", ".recipe.json"))
+    for rel, previous, key, suffix in files:
+        dest = destination(reg_dir, rel)
+        if not dest.is_file():
+            unused(dest)
+            continue
+        if rel == previous and entry.get("image"):
+            digest = entry.get(key)
+        else:
+            digest = _archived_digest(reg_dir, slot_id, entry, suffix)
+        if digest != sha256_file(dest):
+            raise ValueError(f"Accepted file was edited locally or is unverified: {dest}")
+        replace[rel] = digest
+    return replace
+
+
+def _archive_record(reg_dir: Path, slot_id: str, slot_entry: dict, record: dict, *, reason: str, status: str,
+                    now=None, stage=None, imported_image=None) -> None:
+    """Prepare archive copies. Candidate retirement belongs to the slot transaction."""
+    _check_candidate_paths(reg_dir, slot_id, record)
     seq = len(slot_entry.setdefault("archive", [])) + 1
-    sha12 = (record.get("sha256") or "none")[:12]
+    stem = f"archive/{slot_id}/{seq:04d}-{(record.get('sha256') or 'none')[:12]}"
+    copies = []
     archived_img = None
-    if record.get("image"):
-        src_img = contained(reg_dir, record["image"])
-        if src_img.is_file():
-            ext = src_img.suffix.lower() or ".png"
-            archived_img = f"archive/{slot_id}/{seq:04d}-{sha12}{ext}"
-            dest_img = contained(reg_dir, archived_img)
-            dest_img.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src_img, dest_img)
-            if record["image"].startswith("candidates/"):
-                src_img.unlink(missing_ok=True)
+    if imported_image or record.get("image"):
+        src_img = imported_image or destination(reg_dir, record["image"])
+        if record.get("sha256") and sha256_file(src_img) != record["sha256"]:
+            raise ValueError(f"Slot image was edited locally: {src_img}")
+        archived_img = stem + (src_img.suffix.lower() or ".png")
+        copies.append((src_img, archived_img))
 
     recipe = copy.deepcopy(record.get("recipe") or {})
     if recipe.get("file"):
-        src_rec = contained(reg_dir, recipe["file"])
-        if src_rec.is_file():
-            archived_rec = f"archive/{slot_id}/{seq:04d}-{sha12}.recipe.json"
-            dest_rec = contained(reg_dir, archived_rec)
-            dest_rec.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src_rec, dest_rec)
-            if recipe["file"].startswith("candidates/"):
-                src_rec.unlink(missing_ok=True)
-            recipe["file"] = archived_rec
+        src_rec = destination(reg_dir, recipe["file"])
+        if sha256_file(src_rec) != record.get("recipe_sha256"):
+            raise ValueError(f"Slot recipe was edited locally or is unverified: {src_rec}")
+        recipe["file"] = stem + ".recipe.json"
+        copies.append((src_rec, recipe["file"]))
+
+    unused(*(destination(reg_dir, name) for _, name in copies))
+    for src, name in copies:
+        dest = destination(stage or reg_dir, name)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
 
     entry = {
         "archived_at": now_iso(now),
@@ -564,6 +792,7 @@ def _archive_record(reg_dir: Path, slot_id: str, slot_entry: dict, record: dict,
         "rebuildable": bool(record.get("rebuildable", False)),
         "image": archived_img,
         "sha256": record.get("sha256"),
+        "recipe_sha256": record.get("recipe_sha256"),
         "size": record.get("size"),
         "recipe": recipe,
         "gate": copy.deepcopy(record.get("gate")),
@@ -606,7 +835,7 @@ def _new_slot(slot_id: str, group: str, label: str | None) -> dict:
     }
 
 
-def add_candidate(
+def _add_candidate(
     target,
     slot: str,
     *,
@@ -645,72 +874,79 @@ def add_candidate(
     if label is not None:
         entry["label"] = label
 
-    if entry.get("candidate") is not None:
-        _archive_record(reg_dir, slot_id, entry, entry["candidate"], reason="superseded_candidate", status="candidate", now=now)
-
-    seq = _next_seq(entry)
+    # Plan the post-archive number without retiring the live pair. Both
+    # destinations must be free before even the first archive copy is made.
+    old = entry.get("candidate")
+    seq = _next_seq(entry) + int(old is not None)
     ext = src_img.suffix.lower()
     cand_img_rel = f"candidates/{slot_id}/{seq:04d}-{digest[:12]}{ext}"
-    cand_img_dest = contained(reg_dir, cand_img_rel)
-    cand_img_dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src_img, cand_img_dest)
-
-    rec_rel = None
-    recipe_valid = False
-    recipe_err = None
-    auto_seeds = []
-    if recipe_file:
-        rec_rel = f"candidates/{slot_id}/{seq:04d}-{digest[:12]}.recipe.json"
-        _, recipe_valid, recipe_err, auto_seeds = _bundle_recipe_file(
-            Path(recipe_file),
-            dest_rel=rec_rel,
-            reg_dir=reg_dir,
-            checkout=checkout,
-            home=home,
-            validate_fn=validate_fn,
-            output_ref=output_ref,
-        )
+    rec_rel = f"candidates/{slot_id}/{seq:04d}-{digest[:12]}.recipe.json" if recipe_file else None
+    unused(destination(reg_dir, cand_img_rel))
+    if rec_rel:
+        unused(destination(reg_dir, rec_rel))
 
     parsed_gate = parse_gate(gate, slot_id, gate_key) if gate is not None else None
     parsed_reviews = [parse_review(r) for r in (reviews or ())]
     if parsed_gate is not None and not parsed_gate["passed"] and any(r["blind"] for r in parsed_reviews):
         raise ValueError(f"Cannot attach blind reviews to a gate failure on {slot_id}")
 
-    chosen_seeds = [int(s) for s in (seeds if seeds else auto_seeds)]
-    recipe_obj = {
-        "file": rec_rel,
-        "output": output_ref,
-        "runs": [str(r) for r in (runs or ()) if str(r).strip()],
-        "seeds": chosen_seeds,
-        "edits": [str(e) for e in (edits or ()) if str(e).strip()],
-    }
-    if recipe_err:
-        recipe_obj["validation_error"] = recipe_err
+    retire = _check_candidate_paths(reg_dir, slot_id, old) if old else {}
+    with _slot_change(reg_file, doc, retire=retire, image=src_img, recipe_file=recipe_file) as stage:
+        if old is not None:
+            _archive_record(reg_dir, slot_id, entry, old, reason="superseded_candidate", status="candidate", now=now, stage=stage)
+        cand_img_dest = stage / cand_img_rel
+        cand_img_dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src_img, cand_img_dest)
 
-    cand = {
-        "created_at": now_iso(now),
-        "image": cand_img_rel,
-        "sha256": digest,
-        "size": size,
-        "rebuildable": bool(rec_rel and recipe_valid),
-        "recipe": recipe_obj,
-        "gate": parsed_gate,
-        "reviews": parsed_reviews,
-        "note": (note or "").strip(),
-    }
-    entry["candidate"] = cand
-    if entry.get("image") is None:
-        entry["status"] = "candidate"
-        entry["status_detail"] = "candidate"
-        entry["rebuildable"] = cand["rebuildable"]
-        entry["recipe"] = copy.deepcopy(recipe_obj)
-        entry["gate"] = copy.deepcopy(parsed_gate)
-        entry["reviews"] = copy.deepcopy(parsed_reviews)
-        if note is not None:
-            entry["note"] = cand["note"]
+        recipe_valid = False
+        recipe_err = None
+        auto_seeds = []
+        if recipe_file:
+            _, recipe_valid, recipe_err, auto_seeds = _bundle_recipe_file(
+                Path(recipe_file),
+                dest_rel=rec_rel, stage=stage,
+                reg_dir=reg_dir,
+                checkout=checkout,
+                home=home,
+                validate_fn=validate_fn,
+                output_ref=output_ref,
+            )
 
-    doc["updated_at"] = now_iso(now)
-    _write_json(reg_file, doc)
+        chosen_seeds = [int(s) for s in (seeds if seeds else auto_seeds)]
+        recipe_obj = {
+            "file": rec_rel,
+            "output": output_ref,
+            "runs": [str(r) for r in (runs or ()) if str(r).strip()],
+            "seeds": chosen_seeds,
+            "edits": [str(e) for e in (edits or ()) if str(e).strip()],
+        }
+        if recipe_err:
+            recipe_obj["validation_error"] = recipe_err
+
+        cand = {
+            "created_at": now_iso(now),
+            "image": cand_img_rel,
+            "sha256": digest,
+            "recipe_sha256": sha256_file(stage / rec_rel) if rec_rel else None,
+            "size": size,
+            "rebuildable": bool(rec_rel and recipe_valid),
+            "recipe": recipe_obj,
+            "gate": parsed_gate,
+            "reviews": parsed_reviews,
+            "note": (note or "").strip(),
+        }
+        entry["candidate"] = cand
+        if entry.get("image") is None:
+            entry["status"] = "candidate"
+            entry["status_detail"] = "candidate"
+            entry["rebuildable"] = cand["rebuildable"]
+            entry["recipe"] = copy.deepcopy(recipe_obj)
+            entry["gate"] = copy.deepcopy(parsed_gate)
+            entry["reviews"] = copy.deepcopy(parsed_reviews)
+            if note is not None:
+                entry["note"] = cand["note"]
+
+        doc["updated_at"] = now_iso(now)
     return {
         "ok": True,
         "slot": slot_id,
@@ -722,6 +958,10 @@ def add_candidate(
     }
 
 
+add_candidate = _registry_writer(_add_candidate)
+
+
+@_registry_writer
 def add_review(
     target,
     slot: str,
@@ -767,7 +1007,8 @@ def add_review(
     return {"ok": True, "slot": slot_id, "review": rec}
 
 
-def _check_accept_policy(slot_id: str, cand: dict, policy: dict, *, reg_dir: Path, checkout: Path, home: Path, validate_fn) -> None:
+def _check_accept_policy(slot_id: str, cand: dict, policy: dict, *, reg_dir: Path, checkout: Path, home: Path, validate_fn,
+                         stage=None) -> None:
     # A rerunnable recipe, a passing gate and blind reviews are always required; registry.json cannot
     # switch them off (require_recipe and require_gate are recorded but not optional).
     rec_file = (cand.get("recipe") or {}).get("file")
@@ -775,7 +1016,7 @@ def _check_accept_policy(slot_id: str, cand: dict, policy: dict, *, reg_dir: Pat
         err = ValueError(f"Cannot accept {slot_id}: missing recipe file")
         err.code = "policy_refused"
         raise err
-    rec_path = contained(reg_dir, rec_file)
+    rec_path = contained(stage or reg_dir, rec_file)
     if not rec_path.is_file():
         err = ValueError(f"Cannot accept {slot_id}: recipe file {rec_file} does not exist")
         err.code = "policy_refused"
@@ -783,7 +1024,7 @@ def _check_accept_policy(slot_id: str, cand: dict, policy: dict, *, reg_dir: Pat
     raw_doc = _read_json(rec_path)
     ok, why, _ = _stage_and_validate_job(
         raw_doc,
-        reg_dir=reg_dir,
+        reg_dir=reg_dir, stage=stage,
         checkout=checkout,
         home=home,
         validate_fn=validate_fn,
@@ -821,6 +1062,7 @@ def _check_accept_policy(slot_id: str, cand: dict, policy: dict, *, reg_dir: Pat
         raise err
 
 
+@_registry_writer
 def accept_candidate(
     target,
     slot: str,
@@ -845,29 +1087,10 @@ def accept_candidate(
         raise ValueError(f"Slot {slot_id} has no pending candidate to accept")
     entry = doc["slots"][slot_id]
     cand = copy.deepcopy(entry["candidate"])
+    retire = _check_candidate_paths(reg_dir, slot_id, cand)
 
     if output_ref is not None:
         cand.setdefault("recipe", {})["output"] = output_ref
-    if recipe_file is not None:
-        seq = _next_seq(entry)
-        rec_rel = f"candidates/{slot_id}/{seq:04d}-{cand['sha256'][:12]}.recipe.json"
-        _, ok, why, auto_seeds = _bundle_recipe_file(
-            Path(recipe_file),
-            dest_rel=rec_rel,
-            reg_dir=reg_dir,
-            checkout=checkout,
-            home=home,
-            validate_fn=validate_fn,
-            output_ref=cand["recipe"].get("output"),
-        )
-        cand["recipe"]["file"] = rec_rel
-        if not cand["recipe"].get("seeds") and auto_seeds:
-            cand["recipe"]["seeds"] = auto_seeds
-        if why:
-            cand["recipe"]["validation_error"] = why
-        else:
-            cand["recipe"].pop("validation_error", None)
-        cand["rebuildable"] = ok
     if gate is not None:
         cand["gate"] = parse_gate(gate, slot_id, gate_key)
     if reviews:
@@ -879,54 +1102,69 @@ def accept_candidate(
     if note is not None:
         cand["note"] = note.strip()
 
-    _check_accept_policy(
-        slot_id, cand, doc.get("policy", DEFAULT_POLICY), reg_dir=reg_dir, checkout=checkout, home=home, validate_fn=validate_fn
-    )
-
-    # Archive any previous accepted image on this slot; never delete it.
-    if entry.get("image") is not None:
-        _archive_record(reg_dir, slot_id, entry, entry, reason="replaced_accepted", status=entry["status"], now=now)
-
-    src_cand_img = contained(reg_dir, cand["image"])
-    ext = src_cand_img.suffix.lower() or ".png"
+    ext = Path(cand["image"]).suffix.lower() or ".png"
     final_img_rel = f"images/{slot_id}{ext}"
-    final_img_dest = contained(reg_dir, final_img_rel)
-    final_img_dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src_cand_img, final_img_dest)
-    if cand["image"].startswith("candidates/"):
-        src_cand_img.unlink(missing_ok=True)
-
     final_rec_rel = f"recipes/{slot_id}.json"
-    src_cand_rec = contained(reg_dir, cand["recipe"]["file"])
-    final_rec_dest = contained(reg_dir, final_rec_rel)
-    final_rec_dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src_cand_rec, final_rec_dest)
-    if cand["recipe"]["file"].startswith("candidates/"):
-        src_cand_rec.unlink(missing_ok=True)
+    replace = _final_files(reg_dir, slot_id, entry, ext, True)
+    with _slot_change(reg_file, doc, retire=retire, replace=replace, recipe_file=recipe_file) as stage:
+        if recipe_file is not None:
+            _, ok, why, auto_seeds = _bundle_recipe_file(
+                Path(recipe_file),
+                dest_rel=final_rec_rel, stage=stage,
+                reg_dir=reg_dir,
+                checkout=checkout,
+                home=home,
+                validate_fn=validate_fn,
+                output_ref=cand["recipe"].get("output"),
+            )
+            cand["recipe"]["file"] = final_rec_rel
+            if not cand["recipe"].get("seeds") and auto_seeds:
+                cand["recipe"]["seeds"] = auto_seeds
+            if why:
+                cand["recipe"]["validation_error"] = why
+            else:
+                cand["recipe"].pop("validation_error", None)
+            cand["rebuildable"] = ok
 
-    cand["recipe"]["file"] = final_rec_rel
-    cand["recipe"].pop("validation_error", None)
+        _check_accept_policy(
+            slot_id, cand, doc.get("policy", DEFAULT_POLICY), reg_dir=reg_dir, checkout=checkout, home=home,
+            validate_fn=validate_fn, stage=stage if recipe_file is not None else None
+        )
 
-    entry.update(
-        status="accepted",
-        status_detail="accepted",
-        rebuildable=True,
-        image=final_img_rel,
-        sha256=cand["sha256"],
-        size=cand["size"],
-        accepted_at=now_iso(now),
-        note=cand.get("note", ""),
-        recipe=cand["recipe"],
-        gate=cand["gate"],
-        reviews=cand["reviews"],
-        replay=None,
-        candidate=None,
-    )
-    doc["updated_at"] = now_iso(now)
-    _write_json(reg_file, doc)
+        # Archive any previous accepted image on this slot; never delete it.
+        if entry.get("image") is not None:
+            _archive_record(reg_dir, slot_id, entry, entry, reason="replaced_accepted", status=entry["status"], now=now, stage=stage)
+
+        (stage / "images").mkdir()
+        shutil.copyfile(contained(reg_dir, cand["image"]), stage / final_img_rel)
+        if recipe_file is None:
+            (stage / "recipes").mkdir()
+            shutil.copyfile(contained(reg_dir, cand["recipe"]["file"]), stage / final_rec_rel)
+
+        cand["recipe"]["file"] = final_rec_rel
+        cand["recipe"].pop("validation_error", None)
+
+        entry.update(
+            status="accepted",
+            status_detail="accepted",
+            rebuildable=True,
+            image=final_img_rel,
+            sha256=cand["sha256"],
+            recipe_sha256=sha256_file(stage / final_rec_rel),
+            size=cand["size"],
+            accepted_at=now_iso(now),
+            note=cand.get("note", ""),
+            recipe=cand["recipe"],
+            gate=cand["gate"],
+            reviews=cand["reviews"],
+            replay=None,
+            candidate=None,
+        )
+        doc["updated_at"] = now_iso(now)
     return {"ok": True, "slot": slot_id, "status": "accepted", "rebuildable": True, "image": final_img_rel, "recipe": final_rec_rel}
 
 
+@_registry_writer
 def reject_candidate(target, slot: str, *, reason: str | None = None, now=None) -> dict:
     slot_id = _check_slot_id(slot)
     reg_dir, reg_file, doc = load(target)
@@ -936,19 +1174,21 @@ def reject_candidate(target, slot: str, *, reason: str | None = None, now=None) 
     cand = entry["candidate"]
     if reason:
         cand["note"] = f"{cand.get('note', '')}; rejected: {reason}".lstrip("; ")
-    _archive_record(reg_dir, slot_id, entry, cand, reason=reason or "rejected_candidate", status="rejected", now=now)
-    entry["candidate"] = None
-    if entry.get("image") is None:
-        entry["status"] = "rejected"
-        entry["status_detail"] = "rejected"
-        entry["rebuildable"] = False
-        if reason:
-            entry["note"] = reason
-    doc["updated_at"] = now_iso(now)
-    _write_json(reg_file, doc)
+    retire = _check_candidate_paths(reg_dir, slot_id, cand)
+    with _slot_change(reg_file, doc, retire=retire) as stage:
+        _archive_record(reg_dir, slot_id, entry, cand, reason=reason or "rejected_candidate", status="rejected", now=now, stage=stage)
+        entry["candidate"] = None
+        if entry.get("image") is None:
+            entry["status"] = "rejected"
+            entry["status_detail"] = "rejected"
+            entry["rebuildable"] = False
+            if reason:
+                entry["note"] = reason
+        doc["updated_at"] = now_iso(now)
     return {"ok": True, "slot": slot_id, "status": entry["status"], "archived": len(entry["archive"])}
 
 
+@_registry_writer
 def import_slot(
     target,
     slot: str,
@@ -979,7 +1219,7 @@ def import_slot(
     if status not in STATUSES:
         raise ValueError(f"Invalid status {status!r}; choose from {STATUSES}")
     if status == "candidate":
-        return add_candidate(
+        return _add_candidate(  # Import already holds the registry lock.
             target,
             slot_id,
             image=image,
@@ -1021,12 +1261,6 @@ def import_slot(
     parsed_reviews = [parse_review(r) for r in (reviews or ())]
 
     if status == "rejected":
-        seq = _next_seq(entry)
-        ext = src_img.suffix.lower()
-        tmp_rel = f"candidates/{slot_id}/{seq:04d}-{digest[:12]}{ext}"
-        tmp_dest = contained(reg_dir, tmp_rel)
-        tmp_dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src_img, tmp_dest)
         rec_obj = {
             "file": None,
             "output": output_ref,
@@ -1035,7 +1269,6 @@ def import_slot(
             "edits": [str(e) for e in (edits or ()) if str(e).strip()],
         }
         rej = {
-            "image": tmp_rel,
             "sha256": digest,
             "size": size,
             "rebuildable": False,
@@ -1046,78 +1279,81 @@ def import_slot(
             "defects": (defects or "").strip(),
             "report_source": (report_source or "").strip(),
         }
-        _archive_record(reg_dir, slot_id, entry, rej, reason="imported_rejected", status="rejected", now=now)
-        if entry.get("image") is None:
-            entry["status"] = "rejected"
-            entry["status_detail"] = "rejected"
-            entry["rebuildable"] = False
-            entry["recipe"] = rec_obj
-            entry["gate"] = parsed_gate
-            entry["reviews"] = parsed_reviews
-            entry["note"] = (note or "").strip()
-            entry["defects"] = (defects or "").strip()
-            entry["report_source"] = (report_source or "").strip()
-        doc["updated_at"] = now_iso(now)
-        _write_json(reg_file, doc)
+        with _slot_change(reg_file, doc) as stage:
+            _archive_record(reg_dir, slot_id, entry, rej, reason="imported_rejected", status="rejected", now=now,
+                            stage=stage, imported_image=src_img)
+            if entry.get("image") is None:
+                entry["status"] = "rejected"
+                entry["status_detail"] = "rejected"
+                entry["rebuildable"] = False
+                entry["recipe"] = rec_obj
+                entry["gate"] = parsed_gate
+                entry["reviews"] = parsed_reviews
+                entry["note"] = (note or "").strip()
+                entry["defects"] = (defects or "").strip()
+                entry["report_source"] = (report_source or "").strip()
+            doc["updated_at"] = now_iso(now)
         return {"ok": True, "slot": slot_id, "status": entry["status"], "status_detail": entry["status_detail"], "rebuildable": False}
 
     # status == "accepted"
-    if entry.get("image") is not None:
-        _archive_record(reg_dir, slot_id, entry, entry, reason="replaced_accepted", status=entry["status"], now=now)
+    replace = _final_files(reg_dir, slot_id, entry, src_img.suffix.lower(), recipe_file)
+    with _slot_change(reg_file, doc, replace=replace, image=src_img, recipe_file=recipe_file) as stage:
+        if entry.get("image") is not None:
+            _archive_record(reg_dir, slot_id, entry, entry, reason="replaced_accepted", status=entry["status"], now=now, stage=stage)
 
-    ext = src_img.suffix.lower()
-    final_img_rel = f"images/{slot_id}{ext}"
-    final_img_dest = contained(reg_dir, final_img_rel)
-    final_img_dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src_img, final_img_dest)
+        ext = src_img.suffix.lower()
+        final_img_rel = f"images/{slot_id}{ext}"
+        final_img_dest = stage / final_img_rel
+        final_img_dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src_img, final_img_dest)
 
-    rec_rel = None
-    recipe_ok = False
-    recipe_err = None
-    auto_seeds = []
-    if recipe_file:
-        rec_rel = f"recipes/{slot_id}.json"
-        _, recipe_ok, recipe_err, auto_seeds = _bundle_recipe_file(
-            Path(recipe_file),
-            dest_rel=rec_rel,
-            reg_dir=reg_dir,
-            checkout=checkout,
-            home=home,
-            validate_fn=validate_fn,
-            output_ref=output_ref,
+        rec_rel = None
+        recipe_ok = False
+        recipe_err = None
+        auto_seeds = []
+        if recipe_file:
+            rec_rel = f"recipes/{slot_id}.json"
+            _, recipe_ok, recipe_err, auto_seeds = _bundle_recipe_file(
+                Path(recipe_file),
+                dest_rel=rec_rel, stage=stage,
+                reg_dir=reg_dir,
+                checkout=checkout,
+                home=home,
+                validate_fn=validate_fn,
+                output_ref=output_ref,
+            )
+
+        rebuildable = bool(rec_rel and recipe_ok and not not_rebuildable)
+        chosen_seeds = [int(s) for s in (seeds if seeds else auto_seeds)]
+        rec_obj = {
+            "file": rec_rel,
+            "output": output_ref,
+            "runs": [str(r) for r in (runs or ()) if str(r).strip()],
+            "seeds": chosen_seeds,
+            "edits": [str(e) for e in (edits or ()) if str(e).strip()],
+        }
+        if recipe_err:
+            rec_obj["validation_error"] = recipe_err
+
+        detail = _status_detail("accepted", rebuildable)
+        entry.update(
+            status="accepted",
+            status_detail=detail,
+            rebuildable=rebuildable,
+            image=final_img_rel,
+            sha256=digest,
+            recipe_sha256=sha256_file(stage / rec_rel) if rec_rel else None,
+            size=size,
+            accepted_at=now_iso(now),
+            note=(note or "").strip(),
+            defects=(defects or "").strip(),
+            report_source=(report_source or "").strip(),
+            recipe=rec_obj,
+            gate=parsed_gate,
+            reviews=parsed_reviews,
+            replay=None,
         )
-
-    rebuildable = bool(rec_rel and recipe_ok and not not_rebuildable)
-    chosen_seeds = [int(s) for s in (seeds if seeds else auto_seeds)]
-    rec_obj = {
-        "file": rec_rel,
-        "output": output_ref,
-        "runs": [str(r) for r in (runs or ()) if str(r).strip()],
-        "seeds": chosen_seeds,
-        "edits": [str(e) for e in (edits or ()) if str(e).strip()],
-    }
-    if recipe_err:
-        rec_obj["validation_error"] = recipe_err
-
-    detail = _status_detail("accepted", rebuildable)
-    entry.update(
-        status="accepted",
-        status_detail=detail,
-        rebuildable=rebuildable,
-        image=final_img_rel,
-        sha256=digest,
-        size=size,
-        accepted_at=now_iso(now),
-        note=(note or "").strip(),
-        defects=(defects or "").strip(),
-        report_source=(report_source or "").strip(),
-        recipe=rec_obj,
-        gate=parsed_gate,
-        reviews=parsed_reviews,
-        replay=None,
-    )
-    doc["updated_at"] = now_iso(now)
-    _write_json(reg_file, doc)
+        doc["updated_at"] = now_iso(now)
     return {
         "ok": True,
         "slot": slot_id,
@@ -1252,6 +1488,13 @@ def compare_images(stored_path: Path, rebuilt_path: Path, *, max_mae: float = 8.
     }
 
 
+def _replay_identity(subject):
+    """Reviews can change during a render. The take, recipe and any newer replay must survive."""
+    return tuple(subject.get(key) for key in (
+        "image", "sha256", "recipe", "recipe_sha256", "rebuildable", "created_at", "accepted_at", "replay"
+    ))
+
+
 def replay_slot(
     target,
     slot: str,
@@ -1267,119 +1510,132 @@ def replay_slot(
 ) -> dict:
     """Rerun a slot's recipe and compare its produced pixels against the stored image."""
     slot_id = _check_slot_id(slot)
-    reg_dir, reg_file, doc = load(target)
-    if slot_id not in doc["slots"]:
-        raise KeyError(f"Unknown slot: {slot_id}")
-    entry = doc["slots"][slot_id]
-    subject = entry["candidate"] if use_candidate and entry.get("candidate") else entry
+    reg_dir, reg_file = registry_paths(target)
+    with ExitStack() as scratch:
+        with _registry_lock(reg_dir):
+            reg_dir, reg_file, doc = load(reg_file)
+            if slot_id not in doc["slots"]:
+                raise KeyError(f"Unknown slot: {slot_id}")
+            entry = doc["slots"][slot_id]
+            pending = bool(use_candidate and entry.get("candidate"))
+            subject = entry["candidate"] if pending else entry
 
-    img_rel = subject.get("image")
-    if not img_rel:
-        raise ValueError(f"Slot {slot_id} has no stored image to compare against")
-    stored_img = contained(reg_dir, img_rel)
-    if not stored_img.is_file():
-        raise FileNotFoundError(f"Stored image missing: {stored_img}")
+            img_rel = subject.get("image")
+            if not img_rel:
+                raise ValueError(f"Slot {slot_id} has no stored image to compare against")
+            stored_img = contained(reg_dir, img_rel)
+            if not stored_img.is_file():
+                raise FileNotFoundError(f"Stored image missing: {stored_img}")
 
-    rec_meta = subject.get("recipe") or {}
-    rec_rel = rec_meta.get("file")
-    if not rec_rel or not subject.get("rebuildable", True):
-        record = {
-            "checked_at": now_iso(now),
-            "ran": False,
-            "rebuilds": False,
-            "error": "slot has no rerunnable recipe",
-        }
-        subject["replay"] = record
-        doc["updated_at"] = now_iso(now)
-        _write_json(reg_file, doc)
-        return {"ok": True, "slot": slot_id, **record}
+            rec_meta = subject.get("recipe") or {}
+            rec_rel = rec_meta.get("file")
+            if not rec_rel or not subject.get("rebuildable", True):
+                record = {
+                    "checked_at": now_iso(now),
+                    "ran": False,
+                    "rebuilds": False,
+                    "error": "slot has no rerunnable recipe",
+                }
+                subject["replay"] = record
+                doc["updated_at"] = now_iso(now)
+                _write_json(reg_file, doc)
+                return {"ok": True, "slot": slot_id, **record}
 
-    rec_path = contained(reg_dir, rec_rel)
-    if not rec_path.is_file():
-        record = {
-            "checked_at": now_iso(now),
-            "ran": False,
-            "rebuilds": False,
-            "error": f"missing recipe file {rec_rel}",
-        }
-        subject["replay"] = record
-        doc["updated_at"] = now_iso(now)
-        _write_json(reg_file, doc)
-        return {"ok": True, "slot": slot_id, **record}
+            rec_path = contained(reg_dir, rec_rel)
+            if not rec_path.is_file():
+                record = {
+                    "checked_at": now_iso(now),
+                    "ran": False,
+                    "rebuilds": False,
+                    "error": f"missing recipe file {rec_rel}",
+                }
+                subject["replay"] = record
+                doc["updated_at"] = now_iso(now)
+                _write_json(reg_file, doc)
+                return {"ok": True, "slot": slot_id, **record}
 
-    raw_doc = _read_json(rec_path)
-    expanded = steer.expand(copy.deepcopy(raw_doc))
-    output_ref = rec_meta.get("output")
-    allowed = [reg_dir.resolve(), home.resolve(), checkout.resolve()]
-    tmp_root = contained(checkout, "data/artpipe/tmp")
-    tmp_root.mkdir(parents=True, exist_ok=True)
+            expected = _replay_identity(subject)
+            raw_doc = _read_json(rec_path)
+            expanded = steer.expand(copy.deepcopy(raw_doc))
+            output_ref = rec_meta.get("output")
+            allowed = [reg_dir.resolve(), home.resolve(), checkout.resolve()]
+            tmp_root = contained(checkout, "data/artpipe/tmp")
+            tmp_root.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(dir=tmp_root, prefix="setreplay-") as tmp:
-        tmp_path = Path(tmp)
-        counter = 0
-        for step in expanded["steps"]:
-            for owner, key in contract.paths(step):
-                val = owner[key]
-                if not isinstance(val, str) or val.startswith(("@", "$")):
-                    continue
-                if Path(val).is_relative_to("output/artpipe") or Path(val).is_relative_to("output/review"):
-                    continue
-                src = _resolve_input_source(val, [reg_dir, home, checkout])
-                if src is None or not any(src.is_relative_to(root) for root in allowed):
-                    record = {
-                        "checked_at": now_iso(now),
-                        "ran": False,
-                        "rebuilds": False,
-                        "error": f"missing or disallowed input {val}",
-                    }
-                    subject["replay"] = record
-                    doc["updated_at"] = now_iso(now)
-                    _write_json(reg_file, doc)
-                    return {"ok": True, "slot": slot_id, **record}
-                if src.is_relative_to(checkout.resolve()):
-                    owner[key] = src.relative_to(checkout.resolve()).as_posix()
-                else:
-                    counter += 1
-                    staged = _stage_input(src, tmp_path, counter)
-                    owner[key] = staged.relative_to(checkout.resolve()).as_posix()
+            # Copies keep registry inputs unlinked while other commands can run.
+            tmp_path = Path(scratch.enter_context(tempfile.TemporaryDirectory(dir=tmp_root, prefix="setreplay-")))
+            counter = 0
+            for step in expanded["steps"]:
+                for owner, key in contract.paths(step):
+                    val = owner[key]
+                    if not isinstance(val, str) or val.startswith(("@", "$")):
+                        continue
+                    if Path(val).is_relative_to("output/artpipe") or Path(val).is_relative_to("output/review"):
+                        continue
+                    src = _resolve_input_source(val, [reg_dir, home, checkout])
+                    if src is None or not any(src.is_relative_to(root) for root in allowed):
+                        record = {
+                            "checked_at": now_iso(now),
+                            "ran": False,
+                            "rebuilds": False,
+                            "error": f"missing or disallowed input {val}",
+                        }
+                        subject["replay"] = record
+                        doc["updated_at"] = now_iso(now)
+                        _write_json(reg_file, doc)
+                        return {"ok": True, "slot": slot_id, **record}
+                    if src.is_relative_to(checkout.resolve()):
+                        owner[key] = src.relative_to(checkout.resolve()).as_posix()
+                    else:
+                        counter += 1
+                        staged = _stage_input(src, tmp_path, counter, link=False)
+                        owner[key] = staged.relative_to(checkout.resolve()).as_posix()
 
         result = run_fn(expanded, priority=priority, timeout=timeout)
 
-    if not result.get("ok"):
+    # Merge into the latest registry, never the snapshot from before the job.
+    with _registry_lock(reg_dir):
+        _, _, doc = load(reg_file)
+        entry = doc["slots"].get(slot_id, {})
+        subject = entry.get("candidate") if pending else entry
+        if not subject or _replay_identity(subject) != expected:
+            raise ValueError(f"Slot {slot_id} changed during replay. Retry with the current slot.")
+
+        if not result.get("ok"):
+            record = {
+                "checked_at": now_iso(now),
+                "ran": False,
+                "rebuilds": False,
+                "manifest": result.get("manifest"),
+                "error": result.get("error", "run failed"),
+            }
+            subject["replay"] = record
+            doc["updated_at"] = now_iso(now)
+            _write_json(reg_file, doc)
+            return {"ok": True, "slot": slot_id, **record}
+
+        store = Store(checkout, home)
+        manifest_rel = result["manifest"]
+        run_dir = store.local(manifest_rel).parent
+        if output_ref:
+            ref = output_ref[1:] if output_ref.startswith("@") else output_ref
+            step_id, sep, leaf = ref.partition("/")
+            rebuilt_img = contained(run_dir / step_id, leaf) if sep and leaf else store.local(result["results"][step_id])
+        else:
+            last_id = expanded["steps"][-1]["id"]
+            rebuilt_img = store.local(result["results"][last_id])
+
+        metrics = compare_images(stored_img, rebuilt_img, max_mae=max_mae)
         record = {
             "checked_at": now_iso(now),
-            "ran": False,
-            "rebuilds": False,
-            "manifest": result.get("manifest"),
-            "error": result.get("error", "run failed"),
+            "manifest": manifest_rel,
+            "output": store.relative(rebuilt_img),
+            **metrics,
         }
         subject["replay"] = record
         doc["updated_at"] = now_iso(now)
         _write_json(reg_file, doc)
         return {"ok": True, "slot": slot_id, **record}
-
-    store = Store(checkout, home)
-    manifest_rel = result["manifest"]
-    run_dir = store.local(manifest_rel).parent
-    if output_ref:
-        ref = output_ref[1:] if output_ref.startswith("@") else output_ref
-        step_id, sep, leaf = ref.partition("/")
-        rebuilt_img = contained(run_dir / step_id, leaf) if sep and leaf else store.local(result["results"][step_id])
-    else:
-        last_id = expanded["steps"][-1]["id"]
-        rebuilt_img = store.local(result["results"][last_id])
-
-    metrics = compare_images(stored_img, rebuilt_img, max_mae=max_mae)
-    record = {
-        "checked_at": now_iso(now),
-        "manifest": manifest_rel,
-        "output": store.relative(rebuilt_img),
-        **metrics,
-    }
-    subject["replay"] = record
-    doc["updated_at"] = now_iso(now)
-    _write_json(reg_file, doc)
-    return {"ok": True, "slot": slot_id, **record}
 
 
 def _ascii(text: str) -> str:
@@ -1766,7 +2022,9 @@ def dispatch(args, *, checkout: Path, home: Path, validate_fn, run_fn, resolve_r
             include_candidates=args.include_candidates,
         )
         if args.layout_out:
-            _write_json(Path(args.layout_out).expanduser().resolve(), layout)
+            layout_path = Path(args.layout_out).expanduser()
+            unused(layout_path)
+            _write_json(layout_path, layout)
         out_path = Path(args.out).expanduser()
         if not out_path.is_absolute():
             out_path = home / out_path

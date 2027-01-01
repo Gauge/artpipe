@@ -284,6 +284,7 @@ def apart(x, hit, sure, views):
 
 
 def run(step, dest, resolve, render):
+    from owned_paths import managed_work
     validate(step)
     character = json.loads(Path(resolve(step["character"])).read_text(encoding="utf-8"))
     sheet = Path(resolve(step["sheet"]))
@@ -302,7 +303,12 @@ def run(step, dest, resolve, render):
     views = {a: sheet / f"view_{a}.png" for a in ANGLES}
     if missing := [p.name for p in views.values() if not p.is_file()]:
         raise ValueError(f"Missing in the sheet folder: {', '.join(missing)}")
-    pictures, work = [str(views[a]) for a in ("000", "090", "180")], code_root / step["work"]
+    pictures = [str(views[a]) for a in ("000", "090", "180")]
+    with managed_work(code_root, step["work"], "wardrobe", [sheet, resolve(step["character"])]) as work:
+        return _list(step, target, character, views, pictures, work)
+
+
+def _list(step, target, character, views, pictures, work):
     # A list once made stays for this sheet and these words: another answer of the model would start the whole undressing afresh
     of = hashlib.sha256(b"".join(views[a].read_bytes() for a in ANGLES) + json.dumps({k: v for k, v in character.items() if k not in ("layers", "steps")}, sort_keys=True).encode()).hexdigest()
     book = work / "list.json"

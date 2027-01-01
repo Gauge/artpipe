@@ -99,6 +99,7 @@ class SmallParts(unittest.TestCase):
         np.testing.assert_array_equal(fig.points[fig.piece == 0], before[fig.piece == 0])
         self.assertEqual(run.seat_teeth(fig), 0)  # hidden teeth stay where they are
 
+    @unittest.skipUnless(sys.platform == "linux", "checks Linux /proc, process niceness and fork")
     def test_the_step_has_one_thread_when_it_starts_its_helpers(self):
         code = """
 import os, cv2, numpy as np
@@ -115,15 +116,34 @@ for _ in range(2):
         want = f"1 {max(15, os.nice(0))} {max(15, os.nice(0))}\n"
         self.assertEqual(out.stdout, want * 2, out.stderr)
 
+    @unittest.skipUnless(sys.platform == "linux", "rig helpers use Linux fork and prctl")
     def test_a_helper_that_hangs_or_dies_ends_the_step_with_a_sentence(self):
-        for work, words in (
-            ("time.sleep", "no result for 1 seconds"),
-            ("os._exit", "ended without a result (code 60)"),
-        ):
-            with self.subTest(work):
-                code = f"import os, time; from capabilities.charrig import run; run.pool({work}, [60], limit=1)"
-                out = run.alone("-c", code, capture_output=True)
-                self.assertIn(words, out.stderr)
+        code = """
+import multiprocessing
+import os
+from multiprocessing.connection import wait
+from threading import Event
+from capabilities.charrig import run
+
+def expire(lines, seconds):
+    assert len(lines) == 1 and seconds == 1
+    return []
+
+def expect(work, ready, words):
+    run.wait = ready
+    try:
+        run.pool(work, [60], limit=1)
+    except RuntimeError as exc:
+        assert words in str(exc), str(exc)
+    else:
+        raise AssertionError(words)
+    assert not multiprocessing.active_children()
+
+expect(lambda _: Event().wait(), expire, 'no result for 1 seconds')
+expect(os._exit, lambda lines, _: wait(lines), 'ended without a result (code 60)')
+"""
+        out = run.alone("-c", code, capture_output=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
 
 
 class Fold(unittest.TestCase):

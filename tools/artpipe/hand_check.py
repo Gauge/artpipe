@@ -926,6 +926,9 @@ def main(argv=None):
     ap.add_argument("--side", choices=("l", "r", "both"), default="both", help="Hand side when --pose is set")
     ap.add_argument("--out", help="Optional JSON output path")
     args = ap.parse_args(argv)
+    from owned_paths import new_text, unused
+    if args.out:
+        unused(args.out)
 
     with Image.open(args.image) as im:
         rgb = im.convert("RGB")
@@ -937,10 +940,12 @@ def main(argv=None):
         result = measure(rgb)
     text = json.dumps(result, indent=2)
     if args.out:
-        Path(args.out).write_text(text + "\n")
+        new_text(args.out, text + "\n")
     print(text)
     return 0 if result["ok"] else 1
 
 
 if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
     raise SystemExit(main())

@@ -8,11 +8,7 @@ Read when: reducing geometry and baking textures to a delivery mesh
 
 Supply an embedded binary glTF (`.glb`) without skins, animations or morph targets. The same restriction applies to `low` and `cage`. Use a copy for work before rigging.
 
-```sh
-./art make meshprep '{"input":"input/prop.glb","max_triangles":4000,"height":1.0,"texture_size":1024,"samples":4}'
-```
-
-Blender sets a ground-centre pivot and target height, repairs solids and bakes base colour, normals, packed occlusion/roughness/metallic and glow where present into `prop.glb`. Fine holes can close. Sheen, glass and transparency can be lost. Inspect seams, thin surfaces, `rear.png` and `glbcheck.json`. Use the verified `@geometry` from a step named `geometry` or see `./art route gameprop`.
+Blender sets a ground-centre pivot and target height, repairs solids and bakes base colour, normals, packed occlusion/roughness/metallic and glow where present into `prop.glb`. Fine holes can close. Sheen, glass and transparency can be lost. Inspect seams, thin surfaces, `rear.png` and `glbcheck.json`. Use the verified output from your geometry step. For a recipe that prepares geometry and checks the delivery, see `./art route gameprop`.
 
 In `projection.json`, check `raw.fallback_fraction` for surface still using default texels and `raw.fallback_triangles` for affected triangles. Black is a valid sample. Set `max_fallback_fraction`, `max_negative_z_fraction`, `max_zero_ao_fraction` or `max_miss_fraction` to enforce explicit limits. Invalid texture coordinates or empty geometry can still fail without limits. Check whether more triangles help before accepting degraded topology.
 

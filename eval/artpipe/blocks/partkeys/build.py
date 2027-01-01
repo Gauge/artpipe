@@ -5,12 +5,16 @@ import json
 from pathlib import Path
 import sys
 
-import numpy as np
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path[:0] = [str(ROOT / "tools/artpipe"), str(ROOT / "eval/artpipe"), str(HERE.parent / "layers")]
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
+
 from blender_session import BlenderSession
 import paths as art_paths
 from subject_stylize import stylize_object_layer

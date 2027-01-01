@@ -760,6 +760,14 @@ def spatial(job: dict, dest: Path, resolve, render) -> Path:
         raise ValueError("Unknown spatial job")
     from contract import batch_dirs
     size = job.get("batch_size", 1)
+    from capabilities.mesh import run as mesh_runner
+    if mesh_runner.selected(job):
+        for index, folder in enumerate(batch_dirs(dest, size)):
+            folder.mkdir(parents=True, exist_ok=True)
+            one = dict(job, batch_size=1, seed=(job.get("seed", 42) + index) % 2**64)
+            path = mesh_runner.run(one, folder, source, priority=getattr(render, "priority", 0))
+            _maybe_glbpack(job, path, folder)
+        return dest / "pass-01.glb"
     subject = _subject(job, dest, source, render)
     if "front" in job and len(mesh_views.pictures(job)) > 1:
         # A retry may change seed, but may not recrop or soften one view in isolation.

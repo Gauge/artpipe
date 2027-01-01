@@ -26,6 +26,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
 
 ART = os.environ.get("ARTPIPE_ART") or str(
     Path(os.environ["ARTPIPE_DEV_ROOT"]) / "nvme-art" if os.environ.get("ARTPIPE_DEV_ROOT") else ROOT / "art")

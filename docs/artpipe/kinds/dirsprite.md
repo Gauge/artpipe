@@ -6,11 +6,7 @@ verified: 573d3c586
 # dirsprite: render model views as sprites
 Read when: turning a model or rigged action into registered sprite views
 
-Supply a self-contained binary glTF (`.glb`) with embedded buffers and textures. `./art run workflows/artpipe/dirsprite.json` uses a procedural prop. See `./art describe dirsprite --full` for all settings.
-
-```sh
-./art make dirsprite '{"input":"input/rig.glb","directions":8,"clips":["Idle",{"name":"Walk","fps":12,"start":0,"end":7,"root_motion":"in-place","events":[{"frame":2,"tag":"step"}]}],"sockets":["Hand"],"passes":["albedo","normal","depth","orm"]}'
-```
+Supply a self-contained binary glTF (`.glb`) with embedded buffers and textures. See the [procedural recipe](../../../workflows/artpipe/dirsprite.json). See `./art describe dirsprite --full` for all settings.
 
 Omit `clips` for the first animation or one static pose. `start` and `end` are inclusive zero-based frames at the selected frame rate. Use `frames` instead of `end` for a count. Events index output frames from zero. Omit the frame range and stride on both clip and step for a whole action. To inspect one angle, use `directions: 1` and a low frame rate. Read `sample_ranges` in the plan and in the result; `dirsprite.json` records each clip's `start`, `fps`, `stride` and `count`. For a custom action, `poses` holds local joint rotations in degrees from rest and `clips[].keys` gives one pose per sample.
 

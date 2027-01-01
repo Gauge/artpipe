@@ -438,6 +438,7 @@ class QueueTests(unittest.TestCase):
         home = self.root / "shared"
         with patch.multiple(main, ROOT=self.root, OUT=home / "output/artpipe", api=self.api), \
                 patch("execution.fingerprint", return_value={"fixture": "0" * 64}), \
+                patch("host_info._physical_ram_mib", return_value=32768), \
                 patch.dict(main.ROUTE, particles="fake_cpu", flipbook="fake_cpu"), \
                 patch.dict(sys.modules, fake_cpu=SimpleNamespace(fake_cpu=fake_cpu)), \
                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
@@ -452,6 +453,10 @@ class QueueTests(unittest.TestCase):
             self.assertTrue((home / attempt["manifest"]).is_file())
             self.assertFalse((self.root / attempt["manifest"]).exists())
             self.assertIn("mock progress", (self.root / attempt["log"]).read_text())
+            import broker
+            cpu = broker.Broker(home, device="cpu")
+            self.addCleanup(cpu.close)
+            self.assertEqual([row["state"] for row in cpu.list(history=True)], ["succeeded", "succeeded"])
             self.assertEqual(invoke("catalog", "index")["indexed"], 2)
             results = invoke("catalog", "query", "--goal", "fx", "--kind", "flipbook")
             asset = invoke("catalog", "show", results["assets"][0]["id"])["asset"]

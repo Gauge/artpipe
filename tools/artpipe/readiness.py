@@ -12,6 +12,31 @@ FILES = "files or tools missing or changed (see missing_or_changed and fix_cmd)"
 EXAMPLES = ("image", "cutout", "voice")
 
 
+def with_photosheet_children(steps):
+    """Return the diagnostic steps and the IDs of the photosheet model passes."""
+    import job_fit
+    import steer
+    from workbench_jobs import child_briefs
+
+    children = {}
+    for step in steps or ():
+        if step["kind"] == "photosheet":
+            for brief in child_briefs(step):
+                for child in steer.expand(brief)["steps"]:
+                    if job_fit.needs_card(child):
+                        leaf = brief["goal"] if child["id"] == "asset" else f"{brief['goal']}/{child['id']}"
+                        key = f"{step['id']}/{leaf}"
+                        children[key] = {**child, "id": key}
+    return ([*steps, *children.values()] if children else steps), children.keys()
+
+
+def label_photosheet_rows(rows, children):
+    for row in rows:
+        if row["id"] in children:
+            parent, goal, *_ = row["id"].split("/")
+            row.update(parent=parent, goal=goal)
+
+
 def goals(routes, home, hardware, models, pinned, missing_packages):
     """[(goal, runs on this computer, its installation plan)] for every main goal, as if no other job ran now."""
     judge = ways.Judge(home, hardware, pinned, models, missing_packages, idle=True)
@@ -26,7 +51,8 @@ def goals(routes, home, hardware, models, pinned, missing_packages):
 
 def broken(info, home):
     """Problems other than a file or tool that was never installed. An unchosen card stands in device_error."""
-    absent = {tool["id"] for tool in info.get("install_plan", {}).get("tools", ()) if tool["state"] == "missing"} | {"comfyui", "gpu_device"}
+    absent = {tool["id"] for tool in info.get("install_plan", {}).get("tools", ())
+              if tool["state"] in {"missing", "unverified"}} | {"comfyui", "gpu_device"}
     return [name for name in info.get("missing_or_changed", ())
             if name not in absent and ("/" not in name or (home / name).exists())]
 

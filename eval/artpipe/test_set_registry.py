@@ -3,8 +3,10 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -480,6 +482,500 @@ class SetRegistryTests(unittest.TestCase):
         self.assertEqual(st["counts"]["accepted_rebuildable"], 1)
         sh = call_cli("set", "sheet", str(cli_reg), "--out", str(self.tmp / "cli_sheet.png"))
         self.assertEqual(sh["empty"], 0)
+
+
+class SlotTransactionTests(unittest.TestCase):
+    """A refused command leaves every file intact and both retry choices open."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.old, self.new, self.other = [
+            make_figure(self.root / name, fg=rgb)
+            for name, rgb in zip(("old.png", "new.png", "other.png"), ((1, 2, 3), (4, 5, 6), (7, 8, 9)))
+        ]
+        self.recipe = make_recipe(self.root / "valid.json", make_figure(self.root / "source.png"))
+        self.bad = self.root / "invalid.json"
+        self.bad.write_text("{")
+        self.good = ("--recipe", self.recipe)
+        self.approval = ("--gate", '{"passed":true}', "--review", '{"reviewer":"one","type":"human","score":9}')
+
+    def start(self):
+        self.reg = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
+        self.assertEqual(self.cli("init", "--min-reviews", "1"), 0)
+
+    def cli(self, action, *args):
+        options = [] if action == "init" else ["item"]
+        if action == "import":
+            options.extend(["--report-source", "fixture"])
+        buf = io.StringIO()
+        with (mock.patch.object(main, "OUT", self.root / "output/artpipe"),
+              mock.patch.object(sys, "argv", ["art", "set", action, str(self.reg), *options, *map(str, args)]),
+              contextlib.redirect_stdout(buf)):
+            code = main.cli()
+        self.response = json.loads(buf.getvalue())
+        return code
+
+    def snapshot(self):
+        return {p.relative_to(self.reg): p.read_bytes() for p in self.reg.rglob("*") if p.is_file()}
+
+    def test_refused_replacement_and_retries(self):
+        for action in ("add", "import"):
+            for invalid in (("--recipe", self.bad), ("--recipe", self.root / "absent.json"),
+                            (*self.good, "--gate", "not-json"), (*self.good, "--gate", self.bad),
+                            (*self.good, "--gate", "{}"), (*self.good, "--review", "{}")):
+                for retry in (self.new, self.other):
+                    with self.subTest(action=action, invalid=invalid, retry=retry.name):
+                        self.start()
+                        self.assertEqual(self.cli(action, "--image", self.old, *self.good), 0, self.response)
+                        before = self.snapshot()
+                        refused = self.cli(action, "--image", self.new, *invalid)
+                        unchanged = before == self.snapshot()
+                        result = self.cli(action, "--image", retry, *self.good, "--gate", '{"passed":true}')
+                        self.assertEqual((refused, unchanged, result), (1, True, 0), self.response)
+                        entry = set_registry.load(self.reg)[2]["slots"]["item"]
+                        self.assertEqual((self.reg / entry["archive"][0]["image"]).read_bytes(), self.old.read_bytes())
+                        self.assertEqual((self.reg / (entry.get("candidate") or entry)["image"]).read_bytes(), retry.read_bytes())
+
+    def test_accept_override_refusal_does_not_publish_inputs(self):
+        self.start()
+        self.assertEqual(self.cli("add", "--image", self.old), 0)
+        before = self.snapshot()
+        for options in (("--gate", self.bad), ("--gate", '{"passed":false}'), ("--gate", '{"passed":true}')):
+            with self.subTest(options=options):
+                self.assertEqual(self.cli("accept", *self.good, *options), 1)
+                self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.cli("accept", *self.good, *self.approval), 0, self.response)
+        self.assertFalse(list((self.reg / "candidates").rglob("*.json")))
+
+    def test_verified_recipe_can_return_after_manual_import(self):
+        for action in ("import", "accept"):
+            with self.subTest(action=action):
+                self.start()
+                self.assertEqual(self.cli("import", "--image", self.old, *self.good), 0)
+                self.assertEqual(self.cli("import", "--image", self.new, "--not-rebuildable"), 0)
+                if action == "accept":
+                    self.assertEqual(self.cli("add", "--image", self.other, *self.good, *self.approval), 0)
+                    result = self.cli("accept")
+                else:
+                    result = self.cli("import", "--image", self.other, *self.good)
+                self.assertEqual(result, 0, self.response)
+                entry = set_registry.load(self.reg)[2]["slots"]["item"]
+                self.assertTrue(entry["rebuildable"])
+                self.assertEqual(len(entry["archive"]), 2)
+                self.assertEqual((self.reg / entry["image"]).read_bytes(), self.other.read_bytes())
+
+    def test_registry_write_failure_restores_files_before_retry(self):
+        for action in ("add", "import", "reject", "accept"):
+            with self.subTest(action=action):
+                self.start()
+                self.assertEqual(self.cli("import", "--image", self.old, *self.good), 0)
+                self.assertEqual(self.cli("add", "--image", self.new, *self.good, *self.approval), 0)
+                args = ("--image", self.other, *self.good) if action in ("add", "import") else ()
+                before = self.snapshot()
+                replace = set_registry.os.replace
+
+                def fail_index(src, dst):
+                    if Path(dst) == self.reg / "registry.json":
+                        raise OSError("index write failed")
+                    replace(src, dst)
+
+                with mock.patch.object(set_registry.os, "replace", side_effect=fail_index):
+                    self.assertEqual(self.cli(action, *args), 1)
+                    self.assertIn("index write failed", str(self.response))
+                unchanged = self.snapshot() == before
+                self.assertEqual((unchanged, self.cli(action, *args)), (True, 0), self.response)
+
+    def test_rejected_import_collision_does_not_leave_a_candidate(self):
+        self.start()
+        digest = set_registry.sha256_file(self.new)
+        blocked = self.reg / f"archive/item/0001-{digest[:12]}.png"
+        blocked.parent.mkdir(parents=True)
+        blocked.write_bytes(b"foreign")
+        before = self.snapshot()
+        args = ("import", "--image", self.new, "--status", "rejected")
+        self.assertEqual(self.cli(*args), 1)
+        unchanged = before == self.snapshot()
+        blocked.unlink()
+        self.assertEqual((unchanged, self.cli(*args)), (True, 0), self.response)
+
+    def test_replacement_cannot_consume_its_recipe_input(self):
+        for action in ("import", "add", "accept"):
+            with self.subTest(action=action):
+                self.start()
+                first = "import" if action == "import" else "add"
+                self.assertEqual(self.cli(first, "--image", self.old, *self.good), 0)
+                entry = set_registry.load(self.reg)[2]["slots"]["item"]
+                alias = self.reg.parent / (self.reg.name + "-alias.json")
+                alias.symlink_to(self.reg / entry["recipe"]["file"])
+                before = self.snapshot()
+                args = self.approval if action == "accept" else ("--image", self.other)
+                self.assertEqual(self.cli(action, "--recipe", alias, *args), 1)
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual(self.cli(action, *self.good, *args), 0, self.response)
+
+    def test_existing_bundled_input_must_match_on_reuse(self):
+        self.start()
+        self.assertEqual(self.cli("import", "--image", self.old, *self.good), 0)
+        bundled = next((self.reg / "inputs").glob("*.png"))
+        original = bundled.read_bytes()
+        bundled.write_bytes(b"other data")
+        before = self.snapshot()
+        result = self.cli("import", "--image", self.new, *self.good)
+        unchanged = before == self.snapshot()
+        bundled.write_bytes(original)
+        self.assertEqual((result, unchanged, self.cli("import", "--image", self.new, *self.good)), (1, True, 0))
+
+    def test_recipe_edits_and_unverified_history_fail_closed(self):
+        for case in ("candidate", "accepted", "stale", "archive", "both", "unverified", "unrelated",
+                     "edited_image", "missing_archive", "linked_archive", "wrong_status"):
+            with self.subTest(case=case):
+                self.start()
+                action = "add" if case == "candidate" else "import"
+                self.assertEqual(self.cli(action, "--image", self.old, *self.good), 0)
+                _, _, doc = set_registry.load(self.reg)
+                path = self.reg / doc["slots"]["item"]["recipe"]["file"]
+                if case not in ("accepted", "candidate"):
+                    self.assertEqual(self.cli("import", "--image", self.new, "--not-rebuildable"), 0)
+                    _, file, doc = set_registry.load(self.reg)
+                    prior = doc["slots"]["item"]["archive"][0]
+                    archived = self.reg / prior["recipe"]["file"]
+                    if case == "unverified":
+                        prior.pop("recipe_sha256", None)
+                        file.write_text(json.dumps(doc))
+                    if case == "unrelated":
+                        prior["recipe"]["file"] = "other.json"
+                        shutil.copyfile(archived, self.reg / "other.json")
+                        file.write_text(json.dumps(doc))
+                    if case == "wrong_status":
+                        prior["status"] = "rejected"
+                        file.write_text(json.dumps(doc))
+                    if case == "edited_image":
+                        (self.reg / prior["image"]).write_bytes(b"other data")
+                    if case == "missing_archive":
+                        archived.unlink()
+                    if case == "linked_archive":
+                        archived.unlink()
+                        archived.symlink_to(path)
+                    if case in ("archive", "both"):
+                        archived.write_text("{}")
+                if case in ("accepted", "candidate", "stale", "both"):
+                    path.write_text("{}")
+                before = self.snapshot()
+                self.assertEqual(self.cli(action, "--image", self.other, *self.good), 1)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_failed_restore_keeps_and_reports_the_original_files(self):
+        for name in ("images/item.png", "recipes/item.json"):
+            with self.subTest(name=name):
+                self.start()
+                self.assertEqual(self.cli("import", "--image", self.old, *self.good), 0)
+                original = self.snapshot()
+                replace = os.replace
+                failures = []
+
+                def deny(src, dst):
+                    if Path(dst) == self.reg / name:
+                        failures.append(Path(src))
+                        raise PermissionError("persistent refusal")
+                    return replace(src, dst)
+
+                with mock.patch.object(os, "replace", deny):
+                    self.assertEqual(self.cli("import", "--image", self.new, *self.good), 1)
+                self.assertEqual(len(failures), 2)
+                backup = failures[-1]
+                self.assertTrue(backup.is_file(), self.response)
+                self.assertEqual(backup.read_bytes(), original[Path(name)])
+                self.assertIn(str(backup), self.response["error"])
+                self.assertIn(str(self.reg / name), self.response["error"])
+                self.assertEqual(self.snapshot()[Path("registry.json")], original[Path("registry.json")])
+                self.assertTrue(set(original.values()).issubset(self.snapshot().values()))
+
+    def test_recipe_cannot_consume_the_file_being_replaced(self):
+        for action in ("add", "accept", "import"):
+            for alias in ("relative", "absolute", "linked"):
+                with self.subTest(action=action, alias=alias):
+                    self.start()
+                    first = "import" if action == "import" else "add"
+                    flags = ("--not-rebuildable",) if first == "import" else ()
+                    self.assertEqual(self.cli(first, "--image", self.old, *flags), 0)
+                    slot = set_registry.load(self.reg)[2]["slots"]["item"]
+                    rel = (slot.get("candidate") or slot)["image"]
+                    src = Path(rel) if alias == "relative" else self.reg / rel
+                    if alias == "linked":
+                        src = self.reg.parent / (self.reg.name + "-link.png")
+                        src.symlink_to(self.reg / rel)
+                    recipe = make_recipe(self.root / "dependent.json", src)
+                    args = self.approval if action == "accept" else ("--image", self.new)
+                    before = self.snapshot()
+                    self.assertEqual(self.cli(action, *args, "--recipe", recipe), 1, self.response)
+                    self.assertIn("dependent.json", self.response["error"])
+                    self.assertIn(rel, self.response["error"])
+                    self.assertEqual(before, self.snapshot())
+                    self.assertEqual(self.cli(action, *args, *self.good), 0, self.response)
+
+    def test_existing_recipe_keeps_direct_and_brief_dependencies(self):
+        for brief in (True, False):
+            with self.subTest(brief=brief):
+                self.start()
+                self.assertEqual(self.cli("add", "--image", self.old), 0)
+                candidate = set_registry.load(self.reg)[2]["slots"]["item"]["candidate"]["image"]
+                source = self.reg / candidate
+                if brief:
+                    source = self.reg / "brief.json"
+                    source.write_text(json.dumps({"schema": "artpipe.character_brief/1", "view": candidate}))
+                job = make_recipe(self.root / "other.json", source)
+                set_registry.add_candidate(self.reg, "dependent", image=self.other, recipe_file=job)
+                other = set_registry.load(self.reg)[2]["slots"]["dependent"]["candidate"]
+                before = self.snapshot()
+                self.assertEqual(self.cli("reject"), 1)
+                self.assertIn(other["recipe"]["file"], self.response["error"])
+                self.assertIn(candidate, self.response["error"])
+                self.assertEqual(self.snapshot(), before)
+
+    def test_single_publication_faults_restore_and_retry(self):
+        new_recipe = make_recipe(self.root / "replacement.json", self.other)
+        for action, count in (("add", 10), ("import", 10), ("accept", 10), ("override", 12), ("reject", 6)):
+            for fault in range(1, count + 1):
+                with self.subTest(action=action, fault=fault):
+                    self.start()
+                    set_registry.import_slot(self.reg, "item", image=self.old, recipe_file=self.recipe)
+                    set_registry.add_candidate(self.reg, "item", image=self.new, recipe_file=self.recipe,
+                                               gate={"passed": True}, reviews=[{"reviewer": "a", "type": "human", "score": 9}])
+                    commands = {
+                        "add": lambda: set_registry.add_candidate(self.reg, "item", image=self.other, recipe_file=new_recipe),
+                        "import": lambda: set_registry.import_slot(self.reg, "item", image=self.other, recipe_file=new_recipe),
+                        "accept": lambda: set_registry.accept_candidate(self.reg, "item"),
+                        "override": lambda: set_registry.accept_candidate(self.reg, "item", recipe_file=new_recipe),
+                        "reject": lambda: set_registry.reject_candidate(self.reg, "item"),
+                    }
+                    before = self.snapshot()
+                    replace, calls = os.replace, []
+
+                    def deny_once(src, dst):
+                        calls.append(dst)
+                        if len(calls) == fault:
+                            raise PermissionError("one-shot failure")
+                        return replace(src, dst)
+
+                    with mock.patch.object(os, "replace", deny_once), self.assertRaisesRegex(PermissionError, "one-shot"):
+                        commands[action]()
+                    self.assertEqual(before, self.snapshot())
+                    self.assertTrue(commands[action]()["ok"])
+
+
+class RegistryWriterTests(unittest.TestCase):
+    """Interrupt a real writer at a known boundary, without sleeps or a live renderer."""
+
+    def setUp(self):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.checkout = self.home / "checkout"
+        self.image = make_figure(self.home / "alpha.png")
+        self.other = make_figure(self.home / "beta.png", fg=(50, 40, 30))
+        self.source = make_figure(self.home / "given.png")
+        self.recipe = make_recipe(self.home / "job.json", self.source)
+        self.reset()
+
+    def reset(self):
+        self.reg = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.home)))
+        self.index = self.reg / "registry.json"
+        set_registry.init(self.reg, min_blind_reviews=1)
+
+    def slots(self):
+        return json.loads(self.index.read_text())["slots"]
+
+    def add(self, slot="alpha", recipe=None):
+        # Alternate the two public spellings of the same registry.
+        return set_registry.add_candidate(
+            self.reg if slot == "alpha" else self.index, slot,
+            image=self.image if slot == "alpha" else self.other, recipe_file=recipe or self.recipe,
+            gate={"passed": True}, reviews=[{"reviewer": "one", "type": "human", "score": 9}])
+
+    def check_pair(self, slot, source):
+        candidate = self.slots()[slot]["candidate"]
+        self.assertEqual((self.reg / candidate["image"]).read_bytes(),
+                         (self.image if slot == "alpha" else self.other).read_bytes())
+        job = json.loads((self.reg / candidate["recipe"]["file"]).read_text())
+        valid, error, _ = set_registry._stage_and_validate_job(
+            job, reg_dir=self.reg, checkout=ROOT, home=self.home, validate_fn=main.validate)
+        self.assertTrue(valid, error)
+        self.assertEqual((self.reg / job["steps"][0]["input"]).read_bytes(), source.read_bytes())
+
+    def interleave(self, writer, phase="before_index", *, fail=False, beta_recipe=None):
+        load, replace = set_registry.load, os.replace
+        attempted = refused = rolling_back = False
+
+        def beta():
+            nonlocal attempted, refused
+            attempted = True
+            try:
+                self.assertTrue(self.add("beta", beta_recipe)["ok"])
+            except ValueError as exc:
+                self.assertRegex(str(exc), "(?i)busy.*retry")
+                refused = True
+
+        def after_load(target):
+            snapshot = load(target)
+            if phase == "after_load" and not attempted:
+                beta()
+            return snapshot
+
+        def before_replace(src, dst):
+            nonlocal rolling_back
+            if rolling_back and not attempted:
+                beta()
+            elif phase == "rollback" and Path(dst) == self.index and not attempted:
+                rolling_back = True
+                raise OSError("one-shot index error")
+            elif phase == "before_index" and Path(dst) == self.index and not attempted:
+                beta()
+                if fail:
+                    raise OSError("one-shot index error")
+            return replace(src, dst)
+
+        with (mock.patch.object(set_registry, "load", after_load), mock.patch.object(os, "replace", before_replace)):
+            if fail:
+                with self.assertRaisesRegex(OSError, "one-shot index error"):
+                    writer()
+            else:
+                self.assertTrue(writer()["ok"])
+        self.assertTrue(attempted)
+        if refused:
+            self.assertNotIn("beta", self.slots())
+            self.assertFalse((self.reg / "candidates/beta").exists())
+            self.assertTrue(self.add("beta", beta_recipe)["ok"])
+        self.assertFalse(list(self.reg.glob(".set-*")))
+
+    def test_two_adds_keep_both_pairs_and_allow_identical_retry(self):
+        for phase in ("after_load", "before_index", "serial"):
+            with self.subTest(phase=phase):
+                self.reset()
+                if phase == "serial":
+                    self.add()
+                    self.add("beta")
+                else:
+                    self.interleave(self.add, phase)
+                self.assertEqual(set(self.slots()), {"alpha", "beta"})
+                self.check_pair("alpha", self.source)
+                self.check_pair("beta", self.source)
+                self.assertTrue(self.add("beta")["ok"])
+                self.check_pair("beta", self.source)
+
+    def test_failed_publication_never_retracts_another_slots_input(self):
+        for shared in (True, False):
+            with self.subTest(shared=shared):
+                self.reset()
+                source = self.source if shared else self.other
+                recipe = make_recipe(self.home / "beta.json", source)
+                self.interleave(self.add, fail=True, beta_recipe=recipe)
+                self.assertEqual(set(self.slots()), {"beta"})
+                self.check_pair("beta", source)
+                self.assertTrue(self.add()["ok"])
+                self.check_pair("alpha", self.source)
+                self.check_pair("beta", source)
+
+    def test_rollback_still_excludes_a_second_writer(self):
+        self.interleave(self.add, phase="rollback", fail=True)
+        self.assertEqual(set(self.slots()), {"beta"})
+        self.check_pair("beta", self.source)
+
+    def test_all_index_writers_preserve_other_commits(self):
+        writers = {
+            "init": lambda: set_registry.init(self.reg, title="updated"),
+            "review": lambda: set_registry.add_review(self.reg, "alpha", reviewer="two", review_type="human", score=8),
+            "reject": lambda: set_registry.reject_candidate(self.reg, "alpha"),
+            "accept": lambda: set_registry.accept_candidate(self.reg, "alpha"),
+            "import": lambda: set_registry.import_slot(self.reg, "new", image=self.image, recipe_file=self.recipe),
+            "candidate": lambda: set_registry.import_slot(self.reg, "new", image=self.image, status="candidate"),
+            "rejected": lambda: set_registry.import_slot(self.reg, "new", image=self.image, status="rejected"),
+            "replay": lambda: self.replay(lambda: None, candidate=True),
+        }
+        for name, writer in writers.items():
+            with self.subTest(writer=name):
+                self.reset()
+                self.add()
+                self.interleave(writer)
+                self.assertIn("beta", self.slots())
+                self.check_pair("beta", self.source)
+
+    def test_other_process_cannot_publish_during_index_swap(self):
+        replace = os.replace
+        replies = []
+
+        def before_replace(src, dst):
+            if Path(dst) == self.index:
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "tools/artpipe/main.py"), "set", "add", str(self.index), "beta",
+                     "--image", str(self.other), "--recipe", str(self.recipe)], timeout=10, capture_output=True,
+                    text=True, env={**os.environ, "ARTPIPE_HOME": str(self.home)})
+                replies.append((result.returncode, json.loads(result.stdout)))
+            return replace(src, dst)
+
+        with mock.patch.object(os, "replace", before_replace):
+            self.add()
+        self.assertEqual(len(replies), 1)
+        self.assertEqual(replies[0][0], 1, replies)
+        self.assertRegex(replies[0][1]["error"], "(?i)busy.*retry")
+        self.assertTrue(self.add("beta")["ok"])
+        self.assertEqual(set(self.slots()), {"alpha", "beta"})
+
+    def replay(self, during_run, *, candidate=False, success=False):
+        def runner(job, **kwargs):
+            during_run()
+            if not success:
+                return {"ok": False, "error": "synthetic failure"}
+            output = "output/artpipe/test/turn/image.png"
+            make_figure(self.home / output)
+            return {"ok": True, "manifest": "output/artpipe/test/manifest.json", "results": {"turn": output}}
+
+        return set_registry.replay_slot(self.reg, "alpha", run_fn=runner, checkout=self.checkout,
+                                        home=self.home, use_candidate=candidate)
+
+    def test_replay_merges_other_writes_during_a_successful_or_failed_run(self):
+        second_recipe = make_recipe(self.home / "other.json", self.other)
+        for candidate in (True, False):
+            for success in (True, False):
+                with self.subTest(candidate=candidate, success=success):
+                    self.reset()
+                    self.add()
+                    if not candidate:
+                        set_registry.accept_candidate(self.reg, "alpha")
+
+                    def during_run():
+                        self.add("beta", second_recipe)
+                        set_registry.add_review(self.reg, "alpha", reviewer="later", review_type="human", score=9)
+
+                    result = self.replay(during_run, candidate=candidate, success=success)
+                    self.assertEqual(result["ran"], success)
+                    self.assertIn("beta", self.slots())
+                    entry = self.slots()["alpha"]
+                    subject = entry["candidate"] if candidate else entry
+                    self.assertEqual(subject["reviews"][-1]["reviewer"], "later")
+                    self.assertEqual(subject["replay"]["rebuilds"], success)
+
+    def test_replay_staging_does_not_block_a_shared_input(self):
+        self.add()
+        self.replay(lambda: self.add("beta"), candidate=True)
+        self.check_pair("beta", self.source)
+
+    def test_replay_cannot_attach_to_a_replaced_target(self):
+        for candidate in (True, False):
+            with self.subTest(candidate=candidate):
+                self.reset()
+                self.add()
+                if not candidate:
+                    set_registry.accept_candidate(self.reg, "alpha")
+                committed = []
+
+                def replace_target():
+                    if candidate:
+                        set_registry.reject_candidate(self.reg, "alpha")
+                    else:
+                        set_registry.import_slot(self.reg, "alpha", image=self.other, not_rebuildable=True)
+                    committed.append(self.index.read_bytes())
+
+                with self.assertRaisesRegex(ValueError, "(?i)changed"):
+                    self.replay(replace_target, candidate=candidate, success=not candidate)
+                self.assertEqual(committed, [self.index.read_bytes()])
 
 
 class RegistryRecordContractTests(unittest.TestCase):

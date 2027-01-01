@@ -16,13 +16,16 @@ import math
 import sys
 from pathlib import Path
 
-import numpy as np
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "eval/artpipe/quality2d"))
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
 
 import measure  # noqa: E402
 import time  # noqa: E402

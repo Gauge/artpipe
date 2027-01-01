@@ -20,6 +20,11 @@ from render_lock import render_lock
 from setup_tools import Tools, local
 
 
+STANDALONE_WORKERS = {
+    "printprep": {"wheels": "workflows/artpipe/setup/printprep.lock.json", "venv": ".", "space_mib": 1024},
+}
+
+
 def event(**fields):
     print(json.dumps(fields, separators=(",", ":")), file=sys.stderr, flush=True)
 
@@ -28,7 +33,10 @@ def pins():
     lock = json.loads((code_root / "setup.lock.json").read_text(encoding="utf-8"))
     if sys.platform == "win32":
         windows = lock["windows-x86_64"]
-        return {**lock, "platform": "windows-x86_64", "archives": windows["archives"], "environments": {}}
+        lock = {**lock, "platform": "windows-x86_64", "archives": windows["archives"], "environments": {}}
+    for name, worker in STANDALONE_WORKERS.items():
+        lock["environments"][name] = worker
+        lock["stage_space_mib"][name] = worker["space_mib"]
     return lock
 
 
@@ -106,7 +114,10 @@ def models(root, *args):
     except ValueError:
         raise RuntimeError(f"Missing JSON from ./art {args[0]}. Install the model installer CLI.") from None
     if result.returncode or not data.get("ok"):
-        raise RuntimeError(data.get("detail") or data.get("error") or str(data))
+        failure = RuntimeError(data.get("error") or data.get("detail") or str(data))
+        failure.reply_fields = {key: data[key] for key in ("code", "next", "action", "confirm_flag", "confirm_cmd", "fix_cmd",
+                                                           "download_bytes", "storage_error") if key in data}
+        raise failure
     return data
 
 
@@ -148,10 +159,11 @@ GAPKIT = ("collision", "fontatlas", "lipsync")
 
 
 def standalone(lock):
+    """Independent setup stages registered outside the main environment lock."""
     if lock.get("platform") == "windows-x86_64":
-        return {"ffmpeg"}
+        return {"ffmpeg", *STANDALONE_WORKERS}
     placed = {name for name, row in lock["archives"].items() if "into" in row}
-    return {"blender", "ffmpeg", "colordeliver", *GAPKIT, *placed}
+    return {"blender", "ffmpeg", "colordeliver", *GAPKIT, *placed, *STANDALONE_WORKERS}
 
 
 def install(root, manager, stages, model_args, report, lock):
@@ -188,11 +200,13 @@ def install(root, manager, stages, model_args, report, lock):
         step("uv", tools.binary, "uv", path=tools.packages, installed=(tools.packages / "uv").exists())
     worker_archive = "worker_python" if "worker_python" in lock["archives"] else "python"
     python = python_stage(worker_archive) if worker_stages else None
+    comfy_python = None
     if "comfy" in stages:
         comfy_python = python if python is not None and worker_archive == "python" else python_stage("python")
-        if "msvc-runtime" in lock["archives"]:
-            step("msvc-runtime", tools.msvc_runtime, path=tools.packages,
-                 installed=archive_installed(root, lock, "msvc-runtime"))
+    if {"comfy", "printprep"} & stages and "msvc-runtime" in lock["archives"]:
+        step("msvc-runtime", tools.msvc_runtime, path=tools.packages,
+             installed=archive_installed(root, lock, "msvc-runtime"))
+    if "comfy" in stages:
         step("comfy", comfy, manager, root, comfy_python, path=root, installed=(root / "comfyui").exists())
     for name in ("blender", "ffmpeg"):
         if name in stages:
@@ -200,7 +214,8 @@ def install(root, manager, stages, model_args, report, lock):
     if "colordeliver" in stages:
         step("colordeliver", tools.colour, path=tools.packages,
              installed=(tools.packages / "delivery/PyOpenColorIO/PyOpenColorIO.so").is_file())
-    for name in sorted(stages & (standalone(lock) - {"blender", "ffmpeg", "colordeliver"})):
+    other_tools = standalone(lock) - worker_stages - {"blender", "ffmpeg", "colordeliver"}
+    for name in sorted(stages & other_tools):
         if name in GAPKIT:
             from install_gapkit import TOOLS
             step(name, tools.gapkit, name, path=tools.packages,
@@ -226,17 +241,22 @@ def install(root, manager, stages, model_args, report, lock):
 def _rerun_cmd(stages, model_args):
     # Setup takes stages or a job, never both. A job names its own stages again.
     tools = [] if model_args or not stages else ["--tools", *(part for name in sorted(stages) for part in ("--stage", name))]
+    if stages == {"printprep"} and not model_args and sys.platform == "win32":
+        from printprep_runtime import setup_command
+
+        return setup_command()
     return shlex.join(["./art", "setup", *tools, *model_args])
 
 
 def command(stages, model_args=(), root=runtime_home, *, storage_error=None):
     windows = sys.platform == "win32"
     stages = set(stages)
+    windows_stages = {"comfy", "ffmpeg", *STANDALONE_WORKERS}
     if windows and (platform.machine().lower() not in ("amd64", "x86_64")
-                    or (not stages and not model_args) or stages - {"comfy", "ffmpeg"}):
+                    or (not stages and not model_args) or stages - windows_stages):
         from setup_windows import manual_steps
         win_info = host_info.inventory(root)
-        unavailable = ", ".join(sorted(stages - {"comfy", "ffmpeg"}))
+        unavailable = ", ".join(sorted(stages - windows_stages))
         return {**manual_steps(unavailable), "support": host_info.support_facts(win_info)}
     info = hardware(root)
     report = {"ok": False, "stage": "preflight", "root": str(root), "hardware": info,
@@ -248,14 +268,14 @@ def command(stages, model_args=(), root=runtime_home, *, storage_error=None):
         if not hasattr(tarfile, "data_filter") or sys.version_info < (3, 11):
             raise ValueError("Use Python 3.11.4 or newer with tarfile data filters")
         lock = pins()
-        if (model_args or stages - {"ffmpeg", "blender"}) and not shutil.which("git"):
+        if (model_args or stages - {"ffmpeg", "blender", "printprep"}) and not shutil.which("git"):
             raise ValueError("Install Git before running setup" if not windows else
                              "Setup needs Git for Windows from https://gitforwindows.org/ on PATH")
         valid = sorted({"comfy", *standalone(lock), *lock["environments"]})
         if unknown := sorted(stages - set(valid)):
             return {**report,
                     "error": f"Unknown setup stages: {', '.join(unknown)}. Valid stages: {', '.join(valid)}.",
-                    "next": "./art setup"}
+                    "next": "./art setup --help"}
         if model_args and storage_error:
             return {**report, "storage_error": storage_error, "error": storage_error["detail"],
                     "next": storage_error.get("fix_cmd") or "./art setup"}
@@ -276,7 +296,7 @@ def command(stages, model_args=(), root=runtime_home, *, storage_error=None):
                          "Partial downloads are kept; check your network and rerun to resume.",
                 "next": rerun}
     except Exception as exc:
-        result = {**report, "error": str(exc)}
+        result = {**report, "error": str(exc), **getattr(exc, "reply_fields", {})}
         space = report.get("stage_space") or {}
         if space.get("estimated_peak_additional_bytes", 0) > space.get("free_bytes", 0):
             result["next"] = rerun

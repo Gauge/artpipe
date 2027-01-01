@@ -27,6 +27,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 SETS = ("chars", "objects", "scenes", "textures", "pixelchars")
 WARM = 3
 

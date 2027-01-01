@@ -29,6 +29,7 @@ import urllib.parse
 import urllib.request
 
 import paths
+from startup_env import REPORTING_OFF
 from reply_text import redact
 import model_records
 from render_lock import render_lock
@@ -980,7 +981,7 @@ def inspect_safetensors_isolated(file_path: str | Path) -> dict:
     timeout_s = max(300, int(size // (10 * MIB)) + 180)
     proc = subprocess.run(
         [sys.executable, "-I", "-S", "-B", "-c", _ISOLATED_INSPECTOR, str(p)],
-        env={},
+        env=REPORTING_OFF.copy(),
         capture_output=True,
         text=True,
         timeout=timeout_s,

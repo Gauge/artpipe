@@ -4,7 +4,7 @@ Open the closed ends of a cuff, sleeve, boot or trouser leg, so that a limb goes
 
 Results vary from one input to the next. Look at each one before you use it.
 
-Use a cuff, sleeve, boot or other garment shell. Install the geometry tools with `./art setup --tools fracture` on supported Linux. Existing openings stay open. A cut that tears unrelated holes is refused.
+Use a cuff, sleeve, boot or other garment shell. Use the `fracture` setup stage on supported Linux. Existing openings stay open. A cut that tears unrelated holes is refused.
 
 For a sealed neck, use `neckline` with measured rows `[down,left,right]` as fractions of the front box and `depth` as a fraction of the side view. The cut must open one passage. Look through the result and compare the rim and wall with the source before fitting a limb.
 

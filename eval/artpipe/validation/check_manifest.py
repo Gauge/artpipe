@@ -22,6 +22,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "tools/artpipe") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
 
 DEFAULT_REL = Path("data/artpipe/validation/chars/manifest.json")
 

@@ -1,0 +1,22 @@
+{
+  "category": "3d",
+  "look_for": "The proposal marks the open rims and leaves the input untouched.",
+  "inputs": {
+    "model": {
+      "make": "damaged",
+      "holes": 2
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "complete3d",
+      "model": "$model",
+      "mode": "propose"
+    }
+  ],
+  "show": [
+    "data/holes.png",
+    "data/holes.json"
+  ]
+}

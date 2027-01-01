@@ -3,12 +3,14 @@
 import contextlib
 import functools
 import json
+import math
 import os
 import re
 from pathlib import Path
 import signal
 import socket
 import sqlite3
+import sys
 import time
 from urllib.parse import quote
 import uuid
@@ -40,8 +42,7 @@ KEEP_CARD_SECONDS = 180 # so much card time the steps of one run may take one af
 WAIT_CARD = "waiting for the card"
 WAIT_RAM = "waiting for main memory"
 WAIT_PROMPT = "waiting for the submitted prompt"
-RAM_RESERVE_MIB = 4096, 6144  # stays free beside a job and what its peers have still to take: a quarter of the machine between these two
-RAM_ALONE_SECONDS = 60  # a job that waits for memory although no other job holds any: what its figure has beyond the reading expires
+RAM_ALONE_SECONDS = 60  # optional file-cache warmup expires after waiting this long alone
 RAM_ALONE_SMALL_SECONDS = 10  # the same below 24 GiB, where that is the usual case; an idle helper gives its memory back within that time
 RAM_GIVE_UP_SECONDS = 3600  # so long programs outside the queues may keep a job from its measured memory before it ends, with both numbers
 RAM_LOOK_SECONDS = 5  # a longer gap between two looks at the memory was the turn of another job, and does not count as waiting alone
@@ -95,6 +96,8 @@ def shared_status(home):
         card_paths["cuda:0"] = base / "broker.sqlite3"
     for path in sorted(base.glob("cuda-[0-9]*/broker.sqlite3")):
         card_paths[Broker._card(path.parent)] = path
+    if (cpu := base / "cpu" / "broker.sqlite3").is_file():
+        card_paths["cpu"] = cpu
     try:
         for dev in Budget(0.5).call(probe.nvidia):
             card_paths.setdefault(dev["id"], None)
@@ -149,6 +152,7 @@ def shared_status(home):
         "counts": totals,
         **({"incomplete": True} if any("snapshot_error" in card for card in cards.values()) else {}),
         **({"ram_available_mib": available} if available is not None else {}),
+        "ram_headroom_mib": lease_ram.headroom(host_info._physical_ram_mib(), home),
         "cards": cards,
     }
 
@@ -239,6 +243,31 @@ def _ready(db, now):
     urgent = max(kept.values(), default=None)
     return sorted(rows, key=lambda row: (row["id"] != chosen, bool(kept) and (
         1 if row["id"] in kept else 0 if _priority(row) > urgent else 2), rank(row, now)))
+
+
+def _series_owner(row):
+    """Use the recorded outer caller so sibling workers count as one series."""
+    job = json.loads(row["job"])
+    chain = job.get("callers")
+    identities = [*(chain if isinstance(chain, list) else ()), job.get("client")]
+    for client in identities:
+        if (isinstance(client, dict) and isinstance(client.get("host"), str)
+                and type(client.get("pid")) is int and client["pid"] > 0 and client.get("birth")):
+            return (client["host"], client["pid"], client["birth"], client.get("boot"))
+    return None
+
+
+def _peer_turn(ready, completed):
+    """Offer a peer at the leading priority a turn before continuing a series."""
+    series = _series_owner(completed)
+    if not series or not ready or (priority := _priority(ready[0])) != _priority(completed):
+        return None
+    for row in ready:
+        if _priority(row) != priority or not (peer := _series_owner(row)):
+            return None
+        if peer != series:
+            return row
+    return None
 
 
 def _wake_fitting_aged(db, now, capacity):
@@ -545,11 +574,10 @@ def waiting(home):
 @contextlib.contextmanager
 def ram_readings(home, own):
     """The queues of all cards, opened to read, this card's first. Another that cannot be read is left out, without this card's there are none."""
-    root = Path(home) / "data/artpipe"
     with contextlib.ExitStack() as opened:
         queues = []
         own = Path(own)
-        for path in dict.fromkeys((own, root / "broker.sqlite3", *sorted(root.glob("cuda-[0-9]*/broker.sqlite3")))):
+        for path in dict.fromkeys((own, *_ram_paths(home))):
             with contextlib.suppress(sqlite3.Error):
                 if path.is_file():
                     db = opened.enter_context(contextlib.closing(
@@ -561,10 +589,14 @@ def ram_readings(home, own):
         yield queues
 
 
+def _ram_paths(home):
+    root = Path(home) / "data/artpipe"
+    return (root / "broker.sqlite3", *sorted(root.glob("cuda-[0-9]*/broker.sqlite3")), root / "cpu" / "broker.sqlite3")
+
+
 def waiting_for_ram(home):
     """Whether any card has an admission blocked by current free RAM."""
-    root = Path(home) / "data/artpipe"
-    for path in (root / "broker.sqlite3", *root.glob("cuda-[0-9]*/broker.sqlite3")):
+    for path in _ram_paths(home):
         if not path.is_file():
             continue
         try:
@@ -591,11 +623,18 @@ def wanted(home=None):
 
 
 def positions(home, keys, *, scopes=()):
-    """Take one read-only snapshot without refreshing, claiming or creating leases.
+    """Read the current card and CPU tickets without altering either queue."""
+    result = _positions(gpu_cards.folder(home) / "broker.sqlite3", keys, scopes,
+                        Path(home) / "data/artpipe/render.lock")
+    cpu = Path(home) / "data/artpipe/cpu/broker.sqlite3"
+    missing = {k for k in keys if result.get(k, {}).get("state") in (None, "unknown", "unavailable")}
+    if cpu.is_file():
+        other = _positions(cpu, missing, set(scopes) - result.keys(), cpu.with_name("render.lock"))
+        result.update({k: v for k, v in other.items() if v["state"] not in ("unknown", "unavailable")})
+    return result
 
-    Position is the dispatch order if the GPU became free now.
-    """
-    path = gpu_cards.folder(home) / "broker.sqlite3"
+
+def _positions(path, keys, scopes, lock_path):
     if not keys and not scopes:
         return {}
     now = time.time()
@@ -675,8 +714,8 @@ def positions(home, keys, *, scopes=()):
                     info["warning"] = " ".join(warnings)
     if not targets:
         return {**result, **{scope: result[key] for scope, key in scope_ids.items()}}
-    lock = holder(home / "data/artpipe/render.lock")
-    current = None
+    lock = holder(lock_path)
+    current, elapsed = None, 0.0
     start = (0, 0, None, "dispatch") if not active and lock is None else None
     if len(active) == 1 and lock:
         candidate = active[0]
@@ -810,10 +849,31 @@ def _interrupted(job, key, reason):
             pass
 
 
+class TicketOwnershipError(ValueError):
+    """This checkout has no proof that it may cancel the ticket."""
+
+
+def _owns_ticket(job):
+    # Old graph jobs recorded their checkout as root. Manifests, including
+    # relative ones, can belong to a shared runtime used by several projects.
+    recorded = job.get("checkout", job.get("root"))
+    return isinstance(recorded, str) and Path(recorded) == paths.code_root
+
+
+def _confirm_cancel(key):
+    """Get explicit consent before opening the cancellation transaction."""
+    if not all(stream and stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr)):
+        raise ValueError(f"Cancelling ticket {key} with --other-project requires a local interactive terminal.")
+    print(f"Cancel ticket {key} even if it belongs to another project? Type its full ID to confirm: ",
+          file=sys.stderr, end="", flush=True)
+    if sys.stdin.readline().rstrip("\r\n") != key:
+        raise ValueError(f"Cancellation of ticket {key} was not confirmed.")
+
+
 class Broker:
     def __init__(self, home=None, *, clock=time.time, ttl=90, server=comfy_server, device=None):
         self.home = Path(home or paths.runtime_home)
-        self.folder = gpu_cards.folder(self.home, device=device)
+        self.folder = self.home / "data/artpipe/cpu" if device == "cpu" else gpu_cards.folder(self.home, device=device)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.path = self.folder / "broker.sqlite3"
         self.clock, self.ttl, self.server = clock, ttl, server
@@ -843,6 +903,9 @@ class Broker:
                 json_extract(job,'$.ram_profile'), finished DESC)
                 WHERE state='succeeded' AND json_extract(result,'$.lease_ram_mib') IS NOT NULL""")
             db.execute(f"CREATE INDEX IF NOT EXISTS lease_ram_weights ON jobs({lease_ram.WEIGHT_FILES}, finished DESC) WHERE {lease_ram.READING}")
+            db.execute("""CREATE INDEX IF NOT EXISTS host_ram_peak ON jobs(
+                json_extract(job,'$.host_ram_profile'), finished DESC)
+                WHERE state='succeeded' AND json_extract(result,'$.host_ram_peak_mib') IS NOT NULL""")
             db.execute("""CREATE TABLE IF NOT EXISTS worker_peaks (
                 scope TEXT, worker TEXT, kind TEXT, model TEXT, config TEXT, input_class TEXT,
                 peak REAL, PRIMARY KEY(scope,worker))""")
@@ -894,6 +957,8 @@ class Broker:
                            [(path, _encode(sample)) for path, sample in samples.items()])
 
     def _snapshot(self, loaded=None):
+        if self.folder.name == "cpu":
+            return {"source": "cpu", "models": ()}, ()
         if loaded is None:
             snapshot = residency.observe(self.home, self.server.PORT)
         else:
@@ -922,10 +987,15 @@ class Broker:
             ) from exc
 
     def submit(self, job, priority=CALLER_PRIORITY):
+        import host_info
+
+        if lease_ram.queue_policy(self.home).get("state") == "paused":
+            raise RuntimeError("Shared Artpipe queue is paused for maintenance. Try again after it reopens.")
         if type(priority) is not int:
             raise ValueError("priority must be an integer")
         if not isinstance(job, dict) or not isinstance(job.get("resources", {}), dict):
             raise ValueError("Job and resources must be JSON objects")
+        job = {**job, "checkout": str(paths.code_root)}
         weights = job.get("weights", {})
         if not isinstance(weights, dict) or any(type(n) is not int or n <= 0 for n in weights.values()):
             raise ValueError("Expected model weight paths mapped to byte sizes")
@@ -935,10 +1005,10 @@ class Broker:
                     or type(client.get("pid")) is not int or client["pid"] <= 0):
                 raise ValueError("Expected a local client with a host and PID")
         need = job.get("resources", {}).get("vram_mib")
-        if need is not None and (type(need) not in (int, float) or need < 0):
+        if need is not None and (type(need) not in (int, float) or not math.isfinite(need) or need < 0):
             raise ValueError("vram_mib must be a nonnegative number")
         ram = job.get("resources", {}).get("ram_mib")
-        if ram is not None and (type(ram) not in (int, float) or ram < 0):
+        if ram is not None and (type(ram) not in (int, float) or not math.isfinite(ram) or ram < 0):
             raise ValueError("ram_mib must be a nonnegative number")
         fit = gpu_admission.fit(job, job.get("device_capacity"))
         if fit.get("blocked_reason") == "exceeds_total_vram":
@@ -948,11 +1018,17 @@ class Broker:
         self._leave_other_cards(job)
         key = uuid.uuid4().hex
         profile, less, more = lease_ram.profile(job), None, None
-        if not job.get("comfy_maintenance") and not job.get("transient"):
+        learned = None
+        total = host_info._physical_ram_mib()
+        host_key, sized = lease_ram.host_profile(job)
+        if not job.get("comfy_maintenance"):
             with contextlib.suppress(sqlite3.Error), ram_readings(self.home, self.path) as queues:
-                less, more = lease_ram.lower(queues, job, profile), lease_ram.higher(queues, job, profile)
+                learned = lease_ram.host_peak(queues, host_key)
+                if not job.get("transient"):
+                    less, more = lease_ram.lower(queues, job, profile), lease_ram.higher(queues, job, profile)
         with self._db(True) as db:
             if not job.get("comfy_maintenance"):
+                job = dict(job, host_ram_profile=host_key, host_ram_mib=total, host_ram_sized=sized)
                 measured = lease_ram.peak_for(db, profile) or 0
                 resources = dict(job.get("resources", {}))
                 beside, step = resources.pop("ram_beside_mib", None), resources.pop("ram_step_mib", 0)
@@ -974,18 +1050,20 @@ class Broker:
                     amount, basis = lease_ram.settle(given, less, more, floor=floor)
                     if basis != lease_ram.ESTIMATED:
                         measured = amount - (beside or 0)       # memory that the server held, none of it file pages
-                if from_file := lease_ram.file_mib(job, amount, measured + (beside or 0)):
+                if job.get("port") and (from_file := lease_ram.file_mib(job, amount, measured + (beside or 0))):
                     resources["ram_file_mib"] = from_file
-                job = dict(job, resources=dict(resources, ram_mib=amount, ram_basis=basis))
+                if floor:
+                    job["host_ram_floor_mib"] = floor
+                if beside:
+                    job["host_ram_beside_mib"] = beside
+                job = lease_ram.use_host_peak(dict(job, resources=dict(resources, ram_mib=amount, ram_basis=basis)), learned)
                 if version := lease_ram.WORK_VERSION.get(job.get("model")):
                     job["ram_version"] = version
                 if profile is not None:
                     job["ram_profile"] = profile
                 if place := self._take_place(db, job, priority):
                     return place
-                import host_info
-
-                if cannot := lease_ram.impossible(job, host_info._physical_ram_mib()):
+                if cannot := lease_ram.impossible(job, total):
                     raise lease_ram.InsufficientRAM(cannot)
             submitted = self.clock()
             task, host = job.get("task"), (job.get("client") or {}).get("host")
@@ -1002,6 +1080,17 @@ class Broker:
                           VALUES(?,?,?,'queued',?)""", (key, _encode(job), priority, submitted))
         return key
 
+    def _refresh_host_peak(self, db, row, job):
+        key = job.get("host_ram_profile")
+        if not key:
+            return job
+        with contextlib.suppress(sqlite3.Error), ram_readings(self.home, self.path) as queues:
+            current = lease_ram.use_host_peak(job, lease_ram.host_peak(queues, key))
+            if current != job:
+                db.execute("UPDATE jobs SET job=? WHERE id=?", (_encode(current), row["id"]))
+            return current
+        return job
+
     def _keep_place(self, db, row, job, now):
         """Hold the card for the next step of a run whose lease just ended, as a ticket that this step takes over.
 
@@ -1015,6 +1104,7 @@ class Broker:
         # Without `root` nobody looks for this ticket in the manifest of the run.
         place = {field: job[field] for field in ("model", "weights", "ram_weights", "port", "shape", "name", "manifest", "owner", "client", "resources")
                  if field in job}
+        place["checkout"] = job.get("checkout", job.get("root"))
         place.update(step=job["followed_by"], kept={"spent": spent, "last": seconds, "until": now + KEEP_SECONDS, "server": self._server(job)})
         key = uuid.uuid4().hex
         db.execute("INSERT INTO jobs(id,job,priority,state,submitted) VALUES(?,?,?,'queued',?)",
@@ -1031,7 +1121,7 @@ class Broker:
         now = self.clock()
         for row in db.execute("SELECT * FROM jobs WHERE state='queued' AND json_extract(job,'$.kept.until') IS NOT NULL").fetchall():
             place = json.loads(row["job"])
-            if place["client"] != job.get("client"):
+            if place["client"] != job.get("client") or not _owns_ticket(place):
                 continue
             more = job["resources"]["ram_mib"] - place["resources"]["ram_mib"]
             if (place["kept"]["until"] > now and row["priority"] == priority
@@ -1106,7 +1196,8 @@ class Broker:
         """Give back the place that this process, or any runner of this run, still holds on this card."""
         with self._db() as db:
             held = [row["id"] for row in db.execute("SELECT id,job FROM jobs WHERE state='queued' AND json_extract(job,'$.kept.until') IS NOT NULL")
-                    if (job := json.loads(row["job"]))["client"] == client or manifest and job.get("manifest") == manifest]
+                    if _owns_ticket(job := json.loads(row["job"]))
+                    and (job["client"] == client or manifest and job.get("manifest") == manifest)]
         if held:
             with self._db(True) as db:
                 for key in held:
@@ -1174,6 +1265,12 @@ class Broker:
         """Whether the turn of this ticket was taken already."""
         with self._db() as db:
             return self._row(db, id)["claimed"] is not None
+
+    def unfinished_jobs(self):
+        """Read ticket identities without pruning, recovering or interrupting workers."""
+        with self._db() as db:
+            return [(row["id"], json.loads(row["job"])) for row in db.execute(
+                "SELECT id,job FROM jobs WHERE finished IS NULL")]
 
     def list(self, *, history=False):
         self._refresh()
@@ -1252,6 +1349,9 @@ class Broker:
                 and not parent_exited):
             return False
         job, prompt = json.loads(row["job"]), row["prompt_id"]
+        guardian = json.loads(row["usage"] or "{}").get("room_guardian")
+        if guardian and not owner_exited(guardian):
+            return False
         child = json.loads(row["usage"] or "{}").get("sandbox_child")
         if child and not owner_exited(child):
             if parent_exited:
@@ -1375,6 +1475,9 @@ class Broker:
     def claim(self, worker, free_vram_mib, loaded_models):
         """Choose one job on the local GPU. Bound runners supply {name, job_id} to claim only their own."""
         import comfy_memory
+        if lease_ram.queue_policy(self.home).get("state") == "paused":
+            return None
+        cpu = self.folder.name == "cpu"
         target = worker.get("job_id") if isinstance(worker, dict) else None
         name = worker["name"] if isinstance(worker, dict) else worker
         # Whoever was handed a ticket claims it for the client that waits for the answer, and may hold the model already.
@@ -1411,7 +1514,7 @@ class Broker:
                     offline_maintenance = bool(db.execute("SELECT 1 FROM gpu_pause").fetchone())
             if not self.recover_locked(offline_maintenance=offline_maintenance):
                 return None
-            paused = offline_maintenance or not self._healthy_after_fault()
+            paused = not cpu and (offline_maintenance or not self._healthy_after_fault())
             if paused and target and not maintenance:
                 return None
             self._prune()
@@ -1430,7 +1533,7 @@ class Broker:
                                 self._nominate(db, ready[0], now)
                                 return None
                 free_vram_mib = free_vram_mib()
-            if target and not paused:
+            if target and not paused and not cpu:
                 asked = self._ram_asked
                 self._release_ram(target_job, already or self._left_for(target_job))
                 if not already and self._ram_asked == asked:    # else the server may just be giving the model back
@@ -1439,6 +1542,8 @@ class Broker:
                     self._release_beside()
             snapshot, samples = self._snapshot(loaded_models)
             with self._admission() as db:
+                if lease_ram.queue_policy(self.home).get("state") == "paused":
+                    return None
                 now = self.clock()
                 blocked = db.execute(
                     "SELECT * FROM jobs WHERE state='blocked' AND (? IS NULL OR id=?)",
@@ -1484,9 +1589,10 @@ class Broker:
                 job = json.loads(row["job"])
                 if job.get("client") and (not target or job["client"] != owner() and not handed):
                     return None
+                job = self._refresh_host_peak(db, row, job)
                 db.execute("DELETE FROM handoff")
                 token, now = uuid.uuid4().hex, self.clock()
-                usage = gpu_admission.fit(job, free_vram_mib)
+                usage = self._vram_fit(job, free_vram_mib)
                 if usage.get("blocked_reason") == "exceeds_total_vram":
                     raise gpu_admission.InsufficientVRAM(usage, job["resources"])
                 previous = json.loads(row["usage"] or "{}")
@@ -1511,8 +1617,7 @@ class Broker:
                     alone = False
                 if reason:
                     if alone and alone_for >= RAM_GIVE_UP_SECONDS:
-                        raise lease_ram.InsufficientRAM(f"No other job held memory for {RAM_GIVE_UP_SECONDS // 60} minutes and it did not "
-                                                        f"come free. Programs outside the queue hold it: close some. {reason}")
+                        raise lease_ram.InsufficientRAM(f"This job waited alone for {RAM_GIVE_UP_SECONDS // 60} minutes without fitting. {reason}")
                     usage.update(blocked_reason="shared_ram", reason=reason, ram_blocked_since=since, ram_asked=now,
                                  **{k: previous[k] for k in ("ram_turn_since", "ram_fits_since") if k in previous})
                     if alone:
@@ -1579,12 +1684,13 @@ class Broker:
             waits = _turn_since(usage, None)
             if (usage.get("blocked_reason") != "shared_ram" or waits is None or self._turn_over(usage, now)
                     or usage.get("ram_alone_for", 0) > RAM_ALONE_SECONDS + RAM_LOOK_SECONDS      # it had its turn: the memory is held outside
-                    or now - waits < RAM_TURN_SECONDS or not job.get("client") or owner_exited(job["client"])):
+                    or now - waits < RAM_TURN_SECONDS or owner_exited(job.get("client"))):
                 continue
             if waits > since or (waits == since and (job_id is None or row["id"] >= job_id)):
                 continue
             coming = self._ram_coming() if coming is None else coming
-            if (lease_ram.measured_mib(job) or 0) > coming:
+            file_pages = (job.get("resources") or {}).get("ram_file_mib", 0)
+            if ram_reservation(job) - file_pages > coming:
                 continue
             cand = (waits, row["id"], row["card"], job.get("name") or job.get("step") or job.get("model") or row["id"])
             if best is None or cand[:2] < best[:2]:
@@ -1603,7 +1709,7 @@ class Broker:
             return float("inf")
         held = {}
         for row in self._peers(self.home, None):
-            child = json.loads(row["usage"] or "{}").get("sandbox_child")
+            child = self._working_child(row)
             if row["id"] in self._over or not row["prompt_id"] and owner_exited(json.loads(row["process"])):
                 if not child or owner_exited(child):
                     continue
@@ -1611,14 +1717,13 @@ class Broker:
             pid, taken = self._held_ram(self.home, row, job, child)
             held[pid] = max(held.get(pid, 0), taken or 0)       # two leases on one server hold its memory once
         # Admission holds the cross-card lock. Unloading idle servers is probed separately and may overlap this memory.
-        return free + sum(held.values())
+        return max(0, free + sum(held.values()) - lease_ram.headroom(host_info._physical_ram_mib(), self.home))
 
     @staticmethod
     def _peers(home, own, states=ACTIVE):
         """The active leases of the other cards, and the place that a run holds between two steps: its server still has the memory.
         Without `own` those of every card."""
-        root = home / "data/artpipe"
-        for path in (root / "broker.sqlite3", *root.glob("cuda-[0-9]*/broker.sqlite3")):
+        for path in _ram_paths(home):
             if path == own or not path.is_file():
                 continue
             with contextlib.closing(sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, timeout=10)) as other:
@@ -1670,19 +1775,33 @@ class Broker:
 
     @staticmethod
     def _card(folder):
-        return folder.name.replace("-", ":") if folder.name.startswith("cuda-") else "cuda:0"
+        return folder.name.replace("-", ":") if folder.name.startswith("cuda-") or folder.name == "cpu" else "cuda:0"
+
+    def _vram_fit(self, job, capacity):
+        card = self._card(self.folder)
+        sampled = capacity.get("card") if isinstance(capacity, dict) else None
+        if card != "cpu" and sampled is not None and sampled != card:
+            return {"fits_vram": False, "blocked_reason": "wrong_vram_card", "sampled_card": sampled,
+                    "reason": f"Waiting for VRAM on {card}. The memory reading was for {sampled}."}
+        return gpu_admission.fit(job, capacity)
+
+    @staticmethod
+    def _working_child(row):
+        usage = json.loads(row["usage"] or "{}")
+        return usage.get("room_guardian") or usage.get("sandbox_child")
 
     @staticmethod
     def _held_ram(home, row, job, child):
         """(process, MiB) that already left the available RAM for this lease. (None, None) counts in full."""
         import comfy_memory
         if child:
-            return child["pid"], comfy_memory.held_mib(child["pid"])
+            measure = lease_ram.tree_mib if job.get("kind") == "room" else comfy_memory.held_mib
+            return child["pid"], measure(child["pid"])
         if job.get("transient") and not job.get("port"):
             process = json.loads(row["process"])
             if process["host"] == socket.gethostname():
                 pid = process["pid"]
-                return pid, comfy_memory.held_mib(pid)
+                return pid, lease_ram.tree_mib(pid) if job.get("cpu_work") else comfy_memory.held_mib(pid)
             return None, None
         # A server's older cache belongs to nobody until this lease has sent its prompt.
         if not home or not (row["prompt_id"] or (job.get("kept") or {}).get("until")) or not job.get("port"):
@@ -1762,7 +1881,7 @@ class Broker:
         holders, held = [], {}
         for row in peers:
             prior = json.loads(row["job"])
-            child = json.loads(row["usage"] or "{}").get("sandbox_child")
+            child = Broker._working_child(row)
             if row["id"] in over or not row["prompt_id"] and owner_exited(json.loads(row["process"])):
                 if not child or owner_exited(child):
                     continue
@@ -1777,51 +1896,33 @@ class Broker:
             holders.append(f"{name} on {peer} ({amount} MiB reserved{f', {taken} MiB of it in use' if taken else ''})")
             reserved += amount
             pending += amount - taken
-        least, most = RAM_RESERVE_MIB
         total = host_info._physical_ram_mib() or 0
-        rest = max(least, min(most, total // 4))
+        rest = lease_ram.headroom(total, home)
         own_reservation = ram_reservation(job)
-        need = max(0, own_reservation - already)
+        alone = not reserved
+        from_file = ((job.get("resources") or {}).get("ram_file_mib") or 0) if alone else 0
+        charge = max(0, own_reservation - from_file)
+        need = max(0, charge - already)
         basis = (job.get("resources") or {}).get("ram_basis")
         said = f" ({basis})" if basis else ""
         available = host_info._physical_ram_mib(available=True)
-        required_free = max(need, lease_ram.minimum_available(job))
-        if not reserved:
-            if job.get("comfy_maintenance") or available is None:
-                return None, True, None         # nobody will give memory back, and nothing says that it is short
-            from_file = (job.get("resources") or {}).get("ram_file_mib") or 0
-            need = max(0, own_reservation - from_file - already)
-            grace = RAM_ALONE_SECONDS if total >= 4 * most else RAM_ALONE_SMALL_SECONDS
-            wanted = need
-            if waited < grace:
-                cushion = rest if total >= 4 * most and job.get("require_available_ram") else 0
-                wanted = max(need + cushion, lease_ram.minimum_available(job))
-            short = wanted - available
-            least = max(0, (lease_ram.measured_mib(job) or 0) - already)
-            if short <= 0 or waited >= grace and least <= available or releasable and releasable(short):
-                note = None
-                if available < need or total and own_reservation > total:
-                    note = (f"Started alone with {available} MiB of free main RAM, less than the {own_reservation} MiB {basis or 'estimated'}"
-                            + (f" ({from_file} MiB of it are weights that are read from the file)." if from_file else "."))
-                return None, True, note
-            then = (f"It starts alone after {grace} seconds without that." if least <= available else
-                    f"{least} MiB of it were measured, so it ends with an error if programs outside the queue hold them for {RAM_GIVE_UP_SECONDS // 60} minutes.")
-            return (f"Waiting for main memory on {card} because this step reserves {need} MiB of RAM{said} and main RAM is {short} MiB short "
-                    f"({available} MiB available). {then}"), True, None
-        if not job.get("comfy_maintenance") and total and reserved + own_reservation > total:
-            where = f" for {', '.join(holders)}" if holders else ""
-            return (f"Waiting for main memory on {card}{where} because this step reserves {own_reservation} MiB{said} and leases would reserve "
-                    f"{reserved + own_reservation} MiB of RAM ({total} MiB installed)."), False, None
-        cushion = rest if total >= 4 * most else min(rest, reserved - pending)
-        short = pending + max(need + cushion, required_free) - available if available is not None else None
-        if short is not None and not job.get("comfy_maintenance") and (short <= 0 or releasable and releasable(short)):
-            return None, False, None
-        why = f"this step reserves {need} MiB of RAM{said}"
-        if short is not None and short > 0:
-            why += f" and main RAM is {short} MiB short ({available} MiB available)"
-        elif short is None:
-            why += " and available main RAM is unknown"
-        return f"Waiting for main memory on {card} for {', '.join(holders)} because {why}.", False, None
+        where = f" for {', '.join(holders)}" if holders else ""
+        waiting = f"Waiting for main memory on {card}{where} because this step reserves {need} MiB of RAM{said}"
+        if job.get("comfy_maintenance"):
+            return (None, True, None) if alone else (f"Waiting for active work on {card}{where} before maintenance.", False, None)
+        if total and reserved + charge + rest > total:
+            return (f"{waiting} and leases plus headroom would reserve {reserved + charge + rest} MiB "
+                    f"({total} MiB installed, {rest} MiB headroom)."), alone, None
+        grace = RAM_ALONE_SECONDS if total >= 24576 else RAM_ALONE_SMALL_SECONDS
+        warmup = lease_ram.minimum_available(job) if not alone or waited < grace else 0
+        if available is None:
+            return f"{waiting} and available main RAM is unknown.", alone, None
+        short = pending + max(need + rest, warmup) - available
+        if short > 0 and not (releasable and releasable(short)):
+            return (f"{waiting} and main RAM is {short} MiB short ({available} MiB available, "
+                    f"{rest} MiB headroom)."), alone, None
+        note = f"{from_file} MiB of mapped weights can be reclaimed separately." if from_file and available < own_reservation else None
+        return None, alone, note
 
     @staticmethod
     def ram_peers(home):
@@ -1835,20 +1936,21 @@ class Broker:
     def mark_ram_waits(home, rows, *, peers=None):
         if peers is None:
             peers = Broker.ram_peers(home)
-        if not peers:
-            return
         card = Broker._card(gpu_cards.folder(home))
         spare = functools.cache(comfy_server.releasable_ram_mib)
         for row in rows:
-            # None means an unmeasured GPU step. Zero normally means a CPU step.
-            if row["verdict"] == "never" or (row["vram_mib"] == 0 and not row.get("uses_card")):
+            if row["verdict"] == "never":
                 continue
+            cpu = row["vram_mib"] == 0 and not row.get("uses_card")
             followup = row.get("own_model_followup")
             main_amount = (followup.get("main_drafts_ram_mib")
                            if isinstance(followup, dict) and followup.get("fits") and followup.get("main_drafts_ram_mib")
                            else row.get("ram_reservation_mib", row["ram_mib"]))
+            if cpu and not main_amount:
+                continue
             job = {"resources": {"ram_mib": main_amount, "vram_mib": row["vram_mib"], "ram_basis": row.get("ram_basis", lease_ram.ESTIMATED)}}
-            if reason := Broker.ram_wait(job, peers, card=card, home=home, releasable=lambda short: spare() >= short):
+            if reason := Broker.ram_wait(job, peers, card="cpu" if cpu else card, home=home,
+                                         releasable=None if cpu else lambda short: spare() >= short):
                 if row["verdict"] == "here" and row.get("reason"):
                     if reason in row["reason"]:
                         continue
@@ -1893,7 +1995,11 @@ class Broker:
             capacity = gpu_admission.physical_sample()
             if not capacity:
                 return None
+            if self._vram_fit(job, capacity).get("blocked_reason") == "wrong_vram_card":
+                return None
             with self._admission() as db:
+                if lease_ram.queue_policy(self.home).get("state") == "paused":
+                    return None
                 now = self.clock()
                 _wake_fitting_aged(db, now, capacity)
                 ready = _ready(db, now)
@@ -1913,7 +2019,9 @@ class Broker:
                             or prior["cancel_requested"] or process == owner() or owner_exited(process)):
                         return None
                     reserved = usage["shared_reserved_mib"]
-                since = _turn_since(json.loads(self._row(db, target)["usage"] or "{}"), now)
+                row = self._row(db, target)
+                since = _turn_since(json.loads(row["usage"] or "{}"), now)
+                job = self._refresh_host_peak(db, row, json.loads(row["job"]))
                 if (not gpu_admission.shared_fit(budget, capacity, reserved) or self._ram_wait(job, active)
                         or self._ram_turn(since, now, job_id=target)):
                     return None
@@ -2007,11 +2115,13 @@ class Broker:
                 if not waiting:
                     _wake_waiters(db, row["id"])
                     now = self.clock()
-                    if state == "succeeded":
-                        self._keep_place(db, row, job, now)
                     ready = _ready(db, now)
-                    if ready:
-                        self._nominate(db, ready[0], now)
+                    peer = _peer_turn(ready, row)
+                    if peer is None and state == "succeeded":
+                        self._keep_place(db, row, job, now)
+                        ready = _ready(db, now)
+                    if peer is not None or ready:
+                        self._nominate(db, peer if peer is not None else ready[0], now)
         finally:
             if self._token == lease["token"]:
                 self.close()
@@ -2021,9 +2131,17 @@ class Broker:
         with self._db() as db:
             return db.execute("SELECT 1 FROM jobs WHERE state='queued' LIMIT 1").fetchone() is not None
 
-    def cancel(self, id):
+    def cancel(self, id, *, checkout=None, other_project=False):
+        """An explicit checkout can narrow the request, never grant another project's authority."""
+        if other_project:
+            _confirm_cancel(id)
         with self._db(True) as db:
             row = self._row(db, id)
+            job = json.loads(row["job"])
+            if not other_project and (not _owns_ticket(job) or checkout is not None and Path(checkout) != paths.code_root):
+                raise TicketOwnershipError(
+                    f"Ticket ownership could not be verified for this checkout. To cancel this specific ticket manually, "
+                    f"run ./art queue cancel {id} --other-project in a local terminal and type the full ticket ID.")
             if row["state"] in ("leased", "running") and json.loads(row["usage"] or "{}").get("shared_gpu"):
                 # A direct worker acknowledges at its next safe boundary. Its lock and
                 # reservation remain in force until it exits the operation.
@@ -2039,7 +2157,6 @@ class Broker:
                 return False
         # The server performs the running/pending check and cancel by this
         # exact ID atomically. Never fall back to /interrupt or queue clear.
-        job = json.loads(row["job"])
         if "port" in job and job["port"] != self.server.PORT:
             return False
         key = quote(row["prompt_id"], safe="")

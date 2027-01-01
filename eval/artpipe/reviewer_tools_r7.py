@@ -12,11 +12,14 @@ from __future__ import annotations
 import argparse, io, json, math, sys, time
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 
 
 def oklab(rgb):

@@ -10,7 +10,7 @@ Artpipe runs AI art generation and tooling workflows for any project on your own
 
 Use `./art route GOAL` for model choices, settings and fit and `./art describe KIND --full` for a capability’s contract. The [caller guide](README.md) gives setup and execution steps. UI means user interface. [Editable ComfyUI templates](COMFY-WORKFLOWS.md) cover generation, editing, cutouts and enlargement.
 
-JSON callers use `./art route GOAL --full` for detailed way rows and `./art describe KIND --full` for the complete field schema, defaults and nested options.
+JSON callers use `./art route GOAL --full` for detailed way rows and `./art describe KIND --full` for the complete field schema, defaults and nested options. For picture survey data use `./art describe KIND --field community_priors`, or append `--with-priors` to the full picture contract command.
 
 ## How often it works
 

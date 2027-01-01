@@ -29,6 +29,16 @@ def image_index(doc, info):
     return source
 
 
+def with_replacement_image(doc, info, source, textures_by_sampler):
+    """Point a material slot at a shared replacement image with its own sampler."""
+    textures = doc.setdefault("textures", [])
+    sampler = textures[info["index"]].get("sampler") if "index" in info else None
+    if sampler not in textures_by_sampler:
+        textures_by_sampler[sampler] = len(textures)
+        textures.append({"source": source, **({"sampler": sampler} if sampler is not None else {})})
+    return {**info, "index": textures_by_sampler[sampler]}
+
+
 def largest(doc):
     """Material index that covers the most triangles."""
     count = {}
@@ -61,23 +71,27 @@ def png(picture):
     return out.getvalue(), list(image.size)
 
 
-def read(path):
+def read(path, slots=SLOTS):
     """[{name, maps: {slot: PIL image}, unread: {slot: reason}}] in material order."""
     from PIL import Image
 
     doc, blob, _ = glbcheck._parse_glb_container(path)
-    rows = []
+    rows, pictures = [], {}
     for i, material in enumerate(doc.get("materials", [])):
         row = {"name": material.get("name", str(i)), "maps": {}, "unread": {}}
-        for slot in SLOTS:
+        for slot in slots:
             where, key = holder(material, slot)
             if key not in where:
                 continue
             try:
-                view = doc["bufferViews"][doc["images"][image_index(doc, where[key])]["bufferView"]]
-                start = view.get("byteOffset", 0)
-                image = Image.open(io.BytesIO(blob[start:start + view["byteLength"]]))
-                row["maps"][slot] = depth_map.eight_bit(image).convert("RGBA" if "A" in image.getbands() else "RGB")
+                index = image_index(doc, where[key])
+                if index not in pictures:
+                    view = doc["bufferViews"][doc["images"][index]["bufferView"]]
+                    start = view.get("byteOffset", 0)
+                    image = Image.open(io.BytesIO(blob[start:start + view["byteLength"]]))
+                    alpha = "A" in image.getbands() or "transparency" in image.info
+                    pictures[index] = depth_map.eight_bit(image).convert("RGBA" if alpha else "RGB")
+                row["maps"][slot] = pictures[index]
             except (ValueError, OSError) as error:
                 row["unread"][slot] = str(error)
         rows.append(row)

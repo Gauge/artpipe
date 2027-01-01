@@ -9,6 +9,11 @@ from pathlib import Path
 import statistics
 import sys
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from scipy import ndimage
 from scipy.optimize import linear_sum_assignment

@@ -12,7 +12,7 @@ Keep about 30 GiB free. For pictures, an NVIDIA card with 16 GiB of VRAM is reco
 
 The pinned PyTorch build for CUDA 13.0 needs NVIDIA driver 580 or newer. Update the driver before installing or updating ComfyUI if setup reports an older one.
 
-Run plain `./art setup` for machine-readable output. If it returns `ask`, use the given `set` command with the user’s answers. Required answers determine `complete`. An omitted commercial-use answer reads `unsure`. Pick the command in `start` that matches the task.
+Run plain `./art setup` for machine-readable output. When it returns `action: ask_user`, start with `question`. Use the given `set` command with the user’s answers from `ask`. Required answers determine `complete`. An omitted commercial-use answer reads `unsure`. A complete setup points to goal discovery in `next`. `start` still lists goal-specific shortcuts.
 
 When nobody can answer, `./art setup --unattended` fills unanswered fields. It allows downloads and budgets from measured model storage plus half the reported free space, adding zero when free space is unavailable. The storage walk can be partial. Confirm the caller’s provisional answers when the user is available. Answers live in `data/artpipe/setup.json` unless `ARTPIPE_SETUP_FILE` overrides it.
 
@@ -23,9 +23,19 @@ When nobody can answer, `./art setup --unattended` fills unanswered fields. It a
 ./art install --dry-run --job JOB
 ```
 
-Doctor fails when a step can never run on this machine. Read `not_ok`, each step’s `runnability` and the [resource estimates](TIMES.md). Follow `setup_fix_cmd` for supported tools and `fix_cmd` for weights or registration when returned. If ComfyUI reports `model_paths_restart`, wait until the managed server is idle, follow `stop_cmd`, repeat the install and follow `start_cmd`. Never stop or restart it while another job uses it.
+Doctor fails when a step can never run on this machine and points to alternative routes. Read `not_ok`, each step’s `runnability` and the [resource estimates](TIMES.md). Follow `next` for the first unresolved prerequisite or to launch a ready job. `setup_fix_cmd` and `fix_cmd` still describe dependency repairs. If ComfyUI reports `model_paths_restart`, wait until the managed server is idle, follow `stop_cmd`, repeat the install and follow `start_cmd`. Never stop or restart it while another job uses it.
+
+Install preview reports pin verification in `ok` and dependency readiness in `ready`. It lists the first components in `preview` for larger selections. Use `one_component` for one complete pin check or `details` for the full preview. If it returns `action: confirm_with_user`, wait for the owner’s answer before using `confirm_cmd`. Use `next` for the current prerequisite or an already authorized install. For doctor or install follow-ups with `--job -`, pass the same job JSON on standard input.
 
 Repeat an interrupted install to reuse verified files. Review conflicts before moving unmanaged files. Use [ComfyUI maintenance](COMFY.md) for drift. Record verified downloads with `./art licenses --download ID` using the IDs from the runtime’s `data/artpipe/downloads.jsonl`. See `./art setup --help` for tool stages and `./art install --help` for weight selection.
+
+For the CAD or Blender job fields and dependency check, see [scripted 3D builds](WORKBENCH-BUILD.md).
+
+## Startup privacy
+
+Artpipe turns off ONNX Runtime 1DS, Hugging Face and AlbumentationsX telemetry and Hugging Face CLI update checks for the command, its workers, managed ComfyUI starts and standalone tools such as Workbench and Refset. These process settings leave your account preferences and requested downloads alone. A running server keeps the environment it started with.
+
+The [ONNX Runtime 1.32 switch](https://github.com/microsoft/onnxruntime/blob/v1.32.0/docs/Privacy.md#disabling-telemetry) covers 1DS builds on Linux, macOS and Windows, including official Windows wheels. Legacy Windows TraceLogging uses separate controls. External servers and third-party extensions can have their own network behavior.
 
 ## Configure
 

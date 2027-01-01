@@ -24,6 +24,30 @@ def covered_samples(uv, size):
     return np.array([y]), np.array([x])
 
 
+def interior_samples(uv, size):
+    """Pixel centres strictly inside a UV triangle."""
+    rows, cols = covered_samples(uv, size)
+    delta = uv[1:] - uv[0]
+    if abs(np.linalg.det(delta)) <= 1e-14:
+        return rows[:0], cols[:0]
+    points = np.stack((cols + .5, rows + .5), axis=-1) / size
+    st = (points - uv[0]) @ np.linalg.inv(delta)
+    use = (st.min(-1) > 1e-7) & (st.sum(-1) < 1 - 1e-7)
+    return rows[use], cols[use]
+
+
+def uv_overlap(uvs, size):
+    """Count overlapping strict interior samples, excluding shared triangle edges."""
+    counts = np.zeros((size, size), np.uint32)
+    bounds = np.array([size, size])
+    for uv in uvs:
+        counts[interior_samples(uv, bounds)] += 1
+    sampled = int(np.count_nonzero(counts))
+    overlap = int(np.count_nonzero(counts > 1))
+    return {"resolution": size, "interior_texels": sampled, "overlap_texels": overlap,
+            "status": "fail" if overlap else "pass" if sampled else "not checked"}
+
+
 def surface_areas(triangles):
     a, b, c = triangles.astype(np.float64).transpose(1, 0, 2)
     return np.linalg.norm(np.cross(b-a, c-a), axis=1) / 2
@@ -53,7 +77,7 @@ def projection_audit(triangles, uvs, blue, ao, misses=None, coverage=None, *, li
             coverage[rows, cols] = True
         samples += len(rows)
         rates[i] = bad[rows, cols].mean(axis=0)
-    negative, zero, missed = np.average(rates, weights=areas, axis=0)
+    negative, zero, missed = np.clip(np.average(rates, weights=areas, axis=0), 0, 1)
     # Keep the original validation probe as well, for comparable evidence.
     x, y = np.clip((uvs.mean(axis=1)*size).astype(int), 0, size-1).T
     centroid = np.average(bad[y, x], weights=areas, axis=0)

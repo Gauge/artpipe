@@ -1,7 +1,9 @@
 """Bridge synchronous Artpipe callers to the shared GPU broker."""
 
-from contextlib import contextmanager, suppress
+from contextlib import closing, contextmanager, suppress
 from contextvars import ContextVar
+import json
+import os
 from pathlib import Path
 import sqlite3
 import threading
@@ -10,12 +12,14 @@ import time
 from broker import Broker, owner, positions, wait_label
 import callers
 import gpu_admission
+import gpu_cards
 import residency
 
 
 _group = ContextVar("gpu_group", default=None)
 share_gpu = ContextVar("share_gpu", default=False)
 SHARE_ENV = "ARTPIPE_INTERNAL_SHARE_GPU"
+CPU_ROOM = "ARTPIPE_INTERNAL_CPU_ROOM"
 IDLE_SECONDS = 180
 IDLE_UTILIZATION_PCT = 5
 
@@ -226,6 +230,8 @@ def _worker_memory(need, given, *, starts_short=False, any_server=False, hard_li
         if time.monotonic() - seen > 10:
             short_since = None  # another job had the card in between
         sample = gpu_admission.physical_sample()
+        if sample and sample.get("card") and (selected := gpu_cards.current()) and sample["card"] != selected:
+            return sample
         if sample and hard_limit and not starts_short:
             if need > sample["total_vram_mib"]:
                 return sample
@@ -234,6 +240,8 @@ def _worker_memory(need, given, *, starts_short=False, any_server=False, hard_li
 
         def available(sample):
             room = gpu_admission.worker_room(sample["total_vram_mib"], sample["free_vram_mib"], need)
+            if "card" in sample:
+                room["card"] = sample["card"]
             if hard_limit and not starts_short:
                 room["worker_fits"] = sample["free_vram_mib"] >= need
             return room
@@ -303,11 +311,41 @@ def _floor_memory(job, given, *, worker=None):
 
 
 @contextmanager
-def gpu(job, *args, **options):
+def gpu(job, *args, caller_exit=callers.leave, **options):
     """One turn on the card, see `_turn`. The lease names who the process computes for, and the process ends when they are gone."""
     if chain := callers.chain():
         job = dict(job, callers=chain)
-    with callers.watched(), _turn(job, *args, **options) as held:
+    with callers.watched(leave=caller_exit), _turn(job, *args, **options) as held:
+        yield held
+
+
+def inside_room(home=None):
+    """Find the active room lease of an actual ancestor in this runtime."""
+    if not (key := os.environ.get(CPU_ROOM)):
+        return None
+    import paths
+    import psutil
+
+    path = Path(home or paths.runtime_home) / "data/artpipe/cpu/broker.sqlite3"
+    if not path.is_file():
+        return None
+    with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True)) as db:
+        row = db.execute("""SELECT process,job FROM jobs WHERE id=? AND state IN ('leased','running')""", (key,)).fetchone()
+    if row and json.loads(row[1]).get("kind") == "room":
+        process = json.loads(row[0])
+        if any(parent.pid == process["pid"] and owner(parent.pid) == process for parent in psutil.Process().parents()):
+            return key
+    return None
+
+
+@contextmanager
+def cpu(job, priority, *, home=None, waiting=None, caller_exit=callers.leave):
+    """A queued CPU step reserves main memory without holding a graphics card."""
+    if key := inside_room(home):
+        yield {"id": key}, (lambda _usage: None), threading.Event(), {}
+        return
+    with gpu(dict(job, transient=True), priority, None, home=home, cpu_only=True,
+             waiting=waiting, caller_exit=caller_exit) as held:
         yield held
 
 
@@ -410,7 +448,7 @@ def worker_ticket(job, priority, *, device=None):
 
 @contextmanager
 def _turn(job, priority, free, queued=None, *, home=None, blocking=True, poll_interval=.25, ticket=None,
-        shareable=False, warm_weights=(), step_aside=False):
+        shareable=False, warm_weights=(), step_aside=False, cpu_only=False, waiting=None):
     """Enqueue without holding render.lock. Only the selected caller may proceed."""
     import os
     import lease_ram
@@ -451,8 +489,10 @@ def _turn(job, priority, free, queued=None, *, home=None, blocking=True, poll_in
         read_bytes = warm(warm_weights)
         job = dict(job, weight_cache={"read_bytes": read_bytes, "seconds": round(time.monotonic() - started, 3)})
     queued_at = time.monotonic() if measuring else None
-    grouped = _group.get()
-    if grouped and (home is None or Path(home) == grouped.home):
+    grouped = None if cpu_only else _group.get()
+    if cpu_only:
+        broker = Broker(home, device="cpu")
+    elif grouped and (home is None or Path(home) == grouped.home):
         broker = grouped
     else:
         broker = Broker(home) if home is not None else Broker()
@@ -469,9 +509,11 @@ def _turn(job, priority, free, queued=None, *, home=None, blocking=True, poll_in
             lease = broker.claim({"name": str(worker["pid"]), "job_id": key, "ticket": bool(ticket)}, free, None)
             if not lease:
                 if not blocking and not step_aside:
-                    raise BlockingIOError("GPU render lock is busy or another ticket is ahead")
+                    raise BlockingIOError("Resource queue is busy or another ticket is ahead")
                 if not broker.queued(key):
                     raise Cancelled(f"Queue job {key} cancelled")
+                if waiting is not None:
+                    waiting(broker, key)
                 if step_aside:
                     _tried[ticket] = free
                     raise WorkerNotAdmitted()
@@ -495,7 +537,7 @@ def _turn(job, priority, free, queued=None, *, home=None, blocking=True, poll_in
     idle = IdleGPU()
     interval = broker.ttl / 3
     ram, server_port = None, job.get("port")
-    if lease.get("job", {}).get("ram_profile"):
+    if lease.get("job", {}).get("host_ram_profile") and not job.get("comfy_maintenance"):
         with suppress(OSError, RuntimeError):
             if job.get("transient") is False and not job.get("port"):
                 ram, server_port = lease_ram.script_server(broker.home)
@@ -505,7 +547,7 @@ def _turn(job, priority, free, queued=None, *, home=None, blocking=True, poll_in
     def keep_alive():
         while not stopped.wait(interval):
             try:
-                usage = idle.observe(gpu_admission.physical_sample(), time.monotonic(), interval) if not grouped else {}
+                usage = idle.observe(gpu_admission.physical_sample(), time.monotonic(), interval) if not (grouped or cpu_only) else {}
                 if broker.heartbeat(lease, usage):
                     cancelled.set()
             except Exception as exc:
@@ -566,10 +608,16 @@ def _turn(job, priority, free, queued=None, *, home=None, blocking=True, poll_in
     finally:
         stopped.set()
         thread.join()
-        if ram and (ram_peak := ram.finish()):
-            result["lease_ram_mib"] = ram_peak
-            if server_port and (held := lease_ram.server_reading(ram, broker.home, server_port)):
+        if ram:
+            peak = ram.finish()
+            held = lease_ram.server_reading(ram, broker.home, server_port) if server_port else None
+            if peak:
+                result["lease_ram_mib"] = peak
+            if held and held > 0:
                 result["server_ram_mib"] = held
+            host_peak = ram.top if not ram.ambiguous and (job.get("transient") or result.get("lane") == "sandbox") else held
+            if host_peak and host_peak > 0:
+                result["host_ram_peak_mib"] = host_peak
         if token is not None:
             step_measure.lease_result.reset(token)
         if observation is not None:
@@ -589,7 +637,11 @@ def _held(broker, key):
 
 
 def command(args, locks):
-    broker = Broker()
+    import gpu_cards
+    import paths
+
+    key = getattr(args, "id", None)
+    broker = Broker(device="cpu") if key and gpu_cards.ticket(paths.runtime_home, key) == "cpu" else Broker()
     if args.action == "measure":
         samples = residency.measure(args.model, locks())
         broker.record_reads(samples)
@@ -603,10 +655,12 @@ def command(args, locks):
             import gpu_wait
 
             row["warning"] = gpu_wait.line(broker.home, {"id": args.id, **usage})
+        if row["state"] == "blocked" and usage.get("blocked_reason") == "shared_ram":
+            row["message"] = "It starts when memory is free. Leave other jobs running."
         row.update(_held(broker, args.id))
         return {"ok": True, **row}
     if args.action == "cancel":
-        done = broker.cancel(args.id)
+        done = broker.cancel(args.id, other_project=getattr(args, "other_project", False))
         out = {"ok": True, "id": args.id, "cancelled": done}
         if not done:
             try:
@@ -623,7 +677,6 @@ def command(args, locks):
                                   if row.get("finished") is None else f"Ticket {args.id} had already ended: {row.get('state')}.")
         return out
     rows = broker.list(history=getattr(args, "all", False))
-    import gpu_cards
     waiting = next((row["id"] for row in rows if row.get("state") in ("queued", "blocked", "parked")), None)
     idle = next((row["id"] for row in rows if row.get("state") in ("leased", "running")
                  and (row.get("usage") or {}).get("gpu_idle")), None)

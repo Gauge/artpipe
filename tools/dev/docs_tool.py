@@ -2,6 +2,7 @@
 
 import argparse
 import fnmatch
+from functools import lru_cache
 import glob
 from importlib.util import module_from_spec, spec_from_file_location
 import json
@@ -167,7 +168,11 @@ def anchors(path):
     return slugs | set(re.findall(r"<a (?:id|name)=\"([^\"]+)\"", text))
 
 
-def link_problems(root, rel, body):
+def resolve_link(folder, name):
+    return folder.joinpath(name).resolve()
+
+
+def link_problems(root, rel, body, *, resolve=resolve_link, headings=anchors):
     """A link needs its file and its heading. The archive is linked only from itself, and callers use ./art licenses."""
     out = []
     fenced = False
@@ -180,11 +185,11 @@ def link_problems(root, rel, body):
             if re.match(r"[a-z][a-z0-9+.-]*:", target):
                 continue
             path, _, anchor = target.partition("#")
-            page = (root / rel).parent.joinpath(path).resolve() if path else root / rel
+            page = resolve((root / rel).parent, path) if path else root / rel
             if not page.exists():
                 out.append(f"{rel}: link target missing: {target} (line {number})")
                 continue
-            if anchor and page.suffix == ".md" and anchor not in anchors(page):
+            if anchor and page.suffix == ".md" and anchor not in headings(page):
                 out.append(f"{rel}: no heading for link: {target} (line {number})")
             if ARCHIVE.rstrip("/") in page.as_posix() and not rel.startswith(ARCHIVE):
                 out.append(f"{rel}: links to the archive: {target} (line {number})")
@@ -235,15 +240,15 @@ def path_exists(root, path):
     return git(root, "check-ignore", "-q", "--no-index", probe).returncode == 0
 
 
-def path_problems(root, rel, meta, body):
+def path_problems(root, rel, meta, body, *, exists=path_exists):
     out = []
     for item in listy(meta.get("covers", "")) if meta else []:
-        if REPO_PATH.fullmatch(item) and not path_exists(root, item):
+        if REPO_PATH.fullmatch(item) and not exists(root, item):
             out.append(f"{rel}: covers path does not exist: {item}")
     for number, code in code_lines(body):
         for match in REPO_PATH.finditer(code):
             path = match.group(1).rstrip(".,:;")
-            if not path_exists(root, path):
+            if not exists(root, path):
                 out.append(f"{rel}: path does not exist: {path} (line {number})")
     return out
 
@@ -259,8 +264,14 @@ def parser_tree(parser):
 
 def art_parser(root):
     """The ./art argument tree from main.py's own parser, or None when this checkout has none."""
-    if not (Path(root) / "tools/artpipe/main.py").is_file():
+    source = Path(root) / "tools/artpipe/main.py"
+    if not source.is_file():
         return None
+    loaded = sys.modules.get("main")
+    if (getattr(loaded, "build_parser", None) and
+            Path(loaded.__file__).resolve() == source.resolve()):
+        parser = loaded.build_parser()
+        return {**parser_tree(parser), "description": parser.description}
     done = subprocess.run([sys.executable, "-I", "-B", "-c", DUMP_PARSER, str(root), str(Path(__file__).parent)], cwd=root,
                           capture_output=True, text=True, check=False)
     if done.returncode or not done.stdout.strip():
@@ -356,7 +367,7 @@ def base_policy_lines(root, base):
 
 def policy_approvals(root, base):
     """(pages, commits) between the merge-base and HEAD whose message carries POLICY_ESCAPE."""
-    log = git(root, "log", "--format=%H%x1f%B%x1e", f"{base}..HEAD")
+    log = git(root, "log", "--format=%H%x1f%B%x1e", "--fixed-strings", f"--grep={POLICY_ESCAPE}", f"{base}..HEAD")
     if log.returncode:
         raise RuntimeError(f"git log {base}..HEAD failed: {flat(log.stderr)}")
     commits, pages = [], set()
@@ -473,11 +484,11 @@ def history_report(warnings):
     return "\n".join(lines)
 
 
-def history_files(root):
+def history_files(root, *, docs=None):
     root = Path(root)
     extra = ("AGENTS.md", "README.md", "comfyui.changes.md", "eval/**/*.md", "workflows/**/*.md",
              "tools/artpipe/capabilities/*/README.md", "tools/dev/showcase/README.md")
-    return doc_files(root) + sorted({path.relative_to(root).as_posix() for pattern in extra
+    return (doc_files(root) if docs is None else docs) + sorted({path.relative_to(root).as_posix() for pattern in extra
                                     for path in root.glob(pattern) if path.is_file()})
 
 
@@ -534,8 +545,13 @@ def capability_rule_problems(root):
 def lint(root, *, parser=None):
     root = Path(root)
     problems, unmigrated, warnings, references = [], [], [], []
-    for rel in history_files(root):
-        text = (root / rel).read_text(encoding="utf-8")
+    docs = doc_files(root)
+    read = lru_cache(maxsize=None)(lambda rel: (root / rel).read_text(encoding="utf-8"))
+    headings = lru_cache(maxsize=None)(anchors)
+    resolve = lru_cache(maxsize=None)(resolve_link)
+    exists = lru_cache(maxsize=None)(path_exists)
+    for rel in history_files(root, docs=docs):
+        text = read(rel)
         history, blind = style_warnings(rel, text)
         warnings += history
         references += blind
@@ -546,11 +562,11 @@ def lint(root, *, parser=None):
     problems += capability_rule_problems(root)
     changed, status = policy_problems(root)
     problems += changed
-    for rel in doc_files(root):
-        text = (root / rel).read_text(encoding="utf-8")
+    for rel in docs:
+        text = read(rel)
         meta, body = parse(text)
         problems += test_command_problems(rel, body)
-        problems += path_problems(root, rel, meta, body)
+        problems += path_problems(root, rel, meta, body, exists=exists)
         problems += rule_problems(rel, text)
         if tree is not None:
             problems += flag_problems(rel, body, tree)
@@ -571,7 +587,7 @@ def lint(root, *, parser=None):
         count, cap = words(body), LONGER.get(rel) or CAPS["entry" if rel in ENTRY else "other"]
         if count > cap:
             problems.append(f"{rel}: {count} words exceeds the {cap} cap")
-        problems += link_problems(root, rel, body)
+        problems += link_problems(root, rel, body, resolve=resolve, headings=headings)
         if rel.startswith("docs/artpipe/"):
             for number, line in enumerate(body.split("\n"), 1):
                 for label, pattern in PRIVACY:
@@ -581,7 +597,7 @@ def lint(root, *, parser=None):
             for number, line in enumerate(body.split("\n"), 1):
                 if EVIDENCE.match(line):
                     problems.append(f"{rel}: evidence-style table row with a date or hash (line {number})")
-    return {"ok": not problems, "checked": len(doc_files(root)) - len(unmigrated),
+    return {"ok": not problems, "checked": len(docs) - len(unmigrated),
             "unmigrated": len(unmigrated), "unmigrated_files": unmigrated, "problems": problems,
             "warnings": warnings, "blind_references": references, "policy": status}
 
@@ -629,7 +645,7 @@ def command_names(root):
     root = Path(root)
     names = set()
     helped = run_art(root, "--help")
-    listed, routed = run_art(root, "list"), run_art(root, "route")
+    listed, routed = run_art(root, "list"), run_art(root, "route", "--full")
     if helped and listed and routed:
         names.update(c for c in re.search(r"\{([a-z0-9_,-]+)\}", helped).group(1).split(","))
         for group in (*json.loads(listed)["kinds"].values(), *json.loads(routed)["blocks"].values()):

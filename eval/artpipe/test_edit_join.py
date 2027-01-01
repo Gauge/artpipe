@@ -1180,8 +1180,9 @@ class TestEditSharedJoin(unittest.TestCase):
     def test_outline_only_plans_and_runs_for_remove_replace_and_add(self):
         """Point 1: outline_only: true plans and runs for remove, replace, and add."""
         import main
+        from paths import runtime_path
 
-        out_root = ROOT / "output"
+        out_root = runtime_path("output")
         out_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=out_root) as tmp:
             tp = Path(tmp)

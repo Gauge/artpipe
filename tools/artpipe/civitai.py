@@ -30,7 +30,6 @@ import shutil
 import struct
 import subprocess
 import sys
-import threading
 from typing import Any
 import urllib.error
 import zlib
@@ -39,6 +38,7 @@ import civitai_cache
 import host_info
 import civitai_survey
 import model_fetch
+from startup_env import REPORTING_OFF
 
 PRIORS_SCHEMA = "artpipe.civitai_priors/1"
 SEARCH_SCHEMA = "artpipe.civitai_search/1"
@@ -725,7 +725,7 @@ def inspect_safetensors_header(
 
     proc = subprocess.run(
         [sys.executable, "-I", "-S", "-B", "-c", _ISOLATED_HEADER_INSPECTOR, mode, arg],
-        env={},
+        env=REPORTING_OFF.copy(),
         capture_output=True,
         text=True,
         timeout=45,
@@ -746,16 +746,8 @@ def inspect_safetensors_header(
             "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
             "header": info,
         }
-        tmp = hdr_path.parent / f".{cache_key}.tmp.{os.getpid()}.{threading.get_ident()}"
-        try:
-            tmp.write_text(json.dumps(envelope, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-            os.replace(tmp, hdr_path)
-        finally:
-            if tmp.exists():
-                try:
-                    tmp.unlink()
-                except OSError:
-                    pass
+        from owned_paths import atomic_text
+        atomic_text(hdr_path, json.dumps(envelope, ensure_ascii=False, separators=(",", ":")) + "\n")
     return {**info, "cached": False}
 
 

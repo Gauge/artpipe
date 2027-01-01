@@ -30,6 +30,7 @@ class Part:
     corner_uv: np.ndarray | None = None    # (T, 3, 2) on that picture
     mirrored: bool = False          # the node mirrors, so `tris` has the stored corner order turned round
     moved: bool = False             # True when corner_uv is a new layout
+    tangent: np.ndarray | None = None  # (V, 4) world tangent and bitangent handedness
 
 
 @dataclass
@@ -68,7 +69,7 @@ def vertex_normals(pos, tris):
     return unit(out)[weld].astype(np.float32)
 
 
-def load(path, *, triangle_limit=MAX_TRIANGLES):
+def load(path, *, triangle_limit=MAX_TRIANGLES, instances=False, tangents=False):
     import glbcheck
     doc, blob, _ = glbcheck._parse_glb_container(Path(path))
     used = set(doc.get("extensionsUsed", []))
@@ -98,7 +99,7 @@ def load(path, *, triangle_limit=MAX_TRIANGLES):
         node = nodes[i]
         world = parent @ glbcheck._node_local_matrix(node, i, [])
         stack += [(c, world) for c in node.get("children", [])]
-        if "mesh" not in node or node["mesh"] in seen:
+        if "mesh" not in node or (not instances and node["mesh"] in seen):
             continue                    # a mesh placed twice shares its paint
         seen.add(node["mesh"])
         m = np.eye(4) if "skin" in node else world      # skinned vertices ignore their node
@@ -121,10 +122,15 @@ def load(path, *, triangle_limit=MAX_TRIANGLES):
             normal = read(att.get("NORMAL"))
             normal = vertex_normals(pos, tris) if normal is None else \
                 unit(normal.astype(np.float64) @ np.linalg.inv(m[:3, :3])).astype(np.float32)
+            tangent = read(att.get("TANGENT")) if tangents else None
+            if tangent is not None:
+                tangent = np.column_stack((unit(tangent[:, :3] @ m[:3, :3].T),
+                                           -tangent[:, 3] if mirrored else tangent[:, 3])).astype(np.float32)
             name = node.get("name") or doc["meshes"][node["mesh"]].get("name") or f"mesh{node['mesh']}"
             model.parts.append(Part(node["mesh"], k, prim.get("material"), name, pos, normal, tris,
                                     None if uv is None else uv.astype(np.float64),
-                                    None if colour is None else colour[:, :3].astype(np.float32), mirrored=mirrored))
+                                    None if colour is None else colour[:, :3].astype(np.float32),
+                                    mirrored=mirrored, tangent=tangent))
     count = sum(len(p.tris) for p in model.parts)
     if not count:
         raise ValueError("the GLB has no triangles")

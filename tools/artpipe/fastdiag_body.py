@@ -14,7 +14,8 @@ def _pose_session():
         asset = root / "mocap" / "pose_estimation_mediapipe_2023mar.onnx"
         if asset.is_file():
             try:
-                import onnxruntime as ort
+                from startup_env import load_onnxruntime
+                ort = load_onnxruntime()
             except ImportError:
                 return None
             opts = ort.SessionOptions()

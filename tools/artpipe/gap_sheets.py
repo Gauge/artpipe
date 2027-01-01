@@ -10,6 +10,10 @@ import argparse
 import json
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 from PIL import Image, ImageDraw
 
 import gap_embed

@@ -26,11 +26,12 @@ RECORD = ROOT / "eval/artpipe/inspect_verdicts.json"
 
 # One process holds the picture and a reference and runs every check that needs no model.
 MEASURE = """
-import re, sys
+import sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, "tools/artpipe")
 import inspect_checks as ic
+from host_info import process_peak_mib
 side, folder = int(sys.argv[1]), sys.argv[2]
 rng = np.random.default_rng(0)
 paths = []
@@ -44,8 +45,7 @@ for name, colour in (("one", (200, 60, 40)), ("two", (60, 90, 200))):
     del a
 result = ic.inspect_images(paths[:1], ref=paths[1], checks=[sys.argv[3]])
 assert len(result["checks"]) == 4 and not result["pass"], result
-# Not ru_maxrss: a started process takes over the peak of the one that starts it, here a test worker of any size.
-print(int(re.search(r"VmHWM:\\s+(\\d+)", open("/proc/self/status").read())[1]) // 1024)
+print(int(process_peak_mib()))
 """
 
 

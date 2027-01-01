@@ -172,5 +172,8 @@ if __name__ == "__main__":
     parser.add_argument("--fitting", action="store_true")
     args = parser.parse_args()
     output = args.dest or args.root/"6-objects"/args.layer/("_fitting" if args.fitting else "_shape")
+    from owned_paths import component, unused
+    component(args.layer)
+    unused(*(output / name for name in ("color.glb", "surface.glb", "painted.glb", "shape.json")))
     print(json.dumps(build(args.root, inventory(args.root, args.layer), output,
                            args.fitting)))

@@ -4,8 +4,9 @@ import json
 import numpy as np
 from PIL import Image
 
+from .plan import STRENGTHS
+
 LUMA = np.array([.2126, .7152, .0722], np.float32)
-STRENGTHS = ("exposure", "warmth", "contrast", "saturation", "sharpen", "grain")
 WARMTH = .15      # how far warmth 1 moves red and blue
 
 

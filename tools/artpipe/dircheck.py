@@ -2021,12 +2021,8 @@ def inspect_directions(
 
 def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
-    tmp.replace(path)
+    from owned_paths import atomic_text
+    atomic_text(path, json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 
 
 REFERENCE_ONLY = ("fix_passes", "checks", "tolerances", "accept", "removal", "masks", "mask_threshold", "mask_min_threshold")
@@ -2066,7 +2062,8 @@ def _reference(job: dict, cfg: dict, dest: Path, resolve) -> Path:
         mask_out=dest / "generated_masks",
         device=cfg["identity_device"],
     )
-    result = refcheck.run(rs, dest / "refcheck", tol=cfg["tolerances"], passes=cfg["fix_passes"],
+    from owned_paths import spare
+    result = refcheck.run(rs, spare(dest / "refcheck"), tol=cfg["tolerances"], passes=cfg["fix_passes"],
                           checks=tuple(cfg["checks"] or refcheck.CHECKS), accept=cfg["accept"] or ())
     final = json.loads((Path(result["final"]) / "report.json").read_text())
     bad = refcheck.failing(final["findings"])

@@ -31,6 +31,17 @@ cd eval/artpipe && "$PY" -m unittest test_corpus
 
 Run from the checkout root. When using a staged runtime, use `"$ARTPIPE_DEV_ROOT/nvme-art"` for `./art` and `tools/dev/art-dev`. <!-- policy -->
 
+### Startup reporting
+
+Standalone commands call `startup_env.disable_reporting()` before third-party imports. Load ONNX through `startup_env.load_onnxruntime()` even in optional modules. Rebuilt environments need `startup_env.REPORTING_OFF`. Keep offline mode separate for requested downloads.
+
+- [ONNX Runtime 1.32](https://github.com/microsoft/onnxruntime/blob/v1.32.0/docs/Privacy.md#disabling-telemetry) needs `ORT_DISABLE_TELEMETRY=1` before initialization. Its API can miss the first event.
+- Hugging Face Hub 2.7.0 reads `HF_HUB_DISABLE_TELEMETRY=1` (also Xet) and `HF_HUB_DISABLE_UPDATE_CHECK=1` (CLI updates) in `constants.py`. The separate agent registry probe in `utils/_detect_agent.py` respects the launcher's `HF_HUB_OFFLINE=1`.
+- AlbumentationsX 2.7.5 defaults to reporting in `core/analytics/settings.py` and honors `ALBUMENTATIONS_NO_TELEMETRY=1`.
+- ComfyUI checks package versions locally. Artpipe excludes legacy Manager from managed starts.
+
+Preview authorized downloads. With an empty cache, verify only the requested source and required redirects or storage hosts receive requests. Check the file hash and license record. Repeat the job offline.
+
 ## Hard rules
 
 A canary is a small job that checks the pinned ComfyUI installation before it is accepted.

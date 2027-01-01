@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 
+from startup_env import REPORTING_OFF
 import comfy_launch
 
 UNIT = "artpipe-comfyui.service"
@@ -69,6 +70,7 @@ def launch(home, tools, scratch, port, profile, idle_timeout, flags, timeout=Non
             for k, v in extra_env.items():
                 if isinstance(k, str) and isinstance(v, str):
                     env[k] = v
+    env.update(REPORTING_OFF)
     env["ARTPIPE_PYTHON"] = str(comfy_launch.interpreter(home / "comfyui"))
     scratch.mkdir(parents=True, exist_ok=True)
     try:

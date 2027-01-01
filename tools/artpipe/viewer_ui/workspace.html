@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Viewer · Artpipe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/workspace.css">
+  <script type="module" src="/ui/workspace.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Artpipe <span>3D Viewer</span></h1>
+    <div class="toolbar">
+      <button type="button" id="save" disabled>Save picture</button>
+      <button type="button" id="share" disabled>Copy link</button>
+      <button type="button" id="fullscreen">Full screen</button>
+    </div>
+  </header>
+  <main>
+    <section id="stage" aria-label="3D model view">
+      <div id="labels" hidden><span id="label-a"></span><span id="label-b"></span></div>
+      <img id="overlay" alt="Registered reference overlay" hidden>
+      <div id="graphics-recovery" hidden>
+        <span role="status">The browser lost its graphics context.</span>
+        <button type="button" id="reload-viewer">Reload viewer</button>
+      </div>
+      <p id="status" role="status">Loading the viewer…</p>
+      <noscript>Enable JavaScript to view this model.</noscript>
+    </section>
+    <aside aria-label="Viewer controls">
+      <section class="panel model-panel">
+        <label for="model">Model</label>
+        <select id="model" disabled></select>
+        <label for="compare">Compare beside</label>
+        <select id="compare" disabled><option value="">Off</option></select>
+        <label for="look">Surface</label>
+        <select id="look">
+          <option value="finished">Finished</option><option value="clay">Clay</option>
+          <option value="wire">Wireframe overlay</option><option value="color">Base color</option>
+          <option value="normal">Normals</option><option value="roughness">Roughness</option>
+          <option value="metal">Metalness</option><option value="uv">Texture layout (UV)</option>
+        </select>
+      </section>
+      <details open>
+        <summary>View</summary>
+        <div class="panel">
+          <label for="view">Direction</label>
+          <select id="view">
+            <option value="home">Three-quarter</option><option value="front">Front</option>
+            <option value="back">Back</option><option value="left">Left</option><option value="right">Right</option>
+            <option value="top">Top</option><option value="bottom">Bottom</option><option value="custom" disabled>Custom</option>
+          </select>
+          <div class="pair"><button type="button" id="reset">Reset view</button>
+            <button type="button" id="spin" aria-pressed="false">Auto-turn</button></div>
+          <p class="help">Drag to turn. Right-drag or two-finger drag to move. Scroll or pinch to zoom.</p>
+          <p class="help">On the canvas use arrows to turn, Shift + arrows to move, + / − to zoom and Home to reset.</p>
+        </div>
+      </details>
+      <details open>
+        <summary>Parts</summary>
+        <div class="panel">
+          <label for="explode">Pull apart <output for="explode" id="explode-value">0%</output></label>
+          <input id="explode" type="range" min="0" max="100" value="0">
+          <button type="button" id="all-parts">Show all parts</button>
+          <ul id="parts" class="part-list"></ul>
+        </div>
+      </details>
+      <details>
+        <summary>Lighting and background</summary>
+        <div class="panel">
+          <label for="room">Room</label>
+          <select id="room"><option value="studio">Studio</option><option value="soft">Softbox</option><option value="outdoor">Overcast</option></select>
+          <label for="brightness">Brightness</label><input id="brightness" type="range" min="20" max="250" value="100">
+          <label for="light-angle">Light direction</label><input id="light-angle" type="range" min="0" max="360" value="45">
+          <label for="background">Background</label><select id="background">
+            <option value="auto">Match theme</option><option value="#e7e7e7">White</option>
+            <option value="#7b8388">Gray</option><option value="#181d20">Charcoal</option><option value="#526979">Slate blue</option>
+          </select>
+          <label class="check"><input id="shadow" type="checkbox" checked> Ground shadow</label>
+          <label for="theme">Interface theme</label><select id="theme">
+            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </div>
+      </details>
+      <details>
+        <summary>Measure and section</summary>
+        <div class="panel">
+          <div class="pair"><button type="button" id="measure" aria-pressed="false">Measure distance</button>
+            <button type="button" id="clear-measure">Clear</button></div>
+          <output id="distance" aria-live="polite">Pick two points on the model.</output>
+          <p class="help">On the canvas press Enter to pick the center of the model view.</p>
+          <label class="check"><input id="section" type="checkbox"> Show section</label>
+          <label for="axis">Cut axis</label><select id="axis"><option value="y">Y</option><option value="x">X</option><option value="z">Z</option></select>
+          <label for="cut">Cut position</label><input id="cut" type="range" min="0" max="100" value="50">
+        </div>
+      </details>
+      <details id="references" hidden>
+        <summary>Reference pictures</summary>
+        <div class="panel">
+          <label for="reference">Picture</label><select id="reference"></select>
+          <img id="reference-preview" alt="Selected reference picture">
+          <button type="button" id="reference-camera" disabled>Match camera</button>
+          <label for="blend">Photo overlay</label><input id="blend" type="range" min="0" max="100" value="0" disabled>
+        </div>
+      </details>
+      <details id="animations" hidden>
+        <summary>Animation</summary>
+        <div class="panel">
+          <label for="clip">Movement</label><select id="clip"></select>
+          <div class="pair"><button type="button" id="play" aria-pressed="false">Play</button>
+            <button type="button" id="rewind">Rewind</button></div>
+        </div>
+      </details>
+      <details>
+        <summary>Model facts</summary>
+        <dl id="facts" class="panel facts"></dl>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>

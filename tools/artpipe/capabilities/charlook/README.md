@@ -8,10 +8,6 @@ Read when: editing materials, MToon shading, toon face depth controls, drawn fac
 
 Supply `input` (static or rigged GLB/VRM; VRM export requires a rigged humanoid) and at least one of `materials`, `atlases`, `expressions`, `vrm` or `preview` (optional zero-based `images` and `proxies` lists).
 
-```sh
-./art plan '{"steps":[{"id":"look","kind":"charlook","input":"input/fitted.glb","images":["input/open.png","input/closed.png"],"materials":{"Face":{"shade":"#bd826a","ramp_softness":0.35,"normal_smoothing":0.6}},"atlases":{"Eyes":[{"name":"open","image":0},{"name":"closed","image":1}]},"expressions":{"blink":{"tiles":{"Eyes":"closed"},"morphs":{"Blink":1}}}}]}' --save char-look
-```
-
 - **Materials and masks:** `base` and `shade` take `#RRGGBB` or an `images` index (`shade_tint` multiplies base; `replace: true` swaps a material for an opaque surface). Grayscale masks (`specular_mask`, `rim_mask`, `outline_mask`, `face_shadow`) use `images` indices (`rim_mask` sRGB, others linear). Specular uses `KHR_materials_specular` on the PBR fallback because MToon lacks a specular mask.
 - **Toon face depth (+Y up, +Z front):** `normal_proxy` (`0..1`, ellipsoid or `proxies[proxy_mesh]`), `nose_shadow`, `cheek_shadow`, `normal_mask`; `threshold_map` (`"bake"`, index, or `"none"`, re-bake after normal edits, needs project shader; shader-free default is `shade_shift` + `ramp_softness`); `hull_width` inverted-hull outline (`hull_creases: false` keeps mouth/nostril/ear creases); `palette` + `palette_box` deriving shade/rim/outline/matcap/ramp from a design image; `hair_shadow` (`casters`, `elevation`, `softness`, `drop`, `strength`).
 - **Atlases, expressions and review:** each atlas uses equal-size RGBA tiles on a dedicated material (one tile expression per material at a time). Build morph targets with `rig` (`skeleton: "existing"`) and `charfit` (`transfer_morphs`) first; standard VRM names go to `preset`. Feeding `look.glb` back replaces edited items and appends data — rebuild from source for a compact file. Use `preview` (`target`, `size`, `views` with `yaw`/`expression`/`light`/`threshold`) for Blender review renders.

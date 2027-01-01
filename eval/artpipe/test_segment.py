@@ -24,6 +24,7 @@ from capabilities.segment import run as seg_run  # noqa: E402
 import element_crop  # noqa: E402
 import registry  # noqa: E402
 import segment  # noqa: E402
+from startup_env import REPORTING_OFF  # noqa: E402
 import worker_run  # noqa: E402,F401  (segment imports it late, where a test has replaced sys.flags)
 
 
@@ -189,7 +190,7 @@ class SegmentRuntimeTests(unittest.TestCase):
             self.assertEqual((program, isolated, command), ("fixture-python", "-I", "-c"))
             self.assertTrue(check)
             self.assertEqual(env.pop("ARTPIPE_CALLERS").count('"pid"'), 1)     # the tracker ends with this process
-            self.assertEqual(env, {"OFFLINE": "1"})
+            self.assertEqual(env, {"OFFLINE": "1", **REPORTING_OFF})
             self.assertEqual(Path(cfg_file).name, "track_in.json")
             self.assertEqual(Path(out_file).name, "track_out.json")
             cfg = json.loads(Path(cfg_file).read_text())

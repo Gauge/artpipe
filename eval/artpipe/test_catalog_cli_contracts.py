@@ -48,7 +48,7 @@ class CatalogCliContracts(unittest.TestCase):
         self.assertEqual(vars(self.args(["queue", "status"])),
                          {"command": "queue", "action": "status", "id": None, "limit": 10})
         self.assertEqual(vars(self.args(["queue", "cancel", "Ab" * 16])),
-                         {"command": "queue", "action": "cancel", "id": "ab" * 16})
+                         {"command": "queue", "action": "cancel", "id": "ab" * 16, "other_project": False})
         self.assertEqual(vars(self.args(["queue", "retry", "7"])),
                          {"command": "queue", "action": "retry", "id": 7})
         self.assertTrue(self.args(["queue", "list", "--all"]).all)
@@ -65,7 +65,7 @@ class CatalogCliContracts(unittest.TestCase):
                       "defects", "manual_edits", "review", "reviewer", "review_path", "review_sha256", "accepted_at"],
             "review": cli.catalog.STATES, "review_entry": ["reviewed", "reviewer", "rights", "defects", "manual_edits", "tags"],
             "queue": {"add": "JOB [--retries N]", "run": "", "status": "[ID] [--limit N]",
-                      "cancel": "ID", "retry": "NUMBER", "list": "[--all]", "measure": "MODEL"},
+                      "cancel": "ID [--other-project]", "retry": "NUMBER", "list": "[--all]", "measure": "MODEL"},
             "ids": {"saved": "job number", "gpu": "32 hexadecimal characters"},
             "counts": ["queued", "running", "succeeded", "failed", "cancelled"],
             "job": ["id", "job", "state", "attempts", "retries", "pid", "stale", "last", "history"],
@@ -91,6 +91,8 @@ class CatalogCliContracts(unittest.TestCase):
             database.assert_called_once_with(root, cli.catalog.SCHEMA)
             promote.assert_called_once_with(root, sentinel.db, "run/part", "fixture")
             self.assertIs(dispatch("queue", "cancel", "7"), sentinel.cancelled)
+            with self.assertRaisesRegex(ValueError, "full ticket ID"):
+                dispatch("queue", "cancel", "7", "--other-project")
             cancel.assert_called_once_with(sentinel.db, 7)
             database.assert_called_with(checkout, cli.job_queue.SCHEMA, folder=Path("data/artpipe"))
             self.assertIs(dispatch("queue", "retry", "17"), sentinel.retried)

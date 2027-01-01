@@ -16,7 +16,6 @@ import contextlib
 import hashlib
 import json
 import math
-import os
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -336,14 +335,10 @@ def read_description(path, *, plan=False, wait=PLAN_SECONDS) -> dict:
     if not text:
         return {"error": "empty answer"}
     told = {"text": text[:600], "by": by}
-    part = kept.with_name(f"{kept.name}.{os.getpid()}.part")
-    try:
+    from owned_paths import atomic_text
+    with contextlib.suppress(OSError, ValueError):
         kept.parent.mkdir(parents=True, exist_ok=True)
-        part.write_text(json.dumps(told), encoding="utf-8")
-        os.replace(part, kept)
-    except OSError:      # the words are not kept, and the run reads the picture again
-        with contextlib.suppress(OSError):
-            part.unlink()
+        atomic_text(kept, json.dumps(told))
     return told
 
 

@@ -180,6 +180,11 @@ class Undress(unittest.TestCase):
 
             def one_bad(command, **more):
                 self.alone = bad if command[-1] == "badge" else good
+                if command[-1] == "badge" and (candidate := json.loads(bad.stdout).get("candidate")):
+                    # The drawing process creates this preview during the run.
+                    kept = Path(command[3]) / "2-layers/badge" / candidate
+                    kept.mkdir(parents=True)
+                    Image.new("RGBA", (40, 60)).save(kept / "object_000.png")
                 return whole(command, **more)
             self.peel = one_bad
             out = self.go(objects=True)
@@ -189,9 +194,6 @@ class Undress(unittest.TestCase):
             self.assertTrue((out / "layers/coat/object_000.png").is_file())
             self.assertFalse((out / "layers/badge/_rejected").exists())
             __import__("shutil").rmtree(out / "marks")
-            kept = next(self.root.rglob("2-layers/coat")).parent / "badge/_work/rejected"
-            kept.mkdir(parents=True)
-            Image.new("RGBA", (40, 60)).save(kept / "object_000.png")
             bad.stdout = '{"ok": false, "why": "badge: 000 is wide", "candidate": "_work/rejected"}'
             self.assertTrue((self.go(objects=True) / "layers/badge/_rejected/object_000.png").is_file())
             __import__("shutil").rmtree(out / "marks", ignore_errors=True)

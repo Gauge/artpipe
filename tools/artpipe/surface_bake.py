@@ -46,7 +46,7 @@ def analyse(low, parts, ids, uvs, triangles, missed, maps, dest):
     """Strict interior samples avoid double-counting shared UV triangle edges."""
     import bpy
     from mathutils.bvhtree import BVHTree
-    from projection import covered_samples, surface_areas
+    from projection import covered_samples, interior_samples, surface_areas
     mesh = low.data
     size = missed.shape[0]
     area = surface_areas(triangles)
@@ -68,15 +68,9 @@ def analyse(low, parts, ids, uvs, triangles, missed, maps, dest):
     if "ids" in maps and max(ids) > 255:
         raise ValueError("ids supports at most 255 target materials")
 
-    def interior(uv):
-        rows, cols = covered_samples(uv, np.array([size, size]))
-        points = np.stack((cols+.5, rows+.5), axis=-1) / size
-        st = (points - uv[0]) @ np.linalg.inv(uv[1:] - uv[0])
-        valid = (st.min(-1) > 1e-7) & (st.sum(-1) < 1-1e-7)
-        return rows[valid], cols[valid]
-
+    resolution = np.array([size, size])
     for i, uv in enumerate(uvs):
-        counts[interior(uv)] += 1
+        counts[interior_samples(uv, resolution)] += 1
         if not planes:
             continue
         sample = covered_samples(uv, np.array([size, size]))

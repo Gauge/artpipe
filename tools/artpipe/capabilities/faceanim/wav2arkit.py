@@ -71,7 +71,8 @@ def model_path(rel: str = "wav2arkit/wav2arkit_cpu.onnx") -> Path:
 
 
 def load_session(onnx_path: Path | None = None):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
 
     path = onnx_path or model_path()
     if not path.is_file():

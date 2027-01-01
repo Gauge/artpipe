@@ -306,7 +306,8 @@ def _read(path):
 def _work(path, out, boxes_file, points_file):
     import capacity
     import numpy as np
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
     from PIL import Image
     import torch
     import face_net
@@ -411,6 +412,9 @@ def read_points(net, torch, rgb, box):
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from startup_env import disable_reporting
+    disable_reporting()
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--worker", required=True, nargs=4)
     _work(*ap.parse_args().worker)

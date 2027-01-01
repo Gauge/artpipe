@@ -33,6 +33,8 @@ from reply_text import preview, redact
 
 MAX_SLOTS = 1
 THINKING_TOKENS = 32768
+HTTP_ERROR_PARSE_LIMIT = 8192
+HTTP_ERROR_PREVIEW_LIMIT = 300
 _INPROC_LOCK = threading.Lock()
 _INPROC_HELD: set[Path] = set()
 _ROLE = contextvars.ContextVar("artpipe_vlm_role", default="vision")
@@ -382,6 +384,29 @@ def _request(ep, prompt, images, max_tokens, timeout, temperature, parse, thinki
                     thinking_control=ep.get("thinking_control"))
 
 
+def _http_error(exc, key):
+    stream = exc
+    if exc.code == 400:
+        # Parse only a complete, bounded body before making the diagnostic preview.
+        raw = exc.read(HTTP_ERROR_PARSE_LIMIT + 1)
+        if len(raw) > HTTP_ERROR_PARSE_LIMIT:
+            return exc.code, f"HTTP 400: response body exceeds {HTTP_ERROR_PARSE_LIMIT} bytes", {}
+        try:
+            body = json.loads(raw)
+        except (ValueError, RecursionError):
+            body = None
+        error = body.get("error") if isinstance(body, dict) else None
+        if isinstance(error, dict) and error.get("type") == "model_in_use":
+            fields = {"error_type": "model_in_use"}
+            profile = error.get("model_in_service")
+            if isinstance(profile, str) and profile.strip():
+                fields["model_in_service"] = redact(profile, key).strip()
+            return exc.code, "HTTP 400: model_in_use", fields
+        stream = io.BytesIO(raw)
+    detail = preview(stream, HTTP_ERROR_PREVIEW_LIMIT, key) or redact(exc.reason, key)
+    return exc.code, f"HTTP {exc.code}: {detail}", {}
+
+
 def _read_until(req, deadline):
     """Bound the whole HTTP exchange, including DNS and slowly arriving response bytes."""
     done = threading.Event()
@@ -430,10 +455,9 @@ def _read_until(req, deadline):
                         raise ValueError("expected a JSON response object")
             except urllib.error.HTTPError as exc:
                 with exc:
-                    detail = preview(exc, 300, key)
-                error = (exc.code, f"HTTP {exc.code}: {detail or redact(exc.reason, key)}")
+                    error = _http_error(exc, key)
         except (OSError, http.client.HTTPException, ValueError) as exc:
-            error = (None, f"{type(exc).__name__}: {exc}")
+            error = (None, f"{type(exc).__name__}: {exc}", {})
         finally:
             done.set()
 
@@ -505,7 +529,7 @@ def complete(url, api_key, body, *, timeout=None, retry_temperature=None, lock_f
                 break
             fact["seconds"] = round(time.monotonic() - before, 3)
             if error is not None:
-                code, detail = error
+                code, detail, fields = error
                 if api_key:
                     detail = detail.replace(api_key, "[REDACTED]")
                 fact.update(outcome="request_failed", error=detail)
@@ -516,7 +540,7 @@ def complete(url, api_key, body, *, timeout=None, retry_temperature=None, lock_f
                 if code in (400, 422) and any(field in detail.lower() for field in
                                                  ("chat_template_kwargs", "enable_thinking")):
                     response["thinking_status"] = "rejected"
-                response.update(error=detail, outcome="request_failed")
+                response.update(error=detail, outcome="request_failed", **fields)
                 break
 
             choice = (raw.get("choices") or [{}])[0]

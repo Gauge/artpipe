@@ -1,0 +1,12 @@
+{
+ "outline_pct": 3.0,
+ "poses": 48,
+ "percent": {"clash": 0.5, "loose": 1.0, "loop": 0.5, "ratio": 2.0, "range": 5.0},
+ "size_off_pct": 3.0,
+ "change_size_off_pct": 1.0,
+ "change_elsewhere_pct": 0.5,
+ "agree_pct": 0.5,
+ "shift_pct": 2.0,
+ "hand_repairs": 0,
+ "minutes": 180
+}

@@ -149,6 +149,9 @@ def soften_collar_shadow(image, target=None):
 
 def prepare(root, key, destination, *, collar_shadow=False):
     """Publish four paint cards from an existing, approved isolation."""
+    from pathlib import Path
+    from owned_paths import unlinked, unused, destination as checked
+    unlinked(destination)
     root,destination = root.resolve(),destination.resolve()
     if root==destination:
         raise ValueError("Paint cards need an output folder separate from the accepted drawings")
@@ -177,7 +180,8 @@ def prepare(root, key, destination, *, collar_shadow=False):
         if row is None:
             raise ValueError(f"The accepted inventory has no layer {key}")
         output,views = take_light_out(cards,item_materials.palette(row))
-    out = destination/"2-layers"/key/study
+    out = checked(destination, Path("2-layers") / key / study)
+    unused(destination / "2-layers" / key / "paint.json", *(out / names[a] for a in output))
     out.mkdir(parents=True,exist_ok=True)
     files = []
     for a,image in output.items():

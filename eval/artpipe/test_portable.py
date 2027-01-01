@@ -153,6 +153,9 @@ class PortableTests(PortableFixture):
     def test_portable_keeps_eval_helpers_and_excludes_dev_sources(self):
         from zipfile import ZipFile
         for name in ("tools/artpipe/core.py", "eval/artpipe/test_demo.py", "tools/dev/gallery.py",
+                     "eval/artpipe/test_file_deletions.py", "eval/artpipe/file_deletions.txt",
+                     "eval/artpipe/test_startup_env.py", "tools/dev/art_dev.py",
+                     "eval/artpipe/test_publication_ownership.py",
                      "tools/dev/review_ui/index.html", "docs/dev/ROADMAP.md"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -178,6 +181,7 @@ class PortableTests(PortableFixture):
     def test_export_holds_what_its_guides_and_route_need(self):
         import re
         files = {path.relative_to(ROOT).as_posix() for path in portable.package_files(ROOT)}
+        self.assertIn("room", files)
         folders = {parent.as_posix() for name in files for parent in Path(name).parents}
         for folder in ("tools/artpipe", "workflows/artpipe", "docs/artpipe"):
             for path in (ROOT / folder).rglob("*"):
@@ -194,8 +198,8 @@ class PortableTests(PortableFixture):
                         target = os.path.relpath((ROOT / name).parent / link, ROOT)
                         if target not in files and target not in folders:
                             dead.append(f"{name} -> {link}")
-        # Two pages only the owner changes name developer pages, which stay in the repository.
-        self.assertEqual(dead, ["AGENTS.md -> docs/dev/", "docs/artpipe/DECISIONS.md -> ../dev/ROADMAP.md"])
+        # The owner-only roadmap stays in the repository.
+        self.assertEqual(dead, ["docs/artpipe/DECISIONS.md -> ../dev/ROADMAP.md"])
 
     def test_extracted_export_loads_the_workflow_templates(self):
         from shutil import copytree, ignore_patterns

@@ -36,14 +36,22 @@ def recover_pictures(stack):
     out = stack/"recovered"
     if not index.is_file() or (stack/"done").exists() or (out/"complete").exists():
         return
-    from capabilities.objectfit.run import render_proofs
-
+    from owned_paths import component, managed_work
     poses = json.loads(index.read_text())
+    for label, key in poses.items():
+        component(label)
+        component(key)
     binding = json.loads((stack/"binding.json").read_text())
-    out.mkdir(exist_ok=True)
+    with managed_work(stack, "recovered", "recovery", [index, stack / "binding.json"]) as out:
+        _recover(stack, out, poses, binding)
+
+
+def _recover(stack, out, poses, binding):
+    from capabilities.objectfit.run import render_proofs
+    from owned_paths import destination
     for pattern in ("binding.json","native-colour-*.npy","wrap-texture-*.png"):
         for path in stack.glob(pattern):
-            shutil.copyfile(path,out/path.name)
+            shutil.copyfile(path, destination(out, path.name))
     # Link one array at a time. The 'standing' turn takes precedence over rest.
     for label,key in sorted(poses.items(),key=lambda pair: pair[0]=="standing"):
         source = stack/(key+".npz")
@@ -52,12 +60,12 @@ def recover_pictures(stack):
         if (out/f"{label}.done").is_file():
             continue
         linked = out/source.name
-        linked.unlink(missing_ok=True)
         linked.hardlink_to(source)
         try:
             (out/"pose-graphics.json").write_text(json.dumps({label:key}))
             render_proofs(out,binding["camera"])
             (out/f"{label}.done").touch()
         finally:
-            linked.unlink(missing_ok=True)
+            if linked.exists() and not linked.is_symlink() and linked.samefile(source):
+                linked.unlink()
     (out/"complete").write_text("Preview only. Coverage and export must finish before delivery.\n")

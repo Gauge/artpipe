@@ -342,16 +342,8 @@ def write_entry(
         "response": response,
     }
     payload = json.dumps(envelope, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
-    tmp = dest.parent / f".{key}.tmp.{os.getpid()}.{threading.get_ident()}"
-    try:
-        tmp.write_text(payload, encoding="utf-8")
-        os.replace(tmp, dest)
-    finally:
-        if tmp.exists():
-            try:
-                tmp.unlink()
-            except OSError:
-                pass
+    from owned_paths import atomic_text
+    atomic_text(dest, payload)
     return dest
 
 

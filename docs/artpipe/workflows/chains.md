@@ -6,7 +6,7 @@ verified: 7752c897f
 # Complete workflow recipes
 Read when: planning a job across media or capability boundaries
 
-`./art route` lists the recipes under `workflows`. `./art route GOAL` gives a recipe path and its overridable step IDs. Ensure any `missing_kinds` are available. Put ordinary fields under `overrides.STEP` and check them with `./art describe KIND --full`. For larger changes edit a copy of the recipe’s `steps`. Bind file slots with `--inputs`.
+`./art route --full` lists the recipes under `workflows`. `./art route GOAL` gives a recipe path and its overridable step IDs. Ensure any `missing_kinds` are available. Put ordinary fields under `overrides.STEP` and check them with `./art describe KIND --full`. For larger changes edit a copy of the recipe’s `steps`. Bind file slots with `--inputs`.
 
 ```sh
 ./art plan '{"goal":"chain_picture","seed":49,"overrides":{"picture":{"engine":"klein","steps":12,"sampler":"euler","scheduler":"normal","prompt":"A copper weather vane"}}}' --save weather-vane --brief

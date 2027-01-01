@@ -65,6 +65,7 @@ class ComfyUnitContracts(unittest.TestCase):
             "ARTPIPE_SERVICE_TOOLS": str(self.tools), "ARTPIPE_LAUNCHER": str(launcher),
             "ARTPIPE_SERVICE_TMP": str(self.root / "service"), "ARTPIPE_EXTRA_MODELS": str(self.root / "extra"),
             "ARTPIPE_LAUNCHER_ENV": json.dumps({"PYTHONPATH": "extra-packages", "MUST_SKIP": 42,
+                                               "ORT_DISABLE_TELEMETRY": "0",
                                                "ARTPIPE_PYTHON": "/worker/cli/python"}),
         })
         clock = SimpleNamespace(monotonic=Mock(side_effect=[4., 5., 6.]), sleep=Mock())
@@ -87,7 +88,7 @@ class ComfyUnitContracts(unittest.TestCase):
             "TMPDIR": str(self.scratch), unit.UNIT_FLAGS: '["--cpu-vae"]', "ARTPIPE_LAUNCHER": str(launcher),
             "ARTPIPE_SERVICE_TOOLS": str(self.tools), "ARTPIPE_SERVICE_TMP": str(self.root / "service"),
             "ARTPIPE_EXTRA_MODELS": str(self.root / "extra"), "PYTHONPATH": "extra-packages",
-            **unit.comfy_launch.handed_on(),
+            **unit.comfy_launch.handed_on(), **unit.REPORTING_OFF,
         })
         self.assertEqual(argv[-9:], [str(launcher), "comfy", "start", "--profile", "lowvram", "--idle-timeout", "7",
                                     "--startup-timeout", "2"])

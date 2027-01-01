@@ -1,4 +1,5 @@
 """The helper that stays: one per card, the urgent question first, gone after a quiet time, and never in the way when there is none."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -103,6 +104,25 @@ class Warm(unittest.TestCase):
         while not ready.is_set() and one.is_alive() and time.monotonic() < deadline:
             ready.wait(0.05)
         return mock.Mock(**{"poll.return_value": None})
+
+    @contextmanager
+    def connections(self, count):
+        connect = warm_worker._connect
+        joined, lock = threading.Event(), threading.Lock()
+        seen = 0
+
+        def meet(*args, **kwargs):
+            nonlocal seen
+            peer = connect(*args, **kwargs)
+            if peer is not None:
+                with lock:
+                    seen += 1
+                    if seen == count:
+                        joined.set()
+            return peer
+
+        with mock.patch.object(warm_worker, "_connect", meet):
+            yield joined
 
     def answer(self, said):
         self.go.wait(20)
@@ -260,24 +280,17 @@ class Warm(unittest.TestCase):
                 first_in.set()
             return answer(said)
 
-        met, connect = [], warm_worker._connect
-
-        def meet(*how):
-            if (s := connect(*how)) is not None:
-                met.append(s)
-            return s
-
         asked = [threading.Thread(target=self.ask, args=(n,), kwargs={"priority": p}) for n, p in ((0, 1), (1, 1), (2, 3), (3, 2))]
         with mock.patch.object(self, "answer", track):
             asked[0].start()
             self.assertTrue(first_in.wait(20))
-            with mock.patch.object(warm_worker, "_connect", meet):
-                for t in asked[1:]:
-                    t.start()
-                until = time.monotonic() + 20
-                while len(met) < 3 and time.monotonic() < until:
-                    time.sleep(.02)
-            self.go.set()
+            with self.connections(3) as queued:
+                try:
+                    for t in asked[1:]:
+                        t.start()
+                    self.assertTrue(queued.wait(20))
+                finally:
+                    self.go.set()
             for t in asked:
                 t.join(20)
         self.assertEqual(self.done, [0, 2, 3, 1])
@@ -303,26 +316,19 @@ class Warm(unittest.TestCase):
                 first_in.set()
             return answer(said)
 
-        met, connect = [], warm_worker._connect
-
-        def meet(*how):
-            if (s := connect(*how)) is not None:
-                met.append(s)
-            return s
-
         t0 = threading.Thread(target=lambda: results.__setitem__(0, self.ask(0, priority=1)))
         t1 = threading.Thread(target=lambda: results.__setitem__(1, self.assertRaisesRegex(RuntimeError, "no such word", self.ask, 1, bad=True, priority=3)))
         t2 = threading.Thread(target=lambda: results.__setitem__(2, self.ask(2, priority=1)))
         with mock.patch.object(self, "answer", track):
             t0.start()
             self.assertTrue(first_in.wait(20))
-            with mock.patch.object(warm_worker, "_connect", meet):
-                t1.start()
-                t2.start()
-                until = time.monotonic() + 20
-                while len(met) < 2 and time.monotonic() < until:
-                    time.sleep(.02)
-            self.go.set()
+            with self.connections(2) as queued:
+                try:
+                    t1.start()
+                    t2.start()
+                    self.assertTrue(queued.wait(20))
+                finally:
+                    self.go.set()
             for t in (t0, t1, t2):
                 t.join(20)
         self.assertEqual(results[0]["n"], 0)
@@ -547,20 +553,15 @@ class Warm(unittest.TestCase):
                 self.go.clear()
                 self.gave.clear()
                 self.start(where, self.env, short=lambda: short and bool(self.done), wanted=lambda since: wanted and bool(self.done))
-                met, connect = [], warm_worker._connect
-
-                def meet(*how):
-                    if (s := connect(*how)) is not None:
-                        met.append(s)
-                    return s
                 asked = [threading.Thread(target=self.ask, args=(n,)) for n in range(2)]
-                with mock.patch.object(warm_worker, "_connect", meet), mock.patch.object(warm_worker, "_start", side_effect=AssertionError("a second helper")):
-                    for t in asked:
-                        t.start()
-                    until = time.monotonic() + 20
-                    while len(met) < 2 and time.monotonic() < until:      # both stand at the door before the first is answered, however slow the machine
-                        time.sleep(.02)
-                    self.go.set()
+                with (self.connections(2) as queued,
+                      mock.patch.object(warm_worker, "_start", side_effect=AssertionError("a second helper"))):
+                    try:
+                        for t in asked:
+                            t.start()
+                        self.assertTrue(queued.wait(20))
+                    finally:
+                        self.go.set()
                     for t in asked:
                         t.join(20)
                 self.assertEqual((sorted(self.done), self.gave), ([0, 1], gave))

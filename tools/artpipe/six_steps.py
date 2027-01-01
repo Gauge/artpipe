@@ -8,7 +8,6 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -62,7 +61,8 @@ class Fault(ValueError):
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def read(path):
@@ -79,9 +79,8 @@ def read(path):
 
 def write(path, value):
     path = Path(path)
-    part = path.with_name(path.name + f".{os.getpid()}.part")
-    part.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(part, path)
+    from owned_paths import atomic_text
+    atomic_text(path, json.dumps(value, indent=1, ensure_ascii=False) + "\n")
 
 
 def files(folder):
@@ -896,8 +895,11 @@ def take(root, step, why):
             unknown.append(name)
         else:
             moved = max(moved, px)
-    n = 1 + sum(p.name.startswith("_old-") for p in folder.iterdir())
+    n = 1
+    while (folder / f"_old-{n}").exists():
+        n += 1
     aside = folder / f"_old-{n}"
+    aside.mkdir()
     for name in [*before, *(f for f in ("step.json", "review.json") if (folder / f).exists())]:
         (aside / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(folder / name, aside / name)
@@ -1101,4 +1103,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
     sys.exit(main())

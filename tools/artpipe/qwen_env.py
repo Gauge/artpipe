@@ -53,7 +53,9 @@ def _sha(path):
 def _get(root, url, path, digest):
     env._local(path)
     if not path.is_file():
+        from owned_paths import unlinked
         tmp = env._local(path.with_suffix(path.suffix + ".partial"))
+        unlinked(tmp)
         env._run("curl", "-q", "--proto", "=https", "-fLsS", "--retry", "2", "-C", "-",
                  "-o", tmp, url, env=env.environment(root), timeout=7200)
         if _sha(tmp) != digest:

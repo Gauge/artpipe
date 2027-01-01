@@ -15,12 +15,23 @@ import zipfile
 
 from paths import code_root
 
+CAD_WOOD_PRESETS = ("ash", "beech", "birch", "cherry", "maple", "mdf", "oak", "osb", "pine", "spruce", "walnut")
+
 
 def local(root, name):
     path = root / name
     if not path.is_relative_to(root) or path.resolve() != path:
         raise ValueError(f"Expected a local path without links under {root}: {name}")
     return path
+
+
+def cad_wood_assets(venv):
+    """Locate the custom wood-map directories in the pinned CAD material wheel."""
+    for folder in venv.glob("lib/python*/site-packages/threejs_materials/pbr_properties/_assets"):
+        for slug in CAD_WOOD_PRESETS:
+            path = local(venv, folder.relative_to(venv) / slug)
+            if path.is_dir():
+                yield path
 
 
 def digest(path, algorithm="sha256"):
@@ -161,16 +172,21 @@ def stamp(path, fingerprint, files):
     local(path, ".artpipe.json").write_text(json.dumps(receipt) + "\n")
 
 
-def ready(path, fingerprint):
+def ready(path, fingerprint, *, replace_stamped=False):
     if not path.exists():
         return False
     marker = local(path, ".artpipe.json")
     if marker.is_file():
         data = json.loads(marker.read_text())
-        if data["lock"] == fingerprint and all(
-            digest(local(path, name)) == value for name, value in data["files"].items()
-        ):
-            return True
+        if data["lock"] == fingerprint:
+            try:
+                if all(digest(local(path, name)) == value for name, value in data["files"].items()):
+                    return True
+            except FileNotFoundError:
+                if not replace_stamped:
+                    raise
+        if replace_stamped and isinstance(data.get("files"), dict):
+            return False
     raise ValueError(f"Unmanaged, changed or outdated installation preserved at {path}. Move it aside and rerun setup.")
 
 
@@ -191,9 +207,13 @@ class Tools:
         self.cache.mkdir(parents=True, exist_ok=True)
         self.transferred = 0
 
-    def fetch(self, name):
-        row = self.lock["archives"][name]
-        target = local(self.cache, name + "-" + row["version"])
+    def fetch(self, name, *, row=None):
+        if row is None:
+            row = self.lock["archives"][name]
+            filename = name + "-" + row["version"]
+        else:
+            filename = row["url"].rsplit("/", 1)[-1]
+        target = local(self.cache, filename)
         self.transferred += download(row, target)
         record_archive(self.root, name, row, target)
         return target
@@ -305,15 +325,36 @@ class Tools:
         return exe
 
     def worker(self, name, python):
+        from printprep_runtime import PROBE_TIMEOUT, import_fault, venv_python
+
         row = self.lock["environments"][name]
-        req = local(code_root, row["requirements"])
+        wheels = "wheels" in row
+        req = local(code_root, row["wheels" if wheels else "requirements"])
         dest = local(self.packages, name)
         source = {"voice": "sox", "unirig": "unirig", "unirig-cuda": "unirig", "mvadapter": "mvadapter"}.get(name)
         pin = self.lock["archives"][source]["sha256"] if source else ""
+        windows = sys.platform == "win32"
+        crt = self.lock["archives"].get("msvc-runtime") if wheels and windows else None
+        if crt:
+            pin += crt["sha256"]
         fingerprint = digest(req) + pin
-        if ready(dest, fingerprint):
-            if row["venv"] and (dest / row["venv"] / "bin/python").resolve(strict=True) != python:
-                raise ValueError(f"Unexpected worker Python in {dest}. Move it aside and rerun setup.")
+        printprep = name == "printprep"
+        reuse = ready(dest, fingerprint, replace_stamped=printprep)
+        if reuse and printprep:
+            interpreter = venv_python(dest / row["venv"])
+            fault = import_fault(str(interpreter), timeout=60)
+            if fault == PROBE_TIMEOUT:
+                raise RuntimeError(f"Print Prep Python ({interpreter}) {fault}. Retry setup when the host is less busy.")
+            reuse = not fault
+        if reuse:
+            if row["venv"]:
+                interpreter = venv_python(dest / row["venv"])
+                base = (Path(run(interpreter, "-I", "-c", "import sys; print(sys._base_executable)"))
+                        if windows else interpreter)
+                if base.resolve(strict=True) != python.resolve(strict=True):
+                    raise ValueError(f"Unexpected worker Python in {dest}. Move it aside and rerun setup.")
+            if name == "cad" and any(cad_wood_assets(dest / row["venv"])):
+                raise ValueError(f"CAD installation at {dest} contains omitted wood maps. Move it aside and rerun setup.")
             return
         with tempfile.TemporaryDirectory(dir=self.packages) as tmp:
             stage = Path(tmp) / "package"
@@ -334,10 +375,63 @@ class Tools:
             if row["venv"]:
                 venv = local(stage, row["venv"])
                 run("uv", "venv", "--no-project", "--relocatable", "--python", python, venv)
-                options = ["--python", venv / "bin/python"]
-            run("uv", "pip", "install", *options, "--require-hashes", "--only-binary", ":all:",
-                "--no-deps", "-r", req)
-            pattern = "lib/python*/site-packages/*.dist-info/METADATA"
-            metadata = venv.glob(pattern) if row["venv"] else stage.glob("*.dist-info/METADATA")
-            stamp(stage, fingerprint, [str(p.relative_to(stage)) for p in metadata])
-            stage.rename(dest)
+                options = ["--python", venv_python(venv)]
+            if wheels:
+                lock = json.loads(req.read_text(encoding="utf-8"))
+                archives = [self.fetch(f"{name}-{package}", row={**wheel, "license": lock["licenses"][package]})
+                            for package, wheel in lock[self.lock["platform"]].items()]
+                # Reinstall from verified wheels even if a damaged prefix shared files with uv's cache.
+                cache_options = ["--no-cache"] if printprep else []
+                run("uv", "pip", "install", *options, *cache_options, "--offline", "--no-index", "--no-deps", *archives)
+            else:
+                run("uv", "pip", "install", *options, "--require-hashes", "--only-binary", ":all:",
+                    "--no-deps", "-r", req)
+            if name == "cad":
+                for folder in cad_wood_assets(venv):
+                    shutil.rmtree(folder)
+            pattern = "Lib/site-packages/*.dist-info/METADATA" if windows else "lib/python*/site-packages/*.dist-info/METADATA"
+            files = list(venv.glob(pattern) if row["venv"] else stage.glob("*.dist-info/METADATA"))
+            if crt:
+                files.extend(copy_worker_crt(self.packages / "msvc-runtime", crt["dlls"], venv / "Lib/site-packages"))
+            if printprep:
+                verify_printprep(venv_python(venv))
+            stamp(stage, fingerprint, [str(p.relative_to(stage)) for p in files])
+            if printprep and dest.exists():
+                replace_printprep(stage, dest)
+            else:
+                stage.rename(dest)
+
+
+def replace_printprep(stage, dest):
+    """Publish a verified prefix under the setup lock and restore the old one if publication fails."""
+    backup = Path(tempfile.mkdtemp(prefix=".printprep-", dir=dest.parent))
+    previous = backup / "previous"
+    try:
+        dest.rename(previous)
+        stage.rename(dest)
+    except BaseException:
+        if previous.exists() and not dest.exists():
+            previous.rename(dest)
+        if not previous.exists():
+            backup.rmdir()
+        raise
+    shutil.rmtree(backup)
+
+
+def copy_worker_crt(source, names, site):
+    """Give Python's native extensions a relocatable, worker-local CRT directory."""
+    dlls = site / "_artpipe_crt"
+    dlls.mkdir()
+    for name in names:
+        shutil.copyfile(local(source, name), local(dlls, name))
+    startup = site / "_artpipe_crt.pth"
+    startup.write_text('import os, sys; os.add_dll_directory(os.path.join(sys.prefix, "Lib", "site-packages", "_artpipe_crt"))\n',
+                       encoding="ascii")
+    return [startup, *(dlls / name for name in names)]
+
+
+def verify_printprep(python):
+    from printprep_runtime import import_fault
+
+    if fault := import_fault(str(python), timeout=60):
+        raise RuntimeError(f"Print Prep Python ({python}) {fault}.")

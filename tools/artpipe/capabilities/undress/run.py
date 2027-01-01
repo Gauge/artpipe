@@ -55,14 +55,15 @@ def mask(path, size):
 
 
 def run(step, dest, resolve, render):
+    from owned_paths import managed_work
     validate(step)
     character = json.loads(Path(resolve(step["character"])).read_text(encoding="utf-8"))
     sheet, body = Path(resolve(step["sheet"])), Path(resolve(step["body"]))
     body = body.parent if body.suffix == ".npz" else body
     if (body / "body.npz").is_file() and (sheet / "camera.json").is_file() and not all((body / f"{n}_{a}.png").is_file() for n in ("body", "trunk") for a in ANGLES):
         # The body itself lies there: its pictures come from it, through its own camera where a drawing stands beside its place.
-        made = code_root / step["work"] / "_body"
-        done = tool("peel_body.py", body / "body.npz", next(p for p in (body / "camera.json", sheet / "camera.json") if p.is_file()), made, *([sheet / "cut_000.png"] if (sheet / "cut_000.png").is_file() else []))
+        with managed_work(code_root, Path(step["work"]) / "_body", "body", [sheet, body, resolve(step["character"])]) as made:
+            done = tool("peel_body.py", body / "body.npz", next(p for p in (body / "camera.json", sheet / "camera.json") if p.is_file()), made, *([sheet / "cut_000.png"] if (sheet / "cut_000.png").is_file() else []))
         if done.returncode:
             raise RuntimeError(f"body.npz gives no pictures: {(done.stderr.strip().splitlines() or ['no reason given'])[-1]}")
         body = made
@@ -79,7 +80,11 @@ def run(step, dest, resolve, render):
                  *(folder / f"{stem}_{a}.png" for a in ANGLES for folder, stem in ((sheet, "view"), (body, "body"), (body, "trunk")))):
         identity.update(hashlib.sha256(path.read_bytes()).digest() if path.is_file() else bytes(32))
     known = identity.hexdigest()[:12]
-    work = code_root / step["work"] / known
+    with managed_work(code_root, Path(step["work"]) / known, "undress", [sheet, body, resolve(step["character"]), beside]) as work:
+        return _peel(step, dest, resolve, character, listed, sheet, body, work)
+
+
+def _peel(step, dest, resolve, character, listed, sheet, body, work):
     (work / "1-sheet").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(sheet / "camera.json", work / "1-sheet/camera.json")
     spatial.write_json(work / "character.json", character)

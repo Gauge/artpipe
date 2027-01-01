@@ -26,6 +26,11 @@ for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUME
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 VOCAB = json.loads((Path(__file__).with_name("feed_vocab.json")).read_text(encoding="utf8"))
 ILLUSTRATION = re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(w) for w in VOCAB["illustration"]) + r")(?![a-z0-9])")
 WD_DIR, FLORENCE_DIR = "models/wd-swinv2-tagger-v3-r8", "models/florence-2-large-r8"
@@ -77,7 +82,8 @@ def file_sha(path):
 def wd_session(home):
     import csv
     import numpy as np
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
     folder = Path(home) / WD_DIR
     options = ort.SessionOptions()
     options.intra_op_num_threads, options.inter_op_num_threads = 3, 1
@@ -108,7 +114,6 @@ def make_room(need):
     import gc
     import time
     import torch
-    sys.path.insert(0, str(ROOT / "tools/artpipe"))
     import art_config
     deadline, asked = time.monotonic() + 120, False
     while True:
@@ -183,7 +188,6 @@ def main():
         for job, *_ in ready:
             emit(dict(path=job["path"], mtime=job["mtime"], error="no GPU", retry=True))
         return
-    sys.path.insert(0, str(ROOT / "tools/artpipe"))
     from broker_runner import gpu
     try:
         weights = florence_cpu(args.home)

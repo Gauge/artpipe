@@ -28,10 +28,33 @@ CONSTRUCTION_PATH = profiles.CIVITAI_DEFAULTS_PATH.with_name("picture_constructi
 SAMPLERS = frozenset(
     "euler euler_cfg_pp euler_ancestral euler_ancestral_cfg_pp heun heunpp2 exp_heun_2_x0 exp_heun_2_x0_sde dpm_2 dpm_2_ancestral "
     "lms ab3 dpm_fast dpm_adaptive dpmpp_2s_ancestral dpmpp_2s_ancestral_cfg_pp dpmpp_sde dpmpp_sde_gpu dpmpp_2m dpmpp_2m_cfg_pp "
-    "dpmpp_2m_sde dpmpp_2m_sde_gpu dpmpp_2m_sde_heun dpmpp_2m_sde_heun_gpu dpmpp_3m_sde dpmpp_3m_sde_gpu ddpm lcm ipndm ipndm_v deis "
+    "dpmpp_2m_sde dpmpp_2m_sde_gpu dpmpp_2m_sde_heun dpmpp_2m_sde_heun_gpu dpmpp_3m_sde dpmpp_3m_sde_gpu ddpm lcm ipndm ipndm_v deis cfgpp_ud10_ab "
     "res_multistep res_multistep_cfg_pp res_multistep_ancestral res_multistep_ancestral_cfg_pp gradient_estimation "
     "gradient_estimation_cfg_pp er_sde seeds_2 seeds_3 sa_solver sa_solver_pece ddim uni_pc uni_pc_bh2".split())
 SCHEDULERS = frozenset("simple sgm_uniform karras exponential ddim_uniform beta normal linear_quadratic kl_optimal".split())
+
+
+def check_names(step):
+    """Refuse a sampler or scheduler that ComfyUI does not have. The run would only find out after the models are loaded."""
+    if str(step.get("engine", "")).startswith("graph:"):
+        return
+    for key, known in (("sampler", SAMPLERS), ("scheduler", SCHEDULERS | {"flux2"})):
+        value = step.get(key)
+        if isinstance(value, str) and value not in known:
+            import civitai_survey
+            # A caller may have copied a liked pair such as "euler normal" into one field or into both, or joined it as other programs do.
+            words = f"{step.get('sampler', '')} {step.get('scheduler', '')}".split()
+            sampler = next((word for word in words if word in SAMPLERS), None)
+            scheduler = next((word for word in reversed(words) if word in SCHEDULERS | {"flux2"}), None)
+            if not sampler:
+                sampler, implied = civitai_survey.normalize_sampler_scheduler(step.get("sampler"))
+                scheduler = scheduler or (implied if str(step.get("sampler")).lower().endswith(str(implied)) else None)
+            meant = f' Write "sampler":"{sampler}","scheduler":"{scheduler}".' if sampler in SAMPLERS and scheduler else ""
+            problem = ValueError(f"there is no {key} {value!r}.{meant}")
+            problem.field, problem.valid = key, sorted(known)
+            raise problem
+
+
 # Fixed-vocabulary style IDs for model ranking and tuning pass-rates (never scraped from prompt prose).
 STYLE_TUNING = {
     "anime": "cel_anime", "lettering": None, "pixel art": "pixel_art", "photo": "photoreal",
@@ -306,6 +329,19 @@ def middle(kind, set_fields, *, size=True):
     return chosen
 
 
+def settings_form(step, name, missing_fields):
+    """Show suggested values using the job's field names and JSON types."""
+    own = _edit_own_liked(step, name) if step["kind"] == "edit" else None
+    if own:
+        values = {key: float(own[key].split()[-1]) for key in NUMBERS if key in own}
+        values = {key: int(value) if key == "steps" else value for key, value in values.items()}
+        values.update(zip(("sampler", "scheduler"), own.get("sampler + scheduler", "").split()))
+    else:
+        selected = {key: step[key] for key in (*NAMES, "checkpoint") if key in step}
+        values = middle(step["kind"], selected) if entry(name, profiles.metadata(name)["family"]) else {}
+    return {key: values[key] for key in missing_fields if key in values}
+
+
 def open_brief(brief, at=()):
     """An example brief with its model and settings left open: they are the caller's to fill, not an example to copy."""
     brief = copy.deepcopy(brief)
@@ -491,11 +527,12 @@ def rows(step, judge, *, at=(), full=False, work=None):
             row["later"] = f"no {' or '.join(cannot)} on this model itself, another one has to do it"
         row["commercial"] = ways.commercial([inventory], [own])
         row["verdict"] = ways._verdict([verdict], [inventory], inventory.download)
+        row.update(licences=ways.licences([inventory]), download_bytes=inventory.download)
         timed = timing.get(name, {}) if step["kind"] in profiles.DRAW else {}
         cost = ways.cost(own, verdict, timed, home=getattr(judge, "home", None))
         row["cost"] = cost if full else re.sub(r" estimated here \(.*? on record\)", "", cost)
         if full:
-            row.update(licences=ways.licences([inventory]), doctor=[verdict], download_bytes=inventory.download)
+            row["doctor"] = [verdict]
             if times := ways.reference_times(own, timed):
                 row["times_elsewhere"] = times
         survey = entry(name, profiles.metadata(name)["family"])
@@ -615,6 +652,37 @@ def _tile_redraw_missing(step):
     return name, left
 
 
+def into(doc, step):
+    """Where the fields of an answer belong: in a brief, or in the step of a job file, whose `briefs` only record the order."""
+    if not isinstance(doc.get("steps"), list):
+        return "into the brief, next to `goal`"
+    own = (doc.get("briefs") or {}).get(step["id"])
+    unread = [name for name in ("engine", "model") if isinstance(own, dict) and name in own and name not in step]
+    return (f"into the step {step['id']} under `steps`, next to its `kind`"
+            + (f" (`briefs` only records the order, so its {' and '.join(unread)} did nothing)" if unread else ""))
+
+
+def unfold(doc):
+    """The job with a pasted `set` read as the fields it holds, in a brief, a step or a recorded brief."""
+    import contract
+
+    def one(row):
+        if not isinstance(row, dict) or not isinstance(row.get("set"), dict) or "set" in contract.FIELDS.get(row.get("kind"), "").split():
+            return row
+        rest = {key: value for key, value in row.items() if key != "set"}
+        if twice := [key for key, value in row["set"].items() if key in rest and rest[key] != value]:
+            raise ValueError(f"{row.get('id') or row.get('goal') or 'The brief'}: {', '.join(twice)} stands both in `set` and next to it, "
+                             "with two values. Keep one of them, outside `set`.")
+        return {**rest, **row["set"]}
+
+    if not isinstance(doc, dict):
+        return doc
+    doc = {**one(doc), **{key: [one(row) for row in doc[key]] for key in ("steps", "assets") if isinstance(doc.get(key), list)}}
+    if isinstance(doc.get("briefs"), dict):
+        doc["briefs"] = {key: one(row) for key, row in doc["briefs"].items()}
+    return doc
+
+
 def settle(doc, make_judge, *, brief=None, check=None, find=None):
     """(answer, job, lines). `answer` is what the command replies when a model or, in a brief, its settings are open, else None.
     A repair without a model takes that of its picture through `find` (own_model.Finder): then `job` holds the filled steps
@@ -661,10 +729,10 @@ def settle(doc, make_judge, *, brief=None, check=None, find=None):
         shown, rest = rows(step, make_judge(), at=place(step), work=work)
         more = [item["id"] for item, _ in open_steps[1:]]
         style = asked_style(step)
-        return {"ok": False, "code": "choose_model", "step": step["id"], **({"style": style} if style else {}),
-                "error": f"{step['id']}: {error}, so no job was made. Put one `set` into the brief, with a value for "
+        return {"ok": False, "code": "choose_model", "step": step["id"], "kind": step["kind"], **({"style": style} if style else {}),
+                "error": f"{step['id']}: {error}, so no job was made. Write the fields of one `set` {into(doc, step)}, with a value for "
                          "each setting in its `liked`. Other values run too.",
-                "order": ORDER, **({} if style or work else {"leading_by_style": leading_by_style()}),
+                "write_them": into(doc, step), "order": ORDER, **({} if style or work else {"leading_by_style": leading_by_style()}),
                 **({} if work else {"hard_construction_guide": "Hard-construction numbers, scope limits and licences: ./art route image"}),
                 "ways": shown, **({"also_possible": rest} if rest else {}),
                 **({"same_choice_for": more} if more else {}), **guide(step), "retryable": False}
@@ -685,7 +753,7 @@ def settle(doc, make_judge, *, brief=None, check=None, find=None):
         if isinstance(step, dict) and step.get("kind") == "tile" and step.get("redraw") is True:
             if not (step.get("edit_engine") or step.get("model")):
                 proxy = _tile_redraw_proxy({**step, "edit_engine": "klein"})
-                return {"ok": False, "code": "choose_model", "step": step["id"],
+                return {"ok": False, "code": "choose_model", "step": step["id"], "kind": "tile",
                         "error": f"{step['id']}: tile redraw=true names no edit_engine or model, so no job was made. "
                                  "Set edit_engine (e.g. klein) and values from its liked ranges.",
                         "set": ways.nested(place(step), {"edit_engine": "klein", "steps": "?", "sampler": "?", "scheduler": "?"}),
@@ -694,10 +762,12 @@ def settle(doc, make_judge, *, brief=None, check=None, find=None):
             if name and left:
                 proxy = _tile_redraw_proxy(step)
                 chosen = {k: step[k] for k in ("edit_engine", "model") if k in step}
-                return {"ok": False, "code": "choose_settings", "step": step["id"],
+                form = settings_form(proxy, name, left)
+                return {"ok": False, "code": "choose_settings", "step": step["id"], "kind": "tile",
                         "error": f"{step['id']}: {name} is named for tile redraw, still to set: {', '.join(left)}. "
                                  "No job was made. Other values than the liked ones run too.",
                         "set": ways.nested(place(step), {**chosen, **dict.fromkeys(left, "?")}),
+                        **({"form": ways.nested(place(step), {**chosen, **form})} if form else {}),
                         "liked": liked(proxy, name), "tested": tested(proxy, name), "retryable": False}, doc, {}
     import whole_edit
     for step in expanded["steps"]:
@@ -738,10 +808,12 @@ def settle(doc, make_judge, *, brief=None, check=None, find=None):
             if check:
                 check(copy.deepcopy(expanded))
             chosen = {key: step[key] for key in ("engine", "model", "variant", "checkpoint") if key in step}
-            return {"ok": False, "code": "choose_settings", "step": step["id"],
+            form = settings_form(step, name, left)
+            return {"ok": False, "code": "choose_settings", "step": step["id"], "kind": step["kind"],
                     "error": f"{step['id']}: {name} is named, still to set: {', '.join(left)}. No job was made. Other values than "
-                             "the liked ones run too.",
+                             "the liked ones run too." + (" `form` shows how a job writes them, with values from the liked ranges." if form else ""),
                     "set": ways.nested(place(step), {**chosen, **dict.fromkeys(left, "?")}),
+                    **({"form": ways.nested(place(step), {**chosen, **form})} if form else {}),
                     **({"not_transferred": changed} if changed else {}),
                     "liked": liked(step, name), "tested": tested(step, name), **guide(step), "retryable": False}, doc, lines
     return None, doc, lines

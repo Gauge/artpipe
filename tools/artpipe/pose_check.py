@@ -99,7 +99,8 @@ def finder():
     if gone := refpose.lacking():
         return None, f"{gone[0]} not installed. To install the pose finder: {gone[1]}"
     try:
-        import onnxruntime  # noqa: F401
+        from startup_env import load_onnxruntime
+        load_onnxruntime()
         import keypoints
         return keypoints.Estimator(), None
     except (ImportError, FileNotFoundError) as exc:

@@ -15,6 +15,12 @@ from __future__ import annotations
 import argparse, base64, io, json, threading, time
 from pathlib import Path
 
+if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 try:   # resolved by name when FastAPI reads the handler's annotations; the tests run without it
     from fastapi import Request
 except ImportError:

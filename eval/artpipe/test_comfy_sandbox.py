@@ -199,7 +199,7 @@ class SandboxTests(unittest.TestCase):
         popen.assert_called_once_with(
             [str(self.root / "python"), "-B", "-u", "-c", mock.ANY, str(self.comfy / "main.py"), "--listen", "127.0.0.1",
              "--port", "8199", "--offline", "--disable-auto-launch", "--cache-none", "--disable-smart-memory"],
-            cwd=self.comfy, env=environ, stdin=subprocess.PIPE, stdout=log, stderr=log)
+            cwd=self.comfy, env={**environ, **sandbox.REPORTING_OFF}, stdin=subprocess.PIPE, stdout=log, stderr=log)
         self.assertEqual(api.call_args_list, [mock.call(8199, "/system_stats")] * 2)
         nap.assert_called_once_with(.5)
         proc.stdin.write.assert_called_once_with(b"1")

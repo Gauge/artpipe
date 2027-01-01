@@ -14,7 +14,8 @@ def assets(group, *names):
 
 
 def session(path):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
 
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = opts.inter_op_num_threads = 1

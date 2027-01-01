@@ -16,6 +16,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 import shutil
 from tempfile import TemporaryDirectory
 
@@ -55,6 +56,23 @@ def brief_path(folder) -> Path:
     return p if p.suffix == ".json" else p / "brief.json"
 
 
+def command(action, folder, *args):
+    path = brief_path(folder)
+    target = path if Path(folder).suffix == ".json" else path.parent
+    return shlex.join(["./art", "brief", action, str(target), *args])
+
+
+def approval_action(folder, doc):
+    if conflict := next((row for row in doc["conflicts"] if row.get("status") == "open"), None):
+        return {"next": None, "action": "choose_conflict_source", "topic": conflict["topic"], "valid": list(conflict["values"]),
+                "choose": command("decide", folder, conflict["topic"], "--use", "SOURCE", "--reason", "TEXT"),
+                "message": "Choose a source for this conflict and say why it should be used."}
+    if doc["approval"].get("status") == "approved":
+        return {"next": None}
+    return {"next": command("approve", folder, "--reviewer", "agent"),
+            "message": "Review the roles and proposed conflict defaults before approving them."}
+
+
 def _output_names(doc):
     for rid, ref in doc.get("references", {}).items():
         entry_name(rid, "reference")
@@ -69,7 +87,9 @@ def _output_names(doc):
 def load(folder) -> dict:
     path = brief_path(folder)
     if not path.is_file():
-        raise ValueError(f"No brief at {path}. Start one with ./art brief init {folder}")
+        error = ValueError(f"No brief at {path}. Start a brief in this folder.")
+        error.fix_cmd = command("init", folder)
+        raise error
     doc = json.loads(path.read_text(encoding="utf-8-sig"))
     if doc.get("schema") != SCHEMA:
         raise ValueError(f"{path} is not a {SCHEMA} brief")
@@ -84,9 +104,8 @@ def save(folder, doc: dict) -> Path:
         raise ValueError("Brief not saved: " + "; ".join(problems))
     _output_names(doc)
     doc["updated"] = now()
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    from owned_paths import atomic_text
+    atomic_text(path, json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     return path
 
 
@@ -368,7 +387,7 @@ def decide(folder, topic: str, use: str, reason: str, by: str = "user") -> dict:
     c.update({"decision": f"use {use}", "use": use, "reason": reason, "by": by,
               "status": "approved" if same else "corrected"})
     save(folder, doc)
-    return {"ok": True, "conflict": c, "next": "./art brief merge DIR applies it to the palette"}
+    return {"ok": True, "conflict": c, "next": command("merge", folder)}
 
 
 def approve(folder, reviewer: str, ids=(), board: str | None = None, changes: str | None = None,
@@ -390,7 +409,9 @@ def approve(folder, reviewer: str, ids=(), board: str | None = None, changes: st
     else:
         undecided = [c["topic"] for c in doc["conflicts"] if c.get("status") == "open"]
         if undecided and not changes:
-            raise ValueError(f"Decide the open conflicts first (./art brief decide): {undecided}")
+            error = ValueError(f"Decide the open conflicts first (./art brief decide): {undecided}")
+            error.answer = {"ok": False, "code": "open_brief_conflict", "error": str(error), **approval_action(folder, doc)}
+            raise error
         open_items = [c for c in doc["conflicts"] if c.get("status") == "proposed"]
         doc["approval"] = {"status": "changes" if changes else "approved", "reviewer": reviewer, "at": now(),
                            "board": board, "changes": changes, "open_conflicts_at_approval": len(open_items)}
@@ -415,7 +436,7 @@ def status(folder) -> dict:
         by_role.setdefault(r["role"], []).append(f"{r['ref']}" + (f"/{r['view']}" if r.get("view") else ""))
     flags = [{"ref": rid, **f} for rid, ref in doc["references"].items() for f in ref.get("flags", [])
              if f.get("severity") in ("warn", "block")]
-    return {"ok": True, "brief": str(brief_path(folder)), "name": doc["name"],
+    out = {"ok": True, "brief": str(brief_path(folder)), "name": doc["name"],
             "references": {rid: {"views": list(ref.get("views", {})), "note": ref["note"]} for rid, ref in doc["references"].items()},
             "roles": by_role, "unused_roles": [r for r in ROLES if r not in by_role],
             "answer_keys": doc["answer_keys"],
@@ -425,6 +446,22 @@ def status(folder) -> dict:
             "flags": flags, "conflicts": [{k: c.get(k) for k in ("topic", "decision", "status")} for c in doc["conflicts"]],
             "gaps": [{k: g.get(k) for k in ("what", "plan")} for g in doc["gaps"]],
             "approval": doc["approval"], "problems": validate(doc)}
+    if out["problems"]:
+        out["next"] = "./art describe brief"
+    elif any(row.get("status") == "open" for row in doc["conflicts"]):
+        out.update(approval_action(folder, doc))
+    elif not out["references"]:
+        out.update(action="provide_reference", message="Supply a reference image and a note of what to use.",
+                   next="./art describe brief")
+    elif not out["prepared"]:
+        out["next"] = command("prepare", folder)
+    elif not out["extracted"]:
+        out["next"] = command("extract", folder)
+    elif not doc.get("merged"):
+        out["next"] = command("merge", folder)
+    else:
+        out.update(approval_action(folder, doc))
+    return out
 
 
 def pair_args(args) -> list[tuple[str, str]]:

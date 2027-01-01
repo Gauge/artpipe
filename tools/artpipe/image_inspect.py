@@ -108,10 +108,16 @@ def _settings(spec):
 
 
 def _write(res, out):
+    from owned_paths import new_text
     if out:
         out_p = Path(out).expanduser()
         out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        text = json.dumps(res, indent=1, ensure_ascii=False) + "\n"
+        if out_p.is_file() and out_p.read_bytes() == text.encode():
+            return res
+        if out_p.exists():
+            raise ValueError(f"Choose a new report path. {out_p} already exists.")
+        new_text(out_p, text)
     return res
 
 
@@ -153,16 +159,16 @@ def dispatch(args) -> dict:
 
 
 def inspect(args) -> dict:
+    from owned_paths import unlinked
+    if args.out:
+        unlinked(Path(args.out).expanduser())
     vision_mode = getattr(args, "vision_mode", None)
     vision = getattr(args, "vision", False) or vision_mode is not None
     if vision and (args.batch or args.diag is not None or args.crop):
         raise ValueError("--vision reviews full images. Pass IMAGE paths without --batch, --diag or --crop.")
     if args.list_checks:
         res = list_checks()
-        if args.out:
-            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.out).write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        return res
+        return _write(res, args.out)
     if args.batch:
         batch_p = Path(args.batch).expanduser()
         if not batch_p.is_file():
@@ -178,11 +184,7 @@ def inspect(args) -> dict:
             short=args.short,
             device=args.device,
         )
-        if args.out:
-            out_p = Path(args.out).expanduser()
-            out_p.parent.mkdir(parents=True, exist_ok=True)
-            out_p.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        return res
+        return _write(res, args.out)
 
     all_images = [*(args.images or []), *(getattr(args, "extra_images", None) or [])]
     if not all_images:
@@ -230,8 +232,4 @@ def inspect(args) -> dict:
         short=args.short,
         device=args.device,
     )
-    if args.out:
-        out_p = Path(args.out).expanduser()
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return res
+    return _write(res, args.out)

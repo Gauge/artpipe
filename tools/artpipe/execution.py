@@ -18,12 +18,14 @@ import registry
 import step_cache
 
 
-def fingerprint(tools, root):
+def fingerprint(tools, root, *, workbench=False):
     sources = [*tools.glob("*.py"), *tools.glob("*.ocio"),
                root / "art.py", root / "comfyui.lock.json",
                root / "workflows/artpipe/model-terms.lock.json"]
     for pattern in ("*.py", "manifest.json"):
         sources.extend((tools / "capabilities").rglob(pattern))
+    if workbench:
+        sources.extend((tools / "workbench").rglob("*.py"))
     return {p.relative_to(root).as_posix(): step_cache.sha(p) for p in sorted(sources) if p.is_file()}
 
 
@@ -187,7 +189,7 @@ def dispatch(step, dest, resolve, render, route, report, state, weights, cache, 
         if direct:
             checkpoint()
 
-    dynamic_mesh, mesh_used = not spec and kind == "mesh", {}
+    dynamic_mesh, mesh_used = not spec and kind == "mesh" and job.get("loading") != "lean", {}
 
     def submit(graph):
         if dynamic_mesh:
@@ -271,6 +273,9 @@ def dispatch(step, dest, resolve, render, route, report, state, weights, cache, 
             gates.inspect(contained(dest, leaf), leaf=leaf, primary=False)
     if spec:
         gates.measure(spec, module, path)
+        summarize = getattr(module, "answer", None)
+        if summarize:
+            primary["answer"] = summarize(dest)
         noted = getattr(module, "warnings", None)
         if callable(noted) and (notes := noted(job, dest)):  # not the standard module of that name
             primary.setdefault("warnings", []).extend(notes)
@@ -293,15 +298,22 @@ def dispatch(step, dest, resolve, render, route, report, state, weights, cache, 
                     if not output.is_file():
                         raise ValueError(f"Missing output {leaf}")
                     gates.inspect(output, solid=needs.get("solid", False), leaf=leaf, primary=False)
+        # A refused Workbench order already explains missing products in its answer.
+        # Continue inspecting the companions it actually made.
+        refused = summarize and registry.hook(kind, "workbench") and primary["answer"].get("done") is False
         for leaf, rule in declared.items():
             output = contained(dest, leaf)
-            if rule.get("optional") and not output.exists():        # it depends on what the inputs hold
+            if refused and (not output.is_file() or not output.stat().st_size):
+                report["delivery"] = [p for p in report["delivery"] if p != leaf]
+                continue
+            if rule.get("optional") and (not output.exists() or
+                    summarize and output.is_dir() and not any(p.is_file() for p in output.rglob("*"))):
                 report["delivery"] = [p for p in report["delivery"] if p != leaf]
                 continue
             if rule["type"] == "directory":
                 if not output.is_dir():
                     raise ValueError(f"Missing output directory {leaf}")
-                if output != path:
+                if output != path and not (summarize and rule.get("optional")):
                     gates.inspect(output, solid=needs.get("solid", False), leaf=leaf, primary=False,
                                   allow_empty=bool(rule.get("optional") or not rule.get("deliver", True) or (kind == "layerise" and leaf in ("steps", "work"))))
             elif not output.is_file():

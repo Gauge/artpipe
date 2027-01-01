@@ -643,6 +643,14 @@ class DocsToolTests(unittest.TestCase):
         self.assertTrue(self.run_report("reports/history.md")["ok"])  # untracked and not a page: overwriting is fine
         self.assertEqual(self.written(), ["docs/dev/h.md", "reports/history.md"])
 
+    def test_parser_reuses_the_loaded_cli_from_this_checkout(self):
+        import main
+
+        with mock.patch.object(docs_tool.subprocess, "run", side_effect=AssertionError("unexpected parser process")):
+            result = docs_tool.art_parser(ROOT)
+        self.assertEqual(result["description"], main.build_parser().description)
+        self.assertIn("--core", result["subs"]["check"]["flags"])
+
     def test_this_repository_lints_clean_and_fast(self):
         # CPU seconds of this process and the children lint waits for: wall time grows with other load.
         def cpu():

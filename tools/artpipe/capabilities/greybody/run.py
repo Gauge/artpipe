@@ -40,6 +40,7 @@ def draw_suits(told, work, seeds):
 
 
 def run(step, dest, resolve, render):
+    from owned_paths import managed_work
     validate(step)
     character = json.loads(Path(resolve(step["character"])).read_text(encoding="utf-8"))
     sheet = Path(resolve(step["sheet"]))
@@ -49,8 +50,11 @@ def run(step, dest, resolve, render):
         raise ValueError(f"Missing in the sheet folder: {', '.join(missing)}")
     data = json.loads((sheet / "camera.json").read_text(encoding="utf-8"))
     known = hashlib.sha256(b"".join((sheet / f"view_{a}.png").read_bytes() for a in ANGLES)).hexdigest()[:12]
-    work = code_root / step["work"] / known                          # other views start afresh, the same ones go on
-    work.mkdir(parents=True, exist_ok=True)
+    with managed_work(code_root, Path(step["work"]) / known, "greybody", [sheet, resolve(step["character"])]) as work:
+        return _build(step, dest, character, sheet, data, work)
+
+
+def _build(step, dest, character, sheet, data, work):
     told, notes = figure(character, sheet, work), []
     pictures, dressed = {}, {}
     for a in ANGLES:

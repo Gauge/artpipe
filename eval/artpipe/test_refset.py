@@ -767,6 +767,7 @@ class IdentityTests(unittest.TestCase):
         step = {"id": "hero", "kind": "refset"}
         with (patch.object(paths.Store, "local", side_effect=self.root.joinpath), patch.object(refset, "PLAN_SECONDS", 2),
               self.reader(**limits) as ask, patch.object(vlm_client, "image_profile", return_value=(None, None)),
+              patch.object(vlm_client, "default_max_slots", return_value=1),
               patch.object(vlm_client, "lock_dir", return_value=self.root / "locks"),
               patch.object(vlm_client, "default_max_slots", return_value=1),
               patch.object(vlm_client, "_read_until", side_effect=late)):

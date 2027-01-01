@@ -420,6 +420,7 @@ def _inspect(
     require_animation: bool = False,
     require_skin: bool = False,
     *, allow_open: bool = False, check_quality: bool = True, deep: bool = False,
+    parsed: tuple | None = None, measure_topology: bool = True,
 ) -> tuple[dict, list[str]]:
     import numpy as np
     from PIL import Image
@@ -439,7 +440,7 @@ def _inspect(
     if not file_path.is_file():
         raise ValueError(f"GLB input must be a file, not a directory: {file_path}")
 
-    doc, bin_bytes, container = _parse_glb_container(file_path)
+    doc, bin_bytes, container = parsed if parsed is not None else _parse_glb_container(file_path)
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -632,14 +633,18 @@ def _inspect(
         atype = acc.get("type")
         count = acc.get("count")
         ok = True
-        if ctype not in _COMPONENT_TYPES:
+        if not _is_int(ctype) or ctype not in _COMPONENT_TYPES:
             errors.append(f"accessors[{i}].componentType {ctype!r} is invalid.")
             ok = False
-        if atype not in _ACCESSOR_TYPES:
+        if not isinstance(atype, str) or atype not in _ACCESSOR_TYPES:
             errors.append(f"accessors[{i}].type {atype!r} is invalid.")
             ok = False
         if not _is_int(count) or count <= 0:
             errors.append(f"accessors[{i}].count must be a positive integer.")
+            ok = False
+        normalized = acc.get("normalized", False)
+        if type(normalized) is not bool or (normalized and ctype not in (5120, 5121, 5122, 5123)):
+            errors.append(f"accessors[{i}].normalized is invalid for componentType {ctype!r}.")
             ok = False
 
         if "bufferView" in acc:
@@ -806,12 +811,18 @@ def _inspect(
             continue
         material_names.append(mat.get("name") or f"material_{i}")
         am = mat.get("alphaMode", "OPAQUE")
-        alpha_modes[am] = alpha_modes.get(am, 0) + 1
+        if isinstance(am, str):
+            alpha_modes[am] = alpha_modes.get(am, 0) + 1
+        else:
+            errors.append(f"materials[{i}].alphaMode must be a string.")
         if mat.get("doubleSided"):
             double_sided_count += 1
         if isinstance(mat.get("extensions"), dict) and "KHR_materials_unlit" in mat["extensions"]:
             unlit_count += 1
         pbr = mat.get("pbrMetallicRoughness") or {}
+        if not isinstance(pbr, dict):
+            errors.append(f"materials[{i}].pbrMetallicRoughness must be an object.")
+            pbr = {}
         if any(k in pbr for k in ("baseColorTexture", "metallicRoughnessTexture")) or any(
             k in mat for k in ("normalTexture", "occlusionTexture", "emissiveTexture")
         ):
@@ -867,7 +878,7 @@ def _inspect(
                 errors.append(f"meshes[{m_idx}].primitives[{p_idx}] must be an object.")
                 continue
             mode = prim.get("mode", 4)
-            if mode not in _PRIMITIVE_MODES:
+            if not _is_int(mode) or mode not in _PRIMITIVE_MODES:
                 errors.append(f"meshes[{m_idx}].primitives[{p_idx}].mode {mode!r} is invalid.")
                 continue
             attrs = prim.get("attributes")
@@ -1007,11 +1018,12 @@ def _inspect(
                             f"meshes[{m_idx}].primitives[{p_idx}] index {int(raw_idx.max())} out of range for {v_count} vertices."
                         )
                         continue
-                    faces = _triangle_indices(mode, raw_idx)
                 else:
-                    faces = _triangle_indices(mode, np.arange(v_count, dtype=np.int64))
-
-                parts.append((pos_arr, faces))
+                    raw_idx = None
+                if measure_topology:
+                    if raw_idx is None:
+                        raw_idx = np.arange(v_count, dtype=np.int64)
+                    parts.append((pos_arr, _triangle_indices(mode, raw_idx)))
 
         # Material boundaries split a single surface into primitives. Weld
         # across these splits, but never across different meshes or instances.
@@ -1239,7 +1251,7 @@ def _inspect(
             out_idx = smp.get("output")
             interp = smp.get("interpolation", "LINEAR")
             s_ok = True
-            if interp not in _ANIM_INTERPOLATIONS:
+            if not isinstance(interp, str) or interp not in _ANIM_INTERPOLATIONS:
                 msg = f"animations[{a_idx}].samplers[{s_idx}].interpolation {interp!r} is invalid."
                 errors.append(msg)
                 issues.append(msg)
@@ -1337,7 +1349,7 @@ def _inspect(
                     a_min_t = min(sampler_meta[s_idx]["t_min"], sampler_meta[s_idx]["t_min"] if a_min_t is None else a_min_t)
                     a_max_t = max(sampler_meta[s_idx]["t_max"], sampler_meta[s_idx]["t_max"] if a_max_t is None else a_max_t)
                 continue
-            if tpath not in _ANIM_TARGET_TYPES:
+            if not isinstance(tpath, str) or tpath not in _ANIM_TARGET_TYPES:
                 msg = f"animations[{a_idx}].channels[{c_idx}].target.path {tpath!r} is invalid."
                 errors.append(msg)
                 issues.append(msg)

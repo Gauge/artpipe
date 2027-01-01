@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "photosheet",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "photosheet": "multiple photos to a registered sheet"
+    }
+  },
+  "summary": "Make a registered reference sheet from photos.",
+  "inputs": {
+    "photos": {
+      "types": [
+        "image"
+      ],
+      "help": "Uncropped photos of the same object.",
+      "many": true
+    },
+    "spec": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Existing workbench evidence or order JSON."
+    },
+    "cutouts": {
+      "types": [
+        "image"
+      ],
+      "help": "Path to the workbench input.",
+      "many": true
+    }
+  },
+  "options": {
+    "longest": {
+      "type": "num",
+      "help": "Greatest object dimension in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "known": {
+      "type": "str",
+      "help": "Known length as PHOTO:X,Y:X,Y:MM.",
+      "default": null
+    },
+    "fill": {
+      "type": "int",
+      "help": "Tries per unseen region. Omit to leave it open.",
+      "default": null,
+      "min": 0
+    },
+    "px": {
+      "type": "int",
+      "help": "Width of each view in pixels.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "threads": {
+      "type": "int",
+      "help": "CPU threads for sheet work, from 1 to 4.",
+      "default": 1,
+      "min": 1,
+      "max": 4
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "photos": [
+      "$front",
+      "$side"
+    ]
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Build a registered sheet](../../../../docs/artpipe/3D-FROM-PICTURE.md)"
+}

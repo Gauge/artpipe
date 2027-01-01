@@ -310,15 +310,22 @@ def cached_runner(runner, cache):
     def run(steps, seed):
         cache.mkdir(parents=True, exist_ok=True)
         keys = {st["id"]: step_key(st) for st in steps}
+        from owned_paths import destination, unlinked, unused
+        unlinked(cache)
+        for key in set(keys.values()):
+            if not destination(cache, Path(key) / "ok").is_file():
+                unused(cache / key)
         todo = [st for st in steps if not (cache / keys[st["id"]] / "ok").is_file()]
         reports, dirs = runner(todo, seed) if todo else ({}, {})
         for st in todo:
             sid, rep = st["id"], reports.get(st["id"], {})
             if rep.get("state") == "ok" and dirs.get(sid) and Path(dirs[sid]).is_dir():
                 slot = cache / keys[sid]
-                shutil.rmtree(slot, ignore_errors=True)
+                if (slot / "ok").is_file():    # identical steps can share the same key
+                    continue
                 shutil.copytree(dirs[sid], slot)
-                (slot / "ok").write_text(sid, encoding="utf-8")
+                with (slot / "ok").open("x", encoding="utf-8") as mark:
+                    mark.write(sid)
         out_r, out_d = {}, {}
         for st in steps:
             slot = cache / keys[st["id"]]

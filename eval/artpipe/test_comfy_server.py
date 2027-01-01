@@ -607,7 +607,7 @@ class RuntimeTests(Sandbox):
         with mock.patch.object(Stub, "get", gone), mock.patch.object(server, "LOCAL", True), \
                 mock.patch.object(server, "_record", return_value=None):
             result = main.run(BRIEF)
-            info = self.cli("status", result["manifest"])
+            info = self.cli("status", result["manifest"], "--max-bytes", "8192")
             self.assertEqual(info["state"], "interrupted")
             self.assertEqual(info["diagnosis"]["cause"], "server_down")
             self.assertTrue(self.cli("recover", result["manifest"])["ok"])
@@ -654,7 +654,7 @@ class RuntimeTests(Sandbox):
                                 "extra_info": {"node_id": "7", "class_type": "NewLoader"}}, "node_errors": {}}
         result = main.run(BRIEF)
         self.assertFalse(result["ok"])
-        diagnosis = self.cli("status", result["manifest"])["diagnosis"]
+        diagnosis = self.cli("status", result["manifest"], "--max-bytes", "8192")["diagnosis"]
         self.assertEqual(diagnosis["cause"], "missing_node")
         self.assertEqual(diagnosis["class_type"], "NewLoader")
         self.assertFalse(any(p.startswith("/history") for p in self.calls))
@@ -667,7 +667,7 @@ class RuntimeTests(Sandbox):
         with mock.patch.object(main, "free_idle_comfy", return_value=False):
             result = main.run(BRIEF)
         self.assertFalse(result["ok"])
-        info = self.cli("status", result["manifest"])
+        info = self.cli("status", result["manifest"], "--max-bytes", "8192")
         self.assertEqual(info["diagnosis"]["cause"], "cuda_oom")
         self.assertEqual(info["prompt_status"], "error")
         self.assertTrue(self.cli("recover", result["manifest"])["ok"])
@@ -767,7 +767,9 @@ class RuntimeTests(Sandbox):
             self.assertIn("running", self.cli("recover", manifest)["error"])
             self.queue["queue_running"].clear()
             self.history[key] = history()
-            self.assertIn("reconcile", self.cli("status", manifest)["collect"])
+            detailed = self.cli("status", manifest, "--max-bytes", "8192")
+            self.assertIn("reconcile", detailed["collect"])
+            self.assertEqual(self.cli("status", manifest)["next"], detailed["collect"])
             self.assertIn("succeeded", self.cli("recover", manifest)["error"])
         self.assertEqual(self.posts, ["/prompt", "/prompt"])
 
@@ -816,7 +818,7 @@ class RuntimeTests(Sandbox):
         self.history[key] = history()
         self.assertEqual(self.cli("status", manifest)["state"], "ready")
         self.assertIn("succeeded", self.cli("recover", manifest)["error"])
-        retry = self.cli("retry", manifest)
+        retry = self.cli("retry", manifest, "--full")
         self.assertTrue(retry["ok"], retry)
         self.assertTrue((self.root / retry["results"]["asset"]).is_file())
         self.assertEqual(self.posts, ["/prompt"])
@@ -869,7 +871,7 @@ class RuntimeTests(Sandbox):
         self.queue["queue_running"] = []
         self.history[key] = history()
         self.assertIn("succeeded", self.cli("recover", manifest)["error"])
-        retry = self.cli("retry", manifest)
+        retry = self.cli("retry", manifest, "--full")
         self.assertTrue(retry["ok"], retry)
         self.assertEqual(set(retry["results"]), {"cpu", "asset"})
         self.assertEqual(self.posts, ["/prompt"])

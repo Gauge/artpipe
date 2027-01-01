@@ -55,7 +55,9 @@ def register(sub):
     status = actions.add_parser("status")
     status.add_argument("id", nargs="?", type=queue_id)
     status.add_argument("--limit", type=int, default=10)
-    actions.add_parser("cancel").add_argument("id", type=cancel_target)
+    cancel = actions.add_parser("cancel")
+    cancel.add_argument("id", type=cancel_target)
+    cancel.add_argument("--other-project", action="store_true", help="confirm cancellation outside this checkout by typing the full ticket ID in a local terminal")
     actions.add_parser("retry").add_argument("id", type=int)
 
 
@@ -70,7 +72,7 @@ def describe():
         "review": catalog.STATES,
         "review_entry": "reviewed reviewer rights defects manual_edits tags".split(),
         "queue": {"add": "JOB [--retries N]", "run": "", "status": "[ID] [--limit N]",
-                  "cancel": "ID", "retry": "NUMBER", "list": "[--all]", "measure": "MODEL"},
+                  "cancel": "ID [--other-project]", "retry": "NUMBER", "list": "[--all]", "measure": "MODEL"},
         "ids": {"saved": "job number", "gpu": "32 hexadecimal characters"},
         "counts": "queued running succeeded failed cancelled".split(),
         "job": "id job state attempts retries pid stale last history".split(),
@@ -94,9 +96,11 @@ def dispatch(root, args, validate, run, api, *, checkout, locks):
 
     if action in (None, "list", "measure") or isinstance(getattr(args, "id", None), str):
         return broker_runner.command(args, locks)
+    if action == "cancel" and getattr(args, "other_project", False):
+        raise ValueError("--other-project requires a full ticket ID. Saved job numbers are local to this checkout.")
 
     def runner(doc, *, on_start):
-        result = run(doc, on_start=on_start)
+        result = run(doc, on_start=on_start, queued_cpu=True)
         return (0 if result["ok"] else 1), result
 
     import gpu_cards

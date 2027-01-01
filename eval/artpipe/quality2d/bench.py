@@ -20,6 +20,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 sys.path.insert(0, str(HERE))
 import metrics  # noqa: E402
 

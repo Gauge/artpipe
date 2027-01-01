@@ -19,12 +19,21 @@ def signature(data, files):
 
 def cached(work, state, inputs, targets, build):
     """Reuse only complete sets built on the same lower surfaces and rig."""
-    entry = work / "pieces" / signature(state, inputs)
+    from owned_paths import check_tree, destination, spare, unlinked
+    unlinked(work)
+    entry = destination(work, "pieces/" + signature(state, inputs))
+    check_tree(entry)
+    for path in targets:
+        unlinked(path)
+        if any(path.resolve() == source.resolve() for source in inputs):
+            raise ValueError("Use a cache destination separate from its input")
     if not (entry / "done").is_file():
         build()
         if not all(path.is_file() for path in targets):
             return
-        entry.mkdir(parents=True, exist_ok=True)
+        if entry.exists():
+            entry.rename(spare(entry.with_name(entry.name + "-before")))
+        entry.mkdir(parents=True)
         for n, path in enumerate(targets):
             shutil.copyfile(path, entry / str(n))
         (entry / "done").touch()

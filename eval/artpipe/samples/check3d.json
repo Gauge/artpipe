@@ -1,0 +1,23 @@
+{
+  "category": "check",
+  "look_for": "The turn sheet shows the same model at several angles.",
+  "inputs": {
+    "model": {
+      "make": "model",
+      "is": [
+        "textured"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "check3d",
+      "model": "$model",
+      "mode": "preview"
+    }
+  ],
+  "show": [
+    "preview.png"
+  ]
+}

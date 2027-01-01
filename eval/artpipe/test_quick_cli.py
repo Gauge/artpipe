@@ -77,13 +77,13 @@ class QuickCliTests(unittest.TestCase):
         # wire-size gate that works on a checkout without model weights.
         self.enterContext(main.held.opened())
         tokenizer = token_counter()
-        catalogue = cli("route")
+        catalogue = cli("route", "--full")
         audiences = set(catalogue["workflows"].split()) | {"layers"}
         audiences.update(name for section in catalogue["blocks"].values() for name in section)
         audiences.update(name for section in catalogue["tools"].values() for name in section.split())
         audiences.update(main.ROUTE)
         audiences.update(main.steer.FLOWS)
-        kinds = set(cli("describe")["step_fields"]) | audiences - {"layers"}
+        kinds = set(cli("describe", "--all")["step_fields"]) | audiences - {"layers"}
         kinds.update(set(main.held.offered(main.profiles.ALIAS_OF)))
         with host(short=True):
             named_routes = cli("route", *sorted(audiences))["routes"]
@@ -94,7 +94,7 @@ class QuickCliTests(unittest.TestCase):
         described = {name for key in ("step_fields", "goals", "templates") for name in descriptions.get(key, {})}
         self.assertEqual(described, kinds)
         answers = {f"route {name}": value for name, value in named_routes.items()}
-        largest = [name for name, reply in named_routes.items() if len(reply.get("ways", [])) > 10]
+        largest = [name for name, reply in named_routes.items() if reply.get("way_count", 0) > 10]
         if largest:
             for fit in ("unmeasured", "download"):
                 with host(fit=fit):
@@ -121,13 +121,14 @@ class QuickCliTests(unittest.TestCase):
             "route animate": "3386e6f07e479562a236b619374b143663f3c2419dc76a6d1709f1267a67d4a1",
             "route chain_picture": "be8246a489337ff700152cf43b9338d25f3f117ff6e27f9a7107d08d05735347",
             "route picture": "f3efd731e09db14d0038f4f955a8cc303d57cb9b4ca668532d86289d8a171d77",
-            "describe model": "b84969777ed2a9eb794f27f7d7de4cc7c1b7658e64ffd2ba74b933a9fe164fc5",
+            "describe model": "ee570a8510d93378de79e1d51362725bd1dc5195cec814f35ef7652064df104a",
             "describe identity": "96f5e1296bbe6900f2a1ead74e3210af0b7378ac408fcc245eb1c9e87e2ec01d",
             "describe layerise": "33e957a9b4ee47fff4ace549c5958aef876f98fb81db78aa824fb1be45ed3dcc",
             "describe animate": "e62b127d97f5047f4336cf136255e01e8a05c63d4d0be6916507207ccf74378b",
             "describe faceanim": "53d425f99dc3829a261ebd065a5a5798aa240a83361656d4b055f437e86e989d",
         }
         with main.held.opened(), host():
+            self.assertEqual(cli("route", "animate")["goal"], "animate")
             for command, fingerprint in expected.items():
                 with self.subTest(command=command):
                     reply = cli(*command.split(), "--full")
@@ -147,9 +148,10 @@ class QuickCliTests(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue()), route)
             self.assertEqual(len(output.getvalue().splitlines()), len(route["ways"]) + 2)
             full = cli("route", "image", "--full")
-            self.assertEqual(len(route["ways"]), len(full["ways"]))
-            for index in (0, len(full["ways"]) - 1):
-                args = shlex.split(route["ways"][index][-1])
+            self.assertEqual(route["way_count"], len(full["ways"]))
+            for row in route["ways"]:
+                args = shlex.split(row[-1])
+                index = int(args[-1]) - 1
                 self.assertEqual(cli(*args[1:])["way"], full["ways"][index])
                 self.assertIn("liked", full["ways"][index])
             with self.assertRaisesRegex(ValueError, "Choose a way"):
@@ -174,7 +176,15 @@ class QuickCliTests(unittest.TestCase):
                 with self.subTest(kind=kind):
                     info = cli("describe", kind)[group][kind]
                     args = shlex.split(info["plan"])
-                    self.assertTrue(cli(*args[1:])["ok"])
+                    brief = json.loads(args[2])
+                    self.assertEqual(brief["goal"], kind)
+                    for key in ("engine", "steps", "sampler", "scheduler", "size"):
+                        self.assertEqual(brief[key], "?")
+                    brief.update(engine="sdxl", steps=24, cfg=5.5, sampler="euler",
+                                 scheduler="normal", size=[832, 1216])
+                    args[2] = json.dumps(brief)
+                    reply = cli(*args[1:])
+                    self.assertTrue(reply["ok"], reply)
                     self.assertTrue(info["outputs"])
                     self.assertTrue(info["review"])
 

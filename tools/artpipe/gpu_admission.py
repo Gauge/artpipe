@@ -22,12 +22,12 @@ def physical_sample(*, uuid=None):
     """Require one unambiguous physical card."""
     try:
         output = subprocess.check_output(
-            ["nvidia-smi", *device_filter(uuid), "--query-gpu=uuid,memory.total,memory.free,utilization.gpu",
+            ["nvidia-smi", *device_filter(uuid), "--query-gpu=index,uuid,memory.total,memory.free,utilization.gpu",
              "--format=csv,noheader,nounits"], text=True, stderr=subprocess.DEVNULL, timeout=2)
-        device, total, free, busy = output.strip().split(",")
         if "\n" in output.strip():
             return None
-        return dict(device=device.strip(), total_vram_mib=int(total), free_vram_mib=int(free),
+        card, device, total, free, busy = output.strip().split(",")
+        return dict(card=f"cuda:{int(card)}", device=device.strip(), total_vram_mib=int(total), free_vram_mib=int(free),
                     utilization_pct=int(busy))
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
@@ -245,7 +245,9 @@ def fit(job, capacity):
                 result["reason"] = f"GPU needs {need} MiB free VRAM ({source}), only {comparison} MiB free"
         return result
     if strict and need is not None:
-        check_mem = comparison if floor_applies else available
+        # A graph may evict its own cache. A fixed budget or a direct worker
+        # cannot use cache capacity that the sample did not report.
+        check_mem = comparison if floor_applies or resources.get("hard_limit") or job.get("transient") else available
         if total is not None and need > total:
             result["blocked_reason"] = "exceeds_total_vram"
             result["reason"] = f"GPU needs {need} MiB VRAM ({source}), card has {total} MiB"

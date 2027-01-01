@@ -1,0 +1,64 @@
+# CPython 3.12 Linux x86_64, PyPI. Compressed bytes and license per distribution. build123d stays at 0.13 because bd-warehouse 0.4.0 needs it below 0.14.
+anytree==2.13.0 --hash=sha256:4cbcf10df36b1f1cba131b7e487ff3edafc9d6e932a3c70071b5b768bab901ff  # 45077 Apache-2.0
+asttokens==3.0.2 --hash=sha256:9da13157f5b28becde0bd374fc677dcd3c290614264eff096f167c469cd9f933  # 28702 Apache-2.0
+bd-materials==0.2.6 --hash=sha256:1eee8785e0b767dcba39714be32694bc570cef0cd77888063525e207a8012d1a  # 79140 Apache-2.0
+bd-warehouse==0.4.0 --hash=sha256:2bb830513dc53a5095904d645a92466e629a50bd5493783544bdf3a7d5efc339  # 179019 Apache-2.0
+build123d==0.13.0 --hash=sha256:177f114e5f0514054189134346d386c7004048f8e58430b9b84b74a04fbc94fe  # 387753 Apache-2.0
+cadquery-ocp-novtk==8.0.1.2.0 --hash=sha256:f3165f36899ed54bb1d44860e26f3c533b01521bcc2f5ff0783714a3eaad6130  # 78370051 Apache-2.0 AND LGPL-2.1-only WITH OCCT-exception-1.0
+cadquery-ocp-proxy==8.0.1.2.0 --hash=sha256:8b72d2a3c70d4da65e076dab6b526cce754a6f8a63c1c6881954ae034299be8c  # 3259 Apache-2.0
+certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f  # 127913 MPL-2.0
+charset-normalizer==3.5.3 --hash=sha256:e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6  # 257134 MIT
+cloudpickle==3.1.3 --hash=sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb  # 22399 BSD-3-Clause
+dataclasses-json==0.6.7 --hash=sha256:0dbf33f26c8d5305befd61b39d2b3414e8a407bedc2834dea9b8d642666fb40a  # 28686 MIT
+deprecated==3.0.1 --hash=sha256:eda314c115e8bc0fe52b90a6869e19240ac3cedb7449adfdba5981cf9ef693e1  # 22191 MIT
+executing==2.3.0 --hash=sha256:736e859c9f8701f11fcf516856f26f562e04776387824b43a35a1dfe21c84122  # 29393 MIT
+ezdxf==1.4.5 --hash=sha256:0b2b1bd330a4919433434585a363dc981e0d62833f3bde3582b40bedc0b31425  # 6190473 MIT
+fonttools==4.69.1 --hash=sha256:b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118  # 6740113 MIT
+idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4  # 70668 BSD-3-Clause
+ipython==9.19.1 --hash=sha256:06158707d8bb83f0bb0f03cc358de185dcf2fe99187bbce03e9971c22616a7c5  # 649865 BSD-3-Clause
+ipython-pygments-lexers==1.2.0 --hash=sha256:6e3bff09c54a4f39050fcf99b4da5e07442831ba14cd1d1537728adf5222ad1f  # 8746 BSD-3-Clause
+jedi==0.20.2 --hash=sha256:cd9f187fc3e25f7ebe0f512b436369db1f9d8b7c242a0b23159a7c0fd012fb1b  # 4886924 MIT
+joblib==1.6.0 --hash=sha256:3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba  # 306115 BSD-3-Clause
+lib3mf==2.5.0 --hash=sha256:b4c00033c47cfeac93b7daa069fb46e8dea4391d5522b79cd6e9f6af75e33013  # 1575000 BSD-3-Clause
+manifold3d==3.2.1 --hash=sha256:97980907caf39be40a9b3cf1a810abe3f51b134461652dc39d8dc3c7d29e838a  # 1215227 Apache-2.0
+marshmallow==3.26.2 --hash=sha256:013fa8a3c4c276c24d26d84ce934dc964e2aa794345a0f8c7e5a7191482c8a73  # 50964 MIT
+matplotlib-inline==0.2.2 --hash=sha256:3c821cf1c209f59fb2d2d64abbf5b23b67bcb2210d663f9918dd851c6da1fcf6  # 9534 BSD-3-Clause
+mpmath==1.3.0 --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c  # 536198 BSD-3-Clause
+mypy-extensions==1.2.0 --hash=sha256:993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768  # 5114 MIT
+narwhals==2.31.0 --hash=sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6  # 510583 MIT
+numpy==2.5.5 --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507  # 15720599 BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+ocp-gordon==0.3.1 --hash=sha256:5df14c38032dcca582ba788e53f8d2e8b39a646a5ea786a0309e8494b3061a81  # 52347 Apache-2.0
+ocpsvg==0.7.0 --hash=sha256:a476bb48b6b2e2d9f1f3a6356fde579373d681618b39a6ad9c99a808a0113997  # 20946 Apache-2.0
+packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2  # 140049 Apache-2.0 OR BSD-2-Clause
+parso==0.8.8 --hash=sha256:240c5454e1bd2bcde472260640c1bd2ca64ca208f9e774296275fe9ee231b98c  # 107240 MIT
+pexpect==4.9.0 --hash=sha256:7236d1e080e4936be2dc3e326cec0af72acf9212a7e1d060210e70a47e253523  # 63772 ISC
+pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca  # 7144542 MIT-CMU
+platformdirs==4.16.0 --hash=sha256:b1e850499b77dd0c1d949a34c72f54efa964c59e66eb94bcc9ea05ceeb33dc18  # 95660 MIT
+prompt-toolkit==3.0.53 --hash=sha256:01c0891d7f9237d5e339f7d3e42cdae80b7534abb1c7c0e3352efba6231492f2  # 392288 BSD-3-Clause
+psutil==7.2.2 --hash=sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9  # 155560 BSD-3-Clause
+ptyprocess==0.7.0 --hash=sha256:4b41f3967fce3af57cc7e94b888626c18bf37a083e3651ca8feeb66d492fef35  # 13993 ISC
+pure-eval==0.2.4 --hash=sha256:96cae060a313cfaad51bb761278bfb0e62dc0248d9315a81173752dc546cd37a  # 11893 MIT
+py-gearworks==0.0.26 --hash=sha256:1857f214070d641b6265f68536e5e3a4a71d30cfc751e2e7ddd3dcea28361362  # 90654 Apache-2.0
+pygltflib==1.16.5 --hash=sha256:41d3349c59dcf1586faeaee29c967be07ac2bf7cecdb8ae2b527da1f25afdaac  # 27557 MIT
+pygments==2.21.1 --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6  # 1256096 BSD-2-Clause
+pyparsing==3.3.4 --hash=sha256:908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac  # 124815 MIT
+requests==2.34.2 --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0  # 73075 Apache-2.0
+scikit-learn==1.10.0 --hash=sha256:56f4186829649828fcad7860ffcb311ec33d3d015943af5ec1909233fd374098  # 9569635 BSD-3-Clause
+scipy==1.18.1 --hash=sha256:f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218  # 35344199 BSD-3-Clause
+stack-data==0.6.3 --hash=sha256:d5558e0c25a4cb0853cddad3d77da9891a08cb85dd9f9f91b9f8cd66e511e695  # 24521 MIT
+svgelements==1.9.6 --hash=sha256:8a5cf2cc066d98e713d5b875b1d6e5eeb9b92e855e835ebd7caab2713ae1dcad  # 137856 MIT
+svgpathtools==1.8.0 --hash=sha256:783f6d32b37e1d6090fb31d56e6925909682b24ed50c361119a732d1a2c646f2  # 70703 MIT
+svgwrite==1.4.3 --hash=sha256:bb6b2b5450f1edbfa597d924f9ac2dd099e625562e492021d7dd614f65f8a22d  # 67122 MIT
+sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5  # 6299353 BSD-3-Clause
+threadpoolctl==3.8.0 --hash=sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da  # 32091 BSD-3-Clause
+# Bundled texture provenance and terms are in docs/artpipe/CAD-TEXTURES.md.
+# CAD setup omits local-source wood maps from the installed worker.
+threejs-materials==1.2.5 --hash=sha256:e622264388045fa35612b514ddaedecb213831c98aa0b140a101bbf3fdd527a6  # 89793030 Apache-2.0
+traitlets==5.16.1 --hash=sha256:f775618166caa0396c8e337099240f2bd3e5e917d203b2e6fbe21a58d3cb1f6b  # 86211 BSD-3-Clause
+trianglesolver==1.2 --hash=sha256:aa0903c3708b4e2b496f06d490cae72c6ff6274b00d1edce420fcfa3b2b76682  # 5377 MIT
+typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8  # 45571 PSF-2.0
+typing-inspect==0.9.0 --hash=sha256:9ee6fc59062311ef8547596ab6b955e1b8aa46242d854bfc78f4f6b0eff35f9f  # 8827 MIT
+urllib3==2.8.1 --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435  # 137362 MIT
+wcwidth==0.9.6 --hash=sha256:d71521ccee1bf117a6cc7d1fed8c8d926e908e5b8cda9bc6f84fef386be7233b  # 827267 MIT
+webcolors==24.8.0 --hash=sha256:fc4c3b59358ada164552084a8ebee637c221e4059267d0f8325b3b560f6c7f0a  # 15027 BSD-3-Clause
+wrapt==2.5.2 --hash=sha256:092472b7b1494deef40dac5e9f6295013a9d51b112b5fbc4350f64dc2574e46a  # 250614 BSD-2-Clause

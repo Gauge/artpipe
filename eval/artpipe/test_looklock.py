@@ -200,7 +200,7 @@ class LookTests(unittest.TestCase):
         with mock.patch.object(profiles, "configured_host_summary", return_value=summary):
             run = self.run_job({"steps": [self.edit(id="kept", input="a.png", look=self.save(), use_tuned_profile=True)]})
         self.assertEqual(inputs(self.graphs["kept"], "Flux2Scheduler")[0]["steps"], 7)
-        warning, = [w for w in run.summary()["warnings"]["kept"] if "without a mask" not in w]
+        warning, = [w for w in run.summary()["warnings"]["kept"] if "without a mask" not in w and "Nothing changed" not in w]
         self.assertIn("could not be identified this time: nvidia-smi failed", warning)
         self.assertIn("klein is used all the same (steps)", warning)
 
@@ -230,7 +230,8 @@ class LookTests(unittest.TestCase):
         self.assertEqual(run.done["edit"]["look_overrides"], changed)
         self.assertEqual(run.done["again"]["look_overrides"], [])
         self.assertEqual(len({row["look_hash"] for row in run.done.values()}), 1)
-        self.assertIn("Look overrides", run.summary()["warnings"]["edit"][0])
+        self.assertIn("Look overrides", " ".join(run.summary(4096)["warnings"]["edit"]))
+        self.assertTrue(run.summary()["warnings"]["edit"])      # some are left when not all fit
         self.assertEqual(inputs(self.graphs["edit"], "CLIPTextEncode")[0]["text"], "Smile. " + looklock.KEEP)
         self.assertEqual(inputs(self.graphs["edit"], "LoraLoaderModelOnly")[0]["strength_model"], 0.25)
         self.assertEqual(inputs(self.graphs["again"], "LoraLoaderModelOnly")[0]["strength_model"], 0.5)

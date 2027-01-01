@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import datetime, timezone
 import hashlib
+from owned_paths import destination, new_text, unlinked
 import io
 import json
 from pathlib import Path
@@ -312,9 +313,8 @@ def _download_verified_png(url: str, dest_png: Path, *, max_bytes: int = 15 * 10
         if min(w, h) < 128 or max(w, h) > 4096:
             raise ValueError(f"Image dimensions {w}x{h} outside validation range 128..4096")
         dest_png.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dest_png.with_suffix(".png.tmp")
-        converted.save(tmp, format="PNG")
-        tmp.replace(dest_png)
+        with dest_png.open("xb") as stream:
+            converted.save(stream, format="PNG")
     sha256 = hashlib.sha256(dest_png.read_bytes()).hexdigest()
     return {"size": [w, h], "mode": mode, "bytes": dest_png.stat().st_size, "sha256": sha256}
 
@@ -386,7 +386,7 @@ def build_matched_reaction_corpus(
             iid = int(raw_im["id"])
             case_id = f"{fam_id}_{tier}_{iid}"
             rel_img = f"cases/{case_id}/image.png"
-            abs_img = set_dir / rel_img
+            abs_img = destination(set_dir, rel_img)
             try:
                 if abs_img.is_file() and abs_img.stat().st_size > 256:
                     from PIL import Image
@@ -477,7 +477,10 @@ def build_matched_reaction_corpus(
         "cases": cases,
     }
     tmp = manifest_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    unlinked(manifest_path)
+    if manifest_path.exists() and json.loads(manifest_path.read_text()).get("schema") != manifest["schema"]:
+        raise ValueError(f"Unrecognized corpus manifest {manifest_path}")
+    new_text(tmp, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     tmp.replace(manifest_path)
 
     return {
@@ -504,7 +507,7 @@ def build_style_exemplars(
     any cross-style conflicts) and subject quotas (`{"character": 6, "object": 5, "scene": 5}` per style).
     """
     cdir = Path(cache_dir).resolve() if cache_dir is not None else civitai_cache.default_cache_dir()
-    out_root = cdir / "style_exemplars"
+    out_root = destination(cdir, "style_exemplars")
     out_root.mkdir(parents=True, exist_ok=True)
     manifest_path = out_root / "manifest.json"
     quotas = dict(subject_quotas or {"character": 6, "object": 5, "scene": 5})
@@ -532,7 +535,6 @@ def build_style_exemplars(
     downloaded_count = 0
     reused_count = 0
     global_seen_ids: set[int] = set()
-    kept_abs_paths: set[Path] = set()
 
     for spec in STYLE_EXEMPLAR_SOURCES:
         style = spec["style"]
@@ -661,7 +663,7 @@ def build_style_exemplars(
                     if not pass_allow_same_post and post_key in used_posts:
                         continue
                     rel_img = f"images/{style}/{iid}.png"
-                    abs_img = out_root / rel_img
+                    abs_img = destination(out_root, rel_img)
                     try:
                         if abs_img.is_file() and abs_img.stat().st_size > 256:
                             from PIL import Image
@@ -687,7 +689,6 @@ def build_style_exemplars(
 
                     global_seen_ids.add(iid)
                     used_posts.add(post_key)
-                    kept_abs_paths.add(abs_img.resolve())
                     style_subj_counts[subj] += 1
                     total_by_subject[subj] += 1
                     mv_ids = [int(x) for x in (im.get("modelVersionIds") or []) if isinstance(x, int)]
@@ -734,18 +735,8 @@ def build_style_exemplars(
         counts_by_style[style] = sum(style_subj_counts.values())
         counts_by_style_subject[style] = style_subj_counts
 
-    # Prune any old dropped exemplar PNGs so on-disk files strictly match the clean manifest!
-    dropped_files = 0
-    images_root = out_root / "images"
-    if images_root.is_dir():
-        for old_png in images_root.rglob("*.png"):
-            if old_png.resolve() not in kept_abs_paths:
-                try:
-                    old_png.unlink()
-                    dropped_files += 1
-                except OSError:
-                    pass
-
+    # A selection change only changes the manifest. Keep every download and
+    # never infer ownership from the filename or from membership in images/.
     doc = {
         "schema": STYLE_EXEMPLARS_SCHEMA,
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -762,7 +753,10 @@ def build_style_exemplars(
         "exemplars": exemplars,
     }
     tmp = manifest_path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    unlinked(manifest_path)
+    if manifest_path.exists() and json.loads(manifest_path.read_text()).get("schema") != doc["schema"]:
+        raise ValueError(f"Unrecognized corpus manifest {manifest_path}")
+    new_text(tmp, json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     tmp.replace(manifest_path)
 
     return {
@@ -774,7 +768,7 @@ def build_style_exemplars(
         "total_exemplars": len(exemplars),
         "downloaded": downloaded_count,
         "reused": reused_count,
-        "dropped_stale_files": dropped_files,
+        "dropped_stale_files": 0,
         "downloaded_bytes": downloaded_bytes,
     }
 

@@ -19,6 +19,10 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import gap_embed
 
 ART = Path(__file__).resolve().parents[2] / "art"
@@ -63,8 +67,10 @@ def summarize(r: dict, style: str | None) -> dict:
 def cmd_run(root: Path, workers: int, batch: int, only_file: str | None) -> None:
     rows = [json.loads(line) for line in (root / "corpus.jsonl").read_text().splitlines()]
     rows = [r for r in rows if r.get("file")]
+    from owned_paths import unlinked
     done_path = root / "diag_results.jsonl"  # v2 rows carry every metric value
     done: set[tuple[str, str]] = set()
+    unlinked(done_path)
     if done_path.is_file():
         for line in done_path.read_text().splitlines():
             d = json.loads(line)
@@ -127,7 +133,8 @@ def cmd_renders(root: Path, batch: int) -> None:
         "both_flagged_same_metric": sum(1 for p in pairs if set(p["ours"]) & set(p["original"])),
         "pairs": pairs,
     }
-    (root / "diag_renders.json").write_text(json.dumps(doc, indent=1))
+    from owned_paths import atomic_text
+    atomic_text(root / "diag_renders.json", json.dumps(doc, indent=1))
     print({k: v for k, v in doc.items() if k != "pairs"})
 
 
@@ -159,7 +166,8 @@ def cmd_tally(root: Path) -> None:
             "by_style": {k: v for k, v in sorted(by_style.items(), key=lambda kv: -kv[1][1] / max(kv[1][0], 1))},
             "by_family": {k: v for k, v in sorted(by_family.items(), key=lambda kv: -kv[1][1] / max(kv[1][0], 1))},
         }
-    (root / "diag_summary.json").write_text(json.dumps(out, indent=1))
+    from owned_paths import atomic_text
+    atomic_text(root / "diag_summary.json", json.dumps(out, indent=1))
     for mode, v in out.items():
         print(mode, v["n"], "flagged", v["images_with_any_outside"], v["share"], v["by_metric"][:10])
 
@@ -204,7 +212,8 @@ def cmd_rows(root: Path) -> None:
         out["metrics"][m] = ent
     fmt = Counter(Path(r["file"]).suffix.lower() for r in rows.values())
     out["formats"] = dict(fmt)
-    (root / "diag_rows.json").write_text(json.dumps(out, indent=1))
+    from owned_paths import atomic_text
+    atomic_text(root / "diag_rows.json", json.dumps(out, indent=1))
     worst = sorted(((e["share_below_lo"] or 0) + (e["share_above_hi"] or 0), m) for m, e in out["metrics"].items())[::-1][:14]
     for sh, m in worst:
         e = out["metrics"][m]

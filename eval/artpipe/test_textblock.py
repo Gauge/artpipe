@@ -45,7 +45,8 @@ def _font(size: int = 32, cjk: bool = False):
 
 def _has_ppocr() -> bool:
     try:
-        import onnxruntime  # noqa: F401
+        from startup_env import load_onnxruntime
+        load_onnxruntime()
 
         textblock.find_ppocr_dir()
         return True

@@ -946,12 +946,14 @@ def canvas_size(j, default=None):
             dims = (raw, raw)
         elif isinstance(raw, (list, tuple)) and len(raw) == 2:
             dims = tuple(raw)
+        elif isinstance(raw, str) and (pair := re.fullmatch(r"\s*(\d{1,5})\s*(?:[xX×,]|\s)\s*(\d{1,5})\s*", raw)):
+            dims = (int(pair[1]), int(pair[2]))
         else:
             dims = (0, 0)
     else:
         dims = (j.get("width", base[0]), j.get("height", base[1]))
     if any(type(n) is not int or n < 64 or n % 16 for n in dims):
-        raise ValueError("Use width & height in pixels, multiples of 16 (minimum 64).")
+        raise ValueError('Use width and height in pixels, multiples of 16 (minimum 64), such as "size":[832,1216].')
     return dims
 
 
@@ -1049,7 +1051,7 @@ def fixed_video_engine(j):
 
 def model_id(j):
     """CPU-only routes such as masked recolor have no model profile to catalog."""
-    if j["kind"] == "mesh" and j.keys() & {"left", "right", "back"}:
+    if j["kind"] == "mesh" and (j.get("loading") == "lean" or j.keys() & {"left", "right", "back"}):
         return "pixal3d"
     default = default_engine(j)
     if default is None:
@@ -1258,14 +1260,16 @@ def loader(j, emit):
 
 
 def needs_cutout(j):
-    return (j.get("cutout") or (j["kind"] == "mesh" and model_id(j) != "pixal3d" and j.get("matte", "auto") != "alpha")
+    return (j.get("cutout") or (j["kind"] == "mesh" and j.get("loading") != "lean"
+            and model_id(j) != "pixal3d" and j.get("matte", "auto") != "alpha")
             or (j["kind"] == "vid2sheet" and j.get("alpha") == "matte"))
 
 
 def assignments(steps):
     """Keep distinct placements and auxiliaries before deduplicating file checks."""
     for j in steps:
-        if j["kind"] != "multiview" and _families(j) and metadata(model_id(j))["family"] in PRECISION:
+        if (j["kind"] != "multiview" and not (j["kind"] == "mesh" and j.get("loading") == "lean")
+                and _families(j) and metadata(model_id(j))["family"] in PRECISION):
             yield j,model_id(j)
         if needs_cutout(j):
             aux={"id":j.get("id"),"kind":"cutout","engine":"birefnet"}

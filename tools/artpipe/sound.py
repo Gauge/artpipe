@@ -6,6 +6,7 @@ import sys
 import re
 import subprocess
 
+from startup_env import REPORTING_OFF, disable_reporting
 import step_measure
 import tempfile
 import wave
@@ -195,9 +196,10 @@ def _phonemes(text, british):
 
 
 def _dialogue(job, dest):
+    disable_reporting()
     import numpy as np
-    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
     ort.disable_telemetry_events()
     voice = job.get("voice", "af_heart")
     if voice not in VOICES:
@@ -249,9 +251,9 @@ def _acting(job, dest, timeout=None, priority=0, *, addons=None):
                ARTPIPE_GPU_PRIORITY=str(priority),
                ARTPIPE_HOME=str(runtime_home),
                HOME=str(home), NUMBA_CACHE_DIR=str(home / "numba"),
-               HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
+               HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", **REPORTING_OFF,
                HF_HUB_DISABLE_PROGRESS_BARS="1", TOKENIZERS_PARALLELISM="false",
-               ORT_DISABLE_TELEMETRY="1", CUDA_CACHE_PATH=str(home / "cuda"),
+               CUDA_CACHE_PATH=str(home / "cuda"),
                ARTPIPE_QWEN_THREADS=str(capacity.threads(8)))
     log = dest / "speech.log"
     with log.open("w") as stream:

@@ -5,6 +5,7 @@ another kind, a named file that is missing. Every other doubt is a note. The run
 error says what looks wrong in the caller's file. Nothing here draws, decodes, writes or calls a reader.
 Results named with @ come from a step, which answers for them.
 """
+import difflib
 import json
 import math
 from pathlib import Path
@@ -299,6 +300,25 @@ def _doubt(step, role, path):
         _canvas(doc, path)
     if (step["kind"], role) == ("turn3d", "parts") and (tree := path.with_name("tree.json")).is_file():
         shapes.check(load(tree, "tree.json beside it"), SHAPES["tree"], "tree.json beside it", extra=True)
+
+
+def absent(path, said=None):
+    """The error for a file that is not there, with the files beside it that the caller may have meant."""
+    path, said = Path(path), Path(said or path)
+    if not path.parent.is_dir():
+        return FileNotFoundError(f"missing {said.as_posix()}. The folder {said.parent.as_posix()} does not exist")
+    beside = sorted(p.name for p in path.parent.iterdir() if p.is_file() and p.suffix.lower() == path.suffix.lower())
+    def alike(name):
+        a, b = path.stem.lower(), Path(name).stem.lower()
+        return 1 if a.startswith(b) or b.startswith(a) else difflib.SequenceMatcher(None, a, b).ratio()
+
+    near = sorted((name for name in beside if alike(name) >= .6), key=alike, reverse=True)[:3]
+    if not near:
+        return FileNotFoundError(f"missing {said.as_posix()}")
+    problem = FileNotFoundError(f"missing {said.as_posix()}. The same folder holds {', '.join(near)}. "
+                                "Ask before substituting another file.")
+    problem.valid = [(said.parent / name).as_posix() for name in near]
+    return problem
 
 
 def doubts(step, local, limit=math.inf):

@@ -12,6 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from mesh_quality import topology_summary
+from workbench.inside.bake_inputs import emission_pass, glows
 from projection import audit_fallback, projection_audit, replace_rejected
 
 
@@ -379,54 +380,6 @@ def unwrap(low, margin):
     if "FINISHED" not in bpy.ops.uv.smart_project(island_margin=margin, margin_method="FRACTION"):
         raise ValueError("Smart UV project failed")
     bpy.ops.object.mode_set(mode="OBJECT")
-
-
-def glows(mat):
-    """Whether the source shows light of its own on this material."""
-    shader = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-    if not shader:
-        return False
-    color, strength = shader.inputs["Emission Color"], shader.inputs["Emission Strength"]
-    return ((strength.is_linked or strength.default_value > 0)
-            and (color.is_linked or max(color.default_value[:3]) > 0))
-
-
-def emission_pass(mat, packing, glow=False):
-    # Project unlit base color even for fully metallic surfaces. Reuse the
-    # importer's factors, texture nodes and vertex colors without resampling UVs.
-    tree = mat.node_tree
-    shader = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-    if not shader:
-        unlit = next((n for n in tree.nodes if n.type == "EMISSION"), None)
-        if not unlit:
-            raise ValueError(f"Unsupported source material: {mat.name}")
-    emit = tree.nodes.new("ShaderNodeEmission")
-    surface = tree.get_output_node("ALL").inputs["Surface"]
-    tree.links.new(emit.outputs[0], surface)
-
-    def transfer(src, dst):
-        if src.is_linked:
-            tree.links.new(src.links[0].from_socket, dst)
-        else:
-            dst.default_value = src.default_value
-
-    if glow:
-        if glows(mat):
-            transfer(shader.inputs["Emission Color"], emit.inputs["Color"])
-            transfer(shader.inputs["Emission Strength"], emit.inputs["Strength"])
-        else:
-            emit.inputs["Color"].default_value = (0, 0, 0, 1)
-    elif packing:
-        rgb = tree.nodes.new("ShaderNodeCombineColor")
-        rgb.inputs[0].default_value = 1.  # hit mask, replaced with low-mesh AO
-        if shader:
-            transfer(shader.inputs["Roughness"], rgb.inputs[1])
-            transfer(shader.inputs["Metallic"], rgb.inputs[2])
-        else:
-            rgb.inputs[1].default_value = 1
-        tree.links.new(rgb.outputs[0], emit.inputs["Color"])
-    else:
-        transfer(shader.inputs["Base Color"] if shader else unlit.inputs["Color"], emit.inputs["Color"])
 
 
 def surface_gap(high, low):

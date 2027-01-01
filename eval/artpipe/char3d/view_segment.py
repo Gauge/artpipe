@@ -13,14 +13,17 @@ from pathlib import Path
 import re
 import sys
 
-import numpy as np
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parents[2] / "tools/artpipe"
 for _p in (HERE, TOOLS):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 
 import element_masks  # noqa: E402
 from element_masks import VIEW_WORDS, figure_mask, geo_side  # noqa: E402

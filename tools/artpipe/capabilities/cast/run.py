@@ -8,6 +8,7 @@ import sys
 import capacity
 from paths import contained, package_path, runtime_home
 from step_cache import sha
+from startup_env import REPORTING_OFF
 from step_measure import environment
 from wavcheck import read_wav16
 
@@ -21,7 +22,7 @@ def run(step, dest, resolve, render):
     packages = [tools, package_path(runtime_home, "voice"), package_path(runtime_home, "audioqa")]
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, packages)),
                ARTPIPE_HOME=str(runtime_home), HOME=str(home), NUMBA_CACHE_DIR=str(home / "numba"),
-               HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
+               HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", **REPORTING_OFF,
                TOKENIZERS_PARALLELISM="false", CUDA_CACHE_PATH=str(home / "cuda"),
                OMP_NUM_THREADS=str(capacity.threads(8)))
     if step["device"] == "cpu":

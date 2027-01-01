@@ -27,6 +27,22 @@ class AgentUXTests(unittest.TestCase):
             self.assertLessEqual(len(out.getvalue().encode()), limit)
         return json.loads(out.getvalue())
 
+    def catalogue(self, *request, limit, full=False):
+        from workbench_jobs import GUIDES
+
+        flags = ("--full",) if full else ()
+        result = self.cli("route", *request, *flags, exit_code=int(bool(request)))
+        old_entries = {**result,
+                       "blocks": {area: {kind: description for kind, description in entries.items() if kind not in GUIDES}
+                                  for area, entries in result["blocks"].items()},
+                       "tools": {group: " ".join(kind for kind in kinds.split() if kind not in GUIDES)
+                                 for group, kinds in result["tools"].items()}}
+        old_size = len(json.dumps(old_entries, ensure_ascii=False, separators=(",", ":")).encode())
+        total = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+        self.assertLessEqual(old_size + 1, limit)
+        self.assertLessEqual(total - old_size, 512)
+        return result
+
     def test_parked_kinds_report_migration_before_binding(self):
         self.assertFalse(steer.PARKED.intersection(main.ROUTE))
         for kind in steer.PARKED:
@@ -58,11 +74,11 @@ class AgentUXTests(unittest.TestCase):
         for typo, goal in (("PARALAX", "parallax"), ("glb-check", "glbcheck"), ("dialogeu", "dialogue")):
             if goal in held.names():
                 continue
-            err = self.cli("route", typo, exit_code=1)
-            self.assertEqual(err["code"], "unknown_goal")
-            self.assertEqual(err["fix_cmd"], f"./art route {goal}")
-            self.assertIn("valid", err)
-            self.assertNotIn("blocks", err)
+            err = steer.unknown_goal(typo)
+            self.assertEqual(err.code, "unknown_goal")
+            self.assertEqual(err.fix_cmd, f"./art route {goal}")
+            self.assertTrue(err.valid)
+            self.assertEqual(self.cli("route", typo)["action"], "choose_first_step")
         for goal in ("", None, [], "!" * 9999):
             err = self.cli("plan", json.dumps({"goal": goal}), exit_code=1, limit=600)
             self.assertEqual(err["fix_cmd"], "./art route")
@@ -70,22 +86,22 @@ class AgentUXTests(unittest.TestCase):
         self.assertEqual(bare["code"], "missing_steps")
         self.assertTrue(self.cli(*shlex.split(bare["fix_cmd"])[1:])["ok"])
 
-    def test_route_description_returns_the_same_catalogue_without_a_guess(self):
-        # The field-help change may grow the original 5039/5108-byte replies by at most 5%, the four stages of a picture add 150,
-        # and the eight stages of taking one apart add 350.
-        catalogue = self.cli("route", limit=5791)
-        for request in ("a picture of a sound engineer cutting a film",
-                        "a poster of an animated SVG in a gallery", "something wholly unknown"):
-            with self.subTest(request=request):
-                reply = self.cli("route", request, exit_code=1, limit=5868)
-                self.assertFalse(reply["ok"])
-                self.assertEqual(reply["code"], "unknown_goal")
-                self.assertEqual(reply["fix_cmd"], "./art route")
+    def test_route_repairs_a_misspelled_goal_before_a_malformed_way(self):
+        reply = self.cli("route", "vidoe", "--way", "two", exit_code=1, limit=600)
+        self.assertEqual((reply["code"], reply["field"]), ("unknown_goal", "goal"))
+        self.assertEqual(reply["next"], "./art route video")
+        self.assertEqual(reply["fix_cmd"], reply["next"])
+        self.assertTrue({"brief", "job", "ways"}.isdisjoint(reply))
+
+    def test_unknown_route_links_to_the_full_catalogue(self):
+        catalogue = self.catalogue(limit=5791, full=True)
+        for request in ("a poster of an animated SVG in a gallery", "something wholly unknown"):
+            for flags in ((), ("--full",)):
+                reply = self.cli("route", request, *flags, limit=2600)
+                self.assertEqual(reply["action"], "choose_first_step")
                 self.assertNotIn("goal", reply)
-                self.assertNotIn("valid", reply)
-                self.assertNotIn("suggestions", reply)
-                for field in ("blocks", "tools", "workflows"):
-                    self.assertEqual(reply[field], catalogue[field])
+                self.assertNotIn("blocks", reply)
+                self.assertEqual(self.cli(*shlex.split(reply["more"])[1:]), catalogue)
 
     def test_route_linked_requests_use_the_chaining_guide(self):
         examples = {
@@ -118,8 +134,8 @@ class AgentUXTests(unittest.TestCase):
                     reply = steer.route(request, main.KINDS, main.ROUTE)
                     self.assertNotIn(steer.multi_route.GUIDE, reply.get("guides", []))
                     continue
-                reply = self.cli("route", request, exit_code=1, limit=1000)
-                self.assertEqual(reply["code"], "unknown_goal")
+                reply = self.cli("route", request, "--full")
+                self.assertEqual(reply["action"], "choose_first_step")
                 self.assertEqual(reply["goals"], pair)
                 self.assertEqual(reply["guides"], [steer.multi_route.GUIDE])
                 self.assertEqual(reply["example"], wanted)
@@ -128,17 +144,21 @@ class AgentUXTests(unittest.TestCase):
     def test_route_linked_requests_leave_single_or_ambiguous_requests_alone(self):
         for request in ("Draw a page about animating a map and turning a model",
                         "Draw a dog, then see what you think",
-                        "Draw a lantern, animate it, and then repair a stain and upscale it"):
+                        "a picture of a sound engineer cutting a film"):
             with self.subTest(request=request):
-                reply = self.cli("route", request, exit_code=1, limit=5868)
-                self.assertIn("blocks", reply)
+                reply = self.cli("route", request)
+                self.assertEqual(reply["action"], "choose_first_step")
+                self.assertNotIn("brief", reply)
                 self.assertNotIn("goals", reply)
-        self.assertEqual(self.cli("route", "living picture")["goal"], "livesplash")
-        self.assertEqual(self.cli("route", "Remove the cyclist from the video")["goal"], "videofill")
+        for request in ("Draw a lantern, animate it, and then repair a stain and upscale it",
+                        "living picture", "Remove the cyclist from the video"):
+            mixed = self.cli("route", request, "--full")
+            self.assertEqual(mixed["action"], "choose_first_step")
+            self.assertNotIn("example", mixed)
 
     def test_unknown_field_points_to_the_steps_schema(self):
         result = self.cli("plan", '{"goal":"image","prompt":"A cup","widht":512}', exit_code=1)
-        self.assertIn("widht", result["detail"])
+        self.assertIn("widht", result["error"])
         self.assertEqual(result["fix_cmd"], "./art describe image")
         self.assertTrue(self.cli(*shlex.split(result["fix_cmd"])[1:])["ok"])
 
@@ -214,8 +234,8 @@ class AgentUXTests(unittest.TestCase):
     def test_missing_saved_job_explains_how_to_create_it(self):
         with tempfile.TemporaryDirectory() as home, mock.patch.object(main, "local", lambda name: Path(home) / name):
             result = self.cli("doctor", "--job", "docwalk-missing-job", exit_code=1)
-        self.assertIn("docwalk-missing-job", result["detail"])
-        self.assertIn("./art plan INPUT --save docwalk-missing-job", result["detail"])
+        self.assertIn("docwalk-missing-job", result["error"])
+        self.assertEqual(result["next"], "./art plan - --save docwalk-missing-job")
 
     def test_catalog_bundle_ids_and_files(self):
         for goal in held.offered([*steer.FLOWS, *main.ROUTE]):
@@ -326,6 +346,16 @@ class AgentUXTests(unittest.TestCase):
             self.assertEqual(shlex.split(main.status_command(record.manifest)),
                              ["./art", "status", "Bär's take", "--wait"])
 
+    def test_status_reserves_the_next_command_before_details(self):
+        with self.manifest("failed", warning="failed " * 600):
+            with mock.patch.object(main.comfy_triage, "status_probe", return_value=({"cause": "fixture"}, {})):
+                failure = self.cli("status", "take", "--max-bytes", "256", exit_code=1, limit=256)
+            self.assertEqual(shlex.split(failure["next"])[:2], ["./art", "recover"])
+            self.assertTrue(failure["truncated"])
+        with self.manifest():
+            done = self.cli("status", "take", "--max-bytes", "256", limit=256)
+            self.assertEqual(done["next"], "./art status take --outputs")
+
     def test_status_names_a_new_plan_when_recovery_source_changed(self):
         with self.manifest("failed") as data:
             source = main.ROOT / "source.glb"
@@ -341,7 +371,7 @@ class AgentUXTests(unittest.TestCase):
 
             for flags in ((), ("--wait", "0", "--full")):
                 status = self.cli("status", "take", *flags, exit_code=1)
-                self.assertEqual(status["next"], "./art plan BRIEF --save retry1")
+                self.assertEqual(status["next"], "./art plan - --save retry1")
                 self.assertIn(source.name, status["recovery_blocked"])
                 self.assertNotIn("after_recover", status)
             error = self.cli("recover", "take", exit_code=1)
@@ -384,6 +414,10 @@ class AgentUXTests(unittest.TestCase):
                     expected = dict(data, ok=not code)
                     if state == "running":
                         expected["next"] = "./art status take --wait"
+                    elif state == "failed":
+                        expected["next"] = "./art status take"
+                    else:
+                        expected["next"] = "./art status take --outputs"
                     self.assertEqual(self.cli("status", "take", "--full", exit_code=code), expected)
 
     def test_explicit_default_status_byte_limit_includes_the_picture(self):

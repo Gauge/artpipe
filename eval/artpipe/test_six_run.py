@@ -200,6 +200,7 @@ class SixRun(unittest.TestCase):
 
     def test_only_again_forgets_the_list_of_what_is_worn(self):
         self.state = "ok"
+        six_run.stage(self.root, "1-sheet")
         work = json.loads((Path(__file__).resolve().parents[2] / six_run.RECIPES / "2-layers.json").read_text())["steps"][0]["work"]      # where the step itself keeps it
         listed = Path(work.replace("{root}", str(self.home / "output/six" / six_run.place_of(self.root)))) / "list.json"
         listed.parent.mkdir(parents=True)
@@ -209,6 +210,167 @@ class SixRun(unittest.TestCase):
         self.assertTrue(listed.is_file())
         six_run.again(self.root, "2-layers")
         self.assertEqual([p.name for p in listed.parent.iterdir()], ["list-before.json"])
+
+    def test_again_checks_ownership_before_changing_the_character_or_its_copies(self):
+        twin = self.home / "twin"
+        shutil.copytree(self.root, twin)
+        there = self.home / "output/six" / six_run.place_of(self.root)
+        record = there / "_running/2-layers.json"
+        listed = there / "_wardrobe/list.json"
+        backup = listed.with_name("list-before.json")
+        local = self.root / "2-layers/_run.json"
+        for path in (listed, record, local):
+            path.parent.mkdir(parents=True)
+        for owner in (None, twin, self.root):
+            with self.subTest(owner=owner):
+                if owner:
+                    (there / "_folder.txt").write_text(f"{owner}\n")
+                six.write(local, {"collected": True})
+                six.write(record, {"folder": str(twin), "manifest": "not-ours"})
+                listed.write_text("new")
+                backup.write_text("old")
+                paths = (record, listed, backup, local)
+                before = [p.read_bytes() for p in paths]
+                args = mock.Mock(folder=str(self.root), again="2-layers", keep_body=False, take=None,
+                                 review=None, wait=0, no_shapes=True, rows=False, fix=None)
+                try:
+                    answer = six_run.command(args)
+                except six.Fault as error:
+                    answer = {"ok": False, "say": str(error)}
+                self.assertEqual([p.read_bytes() if p.exists() else None for p in paths], before)
+                self.assertFalse(answer["ok"])
+                self.assertTrue(answer["say"])
+                self.assertFalse(self.jobs)
+
+    def test_staging_is_never_a_character_home_even_under_another_id(self):
+        self.state = "ok"
+        six_run.go(self.root)
+        six_run.go(self.root)
+        there = self.home / "output/six" / six_run.place_of(self.root)
+        nested = there / "_given/original"
+        nested.mkdir(parents=True)
+        six.write(nested / "character.json", {**six.read(self.root / "character.json"), "id": "Another"})
+        picture(nested / "_given/front.png")
+        inputs = [nested / "character.json", nested / "_given/front.png"]
+        before = [p.read_bytes() for p in inputs]
+        with self.subTest("start the nested character"):
+            self.assertIn("Move the character folder", six_run.go(nested)["say"])
+            self.assertEqual([p.read_bytes() for p in inputs], before)
+            self.assertFalse((there.parent / "Another").exists())
+        with self.subTest("refresh the outer character"):
+            try:
+                six_run.again(self.root, "1-sheet")
+            except six.Fault:
+                pass
+            answer = six_run.go(self.root)
+            self.assertTrue(all(p.is_file() for p in inputs))
+            self.assertEqual([p.read_bytes() for p in inputs], before)
+            self.assertFalse(answer["ok"])
+            self.assertEqual(len(self.jobs), 1)
+
+    def check_refresh_link(self, alias):
+        self.test_start_wait_collect_look_and_go_on()
+        self.write("2-layers", [{"id": "off", "kind": "edit", "input": "{root}/1-sheet/view_000.png"}], [])
+        there = self.home / "output/six" / six_run.place_of(self.root)
+        outside = self.home / alias
+        outside.mkdir()
+        original = outside / "view_000.png"
+        picture(original, wide=90)
+        before = original.read_bytes()
+        step = there / "1-sheet"
+        if alias == "folder":
+            step.symlink_to(outside, target_is_directory=True)
+        else:
+            step.mkdir()
+            if alias == "file":
+                (step / "view_000.png").symlink_to(original)
+            else:
+                (step / ("step.json" if alias == "late" else "view_000.png")).hardlink_to(original)
+        keep = step / "keep.txt"
+        keep.write_text("unchanged")
+        answer = six_run.go(self.root)
+        self.assertTrue(keep.is_file())
+        self.assertEqual(original.read_bytes(), before)
+        self.assertFalse(answer["ok"])
+        self.assertIn("link", answer["say"])
+        self.assertEqual(len(self.jobs), 1)
+
+    def test_refresh_refuses_a_linked_sheet_directory(self):
+        self.check_refresh_link("folder")
+
+    def test_refresh_refuses_a_symlinked_picture(self):
+        self.check_refresh_link("file")
+
+    def test_refresh_refuses_a_hardlinked_picture(self):
+        self.check_refresh_link("hard")
+
+    def test_refresh_checks_the_last_copy_before_the_first_deletion(self):
+        self.check_refresh_link("late")
+
+    def test_refresh_never_claims_unrecorded_or_edited_files(self):
+        given = self.root / "_given"
+        given.mkdir()
+        (given / "old.txt").write_text("old")
+        there = self.home / six_run.stage(self.root, "1-sheet")
+        extra = there / "_given/original.txt"
+        extra.write_text("keep")
+        (given / "old.txt").rename(given / "new.txt")
+        six_run.stage(self.root, "1-sheet")
+        self.assertTrue(extra.is_file())
+        self.assertEqual(extra.read_text(), "keep")
+        edited = there / "_given/new.txt"
+        edited.write_text("edited")
+        with self.assertRaises(six.Fault):
+            six_run.stage(self.root, "1-sheet")
+        self.assertEqual(edited.read_text(), "edited")
+
+    def test_repeat_preserves_previous_backups_and_unrelated_model_files(self):
+        there = self.home / six_run.stage(self.root, "1-sheet")
+        listed = there / "_wardrobe/list.json"
+        listed.parent.mkdir()
+        listed.write_text("new")
+        old = listed.with_name("list-before.json")
+        old.write_text("old")
+        six_run.again(self.root, "2-layers")
+        self.assertEqual(old.read_text(), "old")
+        original = self.root / "_model/original"
+        original.parent.mkdir()
+        original.write_text("source")
+        six_run.again(self.root, "4-model")
+        self.assertTrue(any(p.read_text() == "source" for p in self.root.rglob("original")))
+
+    def test_plate_trial_never_clears_an_existing_folder(self):
+        folder = self.root / "6-objects/hat/_shape"
+        keep = folder.with_name("_plate") / "original"
+        keep.parent.mkdir(parents=True)
+        keep.write_text("source")
+        with mock.patch.object(six_run.subprocess, "run", return_value=mock.Mock(returncode=1)):
+            self.assertFalse(six_run.plate(self.root, {"id": "hat", "kind": "hard", "views": "flat"}, folder, {}))
+        self.assertTrue(keep.is_file())
+        self.assertEqual(keep.read_text(), "source")
+
+    def test_take_preserves_an_older_nonconsecutive_backup(self):
+        self.state = "ok"
+        six_run.go(self.root)
+        six_run.go(self.root)
+        folder = self.root / "1-sheet"
+        picture(folder / "_new/view_000.png", wide=190)
+        old = folder / "_old-2/view_000.png"
+        old.parent.mkdir()
+        old.write_bytes(b"previous take")
+        six_run.take(self.root, "1-sheet", "spot")
+        self.assertEqual(old.read_bytes(), b"previous take")
+
+    def test_refresh_allows_generated_descriptions_in_private_work_only(self):
+        there = self.home / six_run.stage(self.root, "1-sheet")
+        cache = there / "_undress" / ("f" * 12)
+        cache.mkdir(parents=True)
+        (cache / ".artpipe-work").write_text("undress")
+        six.write(cache / "character.json", six.read(self.root / "character.json"))
+        six_run.stage(self.root, "1-sheet")
+        (cache / ".artpipe-work").unlink()
+        with self.assertRaises(six.Fault):
+            six_run.stage(self.root, "1-sheet")
 
     def test_a_body_may_be_one_file_or_pictures(self):
         self.write("1-sheet", [{"id": "off", "kind": "undress", "body": "{body}"}], [])
@@ -475,6 +637,47 @@ class SixRun(unittest.TestCase):
         (there / "character.json").write_text((self.root / "character.json").read_text())
         with self.assertRaisesRegex(six_run.six.Fault, "Move the character folder"):
             six_run.stage(there, "2-layers")
+
+    def test_stage_never_removes_a_nested_character_even_in_its_own_copies(self):
+        there = self.home / "output/six" / six_run.place_of(self.root)
+        nested = there / "_given/original"
+        shutil.copytree(self.root, nested)
+        source = nested / "character.json"
+        before = source.read_bytes()
+        (there / "_folder.txt").write_text(f"{nested}\n")
+        with self.subTest("refusal"), self.assertRaisesRegex(six.Fault, "Move the character folder"):
+            six_run.stage(nested, "1-sheet")
+        self.assertTrue(source.is_file())
+        self.assertEqual(source.read_bytes(), before)
+        self.assertFalse((there / "character.json").exists())
+
+    def test_stage_refuses_to_claim_an_occupied_folder(self):
+        there = self.home / "output/six" / six_run.place_of(self.root)
+        original = there / "_model/source.txt"
+        original.parent.mkdir(parents=True)
+        original.write_text("original")
+        with self.subTest("refusal"), self.assertRaisesRegex(six.Fault, "another id"):
+            six_run.stage(self.root, "1-sheet")
+        self.assertTrue(original.is_file())
+        self.assertEqual(original.read_text(), "original")
+        self.assertFalse((there / "_folder.txt").exists())
+        self.assertFalse((there / "character.json").exists())
+
+    def test_stage_refreshes_its_own_copies(self):
+        given = self.root / "_given"
+        given.mkdir()
+        (given / "old.txt").write_text("old")
+        there = self.home / six_run.stage(self.root, "1-sheet")
+        self.assertEqual((there / "_given/old.txt").read_text(), "old")
+        (given / "old.txt").rename(given / "new.txt")
+        self.assertEqual(self.home / six_run.stage(self.root, "1-sheet"), there)
+        self.assertFalse((there / "_given/old.txt").exists())
+        self.assertEqual((there / "_given/new.txt").read_text(), "old")
+        (there / "_folder.txt").unlink()
+        (given / "new.txt").unlink()
+        with self.assertRaisesRegex(six.Fault, "another id"):
+            six_run.stage(self.root, "1-sheet")
+        self.assertEqual((there / "_given/new.txt").read_text(), "old")
 
     def test_a_recipe_names_what_it_needs(self):
         path = self.home / six_run.RECIPES / "1-sheet.json"

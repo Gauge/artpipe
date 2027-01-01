@@ -277,8 +277,10 @@ def _lines(doc):
 def board(folder, out) -> dict:
     doc = refbrief.load(folder)
     home = refbrief.brief_path(folder).parent
+    from owned_paths import report_folder
     bdir = home / "board"
-    bdir.mkdir(parents=True, exist_ok=True)
+    inputs = [home / ref["file"] for ref in doc["references"].values() if ref.get("file")]
+    finish = report_folder(bdir, "brief-board", inputs)
     rows, groups = [], []
     for rid, ref in doc["references"].items():
         cells = [{"image": str(_reference_panel(doc, home, rid, ref, bdir / f"ref_{rid}.png").relative_to(home)),
@@ -382,6 +384,7 @@ def board(folder, out) -> dict:
                           "any generation. Approval: " + approval.get("status", "pending"),
               "rows": rows, "cell_height": CELL_H, "max_cell_width": 2300, "label_width": 300, "coordinates": True}
     (bdir / "layout.json").write_text(json.dumps(layout, indent=1) + "\n")
+    finish()
     res = sheet.build(layout, Path(out).expanduser(), home, roots=[home, Path(out).expanduser().resolve().parent,
                                                                     Path(out).expanduser().resolve()])
     drawn = [t if isinstance(t, str) else t[0] for t in (*conf, *gaps, *flags, *facts)]

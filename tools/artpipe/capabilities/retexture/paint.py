@@ -17,9 +17,10 @@ EDGE = 5                    # pixels beside an outline over which a view fades o
 class Surface:
     """All triangles of a model with their place on the target pictures (atlases)."""
 
-    def __init__(self, model, sizes):
+    def __init__(self, model, sizes, *, atlas_indices=None):
         parts = [p for p in model.parts if p.atlas >= 0]
         self.parts, self.sizes = parts, sizes
+        self.atlas_indices = tuple(range(len(sizes))) if atlas_indices is None else tuple(atlas_indices)
         self.pos = np.concatenate([p.pos[p.tris] for p in parts]).astype(np.float32)
         self.normal = np.concatenate([p.normal[p.tris] for p in parts])
         self.uv = np.concatenate([p.corner_uv for p in parts]).astype(np.float32)
@@ -30,7 +31,8 @@ class Surface:
         self.extent = float(np.ptp(self.pos.reshape(-1, 3), axis=0).max())
         rows = []
         self.shared = []                # share of painted texels used by more than one triangle, per atlas
-        for a, (w, h) in enumerate(sizes):
+        for a in self.atlas_indices:
+            w, h = sizes[a]
             ids = np.flatnonzero(self.atlas == a)
             face, bary, hits = raster.fill(self.uv[ids] * [w, h], (w, h))
             y, x = np.nonzero(face >= 0)
@@ -55,13 +57,16 @@ class Surface:
     def pictures(self, colours, unpainted=None):
         """Texel colours (N, 3) as one RGB uint8 picture per atlas, with the empty space filled from the nearest texel."""
         out = []
-        for a, (w, h) in enumerate(self.sizes):
+        for a in self.atlas_indices:
+            w, h = self.sizes[a]
             m = self.a == a
             img, full = np.zeros((h, w, 3), np.uint8), np.zeros((h, w), bool)
             img[self.y[m], self.x[m]] = np.clip(np.rint(colours[m]), 0, 255)
             full[self.y[m], self.x[m]] = True
-            iy, ix = ndimage.distance_transform_edt(~full, return_distances=False, return_indices=True)
-            out.append(img[iy, ix])
+            if full.any():
+                iy, ix = ndimage.distance_transform_edt(~full, return_distances=False, return_indices=True)
+                img = img[iy, ix]
+            out.append(img)
         return out
 
 

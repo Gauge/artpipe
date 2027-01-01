@@ -1,0 +1,25 @@
+{
+  "category": "check",
+  "look_for": "The report names thin walls or records that the wall check passed.",
+  "inputs": {
+    "model": {
+      "make": "model",
+      "is": [
+        "closed"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "printprep",
+      "model": "$model",
+      "height_mm": 120,
+      "wall_mm": 1
+    }
+  ],
+  "show": [
+    "answer.json",
+    "evidence.json"
+  ]
+}

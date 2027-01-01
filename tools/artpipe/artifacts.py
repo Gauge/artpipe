@@ -73,7 +73,12 @@ def recorded(step, row, declared):
     formats = {".png": "image", ".webp": "image", ".avif": "image", ".jpg": "image",
                ".glb": "glb", ".wav": "audio", ".mp4": "video", ".exr": "exr",
                ".json": "metadata", ".ora": "ora", ".ogg": "ogg", ".ktx2": "ktx2"}
+    if registry.hook(step["kind"], "workbench"):
+        formats.update({".3mf": "three_mf", ".stl": "stl", ".obj": "obj", ".npz": "npz",
+                        ".step": "step", ".stp": "step", ".dxf": "dxf", ".svg": "svg", ".pdf": "pdf"})
     for path in files:
+        if step["kind"] == "separate3d" and path.startswith("data/views/"):
+            continue
         media = formats.get(Path(path).suffix.lower())
         if media and not path.endswith(".api.json"):
             available.setdefault(path, media)

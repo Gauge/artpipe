@@ -146,11 +146,15 @@ def _lookup(home, name, query, key):
     import sqlite3
     base = Path(home) / "data/artpipe"
     found = []
-    for path in (base / name, *sorted(base.glob("cuda-[0-9]*/" + name))):
+    candidates = (base / name, *sorted(base.glob("cuda-[0-9]*/" + name)))
+    if name == "broker.sqlite3":
+        candidates += (base / "cpu" / name,)
+    for path in candidates:
         try:
             with contextlib.closing(sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
                 if row := db.execute(query, (key,)).fetchone():
-                    found.append(("cuda:" + (path.parent.name[5:] if path.parent != base else "0"), row))
+                    folder = path.parent.name
+                    found.append(("cpu" if folder == "cpu" else "cuda:" + (folder[5:] if path.parent != base else "0"), row))
         except sqlite3.Error:
             continue
     return found

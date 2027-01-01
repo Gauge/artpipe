@@ -472,6 +472,9 @@ class ConfigReportingContractTests(Base):
         self.assertEqual(C.parse("downloads", "ask_each_time"), "ask_each_time")
         self.assertEqual(C.parse("model_storage_gb", "0"), 0)
         self.assertEqual(C.parse("model_storage_gb", "1.25"), 1.25)
+        self.assertEqual(C.parse("ram_headroom_mib", "4096"), 4096)
+        with self.assertRaisesRegex(ValueError, "ram_headroom_mib is a positive integer"):
+            C.parse("ram_headroom_mib", "0")
         with self.assertRaisesRegex(ValueError, "downloads is one of yes, no, ask_each_time"):
             C.parse("downloads", "occasionally")
         with self.assertRaisesRegex(ValueError, "model_storage_gb is a number"):
@@ -499,7 +502,9 @@ class ConfigReportingContractTests(Base):
         self.assertEqual(end["terms"]["properties"]["host"], {"type": "string"})
         self.assertEqual(end["operator_host"], {"type": "string"})
         self.assertEqual(end["key"]["properties"]["path"], {"type": "string"})
-        self.assertIn("Project files may not set downloads, extensions, model_storage_gb, three_d.", schema["description"])
+        self.assertEqual(props["settings"]["properties"]["ram_headroom_mib"], {"type": "integer", "minimum": 1})
+        self.assertIn("Project files may not set downloads, extensions, model_storage_gb, ram_headroom_mib, three_d.",
+                      schema["description"])
         self.assertEqual(C.validate({"answers": {"model_storage_gb": 0}, "settings": {"roles": {"ground": None}}}), [])
         self.assertEqual(C.validate({"settings": {"roles": {"madeup": "open"}}}), ["$.settings.roles.madeup: unknown key"])
         self.assertEqual(C.validate({"settings": {"unknown": 1}}), ["$.settings.unknown: unknown key"])

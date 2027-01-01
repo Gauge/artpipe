@@ -633,6 +633,7 @@ class RunnerTests(unittest.TestCase):
         import model_registry
         import supplied_graph
 
+        runtime = Path(self.enterContext(tempfile.TemporaryDirectory()))
         locks = model_registry.load_locks()
         shipped = {
             "fibo-2.0.api.json": "fibo-2.0",
@@ -648,7 +649,7 @@ class RunnerTests(unittest.TestCase):
             path = ROOT / "workflows/artpipe/graphs" / filename
             graph = supplied_graph.load(path)
             est = broker_runner.estimate({"id": path.stem, "kind": "comfygraph", "graph": str(path)},
-                                         graph, ROOT, {}, lambda: locks)
+                                         graph, runtime, {}, lambda: locks)
             self.assertEqual(est["model"], expected, filename)
 
         def make_graph(primary_cls, primary_field, primary_file, extras):
@@ -749,12 +750,13 @@ class RunnerTests(unittest.TestCase):
         ]
         for expected, cls, field, primary, extras in cases:
             graph = make_graph(cls, field, primary, extras)
-            est = broker_runner.estimate({"kind": "comfygraph"}, graph, ROOT, {}, lambda: locks)
+            est = broker_runner.estimate({"kind": "comfygraph"}, graph, runtime, {}, lambda: locks)
             self.assertEqual(est["model"], expected, (expected, primary))
 
     def test_comfygraph_model_name_handles_two_diffusion_models_unknown_weights_and_selected_profiles(self):
         import model_registry
 
+        runtime = Path(self.enterContext(tempfile.TemporaryDirectory()))
         locks = model_registry.load_locks()
         # Two diffusion models: first loaded wins in either order.
         two_a = {
@@ -766,8 +768,8 @@ class RunnerTests(unittest.TestCase):
             "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "fibo2_dev_bf16.safetensors"}},
             "2": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux3-image-klein-bf16.safetensors"}},
         }
-        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, two_a, ROOT, {}, lambda: locks)["model"], "flux3-klein")
-        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, two_b, ROOT, {}, lambda: locks)["model"], "fibo-2.0")
+        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, two_a, runtime, {}, lambda: locks)["model"], "flux3-klein")
+        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, two_b, runtime, {}, lambda: locks)["model"], "fibo-2.0")
 
         # Unknown diffusion file + pinned shared encoder and VAE keeps the comfygraph fallback, never fibo-2.0.
         unknown = {
@@ -775,13 +777,13 @@ class RunnerTests(unittest.TestCase):
             "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_4b_bf16.safetensors"}},
             "3": {"class_type": "VAELoader", "inputs": {"vae_name": "flux2-vae.safetensors"}},
         }
-        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, unknown, ROOT, {}, lambda: locks)["model"], "comfygraph")
+        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, unknown, runtime, {}, lambda: locks)["model"], "comfygraph")
 
         # Standalone non-diffusion pinned weight (upscaler) still gets its group name.
         upscale_only = {
             "1": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": "RealESRGAN_x4plus.safetensors"}},
         }
-        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, upscale_only, ROOT, {}, lambda: locks)["model"], "upscale")
+        self.assertEqual(broker_runner.estimate({"kind": "comfygraph"}, upscale_only, runtime, {}, lambda: locks)["model"], "upscale")
 
         # Non-comfygraph selected profile lookup also prefers primary denoiser/checkpoint over shared encoder/VAE.
         selected = {
@@ -1045,6 +1047,82 @@ class FakeComfy:
 
 
 class BrokerTests(unittest.TestCase):
+    def old_ticket(self, **record):
+        key = self.queue.submit({})
+        with self.queue._db(True) as db:
+            db.execute("UPDATE jobs SET job=? WHERE id=?", (json.dumps(record), key))
+        return key
+
+    def test_cancel_uses_the_old_graph_root_even_when_the_manifest_is_shared(self):
+        other = self.home / "other"
+        other.mkdir(exist_ok=True)
+        path = self.home / "output/artpipe/shared/manifest.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}")
+        key = self.old_ticket(root=str(other), manifest=str(path))
+        with mock.patch.object(broker.paths, "code_root", self.home):
+            with self.assertRaisesRegex(ValueError, key):
+                self.queue.cancel(key, checkout=self.home)
+            self.assertTrue(self.queue.queued(key))
+        with mock.patch.object(broker.paths, "code_root", other):
+            self.assertTrue(self.queue.cancel(key, checkout=other))
+
+    def test_cancel_accepts_a_recorded_root_without_a_remaining_manifest(self):
+        key = self.old_ticket(root=str(ROOT), manifest="output/artpipe/no-longer-here/manifest.json")
+        self.assertTrue(self.queue.cancel(key, checkout=ROOT))
+
+    def test_cancel_refuses_an_unverifiable_owner_even_with_a_local_manifest(self):
+        path = self.home / "output/artpipe/local/manifest.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}")
+        with mock.patch.object(broker.paths, "code_root", self.home):
+            for record in ({"manifest": str(path)}, {"resources": {"manifest": str(path)}},
+                           {"root": ".", "manifest": str(path)}, {"root": str(self.home), "checkout": ""}):
+                with self.subTest(record=record):
+                    key = self.old_ticket(**record)
+                    with self.assertRaisesRegex(ValueError, f"queue cancel {key} --other-project"):
+                        self.queue.cancel(key, checkout=self.home)
+                    self.assertTrue(self.queue.queued(key))
+
+    def test_cancel_defaults_to_current_checkout_including_running_prompts(self):
+        key = self.queue.submit({})
+        lease = self.queue.claim("worker", 0, [])
+        self.queue.heartbeat(lease, {"prompt_id": "running"})
+        with mock.patch.object(broker.paths, "code_root", self.home):
+            for kwargs in ({}, {"checkout": None}, {"checkout": ROOT}):
+                with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, key):
+                    self.queue.cancel(key, **kwargs)
+        self.assertEqual(self.server.calls, [])
+        self.assertTrue(self.queue.cancel(key))
+        self.assertEqual(self.server.calls, [("/api/jobs/running/cancel", {})])
+
+    def test_cancel_override_needs_a_terminal_and_the_exact_ticket(self):
+        for tty, reply in ((False, "exact"), (True, ""), (True, "prefix"), (True, "yes"), (True, "exact")):
+            key = self.old_ticket()
+            args = argparse.Namespace(action="cancel", id=key, other_project=True)
+            answer = {"exact": key, "prefix": key[:8]}.get(reply, reply)
+            with self.subTest(tty=tty, reply=reply), mock.patch.object(broker_runner, "Broker", return_value=self.queue), \
+                    mock.patch("sys.stdin", io.StringIO(answer + "\n")), mock.patch("sys.stdout", io.StringIO()), \
+                    mock.patch("sys.stderr", io.StringIO()):
+                for stream in (sys.stdin, sys.stdout, sys.stderr):
+                    stream.isatty = mock.Mock(return_value=tty)
+                if tty and reply == "exact":
+                    self.assertTrue(broker_runner.command(args, None)["cancelled"])
+                    self.assertIn(key, sys.stderr.getvalue())
+                    self.assertEqual(sys.stdout.getvalue(), "")
+                else:
+                    with self.assertRaisesRegex(ValueError, key):
+                        broker_runner.command(args, None)
+                    self.assertTrue(self.queue.queued(key))
+
+    def test_cancel_checks_checkout_before_touching_the_ticket(self):
+        queue = self.queue
+        ticket = queue.submit({"resources": {}})
+        with self.assertRaisesRegex(ValueError, "ownership could not be verified"):
+            queue.cancel(ticket, checkout=self.home / "another-project")
+        self.assertEqual(queue.status(ticket)["state"], "queued")
+        self.assertTrue(queue.cancel(ticket, checkout=ROOT))
+
     @classmethod
     def setUpClass(cls):
         tmp = ROOT / "data/artpipe/tmp"

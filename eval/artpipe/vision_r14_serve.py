@@ -1,8 +1,9 @@
 """Round 14: run small vision models through llama.cpp on the 8 GB laptop or on the desktop GPU, one batch at a time.
 
-laptop   host details from the environment, never from a tracked file: R13_SSH="-i KEYFILE user@host", R13_SERVE (serve script on the
-         host: `R13_SERVE NAME MODEL MMPROJ CTX NP` starts llama-server on its 127.0.0.1:8091). This runner opens its own local forward
-         127.0.0.1:18091 and stops the server after each batch.
+laptop   Set R13_SSH to the SSH arguments and R13_SERVE to a remote script.
+         The script takes NAME MODEL MMPROJ CTX NP EXTRA, then execs llama-server
+         in the foreground on 127.0.0.1:8091. The SSH session owns that child
+         and its local forward to 127.0.0.1:18091.
 desktop  inside a job-queue lease (broker ticket at bench priority 1, so caller jobs keep priority): asks an idle ComfyUI to free its
          models, starts llama-server (Vulkan build under the project root) on 127.0.0.1:8092, runs the batch, stops the server and
          releases the lease. No VRAM is held outside a lease. --batch N splits a request file into leases of N requests.
@@ -16,8 +17,8 @@ import argparse
 import json
 import re
 import os
+import select
 import shlex
-import signal
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,42 @@ DESK_BIN = HOME / "packages/llama-vulkan-b13372/llama-b13372/llama-server"
 DESK_MODELS = HOME / "models/vlm-r14"
 DESK_PORT = 8092
 LAP_PORT = 18091
+REMOTE_LAP_PORT = 8091
+
+REMOTE_CHILD = """\
+import select
+import signal
+import socket
+import subprocess
+import sys
+
+with socket.socket() as probe:
+    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    probe.bind(("127.0.0.1", int(sys.argv[1])))
+
+stopped = False
+def disconnect(*_):
+    global stopped
+    stopped = True
+
+signal.signal(signal.SIGHUP, disconnect)
+signal.signal(signal.SIGTERM, disconnect)
+child = subprocess.Popen(sys.argv[2:], stdin=subprocess.DEVNULL, stdout=sys.stderr)
+try:
+    print(f"STARTED {child.pid}", flush=True)
+    while not stopped and child.poll() is None:
+        readable, _, _ = select.select([sys.stdin], [], [], 0.2)
+        if readable and not sys.stdin.read(1):
+            break
+finally:
+    if child.poll() is None:
+        child.terminate()
+    try:
+        child.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+"""
 
 
 def done_rids(out: Path) -> set:
@@ -95,17 +132,17 @@ def kv_args(ctx: int, a) -> list[str]:
     return (["-c", str(ctx), "--kv-unified"] if a.unified else ["-c", str(ctx * a.np)]) + kv
 
 
-def stop_group(proc) -> None:
-    for sig, wait in ((signal.SIGTERM, 30), (signal.SIGKILL, 10)):
-        try:
-            os.killpg(proc.pid, sig)
-        except ProcessLookupError:
-            return
-        try:
-            proc.wait(wait)
-            return
-        except subprocess.TimeoutExpired:
-            pass
+def finish_child(proc, grace=0) -> None:
+    try:
+        proc.wait(timeout=grace)
+        return
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
 
 
 # ---------------------------------------------------------------- desktop, inside a lease
@@ -156,40 +193,38 @@ def desktop_batch(name: str, reqs: list[dict], out: Path, a) -> str:
                 msg = f"server exited rc={proc.returncode}; " + msg      # loop in main restarts it and resumes from the output file
             return msg
         finally:
-            stop_group(proc)
+            finish_child(proc)
             log.close()
-
-
-# ---------------------------------------------------------------- laptop
-def ssh(cmd: str, timeout: int = 600) -> str:
-    target = shlex.split(os.environ["R13_SSH"])
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", *target, cmd], capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
-    return (r.stdout + r.stderr).strip()
-
-
-def laptop_stop() -> None:
-    ssh("systemctl --user stop r13-llama; pkill -f 'llama-server.*--port 8091'; sleep 2; nvidia-smi --query-gpu=memory.used --format=csv,noheader")
 
 
 def laptop_batch(name: str, reqs: list[dict], out: Path, a) -> str:
     folder, mf, mm, ctx = MODELS[name]
-    ctx = a.ctx or ctx
-    kv = kv_args(ctx, a)                       # same pool rules as the desktop: --unified shares one pool of --ctx tokens
-    total, extra = kv[1], " ".join(kv[2:])
-    msg = ssh(f"bash {shlex.quote(os.environ['R13_SERVE'])} {folder} {mf} {mm} {total} {a.np} {shlex.quote(extra)} 2>&1 | tail -3")
-    if "READY" not in msg:
-        laptop_stop()
-        return "laptop serve failed: " + msg.replace("\n", " | ")[-300:]
+    kv = kv_args(a.ctx or ctx, a)
+    launcher = ["bash", os.environ["R13_SERVE"], folder, mf, mm, kv[1], str(a.np), " ".join(kv[2:])]
+    remote = shlex.join(["python3", "-u", "-c", REMOTE_CHILD, str(REMOTE_LAP_PORT), *launcher])
     target = shlex.split(os.environ["R13_SSH"])
-    fwd = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes", "-N", "-L", f"127.0.0.1:{LAP_PORT}:127.0.0.1:8091", *target],
-                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        if not wait_health(f"http://127.0.0.1:{LAP_PORT}", fwd, 60):
-            return "laptop forward failed"
-        return ask(reqs, out, f"http://127.0.0.1:{LAP_PORT}/v1", name, a)
-    finally:
-        fwd.terminate()
-        laptop_stop()
+    forward = f"127.0.0.1:{LAP_PORT}:127.0.0.1:{REMOTE_LAP_PORT}"
+    command = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes",
+               "-L", forward, *target, remote]
+    log_path = out.parent / f"llama-laptop-{name}.log"
+    with log_path.open("a") as log:
+        proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
+        try:
+            ready, _, _ = select.select([proc.stdout], [], [], 60)
+            if not ready or not re.fullmatch(rb"STARTED [1-9][0-9]*\n", proc.stdout.readline()):
+                return f"laptop server failed to start; see {log_path}"
+            url = f"http://127.0.0.1:{LAP_PORT}"
+            if not wait_health(url, proc, 60):
+                return f"laptop server failed its health check; see {log_path}"
+            return ask(reqs, out, url + "/v1", name, a)
+        finally:
+            try:
+                proc.stdin.close()
+            finally:
+                try:
+                    finish_child(proc, grace=15)
+                finally:
+                    proc.stdout.close()
 
 
 def main(argv=None) -> None:

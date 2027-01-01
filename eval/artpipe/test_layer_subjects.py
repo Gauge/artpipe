@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
@@ -23,9 +24,26 @@ import layer_scoring  # noqa: E402
 import layer_subjects  # noqa: E402
 import layerset  # noqa: E402
 import subject_assets  # noqa: E402
+import subject_blender  # noqa: E402
 
 
 class LayerSubjectsRosterTests(unittest.TestCase):
+    def test_batch_respects_the_shared_thread_limit(self):
+        class RenderComplete:
+            returncode = 0
+
+        def render(command, **_):
+            self.assertEqual(command[command.index("-t") + 1], "1")
+            self.assertEqual(json.loads(Path(command[-1]).read_text())["threads"], 1)
+            return RenderComplete()
+
+        with (tempfile.TemporaryDirectory() as folder,
+              patch.dict("os.environ", ARTPIPE_THREADS="1"),
+              patch("capacity.blender_command", return_value=["blender"]),
+              patch.object(subject_blender.subprocess, "run", side_effect=render) as worker):
+            subject_blender.render_scenes_batch(subject_assets.SCENE_SPECS[:1], Path(folder), threads=8)
+        worker.assert_called_once()
+
     def test_roster_covers_groups_categories_styles_and_disjoint_subject_holdout(self):
         summary = subject_assets.validate_roster_invariants()
         self.assertGreaterEqual(summary["total_scenes"], 80)

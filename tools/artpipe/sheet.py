@@ -9,6 +9,7 @@ can be named like a spreadsheet cell ("D14").
 
 from datetime import datetime, timezone
 import json
+from owned_paths import new_text, recorded_files, unlinked, unused
 from pathlib import Path
 import re
 import shutil
@@ -340,11 +341,14 @@ def _build(layout, out, base, resolve, strict, now):
     default_empty = _text(layout.get("empty"), "empty") or "empty"
     ncols, nrows = len(columns), len(rows)
 
+    inputs = set()
     cells, missing, warnings = [], [], []
     for r, row in enumerate(rows):
         line = []
         for c, cell in enumerate(row["cells"]):
             image, note = load(cell.get("image", ""), base, resolve, run)
+            if image is not None:
+                inputs.add(Path(note).resolve())
             cleared = False
             if image is not None and cell.get("flatten", layout.get("flatten", False)):
                 image, cleared = flatten(image)
@@ -352,10 +356,14 @@ def _build(layout, out, base, resolve, strict, now):
             reason = ""
             if image is not None and cell.get("difference"):
                 diff, why = load(cell["difference"], base, resolve, run)
+                if diff is not None:
+                    inputs.add(Path(why).resolve())
                 if diff is None:
                     image, reason = None, "needs its comparison image"
             if image is not None and cell.get("overlay"):
                 over, why = load(cell["overlay"], base, resolve, run)
+                if over is not None:
+                    inputs.add(Path(why).resolve())
                 if over is None:
                     image, reason = None, "needs its comparison image"
                 elif abs(over.width / over.height - image.width / image.height) > 0.02:
@@ -474,6 +482,7 @@ def _build(layout, out, base, resolve, strict, now):
         y += row_h[r] + gap
 
     try:
+        unlinked(Path(base) / out)
         out = within(base, out)
     except ValueError as exc:
         raise ValueError(f"{exc}. Use --out output/review/sheets and copy the finished sheet from there.") from exc
@@ -485,19 +494,23 @@ def _build(layout, out, base, resolve, strict, now):
     else:
         folder, png = out, out / f"{stamp}.png"
         mirror = out
+    jpg, meta = png.with_suffix(".jpg"), png.with_suffix(".json")
+    unused(png, jpg, meta)
+    finish = recorded_files(mirror, "sheet", ("latest.png", "latest.jpg"), inputs) if mirror is not None else None
     folder.mkdir(parents=True, exist_ok=True)
-    sheet.save(png, "PNG")
-    jpg = png.with_suffix(".jpg")
+    with png.open("xb") as stream:
+        sheet.save(stream, "PNG")
     thumb = sheet.copy()
     thumb.thumbnail((preview, preview), Image.LANCZOS)
-    thumb.save(jpg, "JPEG", quality=88)
-    meta = png.with_suffix(".json")
-    meta.write_text(json.dumps({"size": [width, height], "heads": [pad, top, width - pad, top + head_h],
+    with jpg.open("xb") as stream:
+        thumb.save(stream, "JPEG", quality=88)
+    new_text(meta, json.dumps({"size": [width, height], "heads": [pad, top, width - pad, top + head_h],
                                 "labels": [pad, pad + label_w], "cells": report, "missing": missing, "warnings": warnings, "fonts": fonts,
                                 "layout": layout}, indent=1, ensure_ascii=False) + "\n")
-    if mirror is not None:
+    if finish:
         shutil.copyfile(png, mirror / "latest.png")
         shutil.copyfile(jpg, mirror / "latest.jpg")
+        finish()
     empty = sum(e["empty"] for e in report)
     return {"ok": True, "png": str(png), "jpg": str(jpg), "report": str(meta), "size": [width, height],
             "heads": [pad, top, width - pad, top + head_h], "labels": [pad, pad + label_w],

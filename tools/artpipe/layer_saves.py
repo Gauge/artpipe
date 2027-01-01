@@ -150,7 +150,9 @@ def detach_linked(folder, *, keep=()):
     Only names inside `folder` are removed; other runs and the findings store keep their own
     directory entries and content untouched. Paths in `keep` are left in place.
     """
+    from owned_paths import unlinked
     folder = Path(folder)
+    unlinked(folder)
     if not folder.is_dir():
         return []
     keep_resolved = {Path(p).resolve() for p in keep if p is not None}
@@ -511,7 +513,13 @@ class Saves:
             return value
         (kind, inner), = value.items()
         if kind == "$array":
-            path = self.folder / "arrays" / f"{Path(inner).name}.npz"
+            from owned_paths import unlinked
+            unlinked(self.folder / "arrays")
+            if not isinstance(inner, str) or not re.fullmatch("[0-9a-f]{32}", inner):
+                raise ValueError("Invalid cached array id")
+            path = self.folder / "arrays" / f"{inner}.npz"
+            if path.is_symlink():
+                raise ValueError(f"Linked cached array {path.name}")
             try:
                 with np.load(path, allow_pickle=False) as f:
                     return f["a"]

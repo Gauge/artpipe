@@ -16,6 +16,7 @@ from capabilities.cast.plan import CODES
 from capabilities.transcriptalign import run as ta_run
 import capacity
 from paths import contained, package_path, runtime_home
+from startup_env import REPORTING_OFF
 from step_measure import environment
 
 
@@ -461,7 +462,7 @@ def synthesize_replacement(
         NUMBA_CACHE_DIR=str(home / "numba"),
         HF_HUB_OFFLINE="1",
         TRANSFORMERS_OFFLINE="1",
-        HF_HUB_DISABLE_TELEMETRY="1",
+        **REPORTING_OFF,
         TOKENIZERS_PARALLELISM="false",
         CUDA_CACHE_PATH=str(home / "cuda"),
         OMP_NUM_THREADS=str(capacity.threads(8)),

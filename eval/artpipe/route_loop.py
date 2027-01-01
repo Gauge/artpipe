@@ -14,7 +14,7 @@ NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}")
 CAP = 10
 MAX_DOC = 18000
 POLICY = """You are the Artpipe caller. This is planning only, and installation and setup are already handled.
-Your tools are action=route (omit goal for the catalogue, or set goal and optionally way),
+Your tools are action=route (omit goal for the full catalogue, or set goal and optionally way),
 action=describe (kind and optionally field),
 action=read (path to a guide, optional start and end line numbers), action=plan (job JSON object, save a unique short name),
 and action=doctor (job saved by plan). Use file paths exactly as supplied.
@@ -126,7 +126,7 @@ class Scratch:
             goal = obj.get("goal")
             way = obj.get("way")
             if goal is None and way is None:
-                return self.cli("route")
+                return self.cli("route", "--full")
             if isinstance(goal, str) and not goal.startswith("-") and 0 < len(goal) <= 140:
                 if way is None:
                     return self.cli("route", goal)

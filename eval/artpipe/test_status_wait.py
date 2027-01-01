@@ -332,6 +332,7 @@ class StatusWait(unittest.TestCase):
         self.assertEqual(len(seen_inner), 1)
         self.assertEqual(seen_inner[0][0], seen_inner[0][1])
         outer_final = json.loads((self.root / res["manifest"]).read_text(encoding="utf-8"))
+        self.assertEqual(outer_final["owner"].get("checkout"), str(self.root))
         self.assertNotIn("inner_run", outer_final["steps"][0])
 
     def test_wait_does_not_exit_early_on_queued_informational_warning(self):
@@ -370,6 +371,116 @@ class StatusWait(unittest.TestCase):
                                        state=lambda m: {"ok": True, "state": "queued", "next": f"./art status {self.run_id} --wait"})
         self.assertEqual(reply["cancel"], f"./art cancel {self.run_id}")
 
+    def test_run_cancellation_checks_checkout_even_if_the_step_scope_matches(self):
+        import broker
+        queue = broker.Broker(self.root)
+        self.addCleanup(queue.close)
+        scope = {"step_scope": self.run_id + "/draw"}
+        with patch.object(broker.paths, "code_root", self.root / "other"):
+            foreign = queue.submit(scope)
+        own = queue.submit(scope)
+        self.save("running")
+        with patch.object(main, "ROOT", self.root), patch.object(main, "OUT", self.root / "output/artpipe"):
+            result = main.cancel_run(self.run_id)
+        self.assertTrue(queue.queued(foreign))
+        self.assertEqual(result["cancelled_tickets"], [own])
+        self.assertEqual(result["unconfirmed_tickets"], [foreign])
+        self.assertIn(f"queue cancel {foreign} --other-project", result["note"])
+
+    def shared_runner(self):
+        import broker
+        import run_cancel
+
+        caller = self.root / "caller"
+        caller.mkdir()
+        client = dict(broker.owner(), pid=123456, birth="fixture")
+        self.save("running")
+        self.enterContext(patch.object(sys, "argv", ["art", "cancel", self.run_id]))
+        self.enterContext(patch.object(main, "OUT", self.root / "output/artpipe"))
+        self.enterContext(patch.object(main, "ROOT", caller))
+        self.enterContext(patch.object(broker.paths, "code_root", caller))
+        self.enterContext(patch.object(broker, "_stamp", return_value=client["birth"]))
+        self.enterContext(patch.object(broker, "owner_exited", return_value=False))
+        self.enterContext(patch.object(run_cancel, "STOP_SECONDS", 0))
+        signal = self.enterContext(patch.object(broker, "_stop_orphan", return_value=True))
+        return client, signal
+
+    def test_cancel_checks_shared_runner_and_tickets_before_sending_a_signal(self):
+        import broker
+        import run_cancel
+
+        client, signal = self.shared_runner()
+        other = self.root / "other"
+        other.mkdir()
+        queue = broker.Broker(self.root)
+        self.addCleanup(queue.close)
+        with patch.object(broker.paths, "code_root", other):
+            key = queue.submit({"client": client})
+        doc = json.loads(self.path.read_text())
+        doc["steps"][0]["graphs"] = [{"queue_id": key}]
+        for identity in ({}, {"checkout": str(other)}, {"checkout": str(main.ROOT)}):
+            with self.subTest(identity=identity):
+                doc["owner"] = {**client, "alone": True, **identity}
+                self.path.write_text(json.dumps(doc))
+                result = main.main()
+                signal.assert_not_called()
+                self.assertFalse((self.path.parent / run_cancel.ASKED).exists())
+                self.assertFalse(result["stopped"] or result["cancelled"])
+                self.assertEqual(result["unconfirmed_tickets"], [key])
+                self.assertTrue(queue.queued(key))
+        with patch.object(main, "ROOT", other), patch.object(broker.paths, "code_root", other):
+            doc["owner"] = {**client, "alone": True}  # legacy runner identified by its own ticket
+            self.path.write_text(json.dumps(doc))
+            result = main.main()
+            signal.assert_called_once()
+            self.assertTrue(result["stopped"])
+            self.assertEqual(result["cancelled_tickets"], [key])
+
+    def test_cancel_checks_the_cpu_queue_before_signalling_an_owned_runner(self):
+        import broker
+
+        client, signal = self.shared_runner()
+        doc = json.loads(self.path.read_text())
+        doc["owner"] = {**client, "alone": True, "checkout": str(main.ROOT)}
+        self.path.write_text(json.dumps(doc))
+        cpu = broker.Broker(self.root, device="cpu")
+        self.addCleanup(cpu.close)
+        with patch.object(broker.paths, "code_root", self.root / "other"):
+            key = cpu.submit({"step_scope": f"{self.run_id}/draw"})
+        result = main.main()
+        signal.assert_not_called()
+        self.assertEqual(result["unconfirmed_tickets"], [key])
+        self.assertTrue(cpu.queued(key))
+
+    def test_cancel_between_tickets_needs_the_runners_checkout(self):
+        client, signal = self.shared_runner()
+        doc = json.loads(self.path.read_text())
+        for identity in ({}, {"checkout": str(self.root / "other")}, {"checkout": str(main.ROOT)}):
+            with self.subTest(identity=identity):
+                signal.reset_mock()
+                doc["owner"] = {**client, "alone": True, **identity}
+                self.path.write_text(json.dumps(doc))
+                result = main.main()
+                owned = identity.get("checkout") == str(main.ROOT)
+                self.assertEqual((signal.called, result["stopped"]), (owned, owned))
+                if not owned:
+                    self.assertIn("checkout", result["note"])
+
+    def test_shared_home_and_matching_scope_do_not_identify_a_legacy_runner(self):
+        import broker
+
+        client, signal = self.shared_runner()
+        doc = json.loads(self.path.read_text())
+        doc["owner"] = {**client, "alone": True}
+        self.path.write_text(json.dumps(doc))
+        with patch.object(main, "ROOT", self.root), patch.object(broker.paths, "code_root", self.root):
+            queue = broker.Broker(self.root)
+            self.addCleanup(queue.close)
+            key = queue.submit({"step_scope": f"{self.run_id}/draw", "client": {**client, "birth": "different"}})
+            result = main.main()
+            self.assertEqual(result["cancelled_tickets"], [key])
+            signal.assert_not_called()
+
     def test_wait_returns_at_once_when_a_run_with_a_queue_warning_has_failed(self):
         self.save("failed")
         with (patch.object(main, "status_records", return_value=self.snapshot({"state": "queued", "warning": "busy"})),
@@ -387,7 +498,7 @@ class StatusWait(unittest.TestCase):
         self.addCleanup(child.kill)
         self.save(state)
         doc = json.loads(self.path.read_text())
-        doc["owner"] = {**broker.owner(child.pid), **owner}
+        doc["owner"] = {**broker.owner(child.pid), "checkout": str(self.root), **owner}
         self.path.write_text(json.dumps(doc))
         with patch.object(main, "ROOT", self.root), patch.object(main, "OUT", self.root / "output/artpipe"):
             replies = [main.cancel_run(self.run_id) for _ in range(2)]

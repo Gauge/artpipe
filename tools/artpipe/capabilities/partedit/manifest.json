@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "kind": "partedit",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "partedit": "edit or split named parts of a model"
+    }
+  },
+  "summary": "Remove, replace, add, refinish or split named model parts.",
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "Self-contained GLB.",
+      "required": true
+    },
+    "donor": {
+      "types": [
+        "glb"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "spec": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Existing workbench evidence or order JSON."
+    },
+    "apart": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "views": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "detail": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "evidence": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "remove",
+        "add",
+        "replace",
+        "material",
+        "split",
+        "suggest",
+        "relief",
+        "carved_relief"
+      ],
+      "help": "Select the operation."
+    },
+    "part": {
+      "type": "str",
+      "help": "A mesh node name.",
+      "default": null
+    },
+    "by": {
+      "type": "str",
+      "help": "Split by loose pieces, cut, material or sharp seam.",
+      "default": null,
+      "enum": [
+        "loose",
+        "cut",
+        "material",
+        "sharp"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "default": null,
+      "help": "Extra fields listed for the selected mode."
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "model": "$model",
+    "part": "cover"
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Edit a named part](../../../../docs/artpipe/PART-EDIT.md)"
+}

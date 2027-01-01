@@ -106,7 +106,9 @@ def read_gimp(path, command, workdir, timeout=TIMEOUT):
     workdir = Path(workdir)
     args = {"input": str(Path(path).resolve()), "projection": str(workdir / "gimp_projection.png"),
             "tree": str(workdir / "gimp_tree.json")}
+    from owned_paths import unused
     script = workdir / "gimp_probe.py"
+    unused(script, args["tree"], args["projection"])
     script.write_text(f"ARGS_JSON = {json.dumps(json.dumps(args))}\n" + GIMP_SCRIPT, encoding="utf-8")
     code, log = _run([*command, "-i", "--batch-interpreter=python-fu-eval", "-b",
                       f"exec(open({json.dumps(str(script))}).read())", "--quit"], timeout)
@@ -130,7 +132,8 @@ def read_krita(path, command, workdir, timeout=TIMEOUT):
     from PIL import Image
 
     out = Path(workdir) / "krita_reexport.ora"
-    out.unlink(missing_ok=True)
+    from owned_paths import unused
+    unused(out)
     code, log = _run([*command, "--export", "--export-filename", str(out.resolve()), str(Path(path).resolve())],
                      timeout)
     if not out.is_file():

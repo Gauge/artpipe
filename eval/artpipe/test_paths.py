@@ -87,7 +87,7 @@ class WorktreeTests(unittest.TestCase):
         cls.tree = cls.base / "linked checkout"
         tools = cls.repo / "tools/artpipe"
         tools.mkdir(parents=True)
-        for name in ("paths.py", "no_servers.py", "probe.py", "render_lock.py"):
+        for name in ("paths.py", "no_servers.py", "startup_env.py", "probe.py", "render_lock.py"):
             shutil.copyfile(ROOT / "tools/artpipe" / name, tools / name)
 
         def git(*args):
@@ -842,7 +842,7 @@ class LauncherContractTests(unittest.TestCase):
         tools = self.root / "tools/artpipe"
         tools.mkdir(parents=True)
         shutil.copyfile(ROOT / "art.py", self.root / "art.py")
-        for name in ("paths.py", "no_servers.py"):
+        for name in ("paths.py", "no_servers.py", "startup_env.py"):
             shutil.copyfile(ROOT / "tools/artpipe" / name, tools / name)
         (self.root / "paths.py").write_text("raise RuntimeError('incorrect import precedence')\n")
         (tools / "main.py").write_text(

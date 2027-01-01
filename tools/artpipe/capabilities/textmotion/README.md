@@ -2,7 +2,7 @@
 
 Make a body motion clip from a sentence and put it on a rigged humanoid GLB.
 
-Describe one person and one or two actions. Use several clips for longer motion. Install with `./art install textmotion`. Check terms with `./art licenses` and give the required Meta Llama 3 attribution in a product using this capability.
+Describe one person and one or two actions. Use several clips for longer motion. Install the textmotion model first. Check model terms with `./art models` and give the required Meta Llama 3 attribution in a product using this capability.
 
 Supply `rig` to attach the motion. Feed `motion.bvh` to `retarget` to trim, loop, hold a foot, stay in place or remap joints.
 

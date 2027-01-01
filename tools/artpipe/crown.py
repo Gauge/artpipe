@@ -14,6 +14,10 @@ import subprocess
 import sys
 import tempfile
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd

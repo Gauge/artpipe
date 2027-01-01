@@ -634,7 +634,7 @@ def visual(j, dest, resolve, render):
 
         if remove_shared.wanted(j):
             if dest is None and not remove_shared.draws(j):
-                return render(g)
+                return render(g.data)
             if dest is not None:
                 from PIL import Image
 
@@ -656,7 +656,7 @@ def visual(j, dest, resolve, render):
             return render(repair_graph(j, Path(".")))
         return repair(j, dest, resolve, render)
     if dest is None and edit_drafts.draws(j):
-        return render(g)
+        return render(g.data)
     engine = j.get("engine", profiles.default_engine(j))
     if kind == "edit" and not edit_drafts.draws(j) and engine not in ("klein", "qwenedit"):
         raise ValueError("edit uses klein or qwenedit. Use repair (mode=img2img) for anime or sdxl.")

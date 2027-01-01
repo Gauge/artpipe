@@ -57,6 +57,16 @@ class AreasAnd3DTests(unittest.TestCase):
         self.assertFalse(answer["ok"], args)
         self.assertEqual((answer["error"], answer["code"]), (held.SAID, "not_in_release"), args)
 
+    def test_hidden_workbench_requests_cannot_route_or_plan_by_alias(self):
+        self.set({"three_d": False})
+        for request in ("split this 3D model into named parts", "fill a hole in this mesh"):
+            menu = self.cli("route", request)
+            self.assertEqual(menu["action"], "choose_first_step")
+            self.assertNotIn(". separate3d ", menu["menu"])
+            self.assertNotIn(". complete3d ", menu["menu"])
+            self.assertNotIn(". mesh ", menu["menu"])
+            self.refused("plan", json.dumps({"goal": request}))
+
     def test_every_kind_goal_and_chain_is_classified_once(self):
         self.assertEqual(areas.problems(main.ROUTE, steer.FLOWS, chain_recipes.RECIPES), {})
         # Adding an unclassified kind must fail the check.
@@ -80,12 +90,12 @@ class AreasAnd3DTests(unittest.TestCase):
     def test_3d_is_offered_by_default(self):
         self.assertTrue(held.on())
         self.assertEqual(held.names(), frozenset())
-        route, listed = self.cli("route"), self.cli("list")
+        route, listed = self.cli("route", "--full"), self.cli("list")
         self.assertLessEqual({"3d models", "3d motion", "3d scenes"}, route["blocks"].keys())
         self.assertLessEqual(held.CHAINS, set(route["workflows"].split()))
         self.assertLessEqual(held.KINDS, {kind for kinds in listed["kinds"].values() for kind in kinds})
         self.assertIn("workflows/artpipe/space-mesh.json", listed["examples"])      # short, also where the home lies elsewhere
-        self.assertLessEqual(held.KINDS, self.cli("describe")["step_fields"].keys())
+        self.assertLessEqual(held.KINDS, self.cli("describe", "--all")["step_fields"].keys())
         self.assertEqual(six.made(), six.STEPS)
         self.assertIn("chain_3d_character", json.dumps(self.cli("setup")["start"]))
 
@@ -225,13 +235,14 @@ class AreasAnd3DTests(unittest.TestCase):
         ident = next(k for k, r in model_registry.Registry(main.locks()).by_id.items() if r["path"] == held.SHARED)
         self.assertNotEqual(self.cli("install", "--dry-run", "--component", ident).get("code"), "not_in_release")
 
-        route = self.cli("route")
+        route = self.cli("route", "--full")
         self.assertFalse([area for area in route["blocks"] if "3d" in area])
         listed = self.cli("list")
         self.assertFalse({kind for kinds in listed["kinds"].values() for kind in kinds} & held.NAMES)
         for path in listed["examples"]:
             self.assertFalse(held.NAMES & set(held.named(json.loads((ROOT / path).read_text()))), path)
-        self.assertFalse(self.cli("describe")["step_fields"].keys() & held.NAMES)
+        self.assertFalse(self.cli("describe", "--all")["step_fields"].keys() & held.NAMES)
+        self.assertFalse(self.cli("describe")["examples"].keys() & held.NAMES)
         models = self.cli("models")
         self.assertFalse(held.MODELS & {*models["base"], *models["profiles"], *models["groups"], *models["licenses"]})
         self.assertNotIn("3D", json.dumps(self.cli("setup")["start"]))
@@ -268,7 +279,7 @@ class AreasAnd3DTests(unittest.TestCase):
         self.assertIn("dirsprite", self.cli("describe", "tpjson")["step_fields"]["tpjson"]["types"]["input"])
         self.assertIn("dirsprite", self.cli("describe", "animexport")["step_fields"]["animexport"]["types"]["input"])
         self.set({"three_d": False})
-        all_fields = self.cli("describe")["step_fields"]
+        all_fields = self.cli("describe", "--all")["step_fields"]
         for kind, info in sorted(all_fields.items()):
             for field, label in (info.get("types") or {}).items():
                 if isinstance(label, str):
@@ -278,7 +289,7 @@ class AreasAnd3DTests(unittest.TestCase):
 
     def test_describe_reads_config_once_per_description(self):
         orig = art_config.load
-        for args in (("describe",), ("describe", "--full"), ("describe", "tpjson")):
+        for args in (("describe", "--all"), ("describe", "--full"), ("describe", "tpjson")):
             with self.subTest(args=args):
                 with mock.patch.object(art_config, "load", wraps=orig) as loads:
                     answer = self.cli(*args)
@@ -321,7 +332,7 @@ class AreasAnd3DTests(unittest.TestCase):
             self.assertIn(path, listed)
             plan = self.cli("plan", path)
             self.assertTrue(plan["ok"], plan)
-        self.assertEqual(self.cli("route")["blocks"]["game sprites"]["shadowproxy"], "flat shadow under a cut-out")
+        self.assertEqual(self.cli("route", "--full")["blocks"]["game sprites"]["shadowproxy"], "flat shadow under a cut-out")
         self.assertIn("workflows/artpipe/flat-shadow.json", listed)
         for kind in ("compose", "layers"):
             recipe = json.loads((ROOT / f"eval/artpipe/samples/{kind}.json").read_text())
@@ -363,6 +374,13 @@ class AreasAnd3DTests(unittest.TestCase):
         refused = self.cli("route", "clothbake")
         self.assertFalse(refused["ok"])
         self.assertEqual(refused.get("fix_cmd"), "./art config --set three_d=true")
+
+        for name in ("mesh", "finish3d"):
+            refused_way = self.cli("route", name, "--way", "two")
+            self.assertFalse(refused_way["ok"])
+            self.assertEqual((refused_way["error"], refused_way["code"]), (held.SAID, "not_in_release"))
+            self.assertEqual(refused_way.get("fix_cmd"), "./art config --set three_d=true")
+            self.assertEqual(refused_way.get("next"), "./art config --set three_d=true")
 
         readme = (ROOT / "tools/artpipe/capabilities/faceanim/README.md").read_text(encoding="utf-8")
         self.assertIn("./art setup --tools --stage cli", readme)

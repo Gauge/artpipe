@@ -71,7 +71,9 @@ class TheAnswer(unittest.TestCase):
                     checked.add(name)
                     info = flow.of_run(record(self.folder, steps))
                     self.assertLessEqual(len(json.dumps(info, ensure_ascii=False)), flow.LIMIT)
-                    self.assertEqual(list(info["next"]), list(flow.STAGES))
+                    supported = [goal for goal in flow.STAGES if flow.whole(goal, name) or not flow.refused(goal, name)]
+                    unavailable = [goal for goal in flow.STAGES if goal not in supported]
+                    self.assertEqual(list(info["next"]), [*supported, *unavailable])
         self.assertGreater(len(checked), 8)
 
     def test_partly_reviewed_batch_with_long_ids_stays_short(self):
@@ -407,10 +409,13 @@ class TheWayIn(unittest.TestCase):
 
     def test_describe_leads_with_the_guide_for_picture_kinds_and_goals(self):
         for kind in ("image", "detail", "finish"):
-            with self.subTest(kind=kind), mock.patch.object(sys, "argv", ["art", "describe", kind]):
-                result = main.main()
-                view = result.get("step_fields", result.get("goals"))[kind]
-                self.assertEqual(view["read_first"], flow.PATH)
+            with self.subTest(kind=kind):
+                with mock.patch.object(sys, "argv", ["art", "describe", kind]):
+                    result = main.main()
+                    view = result.get("step_fields", result.get("goals"))[kind]
+                    self.assertEqual(view["guide"], flow.PATH)
+                with mock.patch.object(sys, "argv", ["art", "describe", kind, "--full"]):
+                    self.assertEqual(main.main()["read_first"], flow.PATH)
 
     def test_a_drawn_picture_ends_with_itself(self):
         for goal in ("image", "illustration"):

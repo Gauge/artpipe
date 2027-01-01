@@ -18,7 +18,8 @@ def _sessions():
         charset = model / "ch_PP-OCR_keys_v1.txt"
         if all(path.is_file() for path in (*files, charset)):
             try:
-                import onnxruntime as ort
+                from startup_env import load_onnxruntime
+                ort = load_onnxruntime()
             except ImportError:
                 return None
             opts = ort.SessionOptions()

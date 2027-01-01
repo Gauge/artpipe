@@ -280,7 +280,7 @@ class ReconcileContracts(unittest.TestCase):
                 record.observed = Mock(return_value=record.state)
                 record.queue_id = Mock(return_value="q1")
                 record.inner_run_id = Mock(return_value=None)
-                record.summary = Mock(return_value={"state": "interrupted", "prompts": ["p1"]})
+                record.summary = lambda _, status, extra: {"state": status, "prompts": ["p1"], **extra}
                 args = SimpleNamespace(outputs=False, full=False, max_bytes=1000)
                 with patch.object(main.comfy_triage, "triage", return_value={"prompt_status": "success"}):
                     result = main.run_status(record, args, {})

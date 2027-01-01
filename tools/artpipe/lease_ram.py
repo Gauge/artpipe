@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 import threading
 
 SMALL_PIXELS = 1_100_000   # up to ~1 MP (512x512, 832x1216, 1024x1024)
@@ -36,6 +37,36 @@ def trim_host_ram():
 
 def _pad(peak_mib, *, margin=MARGIN, step=ROUND_MIB):
     return math.ceil(peak_mib * (1.0 + margin) / step) * step
+
+
+def queue_policy(home=None):
+    """The shared machine policy, independent of a caller's setup-file override."""
+    from paths import runtime_home
+
+    path = Path(home or runtime_home) / "data/artpipe/queue-policy.json"
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    if (not isinstance(value, dict) or type(value.get("schema")) is not int
+            or value["schema"] != 1 or value.get("state") not in ("paused", "ready")):
+        raise ValueError(f"Invalid queue policy at {path}; fix it before admitting work")
+    reserve = value.get("ram_headroom_mib")
+    if type(reserve) is not int or reserve < 0:
+        raise ValueError(f"Invalid ram_headroom_mib in {path}")
+    return value
+
+
+def headroom(total, home=None):
+    """MiB kept available for the OS and work outside the queue."""
+    import art_config
+
+    setting = art_config.load(home).get("ram_headroom_mib")
+    normal = min(10240, max(1024, (total or 16384) // 8)) if setting is None else setting
+    reserve = max(normal, queue_policy(home).get("ram_headroom_mib", 0))
+    if total and reserve >= total:
+        raise ValueError(f"ram_headroom_mib ({reserve}) must be below installed RAM ({total} MiB)")
+    return reserve
 
 
 # Measured largest non-file-backed (RssAnon + RssShmem) peaks in MiB per helper and size bucket.
@@ -195,6 +226,11 @@ def reservation(job):
         return known
     weights = (sum(job.get("weights", {}).values()) + 2**20 - 1) // 2**20
     vram = resources.get("vram_mib") or 0
+    if not weights and not vram:
+        total = job.get("host_ram_mib")
+        if total:
+            # Unknown, unweighted work starts with half of this host, from 4 to 16 GiB.
+            return min(16384, max(4096, total // 2))
     return max(weights or 8192, vram) + 8192
 
 
@@ -298,6 +334,44 @@ def profile(job, *, any_server=False):
     if not any_server and (server := (job.get("ram_work") or {}).get("server")):
         scope.append(["server", server])
     return hashlib.sha256(json.dumps(scope).encode()).hexdigest()[:24]
+
+
+def host_profile(job):
+    """Comparable main-RAM observations. Incomplete input sizes cannot lower a budget."""
+    shape = job.get("shape") or {}
+    hint = job.get("ram_hint") or {}
+    work = job.get("ram_work") or {}
+    shape_size = bool(shape.get("width") and shape.get("height") or shape.get("size") or shape.get("resolution"))
+    sized = bool((job.get("cpu_work") and job.get("cpu_sized", True)) or hint.get("size") or (not work and shape_size) or
+                 (work.get("sizes", {}).get("pixels") and all(work.get("pictures", {}).values())))
+    scope = [profile(job), job.get("kind"), shape, work, job.get("cpu_work"),
+             sorted((weight_files(job) or {}).items()),
+             (job.get("device_capacity") or {}).get("total_vram_mib"),
+             bool(job.get("transient"))]
+    return hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:24], sized
+
+
+def host_peak(dbs, key):
+    """Largest recent complete attributed reading, with allocator margin."""
+    peaks = []
+    for db in dbs:
+        peaks.extend(peak for peak, in db.execute("""SELECT json_extract(result,'$.host_ram_peak_mib') FROM jobs
+            WHERE state='succeeded' AND json_extract(job,'$.host_ram_profile')=?
+                AND json_extract(result,'$.host_ram_peak_mib') IS NOT NULL
+            ORDER BY finished DESC,seq DESC LIMIT 12""", (key,)) if _reading(peak))
+    return _pad(max(peaks)) if peaks else None
+
+
+def use_host_peak(job, observed):
+    if observed is None:
+        return job
+    resources = job["resources"]
+    amount = max(observed, job.get("host_ram_floor_mib", 0), measured_mib(job) or 0) + job.get("host_ram_beside_mib", 0)
+    if not job.get("host_ram_sized") and amount <= resources["ram_mib"]:
+        return job
+    resources = dict(resources, ram_mib=amount, ram_basis=MEASURED)
+    resources.pop("ram_file_mib", None)  # all of the observed peak is charged
+    return dict(job, resources=resources)
 
 
 READING = """state='succeeded' AND json_extract(result,'$.lease_ram_mib') IS NOT NULL"""
@@ -521,9 +595,19 @@ def tree_mib(pid):
     except ImportError:
         return None
     try:
-        children = psutil.Process(pid).children(recursive=True)
+        process = psutil.Process(pid)
+        children = process.children(recursive=True)
     except (psutil.Error, OSError):
         return None
+    if sys.platform != "linux":
+        resident = 0
+        for item in (process, *children):
+            try:
+                resident += item.memory_info().rss
+            except (psutil.Error, OSError):
+                if item is process:
+                    return None
+        return resident // 2**20
     root = held_mib(pid)
     if root is None:
         return None
@@ -564,7 +648,8 @@ class Sampler:
                 self.top = max(self.top, mib)
 
     def _watch(self):
-        while not self.stopped.wait(1):
+        interval = 1 if self.prompt_ids is not None else .25
+        while not self.stopped.wait(interval):
             self._sample()
 
     def finish(self):

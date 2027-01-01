@@ -23,10 +23,13 @@ The owner supplies images and says what to take from each; an agent proposes reg
 
 ```sh
 ./art setup                     # once per install: ask your user the returned questions
-./art brief intake DIR sheet.png "outfit from this sheet" art.png "style only" --approve agent
+./art brief intake DIR sheet.png "outfit from this sheet" art.png "style only"
+./art brief board DIR --out intake-board.png
 ```
 
-`intake` reports missing weights itself (`./art doctor --job brief` previews them). Its SAM 3 batch queues on the shared GPU, so allow a long timeout; if interrupted, rerun `./art brief intake DIR` to resume. Without `--approve`, inspect the JSON summary (`choices`, `unnamed`, `conflicts`, `gaps`, `cost`, `next`) and run `./art brief approve DIR --reviewer agent`. After any edit, rerun `./art brief intake DIR` (no images) to re-measure.
+The board command writes `intake-board.png` inside `DIR`.
+
+`intake` reports missing weights itself. Its SAM 3 batch queues on the shared GPU, so allow a long timeout. If interrupted, rerun `./art brief intake DIR` to resume. Review `choices`, `unnamed`, `conflicts` and `gaps` and show the board for approval before using the command in `next`. It includes the actual folder and accepts the proposed conflict defaults. An open conflict gives a `choose` form for the topic, source and reason. `brief decide` names the merge command in `next`, and `after_a_change` names the intake command that re-measures after an edit.
 
 Defaults: design traits come from the outfit note (else the sheet); `art_style`/`render_look` come from one image only (a second source is refused); sheet front supplies design, back supplies outfit back, side/extra views become answer keys; conflicts default to the design source; `./art brief board` renders the human intake board.
 

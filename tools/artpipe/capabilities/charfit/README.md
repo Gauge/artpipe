@@ -8,11 +8,7 @@ Read when: skinning a pre-aligned unskinned garment GLB onto a rigged character 
 
 ## Fit a garment to a rig
 
-Pass a rigged character GLB in `input` and an unskinned garment GLB in the same rest frame in `garment` (set `body` when the rig has multiple skinned meshes). Run `./art run workflows/artpipe/charfit.json` for a procedural example.
-
-```sh
-./art plan '{"steps":[{"id":"fit","kind":"charfit","input":"input/rigged.glb","garment":"input/vest.glb","body":"Body","clearance":0.004,"allow_open":true,"mask_distance":0}]}' --save fit-vest
-```
+Pass a rigged character GLB in `input` and an unskinned garment GLB in the same rest frame in `garment` (set `body` when the rig has multiple skinned meshes). See the [procedural recipe](../../../../workflows/artpipe/charfit.json).
 
 - **Binding and clearance:** transfers normalized weights from nearest body faces (`max_influences` 1–8, default 4). For a close shell, use `clearance: 0.004` (metres along body normal) and `allow_open: true` (permits open hems/seams).
 - **Body masking:** omit `mask_distance` to keep all body faces; `0` hides intersecting body faces; positive values hide faces within that distance in metres (rest shape only — check hems during motion and morphs).

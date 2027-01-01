@@ -18,6 +18,8 @@ def single_view_warning(step):
         return None
     if any(step.get(name) for name in ("left", "back", "right")):
         return None
+    if step.get("loading") == "lean":
+        return "Only a front picture was given, so unseen surfaces are guessed. Inspect the GLB from all sides."
     return SINGLE_VIEW_WARNING
 
 

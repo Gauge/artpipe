@@ -230,6 +230,10 @@ def guide(kind):
     if kind in {"cutout", "guidedvideo", "repaint", "segment", "textblock"}:
         return f"docs/artpipe/kinds/{kind}.md"
     if kind in registry.PLUGINS:
+        if registry.hook(kind, "workbench"):
+            from workbench_jobs import GUIDE, GUIDES as WORKBENCH_GUIDES
+
+            return "docs/artpipe/" + WORKBENCH_GUIDES[kind] + ".md" if kind in WORKBENCH_GUIDES else GUIDE
         return registry.guide(kind)
     return f"docs/artpipe/{GUIDES.get(kind, 'kinds/' + kind)}.md"
 
@@ -508,10 +512,17 @@ UNSUPPORTED = {
 }
 
 
-def goal_name(goal):
+def goal_name(goal, *, hidden=None, workbench=True):
     """Turn supported requests into the corresponding goal name."""
     if not isinstance(goal, str):
         return goal
+    if workbench:
+        from workbench_jobs import search
+
+        if (found := search(goal)) and found[0] in registry.PLUGINS:
+            if found[0] in (held.names() if hidden is None else hidden):
+                raise held.Held(held.SAID)
+            return found[0]
     words = " ".join(re.findall("[a-z0-9]+", goal.lower()[:256]))
     phrase = f" {words} "
     video = {"video", "clip", "footage", "film"} & set(words.split())
@@ -539,6 +550,15 @@ def unsupported(goal):
             if f" {name} " in f" {words} ":
                 return closest
     return None
+
+
+def goal_hint(step):
+    """For a step whose kind is the name of a goal: the brief that does it."""
+    kind = step.get("kind")
+    if not isinstance(kind, str) or kind not in FLOWS or kind in held.names():
+        return ""
+    brief = {"goal": kind, **{key: value for key, value in step.items() if key not in ("id", "kind")}}
+    return f". {kind} is a goal, planned on its own and not inside steps: " + json.dumps(brief, ensure_ascii=False)
 
 
 def unknown_goal(goal):
@@ -610,10 +630,11 @@ def route(goal, kinds, routes, *, hidden=None):
         info["start"] = ("For one flat picture, split it into layers with layerise and read docs/artpipe/LAYERS.md first. "
                          "If you already have separate layer PNGs to pack into ORA or indexed cels, pass layers or use compose (docs/artpipe/kinds/layers.md).")
         return info
+    request = goal
     if goal not in FLOWS and goal not in routes and goal not in chain_recipes.RECIPES:
         if linked := multi_route.match(goal, held.offered(routes, hidden)):
             return {"ok": False, "code": "unknown_goal", "fix_cmd": "./art route", **linked}
-        goal = goal_name(goal)
+        goal = goal_name(goal, hidden=hidden)
     if goal in chain_recipes.RECIPES:
         return chain_recipes.route(goal, routes.keys())
     if goal not in FLOWS and goal not in routes:
@@ -630,7 +651,7 @@ def route(goal, kinds, routes, *, hidden=None):
         answer = route(None, kinds, routes, hidden=hidden)
         answer.pop("next")
         return {**answer, "ok": False, "code": "unknown_goal", "fix_cmd": "./art route",
-                "error": "Choose a matching goal, then ./art route GOAL. Ask for a missing required input."}
+                "error": "No Artpipe workflow matched this request. For media work, name the desired output and any source files."}
     first, fixed, follow = FLOWS.get(goal, (goal, {}, []))
     chain = [first] + [k for k, _, _ in follow]
     modules = list(dict.fromkeys(routes[k] for k in chain))
@@ -666,6 +687,18 @@ def route(goal, kinds, routes, *, hidden=None):
         info["fixed"] = fixed
     if goal not in FLOWS:
         step = example(goal)
+        if registry.hook(goal, "workbench"):
+            from workbench_jobs import route_example
+
+            step = route_example(request, goal, step)
+            inputs = registry.PLUGINS[goal]["inputs"]
+            slots = {owner[key]: role for owner, key, role in registry.inputs(step)
+                     if role in inputs and isinstance(owner[key], str) and owner[key].startswith("$")}
+            if slots:
+                info["input_hint"] = "Replace " + ", ".join(
+                    f"{slot} with {role.replace('_', ' ')} ({' or '.join(inputs[role]['types'])})"
+                    for slot, role in slots.items()
+                ) + "."
         info["brief"] = {"goal": goal, **{k: deepcopy(v) for k, v in step.items() if k not in ("kind", "id", "seed")}}
         info["job"] = {"steps": [step]}
         declared = contract.declaration(step, {})
@@ -874,6 +907,8 @@ def backend(j):
     elif k == "audio":
         model = profiles.model_id(j)
     elif k == "mesh":
+        if j.get("loading") == "lean":
+            return "cuda"
         model = profiles.model_id(j)
     elif k in ("depth", "upscale", "music", "sfx"):
         model = k
@@ -934,7 +969,13 @@ def _layer_file(value):
 
 def _chain(spec, base, seed, *, finish=False):
     settings = dict(spec)
-    goal = goal_name(settings.pop("goal", None))
+    request = settings.pop("goal", None)
+    goal = goal_name(request)
+    if isinstance(goal, str) and registry.hook(goal, "workbench"):
+        from workbench_jobs import search
+
+        if (found := search(request)) and "mode" in found[1]:
+            settings.setdefault("mode", found[1]["mode"])
     if not isinstance(goal, str) or goal not in (*FLOWS, *contract.FIELDS):
         raise unknown_goal(goal)
     first, fixed, follow = FLOWS.get(goal, (goal, {}, []))
@@ -1184,7 +1225,7 @@ def resources(steps):
             from capabilities.refsheet.plan import dependency_steps
 
             names.update(dict.fromkeys(resources(dependency_steps(j))))
-        if j["kind"] == "mesh" or (j["kind"] == "litsprite" and j.get("preview")):
+        if (j["kind"] == "mesh" and j.get("loading") != "lean") or (j["kind"] == "litsprite" and j.get("preview")):
             names["blender"] = None
         if profiles.needs_cutout(j):
             names["comfy/cutout"] = None
@@ -1314,6 +1355,11 @@ def loader_specs(steps, selected):
 def dependencies(steps, locks):
     """Check selected files, tools and node families without starting a server."""
     full = steps is None
+    if steps and any(step["kind"] in {"photosheet", "separate3d", "complete3d"} for step in steps):
+        from workbench_jobs import child_briefs
+
+        children = [child for step in steps for brief in child_briefs(step) for child in expand(brief)["steps"]]
+        steps = [*steps, *children]
     needs = resources(steps or [])
     if steps and any(step["kind"] == "refsheet" for step in steps):
         from capabilities.refsheet.plan import dependency_steps
@@ -1375,6 +1421,9 @@ def dependencies(steps, locks):
             if profile.get("family") == "mesh" and name not in textured:
                 profile["files"].pop("texture_vae")
         files=profiles.weight_rows(selected, locks) + rigging.required_files(steps)
+        from capabilities.mesh import run as mesh_runner
+        if any(mesh_runner.selected(job) for job in steps):
+            commands.append(str(mesh_runner.python_path()))
         import remove_shared
         for j in steps:
             if j["kind"] == "edit" and (drawn := remove_shared.models(j)):
@@ -1483,4 +1532,5 @@ def dependencies(steps, locks):
             "commands":list(dict.fromkeys(commands)), "nodes":nodes,
             "loaders":loaders, "server_flags":placement.requirements(steps or []),
             "server_packages":["gguf"] if nodes.intersection(placement.GGUF_NODES.values()) else [],
-            "blender":full or "blender" in needs, "qwen":qwen, "ace_edit":full or "acestep-edit" in needs}
+            "blender": full or "blender" in needs or any(r.get("blender") for r in requirements),
+            "qwen":qwen, "ace_edit":full or "acestep-edit" in needs}

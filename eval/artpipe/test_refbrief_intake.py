@@ -157,7 +157,7 @@ class FlowTests(unittest.TestCase):
             out = RI.intake(folder, [(str(sheet), ""), (str(art), "")],
                             note_all="take the outfit from the sheet and the style from the other image",
                             predictor=sweep_predictor, pose_fn=T.fake_pose())
-            self.assertLess(len(json.dumps(out)), 3000)
+            self.assertLess(len(json.dumps(out).replace(tmp, "/tmp/brief-test")), 3000)      # however long the path of the test folder is
             self.assertEqual(out["cost"]["vlm_calls"], 0)
             # Role-dependent checks ran after the roles were set: the small style image is flagged.
             self.assertTrue(any(f.startswith("small") for f in out["refs"]["art"].get("flags", [])), out["refs"])
@@ -464,17 +464,17 @@ class IntakeEvidenceContractTests(unittest.TestCase):
         self.assertEqual(summary["unnamed"], {"costume/a": [region], "costume/b": [region]})
         self.assertEqual(summary["conflicts"][0], {
             "topic": "panel", "values": {"note": "coat", "costume-outfit-a": "shirt"},
-            "default": "use costume-outfit-a", "change": "./art brief decide DIR panel --use SOURCE --reason TEXT",
+            "default": "use costume-outfit-a", "change": refbrief.command("decide", self.folder, "panel", "--use", "SOURCE", "--reason", "TEXT"),
         })
-        self.assertEqual(summary["after_a_change"], "./art brief intake DIR")
+        self.assertEqual(summary["after_a_change"], refbrief.command("intake", self.folder))
         choices = {c["choice"]: c for c in summary["choices"]}
         self.assertEqual(choices["style source (one image only)"]["default"], "finish")
         self.assertEqual(choices["design source (outfit, colours, body)"]["default"], "costume")
-        self.assertEqual(choices["board image (humans only)"]["change"], "./art brief board DIR --out DIR/board")
+        self.assertEqual(choices["board image (humans only)"]["change"], refbrief.command("board", self.folder, "--out", str(self.folder / "board")))
         self.assertEqual(choices["answer keys"]["default"], ["costume/c"])
         self.assertEqual(choices["style text (art style, rendering, lighting words)"]["change"],
-                         "./art brief extract DIR --ref STYLE_REF --describe (vision calls, counted)")
-        self.assertTrue(choices["unnamed regions (figure parts no item covers)"]["change"].endswith("./art brief intake DIR"))
+                         refbrief.command("extract", self.folder, "--ref", "STYLE_REF", "--describe"))
+        self.assertEqual(choices["unnamed regions (figure parts no item covers)"]["after_change"], refbrief.command("intake", self.folder))
         del doc["references"]["costume"]["views"]["c"]
         doc["answer_keys"] = []
         with patch.object(refbrief, "load", return_value=doc):

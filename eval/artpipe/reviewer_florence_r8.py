@@ -7,6 +7,12 @@ Usage: python -I reviewer_florence_r8.py --home HOME --jobs JOBS.json --out ROWS
 from __future__ import annotations
 import argparse, json, math, sys
 from pathlib import Path
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from PIL import Image
 

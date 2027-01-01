@@ -67,7 +67,7 @@ def safe_leaf(name):
 
 
 def _validate(spec, directory):
-    if set(spec) - {"engine_for", "engines", "job", "untested", "limitations", "short_guide", "guide_doc", *GUIDE_ONLY} != {"version", "kind", "summary", "group", "inputs", "options", "primary", "outputs",
+    if set(spec) - {"engine_for", "engines", "job", "start", "untested", "limitations", "short_guide", "guide_doc", *GUIDE_ONLY} != {"version", "kind", "summary", "group", "inputs", "options", "primary", "outputs",
                      "models", "backend", "needs", "resources", "checks", "example", "review", "tests",
                      "doc", "cacheable"}:
         raise ValueError("Missing or unknown manifest fields")
@@ -78,6 +78,13 @@ def _validate(spec, directory):
             or len(set(backend_parts)) != len(backend_parts) or type(spec["cacheable"]) != bool):
         raise ValueError("Invalid capability identity, backend or version")
     engines = spec.get("engines", {})
+    if "start" in spec:
+        entry = spec["start"]
+        if (not isinstance(entry, dict) or set(entry) != {"group", "input", "output", "avoid"}
+                or entry["group"] not in ("2D", "Sound", "Video", "3D")
+                or not all(isinstance(value, str) and value.strip() and value.splitlines() == [value]
+                           for value in entry.values())):
+            raise ValueError("start needs group (2D, Sound, Video or 3D), input, output and avoid")
     if not isinstance(engines, dict) or any(not IDENT.fullmatch(key) or not isinstance(row, dict)
                                             for key, row in engines.items()):
         raise ValueError("Expected engine facts")
@@ -261,7 +268,7 @@ def run_module(kind):
 
 @lru_cache(maxsize=None)
 def hook(kind, name):
-    if (BASE / kind / "plan.py").is_file():
+    if kind in PLUGINS and (BASE / kind / "plan.py").is_file():
         return getattr(import_module(f"capabilities.{kind}.plan"), name, None)
 
 

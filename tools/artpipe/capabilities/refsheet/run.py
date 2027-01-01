@@ -562,6 +562,7 @@ def build(person, given, work, out, seed, tries=4, *, edit_engine="klein", cutou
 
 
 def run(step, dest, resolve, render):
+    from owned_paths import managed_work
     validate(step)
     path = Path(resolve(step["character"]))
     person = json.loads(path.read_text(encoding="utf8"))
@@ -572,11 +573,11 @@ def run(step, dest, resolve, render):
         for p in sorted(given.iterdir()):
             if p.is_file():
                 digest.update(p.name.encode() + p.read_bytes())
-    work = code_root / step["work"] / digest.hexdigest()[:20]
-    if not work.resolve().is_relative_to((code_root / "output").resolve()):
-        raise ValueError("Invalid work folder")
-    sampling = {k: step[k] for k in ("steps", "sampler", "scheduler", "cfg") if step.get(k) is not None}
-    build(person, given, work, dest / "sheet", seed, step.get("tries", 4),
-          edit_engine=step.get("edit_engine") or "klein", cutout_engine=step.get("cutout_engine"),
-          sampling=sampling or None, shading_mode=step.get("shading_mode"))
+    with managed_work(code_root, Path(step["work"]) / digest.hexdigest()[:20], "refsheet", [given, path]) as work:
+        if not work.resolve().is_relative_to((code_root / "output").resolve()):
+            raise ValueError("Invalid work folder")
+        sampling = {k: step[k] for k in ("steps", "sampler", "scheduler", "cfg") if step.get(k) is not None}
+        build(person, given, work, dest / "sheet", seed, step.get("tries", 4),
+              edit_engine=step.get("edit_engine") or "klein", cutout_engine=step.get("cutout_engine"),
+              sampling=sampling or None, shading_mode=step.get("shading_mode"))
     return Path(shutil.copyfile(dest / "sheet/sheet.png", dest / "sheet.png"))

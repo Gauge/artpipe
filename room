@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Run a command under Artpipe's host-memory queue."""
+
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools/artpipe"))
+from memory_room import main  # noqa: E402
+
+if __name__ == "__main__":
+    raise SystemExit(main())

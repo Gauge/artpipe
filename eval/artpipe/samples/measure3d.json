@@ -1,0 +1,21 @@
+{
+  "category": "check",
+  "look_for": "The measured outline agrees with the cutout. Sizes without scale remain relative.",
+  "inputs": {
+    "picture": {
+      "make": "subject",
+      "of": "prop"
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "measure3d",
+      "picture": "$picture"
+    }
+  ],
+  "show": [
+    "data/marked.png",
+    "data/measured.json"
+  ]
+}

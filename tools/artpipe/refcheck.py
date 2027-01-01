@@ -17,7 +17,6 @@ from __future__ import annotations
 import json
 import math
 import re
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -2130,9 +2129,8 @@ def run(rs, out, tol=None, passes=0, checks=CHECKS, accept=(), title="", sheets=
     global SHEETS
     SHEETS = sheets
     out = Path(out)
-    for old in out.glob("pass-*"):
-        if (old / "report.json").is_file():  # only folders this function wrote
-            shutil.rmtree(old)
+    from owned_paths import unused
+    unused(out / "refcheck.json", *(out / f"pass-{n}" for n in range(passes + 1)))
     history = []
     findings, facts = check_all(rs, tol, checks, accept)
     report = write_pass(rs, findings, facts, out / "pass-0", number=0)

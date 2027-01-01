@@ -26,6 +26,10 @@ for p in (HERE, HERE.parent, ROOT / "tools/artpipe"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import layer_soft  # noqa: E402
 import soft_blender  # noqa: E402
 

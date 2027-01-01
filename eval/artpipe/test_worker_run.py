@@ -116,6 +116,7 @@ print(json.dumps({'ok': True}))
             self.assertIsNone(worker_run._nice_zero_prefix(["python"], {"A": "1"}))
         with (mock.patch("os.nice", return_value=15),
               mock.patch("shutil.which", return_value="/bin/systemd-run"),
+              mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": "/run/user/1"}, clear=True),
               mock.patch.object(Path, "read_text", return_value=user)):
             prefix = worker_run._nice_zero_prefix(["python"], {"ARTPIPE_HOME": "/h"})
         self.assertIsNotNone(prefix)

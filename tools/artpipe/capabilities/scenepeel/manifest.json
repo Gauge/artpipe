@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "kind": "scenepeel",
+  "group": "spatial",
+  "job": {
+    "3d scenes": {
+      "scenepeel": "separate a scene into reusable objects"
+    }
+  },
+  "summary": "Separate a scene into positioned objects and check reassembly.",
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "Self-contained GLB."
+    },
+    "cameras": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "recipe": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "peel",
+        "rebuild"
+      ],
+      "help": "Select the operation."
+    },
+    "objects": {
+      "type": "list",
+      "help": "Existing scene node names.",
+      "default": null
+    },
+    "marks": {
+      "type": "list",
+      "help": "Confirmed face ranges carrying object names.",
+      "default": null
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "model": "$model",
+    "objects": [
+      "object"
+    ],
+    "cameras": "$cameras"
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Extract scene objects](../../../../docs/artpipe/3D-SCENE-PEEL.md)"
+}

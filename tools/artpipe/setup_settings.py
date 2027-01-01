@@ -364,12 +364,14 @@ def status(home=None) -> dict:
             if not q["required"]:
                 item["optional"] = True
             ask.append(item)
-        out["ask"] = ask
+        out.update(action="ask_user", question=ask[0], ask=ask)
         out["set"] = "./art setup --set " + " ".join(f"{q['id']}=..." for q in missing) + " --by user"
         out["note"] = "Ask your user. If nobody can answer, use ./art setup --unattended for caller defaults."
     import held
 
     out["start"] = START if held.on() else {k: v for k, v in START.items() if v.split()[-1] not in held.NAMES}
+    if is_complete:
+        out["next"] = "./art route"
     return out
 
 

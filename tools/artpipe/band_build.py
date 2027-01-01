@@ -4,9 +4,13 @@ import argparse
 import json
 import io
 import struct
-import glbcheck
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import glbcheck
 import cv2
 import numpy as np
 import trimesh
@@ -1253,6 +1257,8 @@ if __name__ == "__main__":
     parser.add_argument("--sheet", type=Path)
     parser.add_argument("--labels", type=Path)
     args = parser.parse_args()
+    from owned_paths import empty_folder
+    empty_folder(args.out)
     build(
         args.root,
         args.out,

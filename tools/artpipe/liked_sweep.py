@@ -38,12 +38,6 @@ def read_rows(path):
             yield json.loads(line)
 
 
-def atomic_text(path, contents):
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(contents, encoding="utf-8")
-    tmp.replace(path)
-
-
 def isolated_worker():
     """Only this isolated interpreter loads candidate images."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -173,10 +167,13 @@ def safe_rows(root):
 
 
 def run(root, workers, reuse, retry_errors=False, *, rows=None, existing_only=False):
+    from owned_paths import atomic_text, spare, unlinked
     rows = list(safe_rows(root) if rows is None else rows)
     images = root / "images"
+    unlinked(images)
     images.mkdir(exist_ok=True)
     results = root / "diagnostics"
+    unlinked(results)
     results.mkdir(exist_ok=True)
     old_paths = {p.stem: p for p in reuse.iterdir() if p.is_file()} if reuse else {}
     done = {path.stem: path for path in results.glob("*.json")}
@@ -191,7 +188,9 @@ def run(root, workers, reuse, retry_errors=False, *, rows=None, existing_only=Fa
             for row in chunk:
                 iid = row["id"]
                 started = time.monotonic()
-                tmp = images / f"{iid}.part"
+                if type(iid) is not int:
+                    raise ValueError("Expected a numeric image id")
+                tmp = spare(images / f"{iid}.part")
                 try:
                     original = old_paths.get(str(iid))
                     if original and existing_only:
@@ -212,7 +211,8 @@ def run(root, workers, reuse, retry_errors=False, *, rows=None, existing_only=Fa
                     if "extension" in reply:
                         dest = images / f"{iid}.{reply.pop('extension')}"
                         if not existing_only:
-                            tmp.replace(dest)
+                            dest = spare(dest)
+                            tmp.rename(dest)
                         reply["file"] = f"images/{dest.name}"
                         reply["diagnostics"]["image"] = reply["file"]
                     else:
@@ -262,7 +262,11 @@ def pick_examples(rows, seed=20261220):
 
 
 def sample_page(root, out, rows):
+    from owned_paths import atomic_text, component, recorded_files, spare, unlinked
+    existing = {p.name for p in out.glob("flagged-*.html")} | {"flagged.html"}
+    recorded_files(out, "liked-pages", existing)
     previews = out / "previews"
+    unlinked(previews)
     previews.mkdir(exist_ok=True)
     pages = [[]]
     used_bytes = 0
@@ -270,9 +274,9 @@ def sample_page(root, out, rows):
     with IsolatedWorker() as worker:
         for kind, examples in pick_examples(rows).items():
             for row in examples:
-                image = previews / f"{row['id']}.jpg"
+                image = previews / component(f"{row['id']}.jpg")
                 if not image.exists():
-                    temp = image.with_suffix(".tmp")
+                    temp = spare(image.with_suffix(".tmp"))
                     result = worker.call(root / row["file"], preview=str(temp))
                     if not result.get("ok"):
                         temp.unlink(missing_ok=True)
@@ -287,6 +291,7 @@ def sample_page(root, out, rows):
                 used_bytes += size
                 seen.add(image.name)
     names = ["flagged.html", *(f"flagged-{i}.html" for i in range(2, len(pages) + 1))]
+    finish = recorded_files(out, "liked-pages", existing.union(names))
     links = " · ".join(f'<a href="{name}">Page {i}</a>' for i, name in enumerate(names, 1))
     for page, name in zip(pages, names):
         html = ['<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" '
@@ -333,20 +338,30 @@ def sample_page(root, out, rows):
         if previous is not None:
             html.append("</section>")
         atomic_text(out / name, "\n".join(html) + "</html>\n")
+    finish()
     return names
 
 
 def report(root, out, revision):
+    from owned_paths import atomic_text, recorded_files, report_folder, spare
     selected = list(safe_rows(root))
     measured = []
     failures = Counter()
-    out.mkdir(parents=True, exist_ok=True)
-    jsonl = out / "results.jsonl"
-    tmp = jsonl.with_suffix(".tmp")
     results = {int(path.stem): path for path in (root / "diagnostics").glob("*.json")}
+    inputs = [root / name for name in ("corpus.jsonl", "sweep_time.jsonl", "select_summary.json", "images", "diagnostics")]
+    for path in results.values():
+        inputs.append(path)
+        if source := json.loads(path.read_text()).get("file"):
+            inputs.append(root / source)
+    # Publication also changes two indexes beside the corpus. Validate both
+    # sets, including late pages and previews, before opening either stream.
+    indexes = recorded_files(root, "liked-indexes", ("downloaded.jsonl", "image_sources.jsonl"), inputs)
+    finish = report_folder(out, "liked-sweep", [*inputs, root / "downloaded.jsonl", root / "image_sources.jsonl"])
+    jsonl = out / "results.jsonl"
+    tmp = spare(jsonl.with_suffix(".tmp"))
     downloaded = root / "downloaded.jsonl"
-    downloaded_tmp = downloaded.with_suffix(".tmp")
-    with tmp.open("w") as stream, downloaded_tmp.open("w") as manifest:
+    downloaded_tmp = spare(downloaded.with_suffix(".tmp"))
+    with tmp.open("x") as stream, downloaded_tmp.open("x") as manifest:
         for row in selected:
             result = results.get(row["id"])
             data = json.loads(result.read_text()) if result else {"error": "pending"}
@@ -358,11 +373,10 @@ def report(root, out, revision):
             else:
                 measured.append(record)
                 manifest.write(json.dumps({**row, "file": data["file"]}) + "\n")
-    downloaded_tmp.replace(downloaded)
-    tmp.replace(jsonl)
     provenance = root / "image_sources.jsonl"
+    provenance_tmp = spare(provenance.with_suffix(".tmp"))
     urls = {row["id"]: row["url"] for row in selected}
-    with provenance.with_suffix(".tmp").open("w") as stream:
+    with provenance_tmp.open("x") as stream:
         for path in sorted((root / "diagnostics").glob("*.json")):
             result = json.loads(path.read_text())
             if "file" in result:
@@ -370,7 +384,10 @@ def report(root, out, revision):
                                          "url": result.get("source") or urls.get(result["id"]),
                                          "rights": "Creator and applicable model terms, local research only",
                                          "terms": TERMS}) + "\n")
-    provenance.with_suffix(".tmp").replace(provenance)
+    downloaded_tmp.replace(downloaded)
+    provenance_tmp.replace(provenance)
+    indexes()
+    tmp.replace(jsonl)
     pages = sample_page(root, out, measured)
     n = len(measured)
     kinds, categories, metrics = Counter(), Counter(), Counter()
@@ -448,6 +465,7 @@ def report(root, out, revision):
         lines += ["## Pending or rejected", ""] + [f"- {k} — {v:,}" for k, v in failures.most_common()]
     atomic_text(out / "summary.json", json.dumps(summary, indent=2) + "\n")
     atomic_text(out / "REPORT.md", "\n".join(lines) + "\n")
+    finish()
     print(json.dumps({"n": n, "total": len(selected), "flagged": flagged, "share": pct(flagged, n),
                       "wall_seconds": timing, "top_groups": categories.most_common(5), "pages": pages}))
 

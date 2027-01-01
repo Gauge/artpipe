@@ -985,6 +985,23 @@ class StockTests(unittest.TestCase):
 
 
 class UnsafeStockTests(Home):
+    def test_stock_database_is_selected_from_the_configured_installation(self):
+        report = SimpleNamespace(scratch=self.home)
+        sample = {"id": "case", "owner": "1:depth:0"}
+        stock = self.home / "stock.sqlite3"
+        missing = FileNotFoundError("fixture database")
+        with patch.dict(os.environ, {"ARTPIPE_DEV_ROOT": "", "ARTPIPE_SAMPLE_STOCK": ""}):
+            with self.assertRaisesRegex(ValueError, "Set ARTPIPE_SAMPLE_STOCK"):
+                samples.make_stock(report, sample, "source", {}, None)
+            os.environ["ARTPIPE_DEV_ROOT"] = str(self.home)
+            with patch.object(si, "stock", side_effect=missing) as select, self.assertRaises(FileNotFoundError):
+                samples.make_stock(report, sample, "source", {}, None)
+            select.assert_called_once_with(self.home / "tmp/unliked/families.sqlite3", self.home, None, sample["owner"])
+            os.environ["ARTPIPE_SAMPLE_STOCK"] = str(stock)
+            with patch.object(si, "stock", side_effect=missing) as select, self.assertRaises(FileNotFoundError):
+                samples.make_stock(report, sample, "source", {}, None)
+            select.assert_called_once_with(stock, self.home, None, sample["owner"])
+
     def test_a_stock_picture_the_rules_refuse_today_is_replaced(self):
         import sqlite3
         (self.home / "output/review/unliked_sweep").mkdir(parents=True)

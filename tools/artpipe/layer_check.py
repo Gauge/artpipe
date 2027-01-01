@@ -974,8 +974,9 @@ def add_parser(sub):
 
 def command(args):
     s = lm.read(args.layerset, args.joints, args.source)
+    from owned_paths import empty_folder
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    empty_folder(out)
     rows = numbers(s, limits=getattr(args, "limits", None))
     import layer_fields
 

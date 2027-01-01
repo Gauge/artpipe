@@ -6,10 +6,6 @@ Part detection and joint placement can fail. Check the proposed parts and connec
 
 Use the front of a generic mechanism on a plain background or with transparency. Discovery accepts a separate `cutout`. Set `roles.vision` before planning discovery. It sends image crops to that endpoint. Follow [endpoint consent](../../../../docs/artpipe/SETUP.md#configure).
 
-```sh
-./art plan '{"goal":"machine_read","input":"input/front.png","layout":"discover"}' --save parts-list --brief
-```
-
 Compare `numbered.png` with the source and inspect the unassigned areas in `parts.json`. Coverage below 97% fails its check. Coverage alone cannot validate part boundaries, holes or joints. Read the intermediate evidence if parts disagree.
 
 Use `layout: "inventory"` for circular gears and fasteners. Check the proposed pivots in `pivots.png`. Use `edits` with part IDs to correct this inventory, or supply measured masks. `width_mm` sets scale for its draft. Inspect centres, counted versus inferred positions and any assumed transfer parts.

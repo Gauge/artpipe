@@ -185,7 +185,8 @@ def run(step, dest, resolve, render):
     validate(step)
     cv2.setNumThreads(1)
     folder = Path(resolve(step["character"])).parent
-    work = (code_root / step["work"]).resolve()
+    from owned_paths import destination, managed_work
+    work = destination(code_root, step["work"])
     if not work.is_relative_to((code_root / "output").resolve()):
         raise ValueError("Invalid work folder")
     source = [folder / p for p in ("character.json", *CHARACTER_STAGES)]
@@ -208,6 +209,11 @@ def run(step, dest, resolve, render):
     makers.extend(m.__file__ for m in (band_back,band_measure,band_route))
     cache = work / signature([code_key(__file__, *makers), blender, bool(drawings), bool(labels)],
                              source + [p for p in (drawings,labels) if p])
+    with managed_work(work, cache.name, "dress", [folder, drawings, labels, *source]):
+        return _assemble(cache, dest, work, source, folder, blender, drawings, labels, accepted)
+
+
+def _assemble(cache, dest, work, source, folder, blender, drawings, labels, accepted):
     out = dest / "objects"
     if (cache / "complete").exists():
         shutil.copytree(cache / "result", out, dirs_exist_ok=True)
@@ -371,8 +377,10 @@ def prepare(root, cache, source, folder, work, blender, replacements=None, regis
     from capabilities.objectfit import hair_texture, hair_trace, hair_volume
 
     # Never promote generated band drawings into supplied inputs on retry.
-    if (root / "2-layers").is_dir():
-        shutil.rmtree(root / "2-layers")
+    from owned_paths import check_tree, spare
+    check_tree(root)
+    if root.exists():
+        root.rename(spare(root.with_name(root.name + "-before")))
     root.mkdir(exist_ok=True, parents=True)
     for p in source:
         target = root / p.relative_to(folder)

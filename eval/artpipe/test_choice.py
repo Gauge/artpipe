@@ -254,7 +254,9 @@ class ConstructionNumbers(unittest.TestCase):
 
     def test_edit_variants_asks_for_edit_own_settings_not_picture_ranges(self):
         import tempfile
-        out_root = ROOT / "output"
+        from paths import runtime_path
+
+        out_root = runtime_path("output")
         out_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=out_root) as folder:
             sp = Path(folder) / "src.png"

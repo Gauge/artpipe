@@ -18,6 +18,7 @@ import comfy_launch
 import gpu_cards
 import comfy_unit
 from paths import publish_new, code_root, contained, resolve_runtime_home, runtime_home as ROOT
+from startup_env import REPORTING_OFF
 from render_lock import holder, idle_render_lock, render_lock
 
 # One ComfyUI address for every caller (./art config: endpoints.comfy.url or the endpoint named by
@@ -450,7 +451,7 @@ def _service_paths():
 def _service_env():
     tools, scratch = _service_paths()
     scratch.mkdir(parents=True, exist_ok=True)
-    env = dict(art_config.scrub_env(os.environ), ARTPIPE_HOME=str(ROOT), PWD=str(ROOT),
+    env = dict(art_config.scrub_env(os.environ), **REPORTING_OFF, ARTPIPE_HOME=str(ROOT), PWD=str(ROOT),
                ARTPIPE_PYTHON=str(comfy_launch.interpreter(ROOT / "comfyui")),
                TMPDIR=str(scratch), TEMP=str(scratch), TMP=str(scratch))
     env.pop("OLDPWD", None)

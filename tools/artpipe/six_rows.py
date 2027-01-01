@@ -19,6 +19,19 @@ def book(root):
     return path if path.is_file() else None
 
 
+def check_list(path):
+    """Keep the wardrobe checkpoint in sync with explicit --fix and --again edits."""
+    from owned_paths import report_folder, unlinked
+    folder = path.parent
+    unlinked(folder)
+    unlinked(path)
+    if (folder / ".artpipe-work").exists() or (folder / ".artpipe-report.json").exists():
+        return report_folder(folder, "work-wardrobe", create=False)
+    # Existing character lists predate the cache. An explicit correction or
+    # backup must not claim the surrounding directory for a future rerender.
+    return None
+
+
 def held(root):
     """(rows, notes, the files they stand in)"""
     root, rows, notes, where = Path(root), [], [], []
@@ -98,6 +111,7 @@ def fix(root, row, text):
     new = parsed(text, ids)
     if row in new.get("over", ()):
         raise ValueError(f"{row} cannot lie over itself")
+    finish = next((check_list(file) for file in where if file.name == "list.json"), None)
     path = root / "_rows.json"
     kept = six.read(path) if path.is_file() else {}
     six.write(path, {**kept, row: {**kept.get(row, {}), **new}})
@@ -105,6 +119,8 @@ def fix(root, row, text):
         told = six.read(file)
         if "answer" not in told or told.get("like"):                 # the words are not asked for yet: writing here would stop the questions, keep() brings the correction in
             six.write(file, corrected(told, {row: new}))
+            if file.name == "list.json" and finish:
+                finish()
     return f"{row}: {', '.join(f'{k} is now ' + (','.join(v) or 'empty' if isinstance(v, list) else v) for k, v in new.items())}."
 
 

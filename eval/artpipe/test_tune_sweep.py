@@ -26,6 +26,7 @@ from picture_choice import KLEIN, SETTINGS  # noqa: E402
 import main  # noqa: E402
 import model_fetch  # noqa: E402
 import model_profiles as profiles  # noqa: E402
+from startup_env import REPORTING_OFF  # noqa: E402
 import tune_sweep  # noqa: E402
 import model_tasks  # noqa: E402
 
@@ -2068,7 +2069,7 @@ class ModelFetchContractTests(unittest.TestCase):
                 self.assertEqual(self.fetch.inspect_safetensors_isolated(model), {"bytes": 9})
         self.assertEqual(runner.call_args.args[0][:5], [sys.executable, "-I", "-S", "-B", "-c"])
         self.assertEqual(runner.call_args.args[0][-1], str(model))
-        self.assertEqual(runner.call_args.kwargs, {"env": {}, "capture_output": True, "text": True, "timeout": 380})
+        self.assertEqual(runner.call_args.kwargs, {"env": REPORTING_OFF, "capture_output": True, "text": True, "timeout": 380})
 
     def test_fetch_limits_retries_and_reports_permission_and_format_failures(self):
         import urllib.error

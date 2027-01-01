@@ -1,11 +1,13 @@
 """The hint of a vision model on a picture: its answers, a named model that is missing or down, and that nobody asks for it unasked."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext, redirect_stdout
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/artpipe"))
 import art_config
@@ -350,6 +352,157 @@ class Review(unittest.TestCase):
                 self.assertEqual((got["ok"], got["pass"], got["mode"], "why" in got), (ok, passed, "gate", not passed))
         with patch.object(G, "ready", return_value={"type": "openai"}), patch.object(G, "check", return_value=verdict(BAD)):
             self.assertIn("20 of 66", G.inspect(["x.png"])["hint"])
+
+
+class ReviewCli(unittest.TestCase):
+    def setUp(self):
+        from PIL import Image
+        import main
+        import vlm_client
+
+        scratch = Path(__file__).resolve().parents[2] / "data/artpipe/tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        home = Path(self.enterContext(tempfile.TemporaryDirectory(dir=scratch)))
+        manifest = Path("output/artpipe/take/manifest.json")
+        output = manifest.parent / "draft/picture.png"
+        self.picture = home / output
+        self.picture.parent.mkdir(parents=True)
+        Image.new("RGB", (32, 32), "white").save(self.picture)
+        self.standalone = home / "standalone picture.png"
+        Image.new("RGB", (32, 32), "black").save(self.standalone)
+        (home / manifest).write_text(json.dumps({
+            "id": "take", "manifest": manifest.as_posix(), "state": "ok",
+            "job": {"steps": [{"id": "draft", "kind": "image"}]},
+            "steps": [{"id": "draft", "state": "ok", "result": {"path": output.as_posix()}}],
+        }))
+        settings = {"roles.gate": "checker", "endpoints.checker.type": "openai",
+                    "endpoints.checker.location": "local", "endpoints.checker.model": "fixture-checker",
+                    "endpoints.checker.url": "http://fixture.invalid/v1", "endpoints.checker.image_max_pixels": 4096}
+        self.config = art_config.load(home, env={}, job=settings)
+        self.enterContext(patch.object(art_config, "load", return_value=self.config))
+        self.enterContext(patch.object(art_config, "terms_ok", return_value=True))
+        self.log = home / "reviews.jsonl"
+        self.enterContext(patch.dict("os.environ", {"ARTPIPE_HOME": str(home), "ARTPIPE_REVIEW_LOG": str(self.log)}))
+        self.enterContext(patch.object(main, "OUT", home / "output/artpipe"))
+        self.enterContext(patch("gpu_cards.bind"))
+        self.enterContext(patch.object(vlm_client, "slot", return_value=nullcontext()))
+        self.enterContext(patch.object(vlm_client, "_probe_models", side_effect=AssertionError("unexpected probe")))
+        self.transport = self.enterContext(patch.object(vlm_client.urllib.request, "build_opener")).return_value
+        self.main = main
+
+    def cli(self, *args):
+        stdout = io.StringIO()
+        with patch.object(sys, "argv", ["art", *args]), redirect_stdout(stdout):
+            code = self.main.cli()
+        return code, json.loads(stdout.getvalue())
+
+    def http_error(self, status, body):
+        return HTTPError("http://fixture.invalid/v1/chat/completions", status, "Fixture error", {},
+                         io.BytesIO(json.dumps(body).encode()))
+
+    def inspect(self, *pictures):
+        return self.cli("inspect", *map(str, pictures or (self.picture,)), "--vision-mode", "gate")
+
+    def refuse(self, message="private fixture diagnostic", *, profile="fixture-primary"):
+        def refuse(*args, **kwargs):
+            raise self.http_error(400, {"error": {
+                "message": message, "type": "model_in_use", "model_in_service": profile,
+            }})
+
+        self.transport.open.side_effect = refuse
+
+    def assert_pending(self, reply):
+        self.assertFalse(reply["ok"])
+        self.assertEqual(reply["code"], "model_in_use")
+        self.assertEqual(reply["error"],
+                         "The picture checker could not run because another local model is in use, so please look at the picture yourself.")
+        self.assertEqual(reply["model_in_service"], "fixture-primary")
+        self.assertEqual(reply["action"], "review_picture")
+        self.assertEqual(reply["review_state"], "required")
+        self.assertNotIn("hint", reply)
+
+    def test_explicit_refusal_offers_self_review_of_the_existing_picture(self):
+        import shlex
+
+        self.refuse("private fixture diagnostic " * 20, profile=" \tfixture-primary \n")
+        pixels = self.picture.read_bytes()
+        code, reply = self.inspect()
+        self.assertEqual(code, 1)
+        self.assert_pending(reply)
+        self.assertFalse(reply["accept"])
+        self.assertEqual(reply["image"], str(self.picture))
+        self.assertEqual(reply["next"], "./art next take/draft")
+        self.assertEqual(reply["open"], [str(self.picture)])
+        self.assertNotIn("private fixture diagnostic", json.dumps(reply))
+        logged = self.log.read_text()
+        self.assertNotIn("private fixture diagnostic", logged)
+        self.assertFalse(json.loads(logged)["ok"])
+        self.assertEqual(self.picture.read_bytes(), pixels)
+        code, review = self.cli(*shlex.split(reply["next"])[1:])
+        self.assertEqual(code, 0)
+        self.assertIn(str(self.picture), review["open"])
+        self.assertEqual(review["review_state"], "required")
+        self.assertEqual(review["record"], "./art saw take/draft OBSERVATION --decision DECISION")
+        self.assertFalse((self.picture.parents[1] / "looks.jsonl").exists())
+        self.transport.open.assert_called_once()
+
+    def test_batch_surfaces_pending_pictures_without_calling_the_busy_checker_again(self):
+        self.refuse()
+        code, reply = self.inspect(self.standalone, self.picture)
+        self.assertEqual(code, 1)
+        self.assert_pending(reply)
+        self.assertEqual(reply["next"], "./art next take/draft")
+        self.assertEqual(reply["accepted"], [])
+        self.assertEqual(reply["open"], [str(self.standalone), str(self.picture)])
+        self.assertEqual([row["image"] for row in reply["results"]], reply["open"])
+        for row in reply["results"]:
+            self.assertEqual(row["review_state"], "required")
+            self.assertFalse(row["accept"])
+        self.transport.open.assert_called_once()
+
+    def test_standalone_picture_has_a_direct_viewing_action(self):
+        self.refuse()
+        other = self.picture.parents[1] / "unknown-step" / "picture.png"
+        other.parent.mkdir()
+        other.write_bytes(self.standalone.read_bytes())
+        for picture in (self.standalone, other):
+            with self.subTest(picture=picture):
+                code, reply = self.inspect(picture)
+                self.assertEqual(code, 1)
+                self.assert_pending(reply)
+                self.assertEqual(reply["open"], [str(picture)])
+                self.assertNotIn("next", reply)
+
+    def test_refusal_uses_the_configured_endpoint_location(self):
+        self.refuse()
+        self.config.values["endpoints.checker.location"] = "self-hosted"
+        code, reply = self.inspect()
+        self.assertEqual(code, 1)
+        self.assert_pending(reply)
+        self.config.values["endpoints.checker.location"] = "third-party"
+        self.assert_normal_failure("HTTP 400: model_in_use")
+
+    def assert_normal_failure(self, detail):
+        code, reply = self.inspect()
+        self.assertEqual(code, 1)
+        self.assertEqual(reply["code"], "runtime_error")
+        self.assertEqual(reply["error"], f"the gate model fixture-checker did not answer: {detail}")
+        self.assertEqual(reply["next"], "./art inspect --help")
+        self.assertNotIn("review_state", reply)
+
+    def test_unrelated_http_and_transport_errors_keep_their_normal_failure(self):
+        body = {"error": {"type": "invalid_request_error", "message": "model_in_use"}}
+        wrong_status = {"error": {"type": "model_in_use", "model_in_service": "fixture-primary"}}
+        for status, body in ((400, body), (409, body), (409, wrong_status)):
+            with self.subTest(status=status):
+                self.transport.open.side_effect = self.http_error(status, body)
+                self.assert_normal_failure(f"HTTP {status}: {json.dumps(body)}")
+        self.transport.open.side_effect = URLError("fixture connection refused")
+        self.assert_normal_failure("URLError: <urlopen error fixture connection refused>")
+
+    def test_oversized_http_error_stays_generic_without_a_partial_preview(self):
+        self.refuse("private fixture diagnostic " * 400)
+        self.assert_normal_failure("HTTP 400: response body exceeds 8192 bytes")
 
 
 if __name__ == "__main__":

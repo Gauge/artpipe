@@ -209,6 +209,10 @@
     "mvadapter": {
       "requirements": "workflows/artpipe/setup/mvadapter.txt",
       "venv": ".venv"
+    },
+    "cad": {
+      "requirements": "workflows/artpipe/setup/cad.txt",
+      "venv": ".venv"
     }
   },
   "stage_space_mib": {
@@ -227,6 +231,7 @@
     "unirig": 2048,
     "unirig-cuda": 10752,
     "mvadapter": 9216,
+    "cad": 1536,
     "gltfpack": 8,
     "ktx": 64,
     "manifold": 8,

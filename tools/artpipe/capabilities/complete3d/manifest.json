@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "group": "spatial",
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md). Native evidence is saved beside the answer.",
+  "review": "Read the verdict and inspect the proposal or verification evidence.",
+  "kind": "complete3d",
+  "summary": "Propose open rims or fill a missing surface.",
+  "job": {
+    "3d models": {
+      "complete3d": "fill hidden surface or preview the rims to be filled"
+    }
+  },
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "One static, self-contained uncompressed GLB.",
+      "required": true
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "propose",
+      "help": "Preview or fill.",
+      "enum": [
+        "propose",
+        "fill"
+      ]
+    },
+    "without": {
+      "type": "list",
+      "default": null,
+      "help": "Part names to remove."
+    },
+    "parts": {
+      "type": "list",
+      "default": null,
+      "help": "Parts to fill. Omit for all parts that remain."
+    },
+    "holes": {
+      "type": "object",
+      "default": null,
+      "help": "Hole number to shape method or donor specification. Pair two existing facing rims with {way: bridge, with: other hole number}."
+    },
+    "cut_out": {
+      "type": "list",
+      "default": null,
+      "help": "Regions to remove and refill."
+    },
+    "widen_mm": {
+      "type": "num",
+      "default": null,
+      "help": "Additional strip width around a removed part, in mm.",
+      "min": 0
+    },
+    "repaint": {
+      "type": "str",
+      "default": null,
+      "help": "Repaint exposed surface.",
+      "enum": [
+        "uncovered"
+      ]
+    },
+    "colour": {
+      "type": "str",
+      "default": null,
+      "help": "Continue nearby colour, fill with plain tone or draw the gap.",
+      "enum": [
+        "continue",
+        "plain",
+        "picture"
+      ]
+    },
+    "words": {
+      "type": "object",
+      "default": null,
+      "help": "Hole number to a phrase for drawn colour. Use options.words for one phrase."
+    },
+    "pictures": {
+      "type": "object",
+      "default": null,
+      "help": "Hole number to an existing drawn image path."
+    }
+  },
+  "example": {
+    "model": "$model"
+  },
+  "short_guide": true,
+  "guide_doc": "[Split and fill](../../../../docs/artpipe/PARTS-3D.md)"
+}

@@ -24,6 +24,8 @@ Run `tools/dev/art-dev test` (default 300-second budget; `--help` lists all opti
 For one module or test case, use the `"$PY"` unittest command in the [developer guide](../README.md#environment). Run render benches separately ([Bench](BENCH.md)).
 For the DirectX normal map’s green-channel sign, run `"$PY" -m unittest test_normalmap.NormalmapMathTests.test_bump_orientation_opengl_vs_directx` from `eval/artpipe`.
 
+Set `ARTPIPE_TEST_CROSSING_PYTHON` to the optional [separate crossing-repair interpreter](../../artpipe/PRINT-PREP.md#early-geometry-check) to run the GPL repair test. Use `ARTPIPE_WINDOWS_WORKBENCH_SMOKE=1` for the native Windows workbench smoke test.
+
 ## Mutation score
 
 Use `tools/dev/art-dev mutate --help` (`plan`, `batch`, `report`) with an ignored output directory; a module needs a passing clean run before scoring mutants.

@@ -1052,6 +1052,8 @@ if __name__ == "__main__":
     for field in ["folder", "layers", "masks", "out"]:
         parser.add_argument(field, type=Path)
     args = parser.parse_args()
+    from owned_paths import empty_folder
+    empty_folder(args.out)
     data = json.loads(args.layers.read_text())
     errors = fill(
         args.folder,

@@ -307,7 +307,12 @@ def _hints(rows):
 
     looks = {key: row.get("vision") or {"ok": False, "why": row.get("error") or "the take was not read"} for key, row in rows.items()}
     missed = {key: look.get("why") or "no answer" for key, look in looks.items() if not look["ok"]}
-    said = [f"qacheck: the vision review of {key} was not done: {why}. The measured checks stand; look at the picture yourself." for key, why in missed.items()]
+    said = []
+    for key, why in missed.items():
+        reason = why.rstrip()
+        stop = "" if reason.endswith((".", "!", "?")) else "."
+        said.append(f"qacheck: the vision review of {key} was not done: {reason}{stop} "
+                    "The measured checks stand; look at the picture yourself.")
     said += [f"qacheck: the vision model remarks on {key}: {look.get('why') or 'see qacheck.json'}. {HINT}"
              for key, look in looks.items() if look["ok"] and not look["pass"]]
     return {"done": not missed, **({"not_done": missed} if missed else {}), "hint": HINT}, said

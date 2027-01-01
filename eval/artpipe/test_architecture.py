@@ -99,7 +99,9 @@ class RegistryTests(unittest.TestCase):
                 self.assertEqual(main.cli(), 1)
             problem = json.loads(output.getvalue())
             self.assertEqual(problem["type"], "urn:artpipe:" + problem["code"])
-            self.assertEqual(problem["error"], problem["detail"])
+            self.assertIn("error", problem)
+            self.assertNotIn("detail", problem)
+            self.assertIn("next", problem)
 
     def test_manifest_and_drift(self):
         spec = copy.deepcopy(registry.PLUGINS["lathe"])

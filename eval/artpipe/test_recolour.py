@@ -418,7 +418,7 @@ class RecolourPlanTests(unittest.TestCase):
         self.assertIsNone(rec_plan.validate({"space": "oklab", "lightness": -30, "chroma": .05}))
 
     def test_shift_requires_perceptual_space_and_three_bounded_numbers(self):
-        for step in ({}, {"space": "lab", "shift": [-200, 0, 200.0]}, {"space": "oklab", "shift": [0, .5, -1]}):
+        for step in ({"hue": 5}, {"space": "lab", "shift": [-200, 0, 200.0]}, {"space": "oklab", "shift": [0, .5, -1]}):
             with self.subTest(step=step):
                 self.assertIsNone(rec_plan.validate(step))
         with self.assertRaisesRegex(ValueError, "requires perceptual space"):

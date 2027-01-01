@@ -104,7 +104,8 @@ def _recv(stream):
 
 class _Worker:
     def __init__(self, tools_dir: str):
-        env = dict(os.environ)
+        from startup_env import REPORTING_OFF
+        env = dict(os.environ, **REPORTING_OFF)
         env["ARTPIPE_CPU_POOL_WORKER"] = "1"
         env["OMP_NUM_THREADS"] = "1"
         env["OPENBLAS_NUM_THREADS"] = "1"
@@ -254,6 +255,9 @@ def _worker_main() -> None:
     tools_dir = str(Path(__file__).resolve().parent)
     if tools_dir not in sys.path:
         sys.path.insert(0, tools_dir)
+    from startup_env import disable_reporting
+    disable_reporting()
+
     stdin = sys.stdin.buffer
     stdout = sys.stdout.buffer
     # Redirect any stray prints inside worker functions to stderr so the binary stdout pipe stays clean.

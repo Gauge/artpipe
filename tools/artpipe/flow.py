@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from functools import cache
 import json
 import re
+import shlex
 
 from paths import code_root
 
@@ -265,6 +266,10 @@ def refused(goal, name):
     return None if goal not in MODES else repair_families.cannot(profiles.metadata(name)["family"], MODES[goal])
 
 
+def stage_order(model):
+    return sorted(STAGES, key=lambda goal: bool(model and not whole(goal, model) and refused(goal, model)))
+
+
 def whole(goal, name):
     """Whether this model generates a part again, from words and what surrounds it, and takes no denoise for it."""
     import model_profiles as profiles
@@ -408,7 +413,7 @@ def block(steps, *, run=None, rows=None, looks=(), find=None):
         info["saw"] = seen[ids[-1]][:120]
     info["look_at"] = LOOK_AT[kind]
     time = times(_took(first, row), size)
-    info["next"] = {goal: _next(goal, name, time) for goal in STAGES}
+    info["next"] = {goal: _next(goal, name, time) for goal in stage_order(name)}
     if len({_model(origin) for _, origin in made}) > 1:
         info["next_for"] = f"{ids[0]} ({name}); the others: ./art next {at}/STEP"
     info["also"] = "new draft, edit, repaint, textblock, stop"
@@ -474,14 +479,16 @@ def full(record, name=None, find=None):
     picture = record.output_path(name)
     if not picture.is_file():
         raise ValueError(f"Expected a picture file for {name}: {picture}")
+    remarks = [row for row in read(record.folder) if row["step"] == name]
     if retry := _removal_retry(record.done[name]):
-        return {"ok": True, "picture": str(picture), **retry}
+        return {"ok": True, "picture": str(picture), "input": f"@{record.folder.name}:{name}",
+                **({"looks": remarks} if remarks else {}), **retry}
     model, kind = _maker(origin, record.steps, find), stage(origin)
     size = _size(origin, record.done.get(origin["id"]), kind)
     time, source = times(_took(origin, record.done.get(origin["id"])), size), f"@{record.folder.name}:{name}"
-    remarks = [row for row in read(record.folder) if row["step"] == name]
     options = {}
-    for goal, facts in STAGES.items():
+    for goal in stage_order(model):
+        facts = STAGES[goal]
         why = refused(goal, model) if model else None
         if whole(goal, model):
             options[goal] = _whole_detail(model, source)
@@ -514,6 +521,51 @@ def full(record, name=None, find=None):
             "public_workflows": public()["source"] + " Ranges are the 25th to the 75th percentile.",
             "say": f"./art saw {record.folder.name}/{name} 'what you see and why you go on or stop', or the field saw in the next brief",
             "eyes": EYES, "guide": PATH}
+
+
+def accepted_command(record, names):
+    run = record.folder.name
+    if set(names) <= set(record.bundle_ids()):
+        return shlex.join(["./art", "bundle", run, *names])
+    return shlex.join(["./art", "status", run, "--outputs"])
+
+
+def review_reply(record, name=None, find=None, *, selected=None):
+    detail = full(record, name, find)
+    _, step = place(detail.get("input", ""))
+    step = step or name or next((row["id"] for row in ends(record.steps)), None)
+    target = f"{record.folder.name}/{step}"
+    command = ["./art", "next", target]
+    options = detail["next"]
+    result = {key: detail[key] for key in ("ok", "picture", "input", "stage", "used", "look_at", "eyes") if key in detail}
+    if selected:
+        if selected not in options:
+            raise ValueError(f"No stage {selected} for this picture. Choose from {shlex.join(command)}")
+        return {**result, "options": {selected: options[selected]},
+                "next": (f"./art describe {selected}" if selected in STAGES
+                         else options[selected].get("command") or "./art route edit")}
+    result["options"] = {goal: STAGES[goal]["changes"] if goal in STAGES else "try another removal draft"
+                         for goal in options}
+    result["details"] = shlex.join([*command, "--full"])
+    result["one_stage"] = shlex.join([*command, "--stage", "STAGE"])
+    looks = detail.get("looks", [])
+    if not looks and "new_draft" in options:
+        return {**result, "next": shlex.join([*command, "--stage", "new_draft"])}
+    if not looks:
+        return {**result, "action": "review_picture",
+                "record": shlex.join(["./art", "saw", target, "OBSERVATION", "--decision", "DECISION"]),
+                "message": "Open picture and record what you see. Replace OBSERVATION with your observation and DECISION with accept, continue, or stop."}
+    latest = looks[-1]
+    result["observation"] = latest["saw"][:160]
+    if decision := latest.get("decision"):
+        result["decision"] = decision
+    if decision == "stop":
+        return result
+    if decision == "accept":
+        return {**result, "next": accepted_command(record, [step])}
+    first = next(iter(options))
+    return {**result, "next": shlex.join([*command, "--stage", first]),
+            "message": "Inspect a stage's settings and choose the change that addresses your observation."}
 
 
 # The stages as goals
@@ -666,22 +718,32 @@ def carry(doc, run, open_run):
 
 
 def place(text):
-    """(run, step or None) from RUN/STEP, RUN:STEP or @RUN:STEP."""
-    run, _, step = re.sub(r"^@", "", text.strip()).replace(":", "/", 1).partition("/")
+    """(run, step or None) from a run reference or an output path."""
+    value = text.strip().replace("\\", "/")
+    if match := re.search(r"(?:^|/)output/artpipe/([^/]+)(?:/([^/]+))?", value):
+        run, step = match.groups()
+        return run, step if step != "manifest.json" else None
+    run, _, step = re.sub(r"^@", "", value).replace(":", "/", 1).partition("/")
     return run, step.partition("/")[0] or None
 
 
-def say(record, name, text):
+def say(record, name, text, decision=None):
     """./art saw: keep a remark on a picture of this run."""
     last = [step["id"] for step in ends(record.steps)]
     names = [name] if name else last
     if not names or any(item not in record.done for item in names):
         raise ValueError(f"Name a finished step of {record.folder.name}: {', '.join(record.done)}")
     for item in names:
-        write(record.folder, item, text)
+        write(record.folder, item, text, **({"decision": decision} if decision else {}))
     known = {step["id"]: step for step in record.steps}
     first = names[0]
     out = {"ok": True, "run": record.folder.name, "looked_at": names}
+    if decision:
+        out["decision"] = decision
+    if decision == "stop":
+        return out
+    if decision == "accept":
+        return {**out, "next": accepted_command(record, names)}
     if stage(_origin(known[first], record.steps)) and record.output_path(first).is_file():
-        out["next"] = f"./art next {record.folder.name}/{first}"
+        out["next"] = shlex.join(["./art", "next", f"{record.folder.name}/{first}"])
     return out

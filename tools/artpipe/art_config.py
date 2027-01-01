@@ -43,7 +43,7 @@ NAME = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
 BUILTIN = {"local": {"type": "local"}, "comfy": {"type": "comfy", "url": DEFAULT_COMFY_URL}}
 ANSWER_KEYS = ("downloads", "model_storage_gb", "commercial_use", "gpu_device", "small_gpu_device", "vlm_max_slots")
-INSTALL_ONLY = frozenset({"downloads", "model_storage_gb", "extensions", "three_d"})
+INSTALL_ONLY = frozenset({"downloads", "model_storage_gb", "extensions", "three_d", "ram_headroom_mib"})
 PROBE_TTL = 60.0
 PROBE_TIMEOUT = 3.0
 RIGHTS = ("yes", "no", "conditional", "unknown")
@@ -237,6 +237,8 @@ KEYS = [
      "optional device ID from ./art host (cuda:0, rocm:0) or cpu for finder and matte workers inside a run; unset uses gpu_device"),
     ("vlm_max_slots", _p_posint, {"type": "integer", "minimum": 1}, 1,
      "machine-wide cap on concurrent vision requests"),
+    ("ram_headroom_mib", _p_posint, {"type": "integer", "minimum": 1}, None,
+     "main RAM the shared queue leaves available, defaulting to a share of installed RAM"),
     ("gate_looks", _p_posint, {"type": "integer", "minimum": 1}, 1,
      "looks per hint of role gate; the first one with a remark ends it"),
     ("gate_rule", _p_choice(("strict", "text_hands")), {"enum": ["strict", "text_hands"]}, None,

@@ -14,9 +14,11 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 import held
+from owned_paths import check_tree, component, destination, spare, unlinked
 from paths import code_root, runtime_home
 import six_page
 import six_steps as six
@@ -162,56 +164,166 @@ def given_body(root):
     return folder
 
 
+def _source(root):
+    tree = code_root / "output/six"
+    if root.absolute().is_relative_to(tree) or root.resolve().is_relative_to(tree.resolve()):
+        raise six.Fault("output/six is where the program works with copies. Move the character folder outside output/six", "stop")
+    unlinked(root)
+    unlinked(root / "character.json")
+    destination(code_root, "output/six")
+
+
+def _preflight(root, *, claim=False):
+    """Check ownership and all possible writes together, including files changed before stage()."""
+    try:
+        _source(root)
+        six_page.preflight(root)
+        unlinked(root / "_rows.json")
+        for name in (*six.STEPS, "_model", "_body", "_given"):
+            check_tree(root / name, protected="character.json")
+        if not (root / "character.json").is_file():
+            if claim:
+                raise six.Fault("character.json is missing", "stop")
+            return
+        name = place_of(root)
+        if not name or name.casefold() == "_locks":
+            raise ValueError("Choose another id in character.json")
+        target = Path("output/six") / name
+        copies = destination(code_root, target)
+        _check_copies(root, copies, claim)
+        return target
+    except (OSError, ValueError) as error:
+        raise six.Fault(str(error), "stop") from error
+
+
+def _check_copies(root, copies, claim):
+    source = root.resolve()
+    mark = copies / "_folder.txt"
+    if copies.exists() and any(copies.iterdir()):
+        unlinked(mark)
+        if not mark.is_file():
+            raise ValueError(f"{copies} contains files without a staging marker. Choose another id in character.json")
+        other = mark.read_text(encoding="utf-8").removesuffix("\n")
+        if not other or Path(other).resolve() != source:
+            raise ValueError(f"{other or 'Another folder'} has the same id {copies.name}, their files would mix. Give one of them another id in character.json")
+        check_tree(copies)
+        for path in copies.rglob("character.json"):
+            if path.parent == copies:
+                continue
+            # These two capabilities stage private character descriptions of
+            # their own below a hash key. Neither directory is a stage target.
+            parts = path.relative_to(copies).parts
+            if ((len(parts) == 3 and parts[0] == "_undress" and re.fullmatch("[a-f0-9]{12}", parts[1]))
+                    or (len(parts) == 4 and parts[0] == "_dress" and re.fullmatch("[a-f0-9]{24}", parts[1])
+                        and re.fullmatch("input(-before(-[0-9]+)?)?", parts[2]))):
+                marker = copies / parts[0] / parts[1] / ".artpipe-work"
+                if marker.is_file() and marker.read_text(encoding="utf-8") == parts[0][1:]:
+                    continue
+            raise ValueError(f"Move the character folder {path.parent} outside output/six")
+        if (copies / "character.json").exists() and place_of(copies) != copies.name:
+            raise ValueError(f"Move the character folder {copies} outside output/six")
+        for path in (copies / "_running").glob("*.json"):
+            owner = six.read(path).get("folder")
+            if not isinstance(owner, str) or not owner or Path(owner).resolve() != source:
+                raise ValueError(f"{path} belongs to another character folder. Choose another id in character.json")
+    elif claim:
+        copies.mkdir(parents=True, exist_ok=True)
+        with mark.open("x", encoding="utf-8") as saved:
+            saved.write(f"{source}\n")
+
+
 def stage(root, step):
     """Copy what earlier steps delivered to where jobs may read and Git never looks. Unchanged files stay."""
-    target = Path("output/six") / place_of(root)
-    if root.resolve() == (code_root / target).resolve():
-        raise six.Fault(f"{target} is where the program works with copies. Move the character folder to another place, for example {Path('output/characters') / place_of(root)}, and run the command with that folder", "stop")
-    mark = code_root / target / "_folder.txt"
-    other = Path(mark.read_text(encoding="utf-8").strip()) if mark.exists() else root
-    if other != root and (other / "character.json").exists() and place_of(other) == place_of(root):
-        raise six.Fault(f"{other} has the same id {place_of(root)}, their files would mix. Give one of them another id in character.json", "stop")
-    mark.parent.mkdir(parents=True, exist_ok=True)
-    mark.write_text(f"{root}\n", encoding="utf-8")
-    for earlier in six.STEPS[:six.STEPS.index(step)]:
-        there, wanted = code_root / target / earlier, six.files(root / earlier)
-        have = six.files(there) if there.is_dir() else {}
-        for old in have.keys() - wanted.keys():
-            (there / old).unlink()
-        for file in (f for f, h in wanted.items() if have.get(f) != h):
-            (there / file).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(root / earlier / file, there / file)
-        there.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / earlier / "step.json", there / "step.json")
-    (code_root / target).mkdir(parents=True, exist_ok=True)
-    six.write(code_root / target / "character.json", {k: v for k, v in six.read(root / "character.json").items() if k != "steps"})
-    body = given_body(root) or (root / "2-layers/_body" if six.STEPS.index(step) > 1 else None)      # the latter: step 2 made it for itself
-    for name, given in (("_body", body), ("_given", root / "_given"), ("_model", root / "_model")):      # _given: the user's own pictures for step 1; _model: a body that stays
-        shutil.rmtree(code_root / target / name, ignore_errors=True)
-        if given and given.is_dir() and any(given.iterdir()):
-            shutil.copytree(given, code_root / target / name)
-    ready = lambda place: sorted(p for p in place.glob("*/_*") if p.name in ("_shape", "_fitting"))      # raw shapes and the buckles of bands
-    for there in ready(code_root / target / step):      # one that is gone here must not live on there
-        shutil.rmtree(there)
-    if step == six.STEPS[-1]:      # what the fitting reads beside the delivered files: things drawn straight or large, and where each lies on the dressed figure
-        for name in [*(p.relative_to(root) for p in (root / "2-layers").glob("*/_*") if p.name in ("_straight", "_large")), Path("2-layers/_work/00-dressed/labels")]:
-            shutil.rmtree(code_root / target / name, ignore_errors=True)
-            if (root / name).is_dir():
-                shutil.copytree(root / name, code_root / target / name)
-    for given in ready(root / step):      # those that already exist for this step's objects
-        there = code_root / target / step / given.parent.name / given.name
-        shutil.rmtree(there, ignore_errors=True)
-        shutil.copytree(given, there)
+    target = _preflight(root, claim=True)
+    copies = code_root / target
+    # The folder marker identifies the character. Only unchanged files recorded
+    # in the copy manifest may be removed or replaced on the next refresh.
+    ledger = copies / "_copies.json"
+    saved = six.read(ledger) if ledger.exists() else {}
+    if ledger.exists() and (saved.get("source") != str(root.resolve()) or not isinstance(saved.get("files"), dict)):
+        raise six.Fault(f"Unrecognized staging record in {copies}. Choose another id", "stop")
+    before = saved.get("files", {})
+    directories = set(saved.get("directories", ()))
+    wanted = {}
+    earlier = six.STEPS[:six.STEPS.index(step)]
+    for name in earlier:
+        folder = root / name
+        for file in (*six.files(folder), "step.json"):
+            wanted[Path(name) / file] = folder / file
+
+    def include(name, folder):
+        if folder and folder.is_dir():
+            for path in folder.rglob("*"):
+                if path.is_file():
+                    wanted[Path(name) / path.relative_to(folder)] = path
+
+    body = given_body(root) or (root / "2-layers/_body" if len(earlier) > 1 else None)
+    include("_body", body)
+    for name in ("_given", "_model"):
+        include(name, root / name)
+    if step == six.STEPS[-1]:
+        for path in (root / "2-layers").glob("*/_*"):
+            if path.name in ("_straight", "_large"):
+                include(path.relative_to(root), path)
+        labels = Path("2-layers/_work/00-dressed/labels")
+        include(labels, root / labels)
+    for path in (root / step).glob("*/_*"):
+        if path.name in ("_shape", "_fitting"):
+            include(path.relative_to(root), path)
+
+    description = {k: v for k, v in six.read(root / "character.json").items() if k != "steps"}
+    current = {rel.as_posix(): six.digest(path) for rel, path in wanted.items()}
+    current["character.json"] = sha256((json.dumps(description, indent=1, ensure_ascii=False) + "\n").encode()).hexdigest()
+    retained = {}
+    stale = []
+    for key in before.keys() | current.keys():
+        rel = Path(key)
+        try:
+            dest = destination(copies, rel)
+        except ValueError as error:
+            raise six.Fault(str(error), "stop") from error
+        if rel.parts[0] not in (*six.STEPS, "_body", "_given", "_model") and key != "character.json":
+            raise six.Fault(f"Invalid staging entry {key}", "stop")
+        if dest.exists() and (not dest.is_file() or key not in before or six.digest(dest) != before[key]):
+            raise six.Fault(f"Unrecognized or edited copy {dest}. Choose another id in character.json", "stop")
+        if key not in current:
+            if rel.parts[0] in (*earlier, "_body", "_given", "_model") or (
+                    rel.parts[0] == step and len(rel.parts) > 2 and rel.parts[2] in ("_shape", "_fitting")):
+                if dest.exists():
+                    stale.append(dest)
+            else:
+                retained[key] = before[key]
+
+    # No recursive cleanup. A new file in an otherwise owned folder stays intact.
+    for dest in stale:
+        dest.unlink()
+        parent = dest.parent
+        while parent != copies and parent.relative_to(copies).as_posix() in directories and not any(parent.iterdir()):
+            parent.rmdir()
+            directories.remove(parent.relative_to(copies).as_posix())
+            parent = parent.parent
+    for rel, source in wanted.items():
+        dest = copies / rel
+        if not dest.exists() or before[rel.as_posix()] != current[rel.as_posix()]:
+            for parent in reversed(rel.parents):
+                folder = copies / parent
+                if not folder.exists():
+                    folder.mkdir()
+                    directories.add(parent.as_posix())
+            shutil.copyfile(source, dest)
+    six.write(copies / "character.json", description)
+    six.write(ledger, {"source": str(root.resolve()), "directories": sorted(directories), "files": {**retained, **current}})
     return target.as_posix()
 
 
 def record(root, what):
     """Where a run is noted a second time, outside the character's folder: a caller may tidy up there while it works."""
-    return code_root / "output/six" / place_of(root) / "_running" / f"{what}.json"
+    return code_root / "output/six" / place_of(root) / "_running" / f"{component(what)}.json"
 
 
 def note(root, what, path, run):
     """Write a run into the character's folder and beside the work; the second note goes once the run is collected."""
+    _preflight(root, claim=not run["collected"])
     six.write(path, run)
     if run["collected"]:
         record(root, what).unlink(missing_ok=True)
@@ -236,6 +348,7 @@ def living(root, what):
     path = record(root, what)
     if not path.exists():
         return None
+    _preflight(root)
     run, since = six.read(path), path.stat().st_mtime
     folder, job = Path(run.pop("folder")), run.pop("job", None)
     if folder != root and (folder / "character.json").exists():
@@ -271,6 +384,7 @@ def launch(root, what, steps, run):
     answer = art("plan", "-", "--save", f"{name}-{n}", text=json.dumps({"steps": steps}))
     if not answer.get("ok"):
         return answer
+    _preflight(root, claim=True)
     kept = record(root, what)
     kept.parent.mkdir(parents=True, exist_ok=True)
     six.write(kept, {**run, "folder": str(root), "job": f"{name}-{n}"})      # before the start: this command may be ended in the middle of it
@@ -346,7 +460,10 @@ def collect(root, step, run):
     pairs = delivered(folder, step, run)
     old = six.files(folder)
     if old:
-        n = 1 + sum(p.name.startswith("_old-") for p in folder.iterdir())
+        n = 1
+        while (folder / f"_old-{n}").exists():
+            n += 1
+        (folder / f"_old-{n}").mkdir()
         for name in [*old, *(f for f in ("step.json", "review.json") if (folder / f).exists())]:
             (folder / f"_old-{n}" / name).parent.mkdir(parents=True, exist_ok=True)
             (folder / name).replace(folder / f"_old-{n}" / name)
@@ -377,11 +494,20 @@ def alone(root):
     if not root.is_dir():
         yield True
         return
-    locks = code_root / "output/six/_locks"
+    try:
+        _source(root)
+        locks = destination(code_root, "output/six/_locks")
+    except (OSError, ValueError) as error:
+        raise six.Fault(str(error), "stop") from error
     try:
         path = locks / f"{place_of(root)}.lock"
     except (OSError, ValueError, KeyError, TypeError):
         path = None      # no readable character.json: the answer names that
+    if path:
+        try:
+            unlinked(path)
+        except ValueError as error:
+            raise six.Fault(str(error), "stop") from error
     if _is_windows():
         from render_lock import file_lock
 
@@ -492,6 +618,7 @@ def shapes(root, new=True):
     path, failed, waiting = code_root / RECIPES / "6-shapes.json", [], []
     if not path.exists() or not (root / "character.json").exists():
         return None
+    _preflight(root)
     for layer, pictures, folder in objects(root):
         name = layer["id"]
         if isinstance(pictures, str):
@@ -570,16 +697,15 @@ def plate(root, layer, folder, seen):
     """A thin hard piece is built at once from its drawings, without a card. False when it is none: then the shape model has to make it."""
     if layer["kind"] != "hard" or not (layer.get("seat_on") or layer.get("surface_mount") or layer.get("views") == "flat"):
         return False
-    fresh = folder.with_name("_plate")
-    shutil.rmtree(fresh, ignore_errors=True)
-    done = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("item_plate.py")), str(root), layer["id"], "--dest", str(fresh)], capture_output=True, text=True)
-    if done.returncode or not (fresh / "shape.json").exists():      # not thin, or its drawings give no plate
-        shutil.rmtree(fresh, ignore_errors=True)
-        return False
-    set_aside(folder)
-    for p in sorted(fresh.iterdir()):
-        p.replace(folder / p.name)
-    fresh.rmdir()
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent, prefix="_plate-") as scratch:
+        fresh = Path(scratch) / "plate"
+        done = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("item_plate.py")), str(root), layer["id"], "--dest", str(fresh)], capture_output=True, text=True)
+        if done.returncode or not (fresh / "shape.json").exists():
+            return False
+        set_aside(folder)
+        for p in sorted(fresh.iterdir()):
+            p.replace(folder / p.name)
     six.write(folder / "shape.json", {**six.read(folder / "shape.json"), "mirror_side": layer["mirror"], "placement": layer.get("placement")})
     finish_rigid(root, layer, folder, fresh=True)
     six.write(folder / "_run.json", {"pictures": seen, "tries": 1, "collected": True, "plate": True})      # last: a shape.json newer than this counts as made by hand
@@ -631,11 +757,14 @@ def begin(root, layer, pictures, folder, seen, tries, path):
     if six.way(layer, listed(root)) != "shape":
         raise six.Fault(f"{layer['id']} is grown on the body and gets no 3D shape job", "stop")
     c, recipe_ = six.read(root / "character.json"), json.loads(path.read_text(encoding="utf-8"))
-    place = Path("output/six") / re.sub(r"[^A-Za-z0-9_-]", "_", str(c["id"])) / "shapes" / layer["id"]
-    (code_root / place).mkdir(parents=True, exist_ok=True)
+    place = _preflight(root, claim=True) / "shapes" / component(layer["id"])
+    destination(code_root, place)
+    place = spare(code_root / place).relative_to(code_root)
+    (code_root / place).mkdir(parents=True)
     folder.mkdir(parents=True, exist_ok=True)
     words = {**{k: v for k, v in c.items() if k != "steps"}, **layer, "layer": layer["id"], "seed": c["seed"] + 1000 * (tries - 1)}
     for side, picture in pictures.items():
+        component(side)
         shutil.copyfile(picture, code_root / place / f"{side}.png")
         words[side] = (place / f"{side}.png").as_posix()
     gone = {} if layer["straight"] or layer["views"] != "four" else SIDES.keys() - pictures.keys()
@@ -714,6 +843,7 @@ def finish_existing(root):
     with alone(root) as mine:
         if not mine:
             return {"ok": False, "say": "Another call is working on this folder."}
+        _preflight(root)
         for layer, _, folder in objects(root):
             if (folder / "_run.json").exists() and not six.read(folder / "_run.json").get("collected"):
                 missing.append(layer["id"])
@@ -800,8 +930,23 @@ def stopped(root, step, why):
 def again(root, step, keep_body=False):
     """Forget the tries of a stopped step. Its files and costs stay; the next start moves them to _old.
     keep_body: the points of the present model stay below the neck, only head, hands and paint are made anew."""
-    root = Path(root)
+    root = Path(root).expanduser().absolute()
+    if step not in six.STEPS:
+        raise ValueError("Choose a character step to repeat")
+    with alone(root) as mine:
+        if not mine:
+            raise ValueError("Another call is working on this folder.")
+        if not _preflight(root):
+            raise six.Fault("character.json is missing", "stop")
+        _again(root, step, keep_body)
+
+
+def _again(root, step, keep_body):
+    from six_rows import check_list
     folder = root / step
+    listed = code_root / "output/six" / place_of(root) / "_wardrobe/list.json"
+    retire_list = step == "2-layers" and listed.exists()
+    finish = check_list(listed) if retire_list else None
     kept = next((p for p in (folder, root / "_model") if all((p / f"model.{k}").exists() for k in ("glb", "npz"))), None)      # _model: from a repeat that did not finish
     if keep_body and (step != "4-model" or not kept):
         raise ValueError("--keep-body belongs to --again 4-model and needs the model.glb and model.npz of the body to keep")
@@ -809,15 +954,18 @@ def again(root, step, keep_body=False):
     if (folder / "_run.json").exists() and not (run := six.read(folder / "_run.json"))["collected"] and look(run).get("state") in ACTIVE:
         raise ValueError(f"{step} is still being made. {ONLY_WAIT}: ./art character {root} --wait {WAIT}")
     if step == "4-model" and not (keep_body and kept != folder):
-        shutil.rmtree(root / "_model", ignore_errors=True)
+        if (root / "_model").exists():
+            (root / "_model").rename(spare(root / "_model-before"))
         if keep_body:
             (root / "_model").mkdir()
             for k in ("glb", "npz"):
                 shutil.copyfile(folder / f"model.{k}", root / f"_model/model.{k}")
     (folder / "_run.json").unlink(missing_ok=True)
     record(root, step).unlink(missing_ok=True)
-    if step == "2-layers" and (listed := code_root / "output/six" / place_of(Path(root).expanduser().absolute()) / "_wardrobe/list.json").exists():
-        listed.replace(listed.with_name("list-before.json"))         # the list may be what was wrong: the vision model is asked anew
+    if retire_list:
+        listed.rename(spare(listed.with_name("list-before.json")))         # the list may be what was wrong: the vision model is asked anew
+        if finish:
+            finish()
     if step == six.STEPS[-1]:
         for failed in folder.glob("*/_shape/_run.json"):
             if six.read(failed).get("fault"):
@@ -826,7 +974,7 @@ def again(root, step, keep_body=False):
         six.write(folder / "step.json", {**six.read(folder / "step.json"), "tries": 0})
     if (folder / "step.json").exists():      # what somebody had accepted gives way only here, and what nobody has looked at yet too
         if (folder / "review.json").exists():
-            shutil.copyfile(folder / "review.json", folder / "_review-before.json")
+            shutil.copyfile(folder / "review.json", spare(folder / "_review-before.json"))
         six.review(root, step, "retry", "--again", f"{step} is to be made again")
 
 
@@ -837,6 +985,7 @@ def take(root, step, why):
     with alone(root) as mine:
         if not mine:
             raise ValueError("Another call is just looking at this folder. Try again in a moment")
+        _preflight(root)
         for name in six.STEPS[six.STEPS.index(step):]:
             path = root / name / "_run.json"
             found_again(root, name, path)
@@ -860,8 +1009,14 @@ def passed_by(folder):
 def go(root, new_shapes=True):
     """One look at the folder and at most one new run. Call it again until all steps pass."""
     root = Path(root).expanduser().absolute()
-    with alone(root) as mine:
-        return turn(root, new_shapes) if mine else {"ok": True, "working": True, "say": "Another call is just looking at this folder. Only wait, then run the line under next.", "next": f"./art character {root} --wait {WAIT}"}
+    try:
+        with alone(root) as mine:
+            if not mine:
+                return {"ok": True, "working": True, "say": "Another call is just looking at this folder. Only wait, then run the line under next.", "next": f"./art character {root} --wait {WAIT}"}
+            _preflight(root)
+            return turn(root, new_shapes)
+    except six.Fault as error:
+        return {"ok": False, "say": str(error)}
 
 
 def turn(root, new_shapes=True):
@@ -992,6 +1147,8 @@ def command(args):
     asked = [step for step in (args.again, *(args.take or ())[:1], *(args.review or ())[:1]) if step]
     held.refuse(["finish_shapes" if getattr(args, "finish_shapes", False) is True or args.keep_body else None, *asked],
                 {"finish_shapes", *six.STEPS[held.STEPS:]})
+    if args.review or args.fix:
+        _preflight(root)
     if getattr(args, "finish_shapes", False) is True:
         if args.take or args.review or args.again:
             raise ValueError("Run --finish-shapes separately from --take, --review and --again")

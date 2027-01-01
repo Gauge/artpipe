@@ -158,7 +158,7 @@ class VisionModesTests(unittest.TestCase):
         result = client.review_image(self.path, mode="fast")
         self.assertTrue(result["pass"])
         self.assertEqual([r["chat_template_kwargs"]["enable_thinking"] for r in self.requests], [False, False])
-        with patch.object(vlm_client, "_read_until", return_value=(None, (422, "unknown enable_thinking"))):
+        with patch.object(vlm_client, "_read_until", return_value=(None, (422, "unknown enable_thinking", {}))):
             result = client.review_image(self.path)
         self.assertFalse(result["ok"])
         self.assertEqual(result["looks"][0]["thinking_status"], "rejected")
@@ -205,7 +205,7 @@ class VisionModesTests(unittest.TestCase):
         self.assertEqual(qacheck.hints(self.home), [])
         problem = art_config.ConfigProblem("role_unset", "roles.vision", "no endpoint", "name one")
         for mode in ("accurate", "gate"):
-            for bad in ({"side_effect": problem}, {"side_effect": OSError("connection refused")}, {"side_effect": KeyError("choices")},
+            for bad in ({"side_effect": problem}, {"side_effect": OSError("connection refused.")}, {"side_effect": KeyError("choices")},
                         {"return_value": {"ok": False, "pass": False, "why": "no readable answer"}}):
                 with self.subTest(mode=mode, bad=bad), patch.object(visual_review, "review_image", **bad):
                     report = json.loads(qacheck.qacheck({**step, "vision_mode": mode}, self.home, lambda _: self.path, None).read_text())
@@ -213,7 +213,9 @@ class VisionModesTests(unittest.TestCase):
                     self.assertEqual({k: take[k] for k in plain}, plain)
                     self.assertIsNone(take["vision"]["pass"])
                     self.assertEqual((report["vision_review"]["done"], report["ranking"]), (False, ["a"]))
-                    self.assertIn("the vision review of a was not done", qacheck.hints(self.home)[0])
+                    warning = qacheck.hints(self.home)[0]
+                    self.assertIn("the vision review of a was not done", warning)
+                    self.assertNotIn(".. The measured checks stand", warning)
 
     def test_a_resized_sprite_keeps_vision_review_of_what_is_delivered(self):
         brief = {"goal": "sprite", "prompt": "A red fox", "seed": 17, "deliverable_size": [256, 256]}

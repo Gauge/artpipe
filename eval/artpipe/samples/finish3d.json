@@ -1,0 +1,28 @@
+{
+  "category": "3d",
+  "look_for": "The views show the model with its material under the same light.",
+  "inputs": {
+    "model": {
+      "make": "model",
+      "is": [
+        "textured"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "finish3d",
+      "model": "$model",
+      "mode": "render",
+      "options": {
+        "size": 256,
+        "samples": 4
+      }
+    }
+  ],
+  "show": [
+    "data/*.png",
+    "data/views.json"
+  ]
+}

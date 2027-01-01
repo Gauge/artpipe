@@ -17,6 +17,78 @@ import registry
 AREAS = ("2d pictures", "split layers", "2d figures", "game sprites", "surface textures", "video clips",
          "3d models", "3d motion", "3d scenes", "sound effects", "spoken voice", "music pieces")
 TOOLS = ("delivery", "check")
+
+# Front-door entries are jobs a caller can start without an Artpipe checkpoint.
+# Specialist jobs and subsequent stages remain in the full catalogue.
+STARTS = {
+    "2D": {
+        "image": ("words", "picture", "style ref"),
+        "style_image": ("words+ref", "styled picture", "no ref"),
+        "photo_drawing": ("photo+words", "2D drawing", "no photo"),
+        "edit": ("image+words", "changed image", "crop"),
+        "hand_repair": ("image+mask", "fixed hand", "no mask"),
+        "cutout": ("image", "transparent PNG", "mask only"),
+        "segment": ("image+names", "masks", "PNG cutout"),
+        "layerfind": ("image+names", "layer plan", "layers exist"),
+        "layerise": ("image+plan", "layers", "need plan"),
+        "compose": ("images", "composite", "one image"),
+        "refset": ("front", "character views", "no front"),
+        "sprite": ("words", "still sprite", "motion"),
+        "videosprite": ("still", "moving sprite", "no still"),
+        "spritesheet": ("clip", "frames", "no clip"),
+        "atlaspack": ("frames", "atlas", "no frames"),
+        "material": ("words", "texture", "have photo"),
+        "tile": ("image", "repeat", "no image"),
+        "transform": ("image+size", "resized image", "redraw"),
+        "crop": ("image+box", "crop", "resize"),
+        "upscale": ("image", "enlargement", "crop"),
+        "textblock": ("image", "letter masks", "objects"),
+    },
+    "Sound": {
+        "sfx": ("words", "effect", "music"),
+        "airnoise": ("room/wind", "loop", "specific event"),
+        "music": ("words", "original music", "speech"),
+        "voice": ("text", "speech", "singing"),
+        "audiorepair": ("WAV", "clean audio", "new take"),
+        "audioloop": ("WAV", "loop", "no recording"),
+        "isolate": ("mixed WAV", "stems", "new sound"),
+    },
+    "Video": {
+        "video": ("words", "clip", "have still"),
+        "still_video": ("still+words", "clip", "no still"),
+        "guidedvideo": ("stills", "bridge/loop", "no still"),
+        "videocut": ("clips", "trim/join", "new motion"),
+        "videoexport": ("clip+WAV", "film with sound", "no clip"),
+        "videofill": ("fixed clip+mask", "object removed", "moving camera"),
+    },
+    "3D": {
+        "mesh": ("one image", "GLB", "no image"),
+        "finish3d": ("GLB", "finished GLB", "no mesh"),
+        "photoscan": ("overlap photos", "mesh", "one view"),
+        "lathe": ("profile", "turned mesh", "freeform"),
+        "meshsplit": ("GLB", "disconnected parts", "touching parts"),
+        "meshprep": ("GLB", "clean mesh", "no mesh"),
+        "rig": ("GLB", "bones", "motion transfer"),
+        "retarget": ("rig+motion", "animation", "no rig"),
+        "scene3d": ("GLBs", "scene", "one object"),
+        "glbcheck": ("GLB", "checks", "repair"),
+    },
+}
+
+
+def starts(routes, aliases, hidden):
+    """Build the menu from registered entry points, including new plugins."""
+    groups = {group: dict(rows) for group, rows in STARTS.items()}
+    for name, spec in registry.PLUGINS.items():
+        if entry := spec.get("start"):
+            groups[entry["group"]][name] = (entry["input"], entry["output"], entry["avoid"])
+    for group, rows in groups.items():
+        available = {name: entry for name, entry in rows.items()
+                     if name not in hidden and (kind := aliases.get(name, name)) in routes and kind not in hidden}
+        if available:
+            yield group, available
+
+
 BUILTIN = {
     "image": {"2d pictures": {
         "image": "generate from words (scene, figure, icon, prop)",

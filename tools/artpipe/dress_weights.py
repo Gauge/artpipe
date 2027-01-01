@@ -12,6 +12,10 @@ import json
 import tempfile
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 
 import cloth_bones
@@ -81,9 +85,14 @@ def run(figure, out, body, garments, skirts=(), chains=None, work=None):
     unknown = (set(skirts) | set(chains)) - set(garments)
     if unknown:
         raise ValueError(f"Not among the garments: {', '.join(sorted(unknown))}")
+    from owned_paths import empty_folder, unused
+    original = Path(out)
     figure, out = Path(figure).resolve(), Path(out).resolve()
     if figure == out:
         raise ValueError("Write to a new file, the source stays as it is")
+    unused(original)
+    if work:
+        empty_folder(work)
     with tempfile.TemporaryDirectory(dir=out.parent) as scratch:
         dest = Path(work or scratch)
         names = json.dumps([body, *garments])

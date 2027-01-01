@@ -10,11 +10,7 @@ Read when: asking the configured vision model where a dressed 3D character from 
 
 Pass `character` (`character.json` with `1-sheet`, `2-layers`, `4-model`, `5-rig`) and `objects` (step 6 output containing `turn_A.png` and pose renders).
 
-```sh
-./art plan '{"steps":[{"id":"eye","kind":"dresslook","character":"char/character.json","objects":"@RUN:dress/objects","poses":true,"minutes":10}]}' --save dress-look
-```
-
-For an already-finished folder, run `python tools/artpipe/six_eye.py FOLDER`. In a step 6 recipe, deliver `step.json` so `./art character` and `page.html` display `look_here`.
+For an already-finished folder, run `six_eye.py` with a staged character folder. In a step 6 recipe, deliver `step.json` so the character workflow and `page.html` display `look_here`.
 
 - Compares drawings against 3D renders region by region (head, torso, legs, long skirts) across angles, then checks each pose render when `poses: true` (default).
 - Advisory only: never passes or refuses a character, and proceeds with a `why` note in `look_here` if no vision model is configured.

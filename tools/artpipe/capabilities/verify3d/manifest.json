@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "verify3d",
+  "group": "spatial",
+  "job": {
+    "tool": "check"
+  },
+  "summary": "Check protected triangles and base colour after an edit.",
+  "inputs": {
+    "before": {
+      "types": [
+        "glb"
+      ],
+      "help": "Original self-contained GLB."
+    },
+    "after": {
+      "types": [
+        "glb"
+      ],
+      "help": "Edited self-contained GLB."
+    },
+    "spec": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Native verification order, such as data/verify from a split or fill."
+    }
+  },
+  "options": {
+    "parts": {
+      "type": "list",
+      "help": "Part names or verify3d before/after mapping rows.",
+      "default": null
+    },
+    "regions": {
+      "type": "list",
+      "help": "Allowed changes with provenance and bounds.",
+      "default": null
+    },
+    "position_tolerance_mm": {
+      "type": "num",
+      "help": "Optional protected-corner matching tolerance.",
+      "default": null,
+      "min": 0
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "before": "$original",
+    "after": "$edited",
+    "parts": [
+      "body"
+    ]
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Verify a local edit](../../../../docs/artpipe/VERIFY-3D-EDIT.md)"
+}

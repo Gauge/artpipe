@@ -44,6 +44,17 @@ def _blank_image(image):
         return "entirely black"
 
 
+def verified_image(path):
+    from PIL import Image
+
+    with Image.open(path) as image:
+        extension = path.suffix.lower().lstrip(".")
+        if image.format != ("JPEG" if extension == "jpg" else extension.upper()):
+            raise ValueError("Image format does not match extension")
+        image.verify()
+    return Image.open(path)
+
+
 class Gates:
     def __init__(self, step, report, *, input_path=None):
         self.input_path = input_path
@@ -211,13 +222,17 @@ class Gates:
         return info
 
     def _image(self, path, info, warnings, primary):
-        from PIL import Image
-        with Image.open(path) as image:
-            extension = path.suffix.lower().lstrip(".")
-            if image.format != ("JPEG" if extension == "jpg" else extension.upper()):
-                raise ValueError("Image format does not match extension")
-            image.verify()
-        with Image.open(path) as image:
+        try:
+            decoded = verified_image(path)
+        except ModuleNotFoundError as error:
+            if (error.name != "PIL" or primary or path.name != "pieces.png"
+                    or self.step.get("kind") != "printprep" or self.step.get("mode") != "export"):
+                raise
+            from printprep_runtime import inspect_preview
+
+            info.update(inspect_preview(path))
+            return
+        with decoded as image:
             image.load()
             info.update(size=list(image.size), mode=image.mode)
             if "A" in image.getbands() or "transparency" in image.info:
@@ -245,6 +260,8 @@ class Gates:
                     if reason := _blank_image(image):
                         warnings.append(f"The generated image is {reason}")
                 if kind in ("cutout", "depth") and self.input_path:
+                    from PIL import Image
+
                     with Image.open(self.input_path) as source:
                         expected = source.size[::-1] if source.getexif().get(274) in (5, 6, 7, 8) else source.size
                     if image.size != expected:

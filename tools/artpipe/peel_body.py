@@ -15,6 +15,10 @@ import math
 import sys
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import cv2
 import numpy as np
 from PIL import Image

@@ -20,17 +20,18 @@ MODEL_FORMATS = {".safetensors", ".ckpt", ".gguf", ".sft"}
 WEIGHTS = MODEL_FORMATS | {".pt", ".pth", ".bin", ".onnx"}
 RECORDS = Path("data/artpipe")
 DEFAULT_LIMIT = 20
-# Research on collected Civitai pictures stays in the repository, with its tests.
+# Picture research and checks that need the complete source tree stay in the repository.
 REPOSITORY_ONLY = ("tools/artpipe/liked_sweep.py",
                    "eval/artpipe/blocks/own_liked/", "eval/artpipe/test_liked_sweep.py", "eval/artpipe/test_unliked_sweep.py",
-                   "eval/artpipe/test_family_corpus.py")
+                   "eval/artpipe/test_family_corpus.py", "eval/artpipe/test_file_deletions.py",
+                   "eval/artpipe/test_startup_env.py", "eval/artpipe/test_publication_ownership.py")
 
 
 def package_files(root):
     """The files of the export: programs, workflow data, guides and the pages they link to. No inputs, outputs or weights."""
     patterns = [
         "setup.lock.json","comfyui.requirements.txt","workflows/artpipe/setup/*.txt",
-        "art","art.cmd","art.py","AGENTS.md","README.md","LICENSE","licenses/*.txt","THIRD_PARTY_NOTICES.md","comfyui.lock.json","comfyui.changes.md",
+        "art","art.cmd","art.py","room","AGENTS.md","README.md","LICENSE","licenses/*.txt","THIRD_PARTY_NOTICES.md","comfyui.lock.json","comfyui.changes.md",
         ".gitignore",".gitattributes",
         "comfyui_nodes/**/*.py","comfyui_nodes/**/*.json","comfyui_nodes/Artpipe/example_workflows/*.jpg",
         "comfyui_nodes/Artpipe/artpipe-example-cup.jpg","comfyui_nodes/Artpipe/artpipe-example-painted-lemon.png",
@@ -42,10 +43,13 @@ def package_files(root):
         "tools/artpipe/capabilities/objectfit/wrap_module/*.py",
         "tools/artpipe/capabilities/*/*.xpm","tools/artpipe/capabilities/*/*.html",
         "tools/artpipe/capabilities/*/README.md",
+        "tools/artpipe/workbench/*.py","tools/artpipe/workbench/inside/*.py","tools/artpipe/workbench/seen/*.py","tools/artpipe/workbench/limits.json",
         "tools/artpipe/*.py","tools/artpipe/checks/*.py",
+        "tools/artpipe/viewer_ui/*.js","tools/artpipe/viewer_ui/*.css","tools/artpipe/viewer_ui/*.html",
+        "tools/dev/review_ui/three/*.js","tools/dev/review_ui/three/LICENSE",
         "tools/artpipe/*.ocio","tools/artpipe/*.sh","tools/artpipe/*.ps1","tools/artpipe/*.txt",
-        "docs/artpipe/**/*.md","workflows/artpipe/**/*.json","workflows/artpipe/*.txt",
-        "workflows/artpipe/*.xpm","eval/**/*.py","eval/**/LICENSE",
+        "docs/artpipe/**/*.md","docs/dev/3D-BUILDERS.md","docs/dev/TEST-RUN.md","workflows/artpipe/**/*.json","workflows/artpipe/*.txt",
+        "workflows/artpipe/*.xpm","eval/**/*.py","eval/artpipe/viewer3d_loaders.mjs","eval/**/LICENSE",
         "eval/artpipe/shipset/*.json","eval/artpipe/shipset/README.md","eval/artpipe/shipset/store/*/*",
     ]
     return sorted({p for glob in patterns for p in root.glob(glob)

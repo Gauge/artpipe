@@ -27,6 +27,10 @@ for p in (HERE, HERE.parent, ROOT / "tools/artpipe", ROOT / "eval/artpipe/blocks
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import layer_subjects  # noqa: E402
 import subject_assets  # noqa: E402
 import subject_blender  # noqa: E402

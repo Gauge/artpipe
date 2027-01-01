@@ -86,6 +86,9 @@ def _rows(home):
 
 def _init_worker(code_root):
     sys.path.insert(0, str(Path(code_root) / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
     import cv2
 
     cv2.setNumThreads(1)

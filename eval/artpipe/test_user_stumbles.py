@@ -74,7 +74,7 @@ class CancelRunTests(unittest.TestCase):
                               ({"alone": True, "birth": None}, False), ({"alone": True, "host": "elsewhere"}, False)):
             with self.subTest(change=change):
                 process = self.sleeper()
-                self.save(self.RID, owner={**broker.owner(process.pid), **change})
+                self.save(self.RID, owner={**broker.owner(process.pid), "checkout": str(self.home), **change})
                 self.assertEqual(main.cancel_run(self.RID)["stopped"], stops)
                 if stops:
                     self.assertIsNotNone(process.wait(5))
@@ -91,7 +91,7 @@ class CancelRunTests(unittest.TestCase):
 
     def test_a_run_that_finishes_in_the_same_moment_stays_finished(self):
         process = self.sleeper()
-        folder = self.save(self.RID, owner={**broker.owner(process.pid), "alone": True})
+        folder = self.save(self.RID, owner={**broker.owner(process.pid), "checkout": str(self.home), "alone": True})
         real = broker._stop_orphan
 
         def finish(*args):

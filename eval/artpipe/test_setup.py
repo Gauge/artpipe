@@ -668,6 +668,34 @@ class SetupTests(unittest.TestCase):
         manager.bootstrap.assert_called_once_with(self.root, "comfy-python")
         tool.worker.assert_called_once_with("audioqa", "worker-python")
 
+    def test_cad_worker_omits_custom_wood_without_omitting_other_maps(self):
+        lock = {"environments": {"cad": {"requirements": "workflows/artpipe/setup/cad.txt", "venv": ".venv"}}}
+        python = Path(sys.executable).resolve()
+        assets = Path("lib/python3.12/site-packages/threejs_materials/pbr_properties/_assets")
+
+        def fake_uv(*args):
+            if args[1] == "venv":
+                entry = Path(args[-1]) / "bin/python"
+                entry.parent.mkdir(parents=True)
+                entry.symlink_to(python)
+                return
+            site = Path(args[4]).parents[1]
+            for name in ("ash", "walnut", "paper", "_brush"):
+                folder = site / assets / name
+                folder.mkdir(parents=True)
+                (folder / "normal.png").write_bytes(b"fixture")
+            metadata = site / assets.parents[2] / "threejs_materials-1.2.5.dist-info/METADATA"
+            metadata.parent.mkdir()
+            metadata.write_text("fixture")
+
+        tool = tools.Tools(self.root, lock)
+        with patch.object(tools, "run", side_effect=fake_uv) as run:
+            tool.worker("cad", python)
+            tool.worker("cad", python)
+        self.assertEqual(run.call_count, 2)
+        installed = self.root / "packages/cad/.venv" / assets
+        self.assertEqual({path.name for path in installed.iterdir()}, {"paper", "_brush"})
+
     def test_every_archive_and_worker_is_pinned(self):
         lock = json.loads((ROOT / "setup.lock.json").read_text())
         for row in lock["archives"].values():

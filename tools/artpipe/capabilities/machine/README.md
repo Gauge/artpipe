@@ -8,7 +8,7 @@ Supply the measured `reading.json` from [machine_read](../machine_read/README.md
 
 `machine.glb` has named parts, a baked cycle and joint pivots. Read `assumed` in `machine.json` for inferred depth, support and connections. Pass through the still comparisons and the motion before using the model. `report.json` gives `good` and `problems` with parts, penetration, frame and location. Fix spacing or clearance and rerun after a fault. Treat a passing sampled report as one check.
 
-Plan with `./art plan '{"goal":"machine","input":"input/reading.json","seed":17}' --save mechanism`. `look` outputs reference views with scale and origin in the report.
+`look` outputs reference views with scale and origin in the report.
 
 ## Review
 

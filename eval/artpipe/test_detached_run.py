@@ -1,5 +1,5 @@
 """A detached run answers with its manifest and outlives the caller's shell."""
-import json
+import contextlib
 import os
 from pathlib import Path
 import signal
@@ -24,14 +24,10 @@ if job == "crash":
     sys.exit("boom")
 out = pathlib.Path("out/RUN"); out.mkdir()
 print(json.dumps({"manifest": "output/artpipe/RUN/manifest.json", "next": "./art status RUN --wait"}), file=sys.stderr, flush=True)
-if job == "wait":
-    for _ in range(100):
-        if (out / "release").exists():
-            break
-        time.sleep(.05)
-else:
-    time.sleep(.6)
-(out / "done").write_text(os.environ["ARTPIPE_DETACHED"])
+while not (out / "release").exists():
+    time.sleep(.02)
+(out / "result").write_text(os.environ["ARTPIPE_DETACHED"])
+(out / "result").replace(out / "done")
 """
 
 
@@ -42,26 +38,55 @@ class DetachedRun(unittest.TestCase):
         self.home = Path(folder.name)
         (self.home / "child.py").write_text(CHILD)
         self.out = self.home / "out"
+        self.children = []
+        self.popen = subprocess.Popen
+
+    def spawn(self, *args, **kwargs):
+        child = self.popen(*args, **kwargs)
+        self.children.append(child)
+
+        def finish():
+            if child.poll() is None:
+                child.kill()
+            child.wait()
+
+        self.addCleanup(finish)
+        return child
 
     def start(self, job):
-        return detached_run.start([sys.executable, str(self.home / "child.py")], self.out, cwd=self.home, stdin=job)
+        with patch.object(detached_run.subprocess, "Popen", side_effect=self.spawn):
+            return detached_run.start([sys.executable, str(self.home / "child.py")], self.out, cwd=self.home, stdin=job)
+
+    def release(self, run):
+        (run / "release").touch()
+        if self.children:
+            self.assertEqual(self.children[-1].wait(), 0)
+        else:
+            # The surviving grandchild publishes its result atomically.
+            deadline = time.monotonic() + 5
+            while not (run / "done").exists() and time.monotonic() < deadline:
+                time.sleep(.02)
+        self.assertEqual((run / "done").read_text(), "1")
 
     @unittest.skipUnless(os.name == "posix", "process groups")
     def test_answers_before_the_end_and_survives_the_callers_group(self):
         caller = subprocess.Popen(
             [sys.executable, "-c", "import sys, time; sys.path.insert(0, sys.argv[1]); import detached_run as d; from pathlib import Path\n"
-             "print(d.start([sys.executable, 'child.py'], Path('out'), cwd='.', stdin='good')[0]['next'], flush=True); time.sleep(30)",
+             "print(d.start([sys.executable, 'child.py'], Path('out'), cwd='.', stdin='good')[0]['next'], flush=True); "
+             "import threading; threading.Event().wait()",
              str(Path(detached_run.__file__).parent)], cwd=self.home, stdout=subprocess.PIPE, text=True, start_new_session=True)
-        self.assertEqual(caller.stdout.readline().strip(), "./art status RUN --wait")
-        self.assertFalse((self.out / "RUN/done").exists())
-        os.killpg(caller.pid, signal.SIGKILL)
-        caller.wait(); caller.stdout.close()
-        for _ in range(100):
-            if (self.out / "RUN/done").exists():
-                break
-            time.sleep(.05)
-        self.assertEqual((self.out / "RUN/done").read_text(), "1")
-        self.assertIn('"next"', (self.out / "RUN/runner.log").read_text())
+        run = self.out / "RUN"
+        try:
+            self.assertEqual(caller.stdout.readline().strip(), "./art status RUN --wait")
+            self.assertFalse((run / "done").exists())
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(caller.pid, signal.SIGKILL)
+            caller.wait()
+            caller.stdout.close()
+            if run.is_dir():
+                self.release(run)
+        self.assertIn('"next"', (run / "runner.log").read_text())
         self.assertFalse(list(self.out.glob(".starting-*")))
 
     def test_a_refused_job_answers_for_itself(self):
@@ -82,17 +107,20 @@ class DetachedRun(unittest.TestCase):
             self.assertIn('"next"', (run / "runner.log").read_text(encoding="utf-8"))
             self.assertFalse(list(self.out.glob(".starting-*")))
         finally:
-            (run / "release").touch()
-            for _ in range(100):
-                if (run / "done").exists():
-                    break
-                time.sleep(.05)
+            self.release(run)
 
     def test_a_slow_start_is_answered_and_goes_on(self):
-        begun, last, code = detached_run.start([sys.executable, "-c", "import time; time.sleep(.4); print('{\"ok\": false}')"],
-                                               self.out, cwd=self.home, patience=0)
-        self.assertEqual((begun, last["state"], code), (None, "starting", None))
-        os.waitpid(last["pid"], 0) if os.name == "posix" else time.sleep(1)
+        child = ("from pathlib import Path; import time; "
+                 "exec('while not Path(\"continue\").exists(): time.sleep(.02)'); "
+                 "print('{\"ok\": false}')")
+        try:
+            with patch.object(detached_run.subprocess, "Popen", side_effect=self.spawn):
+                begun, last, code = detached_run.start([sys.executable, "-c", child], self.out, cwd=self.home, patience=0)
+            self.assertEqual((begun, last["state"], code), (None, "starting", None))
+        finally:
+            (self.home / "continue").touch()
+            for proc in self.children:
+                proc.wait()
         self.assertIn("ok", Path(last["log"]).read_text())
 
     def test_the_child_does_not_detach_again(self):

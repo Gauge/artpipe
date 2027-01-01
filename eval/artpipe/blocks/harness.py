@@ -26,6 +26,15 @@ OPS = {"<=": lambda v, lim: v <= lim, ">=": lambda v, lim: v >= lim, "==": lambd
        "<": lambda v, lim: v < lim, ">": lambda v, lim: v > lim}
 
 
+def _prepare_runtime():
+    # Both the direct CLI and forkserver workers can run outside the art-dev launcher.
+    tools = str(ROOT / "tools/artpipe")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from startup_env import disable_reporting
+    disable_reporting()
+
+
 def validation_root():
     """Shared case sets: ARTPIPE_VALIDATION, else the runtime home's data/artpipe/validation, else (when that
     holds no set) the materialised shippable set (`ship_root()`), so a fresh install still has cases."""
@@ -137,6 +146,7 @@ def check_rule(rule, block="suite"):
 
 
 def load_suite(block):
+    _prepare_runtime()
     path = HERE / block / "suite.py"
     if not path.is_file():
         raise SystemExit(f"no bench suite at {path.relative_to(ROOT)}")
@@ -196,6 +206,7 @@ def score(check):
 
 def _single_thread():
     """Worker processes split the work; keep each one's numeric libraries on one thread."""
+    _prepare_runtime()
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[key] = "1"
     try:
@@ -566,6 +577,7 @@ def markdown(s):
 
 def command(argv=None):
     """`tools/dev/art-dev bench` entry: returns a compact JSON-able result with ok = the suite's decision."""
+    _prepare_runtime()
     import argparse
     ap = argparse.ArgumentParser(prog="art-dev bench", description="run a building block's bench on the shared case sets")
     ap.add_argument("block", nargs="?")

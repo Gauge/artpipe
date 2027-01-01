@@ -1,6 +1,8 @@
 """Machine-readable local asset runner. Only explicit installation fetches weights."""
 
 import sys
+import os
+from pathlib import Path
 
 if sys.version_info < (3, 11, 4):  # later imports need tomllib; say so instead of a bare import error
     print('{"ok": false, "code": "python_too_old", "error": "Artpipe needs Python 3.11.4 or newer; '
@@ -8,11 +10,22 @@ if sys.version_info < (3, 11, 4):  # later imports need tomllib; say so instead 
           % sys.version_info[:3])
     raise SystemExit(1)
 
+if __name__ == "__main__" and os.environ.get("ARTPIPE_CLI_LAUNCHED") != "1":
+    os.environ.setdefault("ARTPIPE_CALLER_CWD", os.getcwd())
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from art import main as launch
+
+    raise SystemExit(launch(in_venv=False))
+
 import argparse
-from pathlib import Path
+from itertools import islice
 
 # Windows embeddable Python omits the script directory from its imports.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 from diagnostics import doctor_parser
 
 if __name__ == "__main__" and sys.argv[1:] in (["doctor", "--help"], ["doctor", "-h"]):
@@ -26,7 +39,6 @@ import copy
 import errno
 import importlib.util
 import json
-import os
 import re
 import secrets
 import shlex
@@ -89,7 +101,7 @@ import six_run
 import image_inspect
 from paths import publish_new, Store, code_root as ROOT, contained, entry_name, runtime_home, runtime_path
 from render_lock import holder, render_lock
-from runs import BUNDLE_STAGING, STATUS_BYTES, Bindings, Run, bundle_files, input_digest, inventory, sha, source_digest, upstream
+from runs import BUNDLE_STAGING, STATUS_BYTES, Bindings, Run, bundle_files, input_digest, inventory, recent, sha, source_digest, status_command, upstream
 import srcreview
 import steer
 import supplied_graph
@@ -133,10 +145,10 @@ def space_error(exc, doc, label):
 
 
 def write(path, obj):
-    temp = path.with_suffix(".tmp")
-    temp.write_text(
-        json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    from owned_paths import new_text, spare, unlinked
+    unlinked(path)
+    temp = spare(path.with_suffix(".tmp"))
+    new_text(temp, json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
     for delay in (0.02, 0.05, 0.1, 0.2, 0.4, None):
         try:
             temp.replace(path)
@@ -213,7 +225,7 @@ def validate(doc, slots=None, *, inspect_media=False, look_overrides=None, tuned
         if j["id"] in used or j["id"] in carried:
             raise ValueError("duplicate id " + j["id"])
         if not isinstance(j.get("kind"), str) or j.get("kind") not in ROUTE:
-            raise ValueError("unknown kind: " + str(j.get("kind")))
+            raise ValueError("unknown kind: " + str(j.get("kind")) + steer.goal_hint(j))
         if type(j) is not dict:  # Discard any choices from earlier validation before checking the current inputs.
             j = doc["steps"][index] = dict(j)
         if j["kind"] == "layerise" and isinstance(j.get("resume"), str):
@@ -224,6 +236,8 @@ def validate(doc, slots=None, *, inspect_media=False, look_overrides=None, tuned
             if {"id", "kind", "seed", "goal", "variants", "integrity", "health"} & defaults.keys():
                 raise ValueError(f"project defaults for {j['kind']} must be ordinary step fields")
             j = doc["steps"][index] = {**defaults, **j}
+        if j["kind"] in (*profiles.DRAW, "pose", "edit") and isinstance(j.get("size"), str):
+            j["size"] = list(profiles.canvas_size(j))
         if isinstance(j.get("engine"), str) and j["engine"].startswith("graph:"):
             from user_extensions import lower_graph
             steer.check_seed(j.setdefault("seed", doc.get("seed", 42)))
@@ -1015,7 +1029,7 @@ _active_run = contextvars.ContextVar("artpipe_active_run", default=None)
 
 @profiles.validated_profiles()
 def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_PRIORITY, cache=False, fresh=False,
-        on_start=None, job_name=None, alone=False):
+        on_start=None, job_name=None, alone=False, queued_cpu=False):
     from concurrent.futures import ThreadPoolExecutor
     import execution
     import gpu_wait
@@ -1038,7 +1052,11 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
         inspection = [exc.name]
         bindings = Bindings(ROOT, OUT.parents[1])
         doc = validate(doc, look_overrides=overrides, tuned_overlays=tuned, bindings=bindings)
+    from capabilities.mesh import run as mesh_runner
     from user_extensions import job_requirements
+
+    for step in doc["steps"]:
+        mesh_runner.require_ready(step)
     cfg = art_config.load()
     if missing := job_requirements(doc["steps"], cfg):
         return {"ok": False, "error": "Job requires configuration", "needs_config": missing}
@@ -1109,7 +1127,9 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise ValueError(f"{step['id']}: invalid ComfyUI graph: {exc}") from exc
     catalog = {}
-    preflight = comfy_graphs.preflight(runtime_steps, catalog=catalog)
+    preflight = comfy_graphs.preflight([step for step in runtime_steps
+                                       if not (step["kind"] == "mesh" and step.get("loading") == "lean")],
+                                      catalog=catalog)
     if not preflight["ok"]:
         return preflight
     reuse = step_cache.Cache(OUT.parents[1]) if cache else None
@@ -1131,7 +1151,7 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
     state = {
         "id": run_id,
         # `alone`: the process lives only for this run, so ./art cancel may end it
-        "owner": {**broker_runner.owner(), "started": time.time(), **({"alone": True} if alone else {})},
+        "owner": {**broker_runner.owner(), "checkout": str(ROOT), "started": time.time(), **({"alone": True} if alone else {})},
         "state": "running",
         "priority": priority,
         "job_name": doc.get("name") or job_name or (previous.state.get("job_name") if previous else None) or run_id,
@@ -1150,7 +1170,8 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
     state["voice_lock"] = sha(WORK / "voice.lock.json")
     if any(j["kind"] == "interpolate" for j in doc["steps"]):
         state["rife_lock"] = sha(WORK / "rife.lock.json")
-    state["tools"] = execution.fingerprint(Path(__file__).parent, Path(__file__).resolve().parents[2])
+    state["tools"] = execution.fingerprint(Path(__file__).parent, Path(__file__).resolve().parents[2],
+                                          workbench=any(registry.hook(step["kind"], "workbench") for step in runtime_steps))
     state["code_sha256"] = step_cache.digest(state["tools"])
     state["config"] = art_config.record(cfg)
     extensions = {j[key]["schema"] + "/" + j[key]["name"]: j[key]
@@ -1230,7 +1251,20 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
             with step_measure.record(measurement_broker, scope, identity, report, run_lease=lease_context,
                                      worker_peaks=worker_history.get(identity),
                                      peak_key=step_peak_keys.get(j["id"])) as observation:
-                result = produce_step(j, report, ready)
+                if queued_cpu and not job_fit.needs_card(j):
+                    group = steer.backend(j)
+                    _, _, estimate = job_fit.declarations(j, group)
+                    shape, inputs = json.loads(identity[3])
+                    dimensions = {"size", "width", "height", "resolution", "frames", "texture_size"}
+                    sized = bool(inputs or dimensions.intersection(shape)) and all(source[0] == "file" for source in inputs)
+                    request = {"kind": j["kind"], "model": identity[1],
+                               "cpu_work": [step_peak_keys[j["id"]], identity[3], capacity.threads(capacity.available_cpus())],
+                               "cpu_sized": sized,
+                               "resources": {"ram_mib": estimate}}
+                    with broker_runner.cpu(request, priority, home=measurement_home):
+                        result = produce_step(j, report, ready)
+                else:
+                    result = produce_step(j, report, ready)
                 graphs = report["graphs"]
                 if graphs:
                     observation.warm = graphs[0].get("warm", False)
@@ -1277,7 +1311,7 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
             else:
                 p = local(value)
             if not p.exists():
-                raise FileNotFoundError(p)
+                raise caller_files.absent(p, value)
             report["inputs"][value] = {
                 "path": rel(p),
                 "sha256": input_digest(p, OUT.parents[1]),
@@ -1336,6 +1370,9 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
         if j["kind"] == "cutout" or j.get("cutout"):
             import cutout
             primary.setdefault("warnings", []).extend(cutout.warnings(dest, rim_walk=j.get("rim_walk", False)))
+            if j["kind"] == "cutout" and (shape_file := p.with_name("cutout.json")).is_file():
+                shape = json.loads(shape_file.read_text(encoding="utf-8"))
+                primary["alpha_shape"] = {key: shape[key] for key in ("holes", "touches_border") if key in shape}
         if j["kind"] == "vid2sheet":
             info = json.loads(p.read_text(encoding="utf-8"))
             primary["anchor_mode"] = info["anchor_mode"]
@@ -1371,6 +1408,16 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
         if j["kind"] == "recolour":
             import recolour
             primary.setdefault("warnings", []).extend(recolour.warnings(dest))
+        recolors = j.get("recolor")
+        color = j.get("color")
+        if not color and isinstance(recolors, list) and len(recolors) == 1 and isinstance(recolors[0], dict):
+            color = recolors[0].get("color")
+        if isinstance(j.get("input"), str) and (comparison := health.picture_change(resolve(j["input"]), p, color=color)) is not None:
+            primary["comparison"] = comparison
+            if comparison.get("changed_pixels") == 0:
+                primary.setdefault("warnings", []).insert(0, health.SAME.format(j["input"]))
+        if j["kind"] == "layerise":
+            primary["review_pending"] = bool(layer_stops.pending(dest))
         if j["kind"] == "depth":
             primary.setdefault("warnings", []).extend(depth_map.warnings(dest))
         if j["kind"] == "pixelize":
@@ -1427,7 +1474,21 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
             files=inventory(dest, primary, p),
             seconds=round(time.monotonic() - start, 3),
         )
-        report.update(outputs=artifacts.recorded(j, report, bindings.used[name]["outputs"]), state="ok")
+        answer = primary.get("answer")
+        refused = answer and registry.hook(j["kind"], "workbench") and answer.get("done") is False
+        available, declared = report, bindings.used[name]["outputs"]
+        if refused:
+            # Keep all hashes for inspection. Only name individual, nonempty partial files.
+            files = {leaf: digest for leaf, digest in report["files"].items() if (dest / leaf).stat().st_size}
+            available = {**report, "files": files}
+            declared = {leaf: media for leaf, media in declared.items() if media != "directory"}
+        report["outputs"] = artifacts.recorded(j, available, declared)
+        # Keep the refusal and any partial files, but never give dependants a missing product.
+        if refused:
+            report.update(state="failed", error=f"{answer['why']} {answer['next']}",
+                          evidence={leaf: shown(dest / leaf) for leaf in ("answer.json", "evidence.json")})
+            return None
+        report["state"] = "ok"
         return p
 
     def new_report(j):
@@ -1525,7 +1586,7 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
                         report = new_report(j)
                         state["steps"].append(report)
                         checkpoint()
-                        if overlap_cpu and not background and any(
+                        if overlap_cpu and not background and j["kind"] != "layerise" and any(
                                 r.startswith("comfy/") for r in steer.resources([j])):
                             for other in steps[index+1:]:
                                 if can_overlap(other, results):
@@ -1553,15 +1614,26 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
                         checkpoint()
                         continue
                     results[name] = p
-                    event(step=name, result=shown(p))
+                    evidence = health.measured(report["result"], j["kind"])
+                    event(step=name, result=shown(p), **({"measured": evidence, "review_required": True} if evidence else {}))
                     checkpoint()
+                    if report["result"].get("review_pending"):
+                        state.update(state="needs_review", review_step=name)
+                        break
                     if stop := report.get("cancelled"):
                         if parent is not None:
                             parent[0]["cancelled"] = stop
                         if later := len(steps) - index - 1:
                             report = {"graphs": []}     # the step itself is done, with what was drawn before
                             raise broker_runner.Cancelled(f"{stop}. {name} keeps what was drawn before that. Not started: {later} later step{'s' if later > 1 else ''}")
-            state["state"] = "failed" if unanswered else "ok"
+            if state["state"] == "needs_review" and background:
+                state.setdefault("unpublished", []).extend(row for row, _ in background.values())
+            if state["state"] != "needs_review":
+                unchanged = next((row["id"] for row in state["steps"]
+                                  if (row.get("result") or {}).get("comparison", {}).get("changed_pixels") == 0), None)
+                state["state"] = "failed" if unanswered else "unchanged" if unchanged else "ok"
+                if unchanged and not unanswered:
+                    state["review_step"] = unchanged
             if unanswered:
                 state["error"] = next(iter(unanswered.values()))
         except BaseException as exc:
@@ -1590,14 +1662,15 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
                 reason = comfy_server.offline([j])["error"] if refused else said
                 failure = (broker_runner.Cancelled if stop else RuntimeError)(reason if rejected else f"{reason} (see {shown(out / 'error.log')})")
                 failure.manifest = shown(out / "manifest.json")
+                failure.next = status_command(state["manifest"], wait=False)
                 failure.code = "acceptance_failed" if rejected else "execution_failed"
                 raise failure from (None if rejected else exc)
             failed = {"ok": False, "state": state["state"], "error": said, "manifest": shown(out / "manifest.json"),
+                      "next": status_command(state["manifest"], wait=bool(waiting)),
                       **({"card": active_card} if active_card else {}),
                       **({"cancelled": True} if stop else {})}
             if waiting:
                 failed["prompt_id"] = report["graphs"][-1]["prompt_id"]
-                failed["next"] = status_command(state["manifest"])
             if "errors" in report:
                 failed["errors"] = report["errors"]
             if report["graphs"] and "diagnosis" in report["graphs"][-1]:
@@ -1621,14 +1694,18 @@ def run(doc, *, timeout=None, overlap_cpu=False, previous=None, priority=CALLER_
     stands = layer_stops.of_folder(out, [s["id"] for s in doc["steps"] if s["kind"] == "layerise"])
     return {
         **({"stands": stands} if stands else {}),
-        "ok": not unanswered,
+        "ok": not unanswered and state["state"] != "unchanged",
+        **({"state": state["state"]} if state["state"] in ("needs_review", "unchanged") else {}),
         **({"state": "failed", "error": state["error"], "errors": unanswered} if unanswered else {}),
         "manifest": shown(out / "manifest.json"),
+        "next": status_command(state["manifest"], wait=False),
         **({"card": active_card} if active_card else {}),
         **({"picture": picture} if picture else {}),
         **({"binding": binding} if binding else {}),
         **({"sample_ranges": ranges} if ranges else {}),
         "results": {k: shown(v) for k, v in results.items()},
+        **({"answers": answers} if (answers := {r["id"]: r["result"]["answer"]
+                                               for r in carried + state["steps"] if "answer" in r["result"]}) else {}),
         "health": health.brief(carried + state["steps"]),
         "batches": {r["id"]: [shown(item["path"]) for item in r["batch"]] for r in state["steps"] if "batch" in r},
         "warnings": {key: [*found.get(key, ()), *([gone[key]] if key in gone else ())] for key in dict.fromkeys([*found, *gone])},
@@ -1677,7 +1754,7 @@ def compact_doctor(info):
               "fix_cmd", "missing_or_changed", "python", "input_errors", "flag_errors", "missing_nodes",
               "server_error", "start_cmd", "server_probe", "device_error", "storage_error", "storage_notice", "hardware_probe",
               "render_lock", "broker_queue", "queue", "needs_config", "config_problems", "graph_nodes_missing",
-              "endpoint_metering", "rife", "warnings", "model_paths_restart")
+              "endpoint_metering", "rife", "warnings", "model_paths_restart", "model_compatibility_errors")
     report = {k: info[k] for k in fields if k in info and (k == "ok" or info[k])}
     if (info.get("comfy_env") or {}).get("ok") is not True and info.get("comfy_env"):
         report["comfy_env"] = info["comfy_env"]  # drift or a probe timeout also sets ok=false
@@ -1690,6 +1767,55 @@ def compact_doctor(info):
     if missing := info.get("install_plan", {}).get("model_needs"):
         report["model_needs"] = missing
     report["details"] = "./art doctor --full"
+    return report
+
+
+def doctor_action(info, args, job, details):
+    from installation import prerequisite_action
+
+    if command := info.get("next") or (info.get("device_error") or {}).get("fix_cmd"):
+        return {"next": command}
+    if info.get("needs_config") or any(problem.get("severity") != "fact" for problem in info.get("config_problems", ())):
+        return {"next": "./art config --offline"}
+    install = info.get("install_plan", {})
+    if prerequisite := prerequisite_action(info, install.get("setup_fix_cmd")):
+        return prerequisite
+    if packages := install.get("system_packages"):
+        return {"action": "install_system_packages", "message": packages}
+    if args.run:
+        return {"next": shlex.join(["./art", "status", args.run])}
+    source = ["--job", job] if job else args.plan or []
+    if source and (install.get("download_bytes") or str(info.get("fix_cmd", "")).startswith("./art install ")):
+        return {"next": shlex.join(["./art", "install", "--dry-run", *source])}
+    if start := info.get("start_cmd"):
+        if job:
+            return {"next": shlex.join(["./art", "comfy", "start", "--job", job])}
+        if start == "./art comfy start":
+            return {"next": start}
+        return {"next": shlex.join(["./art", "describe", *(args.plan or ())]),
+                "message": "Plan a concrete job to select the server's required launch settings."}
+    if command := info.get("fix_cmd"):
+        words = shlex.split(command)
+        if words and words[0] == "./art" and "&&" not in words:
+            return {"next": command}
+    if info["ok"]:
+        if job:
+            return {"next": shlex.join(["./art", "run", job, "--detach"])}
+        if args.plan and len(args.plan) == 1:
+            return {"next": shlex.join(["./art", "describe", args.plan[0]])}
+    return {} if args.full else {"next": details}
+
+
+def scoped_doctor(info, args):
+    job = args.job
+    if job and job.lstrip().startswith("{") and len(job.encode()) > 800:
+        job = "-"
+    scope = (["--job", job] if job else ["--run", args.run] if args.run else ["--plan", *args.plan])
+    details = shlex.join(["./art", "doctor", *scope, "--full", *(["--verify"] if args.verify else [])])
+    report = dict(info) if args.full else {**compact_doctor(info), "details": details}
+    report.update(doctor_action(info, args, job, details))
+    if job == "-":
+        report["input"] = "For commands with -, pass the same job JSON on standard input."
     return report
 
 
@@ -1747,7 +1873,8 @@ def routes_for_host(goals, full=False):
 
     answers = [steer.route(goal, KINDS, ROUTE) for goal in goals]
     routes = {answer["goal"] if answer["ok"] else goal: answer for goal, answer in zip(goals, answers)}
-    defaults = {goal: installation.resolve_methods(steer.expand(info["brief"])["steps"]) if "recipe" in info else installation.defaults([goal])
+    defaults = {goal: installation.resolve_methods(steer.expand(info["brief"])["steps"]) if "recipe" in info
+                else info["job"]["steps"] if registry.hook(goal, "workbench") else installation.defaults([goal])
                 for goal, info in routes.items() if info["ok"] and not info.get("missing_kinds")}
     if not defaults:
         return next(iter(routes.values())) if len(goals) == 1 else {"ok": True, "routes": routes}
@@ -1760,6 +1887,22 @@ def routes_for_host(goals, full=False):
     card = ((hardware.get("device_resolution") or {}).get("device") or {}).get("vram_mib")
     for goal, steps in defaults.items():
         info = routes[goal]
+        if not full and registry.hook(goal, "workbench"):
+            from workbench_jobs import brief, input_fault
+
+            step = steps[0]
+            verdict, inventory = judge(step)
+            if fault := input_fault(step, lambda _: None):
+                verdict = {"verdict": "here", "reason": fault}
+            routes[goal] = {"ok": True, "goal": goal, "brief": info["brief"], **brief(goal),
+                            **({"input_hint": info["input_hint"]} if "input_hint" in info else {}),
+                            "verdict": verdict["verdict"],
+                            **({"reason": verdict["reason"]} if verdict.get("reason") else {}),
+                            **({"download_bytes": inventory.download} if inventory.download else {}),
+                            "describe": f"./art describe {goal}", "guide": info["guides"][0],
+                            "next": "Replace $ names with paths and pass the brief JSON to ./art plan --save NAME.",
+                            "check": "./art doctor --job JOB"}
+            continue
         chain = "recipe" in info
         if not full and chain:
             options = info["optional"]
@@ -1804,7 +1947,7 @@ def routes_for_host(goals, full=False):
                 if "brief" in info:
                     info["brief"] = choice.open_brief(info["brief"], ways.where(goal, main) or ())
                 info["order"] = choice.ORDER
-                info["choose"] = "Put one set into the brief, with a value from liked for each setting. Other values run too."
+                info["choose"] = "Write the fields of one set into the brief, next to goal, with a value from liked for each setting. Other values run too."
                 info["hard_construction"] = choice.construction_report()
             elif main["kind"] in choice.REPAIRS:
                 info["model"] = choice.OWN
@@ -1830,6 +1973,106 @@ def routes_for_host(goals, full=False):
     return next(iter(routes.values())) if len(goals) == 1 else {"ok": True, "routes": routes}
 
 
+def route_command(goals, original, full, way):
+    """Only interpret menu replies after the caller explicitly supplies --for."""
+    import first_order
+    import route_fields
+
+    if way is not None and len(goals) != 1:
+        raise ValueError("Use ./art route GOAL --way N with one goal")
+    if original is not None and not goals:
+        raise ValueError("Use ./art route CHOICE [CHOICE ...] --for GOAL")
+    hidden = held.names()
+    named = ROUTE.keys() | steer.FLOWS.keys() | steer.chain_recipes.RECIPES.keys() | set(flow.WISHES)
+    if not goals:
+        return routes_for_host([], full=True) if full else first_order.menu(ROUTE, hidden)
+
+    selected = []
+    for request in goals:
+        if request in named and (original is None or request not in hidden):
+            selected.append(request)
+        elif key := first_order.match_name(request, ROUTE, hidden):
+            label = request.strip().casefold()
+            selected.append(label if label in first_order.CATEGORIES else key)
+        elif original is not None:
+            choice = first_order.menu_choice(request, ROUTE, hidden)
+            if isinstance(choice, dict):
+                if len(goals) > 1:
+                    choice["position"] = len(selected) + 1
+                return first_order.unassigned(choice, original)
+            selected.append(choice)
+        else:
+            if way is not None and len(request.split()) == 1:
+                # Keep a misspelled goal's correction ahead of a bad way number.
+                correction = steer.unknown_goal(request)
+                if correction.fix_cmd.startswith("./art route "):
+                    raise correction
+            reply = first_order.menu(ROUTE, hidden)
+            if full and len(goals) == 1:
+                # A linked example is optional guidance, never a selected order.
+                if linked := steer.multi_route.match(request, held.offered(ROUTE, hidden)):
+                    reply.update({key: linked[key] for key in ("goals", "example", "guides")})
+            return reply
+
+    if original is None:
+        held.refuse(selected)
+        for name in selected:
+            if name in held.INNER and name in hidden:
+                raise ValueError(held.INNER[name])
+
+    number = None
+    if way is not None:
+        try:
+            number = int(way)
+        except ValueError as exc:
+            error = ValueError("Use a whole number for --way, such as 2.")
+            error.fix_cmd = shlex.join(["./art", "route", selected[0]])
+            raise error from exc
+
+    def resolve(names):
+        if len(names) == 1:
+            request = names[0]
+            if request not in named:
+                order = first_order.match(request, ROUTE, hidden)
+                return first_order.route(order, choice_judge, request=request, full=full, way=number)
+        if not full and number is None and all(registry.hook(name, "workbench") for name in names):
+            return routes_for_host(names, full=False)
+        result = routes_for_host(names, full=True)
+        if number is not None:
+            return route_fields.one_way(result, number)
+
+        def quick(info):
+            return route_fields.quick_route(flow.opened(info.get("goal"), info) if info["ok"] else info)
+
+        if "routes" in result:
+            if full:
+                return result
+            return {**result, "routes": {goal: quick(info) for goal, info in result["routes"].items()}}
+        reply = result if full else quick(result)
+        # Keep the starter's editable inputs alongside the catalogue's original
+        # way numbers. Full named lookups still expose the canonical example.
+        if not full or original is not None:
+            if order := first_order.match(names[0], ROUTE, hidden):
+                reply.update(brief=order.brief(), review=order.review)
+                if order.help:
+                    reply["hint"] = order.help
+                reply.pop("plan", None)
+            elif original is not None and "brief" in result:
+                reply["brief"] = result["brief"]
+        return reply
+
+    def selection(name):
+        return {**resolve([name]), "choice": first_order.CATEGORIES.get(name, name)}
+
+    if original is None and all(name in named for name in selected):
+        return resolve(selected)
+    if len(selected) > 1:
+        # A list keeps repeated jobs and templates sharing the same underlying goal.
+        jobs = [selection(name) for name in selected]
+        return first_order.unassigned({"ok": all(job["ok"] for job in jobs), "jobs": jobs}, original)
+    return first_order.unassigned(selection(selected[0]), original)
+
+
 def input_finder(bindings):
     """Path of an input that exists before the run. None for a later step's output or an unbound $name."""
     def find(value):
@@ -1837,7 +2080,7 @@ def input_finder(bindings):
             path = bindings.bind(value) or (None if value.startswith(("@", "$")) else local(value))
         except (OSError, ValueError):
             return None     # an old run's source may be gone
-        return path if path and path.is_file() else None
+        return path if path and (path.is_file() or path.is_dir()) else None
     return find
 
 
@@ -1884,6 +2127,7 @@ def doctor_roles(steps, nodes):
 def doctor(deep, steps=None, *, kinds=None):
     import job_fit
     import job_timing
+    import readiness
     from diagnostics import Budget, SECONDS
     import installation
     if kinds:
@@ -1893,6 +2137,8 @@ def doctor(deep, steps=None, *, kinds=None):
     models = model_registry.Registry(pinned)
     inventory = installation.Plan(runtime_home, models, steps, missing_packages, kinds=kinds,
                                   deep=deep, optional=bool(kinds), force=deep)
+    outer_steps = steps
+    steps, children = readiness.with_photosheet_children(steps)
     req = inventory.req
     files = req["files"]
     problems = inventory.problems
@@ -1996,7 +2242,8 @@ def doctor(deep, steps=None, *, kinds=None):
             info["ram_mib"] = hardware.get("ram_mib")
             info["ram_available_mib"] = hardware.get("ram_available_mib")
             info["pcie"] = [d.get("pcie") for d in hardware["devices"]]
-        info["batches"] = comfy_memory.batches(runtime_home, steps, selected, stats, hardware, info.get("costs", ()))
+        graph_steps = [step for step in steps if not (step["kind"] == "mesh" and step.get("loading") == "lean")]
+        info["batches"] = comfy_memory.batches(runtime_home, graph_steps, selected, stats, hardware, info.get("costs", ()))
     else:
         info.update(models.summary())
     capacity.apply_doctor_checks(runtime_home, info, hardware, steps, estimates, problems, pinned,
@@ -2016,7 +2263,7 @@ def doctor(deep, steps=None, *, kinds=None):
                 return None
 
         finder = input_finder(Bindings(ROOT, OUT.parents[1]))
-        timing = job_timing.estimate(steps, steer.backend, costs=estimates, home=runtime_home,
+        timing = job_timing.estimate(outer_steps, steer.backend, costs=estimates, home=runtime_home,
                                      device=(hardware.get("device_resolution") or {}).get("device"),
                                      live_residency=live_residency if stats and comfy_server.LOCAL else None,
                                      resolve=finder)
@@ -2045,7 +2292,8 @@ def doctor(deep, steps=None, *, kinds=None):
         if notes := [f"{row['id']}: {row['note']}" for row in info["runnability"] if row.get("note")]:
             info["warnings"] = list(dict.fromkeys([*(info.get("warnings") or ()), *notes]))
         Broker.mark_ram_waits(runtime_home, info["runnability"])
-        refused = job_fit.refuse_inputs(info["runnability"], steps, finder)
+        refused = job_fit.refuse_inputs(info["runnability"], outer_steps, finder)
+        readiness.label_photosheet_rows(info["runnability"], children)
         info.update(timing=timing, estimated_seconds=timing["estimated_seconds"],
                     estimate_basis=timing["estimate_basis"])
     if info.get("server_probe") == "comfyui_busy":
@@ -2068,10 +2316,13 @@ def doctor(deep, steps=None, *, kinds=None):
     if steps is not None and not kinds:
         import song_words
         import ways
-        info.setdefault("warnings", []).extend(song_words.plan_notes(steps) + caller_files.notes(steps, local))
+        from capabilities.mesh import run as mesh_runner
+
+        info.setdefault("warnings", []).extend(song_words.plan_notes(outer_steps) + caller_files.notes(outer_steps, local))
         info["warnings"].extend(ways.helper_notes(steps))
         info.setdefault("warnings", []).extend(ways.warnings(
-            steps, ways.Judge(runtime_home, hardware, pinned, models, missing_packages, idle=True)))
+            [step for step in steps if not mesh_runner.selected(step)],
+            ways.Judge(runtime_home, hardware, pinned, models, missing_packages, idle=True)))
     # Custom loader imports run in the server environment. A loaded GGUF node
     # proves the dependency is available even if this CLI uses a separate venv.
     if req["server_packages"] and (info.get("missing_nodes") or info.get("server_error")):
@@ -2147,6 +2398,10 @@ def doctor(deep, steps=None, *, kinds=None):
     for row in impossible:
         if row["id"] not in no_gpu_steps and row["id"] not in refused and row["reason"] not in reasons:
             reasons[f"Step {row['id']} cannot run here. {row['reason']}"] = True
+    if mesh_fix := next((row["fix_cmd"] for row in impossible if row.get("fix_cmd")), None):
+        info["fix_cmd"] = info["next"] = mesh_fix
+    elif any(row["id"] not in refused for row in impossible):
+        info["next"] = "./art route"
     info["ok"] = not any(reasons.values())
     if not info["ok"]:
         info["not_ok"] = [reason for reason, value in reasons.items() if value]
@@ -2180,6 +2435,9 @@ def job_path(arg):
     return local(path)
 
 
+JOB_FILE = []       # the job file this command read, for the answer to a mistake in it
+
+
 def read_job(arg):
     arg = os.fspath(arg)
     if arg == "-":
@@ -2193,14 +2451,21 @@ def read_job(arg):
             raise ValueError(f"{exc}. Write job files under the project root or pass - on stdin.") from exc
         try:
             text = path.read_text(encoding="utf-8-sig")
+            JOB_FILE[:] = [path]
         except FileNotFoundError as exc:
             name = path.stem
             if JOB_NAME.fullmatch(arg) or (path.parent == OUT.parents[1] / JOB_DIRECTORY and JOB_NAME.fullmatch(name)):
-                hint = f"Create it with ./art plan INPUT --save {name}, replacing INPUT with your brief or job file."
+                command = shlex.join(["./art", "plan", "-", "--save", name])
+                problem = ValueError(f"Job {arg!r} was not found at {path}. Pass your job or brief JSON on standard input to create it.")
+                problem.next = command
+                raise problem from exc
             else:
                 hint = "Pass the path to an existing job file, inline JSON, or - for stdin."
             raise ValueError(f"Job {arg!r} was not found at {path}. {hint}") from exc
-    return parse_document(text, "the job" if arg == "-" or arg.lstrip().startswith("{") else f"job file {arg}")
+    import choice
+
+    return choice.unfold(parse_document(text, "the job" if arg == "-" or arg.lstrip().startswith("{") else f"job file {arg}"))
+
 
 def _resolve_sheet_ref(bindings, ref):
     pair = artifacts.external(ref)
@@ -2441,6 +2706,8 @@ def _stage_external_inputs(doc):
 
 def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
     import choice
+    import readiness
+    from capabilities.mesh import run as mesh_runner
 
     if save is not None and not JOB_NAME.fullmatch(save):
         raise ValueError("--save expects a short job name, e.g. asset_v1")
@@ -2464,6 +2731,7 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
     doc = validate(doc, look_overrides=overrides, tuned_overlays=tuned, no_tuned=no_tuned, bindings=bindings,
                    picked=picked, auto_upscales=auto_upscales)
     steps = doc["steps"]
+    diagnostic_steps, children = readiness.with_photosheet_children(steps)
     cfg = art_config.load()
     from user_extensions import job_requirements
     if missing := job_requirements(steps, cfg):
@@ -2475,7 +2743,7 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
         return {"ok": False, "error": msgs[0], "incompatible_models": compat_errors,
                 **({"saved": False} if save is not None else {})}
     info = {"ok": True, "steps": len(steps) if brief else steps,
-            "needs": steer.resources(steps), "bundle": bundle_files(steps, local, used=bindings.used)}
+            "needs": steer.resources(diagnostic_steps), "bundle": bundle_files(steps, local, used=bindings.used)}
     if primary_ids is not None and (tool_steps := [s for s in steps if s["id"] not in primary_ids]):
         info["tool_steps"] = tool_steps
     cleanups = {}
@@ -2588,6 +2856,9 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
                 warnings.append(f"{step['id']}: {note}")
         if step["kind"] == "mesh":
             import mesh_views
+
+            if issue := mesh_runner.preflight(step):
+                warnings.append(f"{step['id']}: {issue[0]}")
             if note := mesh_views.single_view_warning(step):
                 warnings.append(f"{step['id']}: {note}")
     import visual_review
@@ -2711,8 +2982,8 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
     import job_timing
     import installation
 
-    selected = profiles.selected(steps)
-    estimates = capacity.selections(steps, pinned, selected)
+    selected = profiles.selected(diagnostic_steps)
+    estimates = capacity.selections(diagnostic_steps, pinned, selected)
     if brief and estimates:
         info["costs"] = [{k: v for k, v in row.items() if v is not None} for row in capacity.brief(estimates)]
     hardware = diagnostic_hardware(None)
@@ -2726,8 +2997,8 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
 
     def fit(busy, **seen):
         after = job_fit.after_jobs(runtime_home) if busy else None
-        return job_fit.rows(steps, hardware, estimates, steer.backend, issues=issues, inventory=inventory,
-                            ram_known=job_fit.ram_known(steps, steer.backend, runtime_home, pinned, hardware),
+        return job_fit.rows(diagnostic_steps, hardware, estimates, steer.backend, issues=issues, inventory=inventory,
+                            ram_known=job_fit.ram_known(diagnostic_steps, steer.backend, runtime_home, pinned, hardware),
                             measurements=timing["steps"], reachable_mib=job_fit.reachable(hardware),
                             resolve=finder, home=runtime_home, locks=pinned, busy=busy, after=after, **seen)
 
@@ -2745,13 +3016,18 @@ def plan(doc, brief=False, save=None, *, no_tuned=False, resumed=False):
     if said := [f"{j['id']}: {need}" for j in steps if (need := job_fit.pixelmatte_need(j, hardware))]:
         info["warnings"] = [*(info.get("warnings") or ()), *said]
     job_fit.refuse_inputs(info["runnability"], steps, finder)
+    readiness.label_photosheet_rows(runnability, children)
     info["download_bytes"] = inventory.download
-    if inventory.unregistered:
+    missing_text = installation.RELIEF_TEXT_PACKAGE in inventory.missing_packages
+    if missing_text:
+        info["missing_or_changed"] = inventory.problems
+    if inventory.unregistered or missing_text:
         info["fix_cmd"] = inventory.fix()
     if picture := flow.block(steps, find=picture_recipes()):
         info["picture"] = picture
     import ways
-    if notes := ways.warnings(steps, ways.Judge(runtime_home, hardware, pinned, inventory.models, missing_packages, idle=True),
+    if notes := ways.warnings([step for step in diagnostic_steps if not mesh_runner.selected(step)],
+                             ways.Judge(runtime_home, hardware, pinned, inventory.models, missing_packages, idle=True),
                              doc.get("briefs")):
         info["warnings"] = [*(info.get("warnings") or ()), *notes]
     if any(s["kind"] == "interpolate" for s in steps):
@@ -2992,10 +3268,70 @@ def plan_flags(cmd):
     cmd.add_argument("--no-tuned", action="store_true", help="disable promoted tuned-profile sampling overlay")
 
 
+def plan_command(args, file, *, details=False):
+    flags = [flag for enabled, flag in ((args.brief, "--brief"), (args.no_tuned, "--no-tuned"),
+                                       (args.receipt, "--receipt"), (details, "--choice-details")) if enabled]
+    for option, value in (("--inputs", args.inputs), ("--save", args.save)):
+        if value is not None:
+            flags.extend((option, value))
+    return shlex.join(["./art", "plan", file, *flags])
+
+
+def plan_choice_reply(answer, doc, args):
+    kind = answer.get("kind") or answer.get("goal")
+    if not kind or answer.get("code") not in ("choose_model", "choose_settings"):
+        return answer
+    reply = dict(answer)
+    if answer["code"] == "choose_model":
+        reply["next"] = f"./art route {kind}"
+        if not args.choice_details and (ways := reply.pop("ways", None)):
+            if args.receipt:
+                from first_order import compact_choices
+
+                return {"ok": False, "saved": False, "code": answer["code"], "step": answer["step"],
+                        "kind": kind, "models": compact_choices(ways),
+                        "next": "Add one set and your settings from liked, then repeat plan.",
+                        "more": f"./art route {kind} --full"}
+            reply["options"] = [row["set"] for row in ways[:3]]
+            for key in ("also_possible", "order", "leading_by_style", "hard_construction_guide"):
+                reply.pop(key, None)
+            reply["error"] = (f"Step {answer['step']} needs an explicit model. Choose a model and settings from its route and write "
+                              f"them {reply.pop('write_them')}.")
+            source = args.file if len(args.file.encode()) <= 800 else "-"
+            reply["details"] = plan_command(args, source, details=True)
+            if source == "-":
+                reply["details_input"] = "Pass the original job JSON on standard input."
+    elif form := answer.get("form"):
+        if args.receipt and not args.choice_details:
+            return {key: answer[key] for key in ("ok", "saved", "code", "step", "kind", "set", "liked")
+                    if key in answer} | {"next": "Choose values for ? from liked, then repeat plan."}
+        inline = args.file.lstrip().startswith("{")
+        direct = doc.get("goal") == kind and answer["step"] == doc.get("id", "asset")
+        if inline and direct and answer["set"].keys() == form.keys() and not any(isinstance(value, dict) for value in form.values()):
+            source = json.dumps({**doc, **form}, ensure_ascii=False, separators=(",", ":"))
+            if len(source.encode()) <= 800:
+                return {**reply, "next": plan_command(args, source)}
+        source = "-" if inline else args.file
+        reply["next"] = plan_command(args, source)
+        reply["message"] = f"Apply the missing fields from form to step {answer['step']} before running next."
+        if source == "-":
+            reply["message"] += " Pass the updated job JSON on standard input."
+    else:
+        reply["next"] = f"./art describe {kind}"
+    return reply
+
+
 def install_flags(cmd):
     cmd.add_argument("--job", help="select only the exact job dependencies")
     cmd.add_argument("--model", help="replace the compatible default model profile")
     cmd.add_argument("--component", nargs="+", metavar="ID", help="select individual locked components")
+
+
+def dependency_check(job, kinds=()):
+    if job == "-":
+        return "./art doctor --help"
+    scope = ["--job", job] if job else ["--plan", *kinds] if kinds else []
+    return shlex.join(["./art", "doctor", *scope])
 
 
 def install_command(args):
@@ -3018,10 +3354,33 @@ def install_command(args):
                                  components=args.component or (), deep=deep, optional=bool(kinds))
 
     if args.command == "install":
+        selection = ["--job", args.job] if args.job else ["--component", *args.component] if args.component else [
+            *kinds, *(["--model", args.model] if args.model else [])]
+        if args.no_register_model_paths:
+            selection.append("--no-register-model-paths")
+        command = shlex.join(["./art", "install", *selection])
+        if args.model or args.component:
+            after = {"message": "Run doctor on the job that uses this model or component."}
+        elif args.job == "-":
+            after = {"next": "./art doctor --job -"}
+        else:
+            after = {"next": dependency_check(args.job, kinds)}
         if args.dry_run:
-            return installation.dry_run(build(deep=True))
-        return installation.install(build, runtime_home, event, register=not args.no_register_model_paths,
-                                    user_confirmed=args.user_confirmed)
+            report = installation.dry_run(build(deep=True))
+            action = installation.preview_action(report, runtime_home, command, after, user_confirmed=args.user_confirmed)
+            result = {**report, **action}
+            if args.job == "-":
+                result["input"] = "For commands with -, pass the same job JSON on standard input."
+            detail = shlex.join(["./art", "install", "--dry-run", *selection,
+                                 *(["--user-confirmed"] if args.user_confirmed else []), "--full"])
+            return result if args.full else installation.preview_summary(result, detail)
+        report = installation.install(build, runtime_home, event, register=not args.no_register_model_paths,
+                                      user_confirmed=args.user_confirmed,
+                                      command=command if args.no_register_model_paths else None)
+        result = {**report, **(installation.prerequisite_action(report, report.get("setup_fix_cmd")) or after)}
+        if args.job == "-":
+            result["input"] = "For commands with -, pass the same job JSON on standard input."
+        return result
     inventory = build()
     report = inventory.report()
     if block := inventory.storage_error():
@@ -3039,19 +3398,66 @@ def host(budget, cuda_mib):
                              cuda_mib=cuda_mib, lock_fn=render_lock)
 
 
+_reply_help = contextvars.ContextVar("reply_help", default="./art --help")
+PLACEHOLDERS = {
+    "GOAL": "a goal from ./art route, such as image", "KIND": "a kind from ./art list, such as image",
+    "JOB": "a saved job name, job file, or job JSON", "INPUT": "the job or brief JSON",
+    "NAME": "a name for your saved job", "RUN": "the run ID returned by ./art run",
+    "STEP": "the ID of a step in that run", "TEXT": "what you saw", "DIR": "your brief folder",
+    "MANIFEST": "the manifest path returned by ./art run", "ID": "an ID from the preceding answer",
+    "STAGE": "the name of a stage shown by the command", "OBSERVATION": "your observation of the picture",
+    "DECISION": "accept, continue, or stop",
+}
+
+
 class Parser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.set_defaults(_reply_parser=self)
+
     def error(self, message):
-        raise ValueError(message)
+        error = ValueError(message)
+        error.fix_cmd = "./art route" if self.prog == "./art" else f"{self.prog} --help"
+        error.usage = " ".join(self.format_usage().removeprefix("usage:").split())
+        raise error
+
+    def parse_args(self, args=None, namespace=None):
+        parsed, extras = self.parse_known_args(args, namespace)
+        parser = parsed._reply_parser
+        del parsed._reply_parser
+        if extras:
+            parser.error("unrecognized arguments: " + " ".join(extras))
+        _reply_help.set(f"{parser.prog} --help")
+        return parsed
+
+
+def error_followup(reply, help_cmd):
+    if reply.get("next") or reply.get("action") in ("confirm_with_user", "choose_conflict_source", "review_install_errors",
+                                                  "free_disk", "install_system_packages", "downloads_disabled", "review_picture"):
+        return None
+    unchanged = "unchanged" in (reply.get("state"), reply.get("result"))
+    if unchanged and (reply.get("record") or reply.get("decision") == "stop"):
+        return None
+    if reply.get("storage_error") and not reply["storage_error"].get("fix_cmd"):
+        return None
+    if manifest := reply.get("manifest"):
+        return status_command(manifest, wait=False)
+    if reply.get("needs_config") or reply.get("problem"):
+        return "./art config --offline"
+    for key in ("setup_fix_cmd", "fix_cmd"):
+        if command := reply.get(key):
+            with contextlib.suppress(ValueError):
+                words = shlex.split(command)
+                if words and words[0] == "./art" and not set(words) & {"&&", "||", "|", ";"}:
+                    return command
+    if help_cmd == "./art comfy health --help" and reply.get("error"):
+        return "./art comfy verify"
+    return help_cmd
 
 
 STATUS_WAIT_SECONDS = 90  # shorter than the usual two-minute command limit of a calling agent
 STATUS_POLL_SECONDS = 5
 STATUS_ACTIVE = {"queued", "running", "waiting"}
-
-
-def status_command(manifest):
-    # The run ID works from any checkout pointing at the same runtime.
-    return f"./art status {shlex.quote(Path(manifest).parent.name)} --wait"
 
 
 def trace_run(manifest, overlap_cpu):
@@ -3094,11 +3500,71 @@ def run_status(record, args, positions, *, deadline=None, budget=None):
     return {"stands": stands, **info}
 
 
+def recovery_action(record, status, *, receipt=False):
+    name = "retry1"
+    if any(os.path.lexists(base / JOB_DIRECTORY / "retry1.json") or (base / name).exists()
+           for base in (ROOT, OUT.parents[1])):
+        name = "retry_" + secrets.token_hex(5)
+    flags = ["--receipt"] if receipt else []
+    if changed := record.changed_recovery_source():
+        return {"next": shlex.join(["./art", "plan", "-", "--save", name, *flags]),
+                "recovery_blocked": f"Source changed: {changed}. Pass the original brief or job JSON on standard input."}
+    hint = {"next": shlex.join(["./art", "recover", record.manifest, "--save", name, *flags])}
+    if not receipt:
+        hint["after_recover"] = f"./art run {name}"
+    if status == "failed":
+        hint["before_recover"] = "First fix the reported error."
+    return hint
+
+
+def failed_caller_reply(record, status, extra):
+    observed = record.observed()
+    cause = (extra.get("diagnosis") or {}).get("error") or observed.get("error")
+    cause = " ".join(str(cause or f"Run {status}.").splitlines())
+    if len(cause) > 500:
+        cause = cause[:497] + "..."
+    step = (record.current or {}).get("id") or next(iter(record.unanswered), None)
+    return {"ok": False, "state": status, "error": cause,
+            **({"step": step} if step else {}),
+            "next": extra["next"],
+            **{key: extra[key] for key in ("before_recover", "recovery_blocked") if key in extra},
+            "manifest": record.store.openable(record.root / record.manifest),
+            "details": shlex.join(["./art", "status", record.folder.name, "--full"])}
+
+
+def caller_run(answer, full):
+    import after_run
+
+    if full or not answer.get("manifest"):
+        return answer
+    if answer["ok"] or answer.get("state") == "unchanged":
+        return after_run.completion(answer, ROOT, OUT.parents[1], picture_recipes())
+    if answer.get("state") in STATUS_ACTIVE:
+        return answer
+    record = Run(ROOT, answer["manifest"], OUT.parents[1])
+    if not any(after_run.supported(step) for step in record.steps):
+        return answer
+    return failed_caller_reply(record, record.observed()["state"],
+                               recovery_action(record, record.observed()["state"], receipt=True))
+
+
 def _run_status(record, args, positions, *, deadline=None, budget=None):
     from broker import WAIT_PROMPT, wait_label
+    import after_run
 
     observed = record.observed()
     status = observed["state"]
+    if status in ("needs_review", "unchanged"):
+        stopped = after_run.review_stop(record, picture_recipes(), full=args.full and status == "unchanged")
+        if args.full:
+            return {**observed, **stopped}
+        if args.outputs:
+            return {**stopped, "outputs": {name: owner.outputs(name) for name, owner in record.finished().items()}}
+        if args.max_bytes is not None:
+            summary = record.summary(args.max_bytes, status=status, extra={
+                key: stopped[key] for key in ("next", "decision", "measured", "choices", "save") if key in stopped})
+            return {**summary, "ok": stopped["ok"]}
+        return stopped
     extra = {}
     if observed.get("owner") and (status in ("running", "interrupted", "waiting") or record.queue_id()):
         extra["runner"] = record.runner()
@@ -3147,8 +3613,9 @@ def _run_status(record, args, positions, *, deadline=None, budget=None):
             cpu = bool(step and step.get("device") != "cpu" and gpu_wait.supports_cpu(step))
             extra["warning"] = gpu_wait.line(queue_owner.root, facts, queue_owner.observed()["id"], cpu=cpu)
             extra["next"] = gpu_wait.cancel_command(facts)
-        if queue.get("blocked_reason") == "shared_ram" and queue.get("reason"):
-            extra["warning"] = queue["reason"]
+        if queue.get("blocked_reason") == "shared_ram":
+            extra["warning"] = " ".join(filter(None, (queue.get("reason"),
+                                                       "It starts when memory is free. Leave other jobs running.")))
         extra["queue"] = queue
         # Admission for this step takes precedence over an earlier prompt.
         if status in STATUS_ACTIVE and queue["state"] in ("queued", "parked", "blocked"):
@@ -3157,12 +3624,21 @@ def _run_status(record, args, positions, *, deadline=None, budget=None):
         extra["waiting_for"] = WAIT_PROMPT
     if status == "ok" and record.orphaned and (ids := record.bundle_ids()):
         extra["next"] = shlex.join(["./art", "bundle", record.manifest, *ids])
+    elif status == "ok":
+        if picture := next((step["id"] for step in flow.ends(record.steps) if step["id"] in record.done), None):
+            extra["next"] = shlex.join(["./art", "next", f"{observed['id']}/{picture}"])
+        elif not args.outputs:
+            extra["next"] = shlex.join(["./art", "status", observed["id"], "--outputs"])
+    elif status in ("failed", "interrupted") and (args.outputs or args.full):
+        extra["next"] = status_command(record.manifest, wait=False)
     if status in STATUS_ACTIVE:
         extra = {"next": status_command(record.manifest), **extra}
     if args.outputs:
         return {"ok": status not in ("failed", "interrupted"), "id": observed["id"], "state": status,
                 "folder": record.store.openable(record.folder),
-                **extra, "outputs": {name: owner.outputs(name) for name, owner in record.finished().items()}}
+                **extra, **({"answers": answers} if (answers := record.answers()) else {}),
+                "outputs": {**{name: owner.outputs(name) for name, owner in record.finished().items()},
+                            **{name: row["outputs"] for name, row in record.refused.items()}}}
     if args.full:
         looks = flow.read(record.folder)
         shown_steps = []
@@ -3178,71 +3654,64 @@ def _run_status(record, args, positions, *, deadline=None, budget=None):
             shown_steps.append(copy)
         return {**observed, "steps": shown_steps, "manifest": record.store.openable(record.root / record.manifest),
                 **extra, **({"looks": looks} if looks else {}), "state": status, "ok": status not in ("failed", "interrupted")}
+    if status == "ok" and args.max_bytes is None and not record.orphaned and (name := after_run.target(record)):
+        if after_run.reviewable(record, name, include_models=False):
+            return {"state": "ok", "manifest": record.store.openable(record.root / record.manifest),
+                    **after_run.review(record, name, picture_recipes(), include_orders=False),
+                    "bundle": after_run.bundle_choices(record)}
+        extra["next"] = after_run.next_command(record, name)
     max_bytes = STATUS_BYTES if args.max_bytes is None else args.max_bytes
-    info = record.summary(max_bytes, status=status, extra=extra)
     diagnosis = None
     # A live runner records its own graph progress. During a wait only
     # probe ComfyUI if that runner already yielded control.
-    if status != "queued" and (info.get("state") in ("failed", "waiting") or info.get("prompts")):
+    prompts = any("prompt_id" in graph for graph in (record.current or {}).get("graphs", ()))
+    if status != "queued" and (status == "waiting" or prompts or
+                               status == "failed" and (record.current or not record.refused)):
         if deadline is None or status != "running":
             from diagnostics import Budget
 
             diagnosis, details = comfy_triage.status_probe(record, budget or Budget())
             extra.update(details)
-            info.update(details)
     if diagnosis is not None:
         if prompt_status := diagnosis.get("prompt_status"):
-            info["prompt_status"] = prompt_status
+            extra["prompt_status"] = prompt_status
         if prompt_status in ("running", "pending"):
-            info.update(state="waiting", ok=True)
+            status = "waiting"
         elif prompt_status == "error":
             # A prompt that was stopped together with its run is no error of the run.
-            if info["state"] != "interrupted" or diagnosis.get("cause") != "interrupted":
-                info.update(state="failed", ok=False)
+            if status != "interrupted" or diagnosis.get("cause") != "interrupted":
+                status = "failed"
         elif prompt_status == "unknown" and status == "waiting":
             # The runner already yielded and the server cannot find its prompt.
-            info.update(state="interrupted", ok=False)
+            status = "interrupted"
         elif prompt_status == "success":
-            if info["state"] in ("waiting", "interrupted"):
+            if status in ("waiting", "interrupted"):
                 from comfy_reconcile import RETRY_KINDS
 
                 step = record.current
                 kind = record.step(step["id"])["kind"] if step else None
                 unfinished_mesh = kind == "mesh" and not (record.folder / step["id"] / "mesh.json").is_file()
                 command = "retry" if unfinished_mesh or kind in RETRY_KINDS else "comfy reconcile"
-                info["collect"] = f"./art {command} {shlex.quote(record.manifest)}"
-                if info["state"] == "waiting":
-                    info.update(state="ready", ok=True)
+                extra["collect"] = f"./art {command} {shlex.quote(record.manifest)}"
+                if status == "waiting":
+                    status = "ready"
             elif diagnosis.get("cause") == "timeout":
-                info.update(state="ready", ok=True, collect="./art retry " + shlex.quote(record.manifest))
+                status = "ready"
+                extra["collect"] = "./art retry " + shlex.quote(record.manifest)
         if diagnosis.get("cause"):
-            info["diagnosis"] = diagnosis
-        if "collect" in info or info["state"] in STATUS_ACTIVE:
-            info["next"] = info.get("collect") or status_command(record.manifest)
-        else:
-            info.pop("next", None)
+            extra["diagnosis"] = diagnosis
+        if "collect" in extra or status in STATUS_ACTIVE:
+            extra["next"] = extra.get("collect") or status_command(record.manifest)
+        elif status != "ok":
             extra.pop("next", None)
-        if len(json.dumps(info, ensure_ascii=False, separators=(",", ":")).encode()) + 1 > max_bytes:
-            if "next" in info:
-                extra = {"next": info["next"], **{k: v for k, v in extra.items() if k != "next"}}
-            extra.update({k: info[k] for k in ("prompt_status", "collect", "diagnosis") if k in info})
-            info = record.summary(max_bytes, status=info["state"], extra=extra)
-    if info.get("state") in ("failed", "interrupted") and "collect" not in info:
-        name = "retry1"
-        if any(os.path.lexists(base / JOB_DIRECTORY / "retry1.json") or (base / name).exists()
-               for base in (ROOT, OUT.parents[1])):
-            name = "retry_" + secrets.token_hex(5)
-        if changed := record.changed_recovery_source():
-            hint = {"next": f"./art plan BRIEF --save {name}",
-                    "recovery_blocked": f"Source changed: {changed}. Replace BRIEF with the original brief or job and plan a new run."}
-        else:
-            hint = {"next": shlex.join(["./art", "recover", record.manifest, "--save", name]),
-                    "after_recover": f"./art run {name}"}
-            if info["state"] == "failed":
-                hint["before_recover"] = "First fix the error."
-        if len(json.dumps({**info, **hint}, ensure_ascii=False, separators=(",", ":")).encode()) + 1 <= max_bytes:
-            info.update(hint)
-    if info.get("state") == "ok" and (picture := flow.of_run(record, picture_recipes())):
+    if status in ("failed", "interrupted"):
+        compact = args.max_bytes is None and any(after_run.supported(step) for step in record.steps)
+        if "collect" not in extra:
+            extra = {**recovery_action(record, status, receipt=compact), **extra}
+        if compact:
+            return failed_caller_reply(record, status, extra)
+    info = record.summary(max_bytes, status=status, extra=extra)
+    if status == "ok" and (picture := flow.of_run(record, picture_recipes())):
         # Only the implicit summary budget has extra room for the picture.
         room = max_bytes + (2 * flow.LIMIT if args.max_bytes is None else 0)
         if len(json.dumps({**info, "picture": picture}, ensure_ascii=False, separators=(",", ":")).encode()) + 1 <= room:
@@ -3335,17 +3804,27 @@ def follow_card(args):
     cards = []
     for manifest in [named] if isinstance(named, str) else named:
         try:
-            state = Run(ROOT, manifest, OUT.parents[1]).state
+            record = Run(ROOT, manifest, OUT.parents[1])
         except (OSError, ValueError, KeyError, TypeError):
             continue    # the command itself says what is wrong with it
-        if state.get("state") != "ok":
-            cards.append((state.get("config") or {}).get("gpu_device"))
+        state = record.state.get("state")
+        if args.command in ("status", "recover") and state in ("failed", "interrupted"):
+            if not any(graph.get("prompt_id") or graph.get("queue_id")
+                       for row in record.unfinished for graph in row.get("graphs", [])):
+                continue   # these commands can use the checkpoint without contacting its card
+        if state != "ok":
+            cards.append((record.state.get("config") or {}).get("gpu_device"))
     gpu_cards.follow(cards, f"Run {named}" if isinstance(named, str) or len(named) == 1 else "These runs")
 
 
 def statuses(args):
     from diagnostics import Budget
 
+    if getattr(args, "startup", False):
+        if len(args.manifest) != 1 or args.wait is not None:
+            raise ValueError("Use ./art status LOG --startup with one startup log and without --wait")
+        path = local(args.manifest[0])
+        return detached_run.startup_status(OUT, path)
     if args.wait is not None:
         rows = wait_status(args)
     else:
@@ -3355,8 +3834,9 @@ def statuses(args):
     return rows[0] if len(rows) == 1 else {"ok": all(row["ok"] for row in rows), "runs": rows}
 
 
-def main():
+def build_parser():
     ap = Parser(
+        prog="./art",
         description=("Local AI art generation and tooling workflows for any project. Generate pictures, layers, "
                      "sprites, sound, video and 3D through a calling AI agent, by hand or in ComfyUI. "
                      "Input paths are relative to the checkout. "
@@ -3380,17 +3860,20 @@ def main():
     licenses = sub.add_parser("licenses", help="record verified downloads in LICENSES.md")
     licenses.add_argument("--download", nargs="+", required=True, metavar="ID", help="exact download-log IDs")
     art_config.add_parser(sub)
-    p = sub.add_parser("route", help="goals, or the ways to reach one and what this machine can run")
-    p.add_argument("goal", nargs="*")
+    p = sub.add_parser("route", help="choose a first step or get a named order")
+    p.add_argument("goal", nargs="*", help="step name or quoted goal")
+    p.add_argument("--for", dest="original_goal", metavar="GOAL", help="select one or more menu numbers, names or quoted rows in order")
     route_detail = p.add_mutually_exclusive_group()
     route_detail.add_argument("--full", action="store_true", help="show all details, examples, licences and fit evidence")
-    route_detail.add_argument("--way", type=int, metavar="N", help="show one numbered way, with its settings and terms")
+    route_detail.add_argument("--way", metavar="N", help="show one numbered way, with its settings and terms")
     describe = sub.add_parser("describe", help="fields for a step kind or a brief goal")
     describe.add_argument("kind", nargs="?", metavar="KIND_OR_GOAL")
     describe.add_argument("more_kinds", nargs="*", metavar="KIND_OR_GOAL")
     describe_detail = describe.add_mutually_exclusive_group()
     describe_detail.add_argument("--full", action="store_true", help="show the complete contract")
+    describe_detail.add_argument("--all", action="store_true", help="show the compact contracts for every kind")
     describe_detail.add_argument("--field", metavar="NAME", help="show just one field of a named kind or goal")
+    describe.add_argument("--with-priors", action="store_true", help="include survey data in a full picture contract")
     asset = sub.add_parser("asset", help="validate a 25d.json package or print its schema")
     asset.add_argument("file", nargs="?")
     asset.add_argument("--schema", action="store_true")
@@ -3410,6 +3893,8 @@ def main():
     p = sub.add_parser("plan", help="preflight a brief or job offline")
     p.add_argument("file", help="JSON path, inline object, or - for stdin")
     plan_flags(p)
+    p.add_argument("--choice-details", action="store_true", help="show model choice evidence for an incomplete job")
+    p.add_argument("--receipt", action="store_true", help="with --save, return the job and next check")
     p.add_argument("--inputs",help="JSON binding template slots to project-relative files")
     hardware = sub.add_parser("host",help="inspect hardware and optional requirements")
     hardware.add_argument("--budget",default="{}",help="JSON with min_vram_mib, min_ram_mib or min_disk_mib")
@@ -3479,6 +3964,7 @@ def main():
     tune_cmd.add_argument("--out", dest="tune_out", help="optional output directory override")
     install = sub.add_parser("install", help="fetch only missing pinned model files")
     install.add_argument("--dry-run", action="store_true", help="verify pins and list planned downloads offline")
+    install.add_argument("--full", action="store_true", help="keep all inventory and pin-check rows in the preview")
     install.add_argument("--user-confirmed", action="store_true", help="confirm the model downloads for this install")
     install.add_argument("kinds", nargs="*", metavar="KIND")
     install_flags(install)
@@ -3495,7 +3981,15 @@ def main():
     derive.add_argument("--set",metavar="JSON",help="override settings on selected steps")
     plan_flags(derive)
     status = sub.add_parser("status", help="summarize a run for review")
-    status.add_argument("manifest", nargs="+")
+    viewer = sub.add_parser("view3d", help="open 3D models in a local browser viewer")
+    viewer.add_argument("models", nargs="*", metavar="RUN/STEP|FILE", help="finished run steps or GLB, OBJ, STL and PLY files")
+    viewer.add_argument("--reference", action="append", default=[], metavar="IMAGE", help="show a reference picture beside the model")
+    viewer.add_argument("--views", action="append", default=[], metavar="VIEWS.JSON", help="show registered reference pictures from a camera sheet")
+    viewer_mode = viewer.add_mutually_exclusive_group()
+    viewer_mode.add_argument("--sample", nargs="?", const="marker", choices=("marker", "suite"),
+                             help="show an original synthetic model or the full inspection suite")
+    viewer_mode.add_argument("--stop", action="store_true", help="stop this checkout's viewer")
+    status.add_argument("manifest", nargs="*", help="run ID, manifest path or name of a saved job; without one the latest runs are listed")
     status.add_argument("--wait", nargs="?", type=int, const=STATUS_WAIT_SECONDS, metavar="SECONDS",
                         help=f"wait for completion or action (default with --wait: {STATUS_WAIT_SECONDS} seconds)")
     view = status.add_mutually_exclusive_group()
@@ -3503,11 +3997,16 @@ def main():
                       help=f"summary byte budget including newline (default {STATUS_BYTES}, minimum 256; picture guidance can extend the default)")
     view.add_argument("--full", action="store_true", help="return the complete manifest")
     view.add_argument("--outputs", action="store_true", help="list completed named and typed outputs")
-    after = sub.add_parser("next", help="what is possible with a finished picture: next steps with ranges, effects and time")
+    view.add_argument("--startup", action="store_true", help="follow the startup log from a detached run")
+    after = sub.add_parser("next", help="review a finished stage and see its possible follow-up orders")
     after.add_argument("picture", metavar="RUN/STEP")
-    saw = sub.add_parser("saw", help="keep what you saw in a picture and why you go on or stop")
+    stage_view = after.add_mutually_exclusive_group()
+    stage_view.add_argument("--full", action="store_true", help="show the full review and all its options")
+    stage_view.add_argument("--stage", choices=(*flow.STAGES, "new_draft"), help="show one stage with its settings and ranges")
+    saw = sub.add_parser("saw", help="record what you saw or heard and choose whether to continue")
     saw.add_argument("picture", metavar="RUN/STEP")
     saw.add_argument("text", nargs="+")
+    saw.add_argument("--decision", choices=("accept", "continue", "stop"), help="record how to proceed after the observation")
     cancel_cmd = sub.add_parser("cancel", help="cancel one named run and its own queued tickets")
     cancel_cmd.add_argument("manifest", help="run ID or manifest path")
     recover=sub.add_parser("recover",help="plan unfinished steps, verifying reused files")
@@ -3515,11 +4014,13 @@ def main():
     recover.add_argument("--again", metavar="STEP", help="also redo this finished step and what uses it")
     recover.add_argument("--seed", type=int, help="new seed for the --again step")
     plan_flags(recover)
+    recover.add_argument("--receipt", action="store_true", help="with --save, return a short recovery receipt")
     def reject_bundle_destination(_):
         raise argparse.ArgumentTypeError(BUNDLE_STAGING)
 
     bundle=sub.add_parser("bundle",help="stage selected outputs in output/review")
     bundle.add_argument("--out", "--dest", type=reject_bundle_destination, help=argparse.SUPPRESS)
+    bundle.add_argument("--full", action="store_true", help="include the staged asset inventories")
     bundle.add_argument("manifest")
     bundle.add_argument("steps",nargs="+")
     sheet_cmd = sub.add_parser("sheet", help="write a labeled review sheet from a JSON layout")
@@ -3533,6 +4034,8 @@ def main():
     retry = sub.add_parser("retry", help="run unfinished steps, collecting completed prompts")
     retry.add_argument("manifest")
     retry.add_argument("--device", choices=("cpu",), help="retry the current unfinished step on CPU")
+    for command in (runner, retry):
+        command.add_argument("--full", action="store_true", help="keep the full run reply")
     mk = sub.add_parser("make")
     for command in (runner, retry, mk):
         command.add_argument("--priority", type=int, default=CALLER_PRIORITY, help="GPU queue priority, higher first (default 2)")
@@ -3544,7 +4047,17 @@ def main():
     mk.add_argument(
         "settings", nargs="?", default="{}", help="one JSON object or - for stdin"
     )
+    return ap
+
+
+def main():
+    ap = build_parser()
     args = ap.parse_args()
+    if args.command == "view3d":
+        import viewer3d
+
+        no_servers.refuse_job(runtime_home)
+        return viewer3d.command(args, ROOT, runtime_home)
     if args.command in ("run", "retry", "make") or args.command == "comfy" and getattr(args, "comfy_command", None) in ("start", "stop"):
         no_servers.refuse_job(OUT.parents[1])
     follow_card(args)
@@ -3566,14 +4079,46 @@ def main():
                 args.steps = validate(chosen(read_job(args.comfy_job)))["steps"]
             return comfy_cli.command(args)
     if args.command in ("next", "saw"):
+        import after_run
+
         name, step = flow.place(args.picture)
         record = Run(ROOT, name, OUT.parents[1])
-        if step in record.carried:
+        carried = step in record.carried
+        if carried:
             record = Bindings(ROOT, OUT.parents[1]).origin(step, record.carried[step])
             record.verified(step)
+        step = after_run.target(record, step)
+        if step in record.done and after_run.reviewable(record, step):
+            unchanged = record.unchanged(step)
+            if args.command == "saw":
+                if args.decision == "accept" and (unchanged or record.awaiting_review(step)):
+                    error = ValueError("Choose continue or stop. The checkpoint still needs a choice or the output has no change.")
+                    error.next = shlex.join(["./art", "next", f"{record.folder.name}/{step}"])
+                    raise error
+                flow.say(record, step, " ".join(args.text), args.decision)
+                result = after_run.review(record, step, picture_recipes())
+                if unchanged:
+                    result["next"] = (status_command(record.manifest, wait=False) if result.get("decision") == "stop"
+                                      else shlex.join(["./art", "next", result["stage"]]))
+                reply = {key: value for key, value in {**result, "looked_at": [step]}.items()
+                         if key in ("ok", "stage", "decision", "looked_at", "choices", "save", "fill", "next", "after_view", "details")}
+                if carried:
+                    reply["run"] = record.folder.name
+                return reply
+            picture = flow.stage(flow._origin(record.step(step), record.steps))
+            if not unchanged and (args.stage or args.full and picture):
+                return (flow.full(record, step, picture_recipes()) if args.full
+                        else flow.review_reply(record, step, picture_recipes(), selected=args.stage))
+            reply = after_run.review(record, step, picture_recipes(), full=args.full,
+                                     force_orders=record.awaiting_review(step) or unchanged)
+            if carried:
+                reply["input"] = f"@{record.folder.name}:{step}"
+            return reply
         if args.command == "saw":
-            return flow.say(record, step, " ".join(args.text))
-        return flow.full(record, step, picture_recipes())
+            return flow.say(record, step, " ".join(args.text), args.decision)
+        if args.full:
+            return flow.full(record, step, picture_recipes())
+        return flow.review_reply(record, step, picture_recipes(), selected=args.stage)
     if args.command == "asset":
         if args.schema:
             return {"ok": True, "schema": asset25d.SCHEMA}
@@ -3614,6 +4159,15 @@ def main():
     if args.command == "describe" and args.field is not None and (not args.kind or args.more_kinds or args.kind in (
             "set", "brief", "extensions", "inspect", "catalog", "queue", "civitai", "fetch", "tune")):
         raise ValueError("Use ./art describe KIND --field NAME with one step kind or goal")
+    if args.command == "describe":
+        if args.all and args.kind:
+            raise ValueError("Use ./art describe --all without a kind")
+        if args.with_priors and (not args.full or args.kind not in profiles.IMAGE_KINDS or args.more_kinds):
+            raise ValueError("Use ./art describe KIND --full --with-priors with one picture kind")
+        if not (args.kind or args.all or args.full):
+            return {"ok": True, "next": "./art route", "examples": {
+                kind: f"./art describe {kind}" for kind in held.offered(("image", "edit", "layerise", "video", "voice", "fx", "model", "brief"))},
+                "all": "./art describe --all"}
     if args.command == "describe" and not args.more_kinds and args.kind == "set":
         return set_registry.describe()
     if args.command == "describe" and not args.more_kinds and args.kind == "brief":
@@ -3667,7 +4221,8 @@ def main():
         import setup_runtime
         if args.stage:
             held.refuse(args.stage, held.STAGES)
-            return setup_runtime.command(args.stage)
+            report = setup_runtime.command(args.stage)
+            return {**report, "next": dependency_check(None)} if report["ok"] else report
         import installation
         steps = validate(chosen(read_job(args.job)), slots={})["steps"] if args.job else installation.defaults(args.kinds)
         inventory = installation.Plan(runtime_home, model_registry.Registry(locks()), steps, missing_packages)
@@ -3678,8 +4233,9 @@ def main():
                 command=shlex.join(["./art", "setup", *model_args]))
             if args.user_confirmed:
                 model_args = [*model_args, "--user-confirmed"]
-        return setup_runtime.command(inventory.setup_stages, model_args,
-                                     storage_error=inventory.storage_error() if model_args else None)
+        report = setup_runtime.command(inventory.setup_stages, model_args,
+                                       storage_error=inventory.storage_error() if model_args else None)
+        return {**report, "next": dependency_check(args.job, args.kinds)} if report["ok"] else report
     if args.command == "licenses":
         import download_licenses
         return download_licenses.record(runtime_home, model_registry.LICENSES, args.download)
@@ -3840,6 +4396,9 @@ def main():
                                      read_job(args.set) if args.set else None)
         return {**plan(job,args.brief,args.save, no_tuned=args.no_tuned, resumed=True), "changed":matches}
     if args.command == "status":
+        if not args.manifest:
+            latest = list(islice(recent(Store(ROOT, OUT.parents[1])), 10))
+            return {"ok": True, "runs": latest, "next": f"./art status {latest[0]['run']}" if latest else "./art route"}
         return statuses(args)
     if args.command in ("recover","bundle","retry"):
         record=Run(ROOT,args.manifest,OUT.parents[1])
@@ -3855,36 +4414,33 @@ def main():
                     if step is None or not gpu_wait.supports_cpu(step):
                         raise ValueError("The current unfinished step has no CPU device option")
                     step["device"] = args.device
-                return run(pending, previous=record, alone=True, timeout=args.timeout, on_start=begun,
-                           overlap_cpu=args.overlap_cpu, priority=args.priority)
+                answer = run(pending, previous=record, alone=True, timeout=args.timeout, on_start=begun,
+                             overlap_cpu=args.overlap_cpu, priority=args.priority)
+                return caller_run(answer, args.full)
         if args.command=="bundle":
-            return record.bundle(args.steps)
+            result = record.bundle(args.steps)
+            review_path = record.store.local(result["review"])
+            result.update(state="staged", folder=record.store.openable(review_path.parent))
+            if args.full:
+                result["inventory"] = json.loads(review_path.read_text(encoding="utf-8"))
+            return result
         if args.seed is not None and args.again is None:
             raise ValueError("--seed needs --again STEP")
+        if args.receipt and not args.save:
+            raise ValueError("--receipt needs --save NAME")
         notes = []
         rest = record.remaining(again=args.again, seed=args.seed, prompt_state=comfy_server.plan_prompt_state,
                                 notes=notes)
-        result = plan(rest, args.brief, args.save, no_tuned=args.no_tuned, resumed=True)
+        result = plan(rest, args.brief or args.receipt, args.save, no_tuned=args.no_tuned, resumed=True)
         if notes:
             result.setdefault("warnings", []).extend(notes)
+        if args.receipt and result.get("saved"):
+            from first_order import receipt
+
+            result = receipt(result)
         return {**result, "reused": list(rest.get("carried", {}))}
     if args.command == "route":
-        if args.way is not None and len(args.goal) != 1:
-            raise ValueError("Use ./art route GOAL --way N with one goal")
-        result = routes_for_host(args.goal, full=True)
-        if args.full or not args.goal:
-            return result
-        import route_fields
-
-        if args.way is not None:
-            return route_fields.one_way(result, args.way)
-
-        def quick(info):
-            return route_fields.quick_route(flow.opened(info.get("goal"), info) if info["ok"] else info)
-
-        if "routes" in result:
-            return {**result, "routes": {goal: quick(info) for goal, info in result["routes"].items()}}
-        return quick(result)
+        return route_command(args.goal, args.original_goal, args.full, args.way)
     if args.command == "check":
         return check(args.core, parser=ap)
     if args.command == "describe":
@@ -3956,12 +4512,15 @@ def main():
         else:
             fields = {kind: schema for kind, schema in held.offered(fields, hidden).items() if kind not in profiles.ALIAS_OF}
         if args.kind and not full:
+            from workbench_jobs import short_description
+
             answer = {"ok": True, "more": route_fields.details(
                 f"./art describe {args.kind if not args.more_kinds else 'KIND'}", "--field NAME")}
             if fields:
                 answer["step_fields"] = {
-                    k: route_fields.quick_description(k, steer.describe(k, schema, hidden=hidden),
-                                                      steer.route(k, KINDS, ROUTE, hidden=hidden))
+                    k: short_description(k, registry.PLUGINS[k]) if registry.hook(k, "workbench")
+                    else route_fields.quick_description(k, steer.describe(k, schema, hidden=hidden),
+                                                        steer.route(k, KINDS, ROUTE, hidden=hidden))
                     for k, schema in fields.items()}
             if goals:
                 answer["goals"] = {}
@@ -3988,6 +4547,9 @@ def main():
             extra["templates"] = templates
         if args.kind in (*profiles.IMAGE_KINDS, *profiles.AUDIO) and not args.more_kinds:
             extra.update({key: fields[args.kind][key] for key in ("default_engine", "choose_model") if key in fields[args.kind]})
+        if args.field == "community_priors" and args.kind in profiles.IMAGE_KINDS:
+            return {"ok": True, "kind": args.kind, "field": args.field,
+                    "value": profiles.community_priors_for_families(profiles.FAMILIES[args.kind])}
         if args.full and args.kind in (*profiles.IMAGE_KINDS, *profiles.AUDIO) and not args.more_kinds:
             models = model_registry.Registry()
             extra["engine_licenses"] = {name: models.usage(name) for name in profiles.FAMILIES[args.kind]}
@@ -3997,9 +4559,11 @@ def main():
             if "moss" in fields[args.kind].get("engines", {}):
                 extra["engine_licenses"]["moss"] = models.usage("moss")
             if args.kind in profiles.IMAGE_KINDS:
-                cpri_fam = profiles.community_priors_for_families(profiles.FAMILIES[args.kind])
-                if cpri_fam:
-                    extra["community_priors"] = cpri_fam
+                if args.with_priors:
+                    if priors := profiles.community_priors_for_families(profiles.FAMILIES[args.kind]):
+                        extra["community_priors"] = priors
+                else:
+                    extra["statistics"] = f"./art describe {args.kind} --field community_priors"
         if full:
             if args.full and args.kind in profiles.FAMILIES and args.kind != "multiview" and not args.more_kinds:
                 extra.update(profiles.variant_table(locks(), profiles.FAMILIES[args.kind]))
@@ -4051,14 +4615,16 @@ def main():
                 result["broker_queue"] = queue
                 if queue.get("blocked_reason") == "shared_ram" and queue.get("reason"):
                     result.setdefault("warnings", []).append(queue["reason"])
-            return result if args.full else compact_doctor(result)
+            return scoped_doctor(result, args)
         if args.job in ("brief", "intake") and not job_path(args.job).exists():
             import refbrief_intake
-            return refbrief_intake.readiness()
+            return {**refbrief_intake.readiness(), "next": "./art describe brief"}
         steps = validate(chosen(read_job(args.job)), slots={})["steps"] if args.job else None
         result = doctor(args.verify, steps, kinds=args.plan)
-        if args.full or steps is not None or args.plan:
-            return result if args.full else compact_doctor(result)
+        if steps is not None or args.plan:
+            return scoped_doctor(result, args)
+        if args.full:
+            return result
         import readiness
         pinned = locks()
         found = readiness.goals(ROUTE, runtime_home, diagnostic_hardware(None), model_registry.Registry(pinned), pinned, missing_packages)
@@ -4069,12 +4635,19 @@ def main():
                    timeout=args.timeout, overlap_cpu=args.overlap_cpu, priority=args.priority)
     if args.command == "plan":
         try:
-            return plan(bind_inputs(read_job(args.file),args.inputs), args.brief, args.save, no_tuned=args.no_tuned)
+            if args.receipt and not args.save:
+                raise ValueError("--receipt needs --save NAME")
+            doc = read_job(args.file)
+            answer = plan(bind_inputs(doc, args.inputs), args.brief or args.receipt, args.save, no_tuned=args.no_tuned)
+            if args.receipt and answer.get("saved"):
+                from first_order import receipt
+
+                return receipt(answer)
+            return plan_choice_reply(answer, doc, args)
         except ValueError as exc:
             if args.save:       # the same error with a longer sentence keeps its class, its code and every field of the answer
                 said = str(exc).rstrip()
-                exc.args = (f"{said}{'' if said.endswith(('.', '!', '?')) else '.'} Job {args.save!r} was not saved; fix this and run "
-                            f"./art plan ... --save {args.save} again before ./art doctor.",)
+                exc.args = (f"{said}{'' if said.endswith(('.', '!', '?')) else '.'} Job {args.save!r} was not saved. Fix the reported problem and repeat the plan.",)
                 exc.saved = False
             raise
     lease_group = broker_runner.group() if os.environ.get("ARTPIPE_BENCH_GROUP") == "1" else contextlib.nullcontext()
@@ -4082,22 +4655,27 @@ def main():
     try:
         with lease_group:
             job_name = None if args.file == "-" or args.file.lstrip().startswith("{") else Path(args.file).stem
-            return run(chosen(read_job(args.file)), alone=True, cache=args.cache, timeout=args.timeout,
-                       overlap_cpu=args.overlap_cpu, priority=args.priority, job_name=job_name)
+            answer = run(chosen(read_job(args.file)), alone=True, cache=args.cache, timeout=args.timeout,
+                         overlap_cpu=args.overlap_cpu, priority=args.priority, job_name=job_name)
+            return caller_run(answer, args.full)
     finally:
         broker_runner.share_gpu.reset(token)
 
 
 def cli():
+    JOB_FILE.clear()
+    restore_help = _reply_help.set("./art --help")
     try:
         result = main()
     except Exception as e:
+        if isinstance(e, FileNotFoundError) and e.filename:
+            e = caller_files.absent(e.filename, shown(Path(e.filename)))
         code = getattr(e, "code", "invalid_request" if isinstance(e, (ValueError, KeyError, TypeError)) else "runtime_error")
         result = {"ok": False, "error": str(e), "code": code, "type": "urn:artpipe:" + code,
-                  "title": code.replace("_", " ").capitalize(), "detail": str(e),
+                  "title": code.replace("_", " ").capitalize(),
                   "retryable": isinstance(e, (TimeoutError, ConnectionError))}
         for key in (
-            "field", "valid", "fix_cmd", "next", "manifest", "saved", "download_bytes", "disk_bytes",
+            "field", "valid", "usage", "fix_cmd", "next", "manifest", "saved", "download_bytes", "disk_bytes",
             "missing", "model_needs", "setup_fix_cmd", "action", "confirm_flag",
             "current_models_bytes", "current_models_gb", "model_storage_gb", "limit_bytes", "storage_error",
             "cap_set_by", "unseen", "download_gib", "additional_cap_bytes", "additional_cap_gib", "model_paths_restart",
@@ -4110,8 +4688,28 @@ def cli():
         if isinstance(e, art_config.ConfigProblem):
             result["problem"] = e.as_dict()
         result = getattr(e, "answer", result)
+        if (getattr(e, "manifest", None) and code in ("execution_failed", "acceptance_failed")
+                and not ({"--full", "--help"} & set(sys.argv[1:]))):
+            with contextlib.suppress(OSError, ValueError):
+                result = caller_run(result, False)
+    finally:
+        help_cmd = _reply_help.get()
+        _reply_help.reset(restore_help)
     if type(result) is int:
         return result
+    if not result["ok"]:
+        result = dict(result)
+        if command := error_followup(result, help_cmd):
+            result["next"] = command
+        if JOB_FILE and "job" not in result:
+            result |= {"job": shown(JOB_FILE[0]), "then": "Correct this job file and give the same command again."}
+        stand_ins = {word: PLACEHOLDERS[word] for arg in sys.argv[1:] for word in re.split(r"[/:]", arg) if word in PLACEHOLDERS}
+        if stand_ins:
+            result["replace"] = stand_ins
+        if os.environ.get("ARTPIPE_ERROR_DETAILS") == "1" and result.get("type") and "error" in result:
+            result.setdefault("detail", result["error"])
+        elif "detail" in result and result["detail"] == result.get("error"):
+            result.pop("detail")
     if "way_columns" in result:
         from route_fields import route_json
 

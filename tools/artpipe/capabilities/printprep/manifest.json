@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "kind": "printprep",
+  "group": "spatial",
+  "job": {
+    "tool": "delivery"
+  },
+  "summary": "Check or prepare a model for 3D printing.",
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "Self-contained GLB."
+    },
+    "bundle": {
+      "types": [
+        "npz"
+      ],
+      "help": "Named join directory or a print bundle, according to kind."
+    },
+    "settings": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "groups": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "drains": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "crossing_python": {
+      "types": [
+        "script"
+      ],
+      "help": "Path to the workbench input."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "check",
+        "repair",
+        "solidify",
+        "split",
+        "hollow",
+        "orient",
+        "export",
+        "ranges"
+      ],
+      "help": "Select the operation."
+    },
+    "wall_mm": {
+      "type": "num",
+      "help": "Minimum wall or cavity wall, in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "height_mm": {
+      "type": "num",
+      "help": "Desired model height in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "distance_mm": {
+      "type": "num",
+      "help": "Allowed surface change, in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "radius_mm": {
+      "type": "num",
+      "help": "Key radius in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "depth_mm": {
+      "type": "num",
+      "help": "Key depth in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "play_mm": {
+      "type": "num",
+      "help": "Socket offset per side, in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "grid_mm": {
+      "type": "num",
+      "help": "Grid size for the inner wall, in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "auto_drain_mm": {
+      "type": "num",
+      "help": "Diameter of suggested drain bores in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "max_z_mm": {
+      "type": "num",
+      "help": "Usable printer height in mm.",
+      "default": null,
+      "min": 0,
+      "exclusive_min": true
+    },
+    "bed_mm": {
+      "type": "list",
+      "help": "Usable printer width and depth in mm.",
+      "default": null
+    },
+    "options": {
+      "type": "object",
+      "default": null,
+      "help": "Extra fields listed for the selected mode."
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "model": "$model",
+    "wall_mm": 1
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Print preparation](../../../../docs/artpipe/PRINT-PREP.md)"
+}

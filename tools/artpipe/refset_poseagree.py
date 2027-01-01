@@ -228,6 +228,9 @@ def _rgb(path):
 
 
 def main(argv=None):
+    from startup_env import disable_reporting
+    disable_reporting()
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("source")
     ap.add_argument("candidate")
@@ -238,6 +241,8 @@ def main(argv=None):
     ap.add_argument("--blocking", action="append", default=[], metavar="MEASURE,...|all",
                     help=f"advisory measures that also fail the image ({', '.join(ADVISORY)}, or all)")
     a = ap.parse_args(argv)
+    from owned_paths import new_text, unused
+    unused(*(path for path in (a.debug, a.out,) if path))
     limits = dict(LIMITS)
     acc = Path(__file__).resolve().parents[2] / "workflows/artpipe/refset/acceptance.json"
     if acc.exists():
@@ -247,7 +252,7 @@ def main(argv=None):
     m.update(verdict(m, limits, a.blocking) if limits else {})
     text = json.dumps(m)
     if a.out:
-        Path(a.out).write_text(text + "\n")
+        new_text(a.out, text + "\n")
     print(text)
 
 

@@ -500,6 +500,10 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("layer")
     args = parser.parse_args()
+    from owned_paths import check_tree, component, unlinked
+    component(args.layer)
+    unlinked(args.root)
+    check_tree(args.root / "2-layers")
     layer = inventory(args.root, args.layer)
     directory = args.root/"2-layers"/args.layer
     marks = write_marks(directory, layer)

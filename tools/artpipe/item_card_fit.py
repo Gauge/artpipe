@@ -1,6 +1,11 @@
 """Measure and paint a rigid maker solid from its isolated drawings."""
 
 import json
+
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import cv2
 import numpy as np
 import trimesh as tm

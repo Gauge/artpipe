@@ -266,6 +266,9 @@ def embed_views(paths, device: str = "cpu") -> list:
 
 
 def main(argv=None):
+    from startup_env import disable_reporting
+    disable_reporting()
+
     import numpy as np
     from PIL import Image
 

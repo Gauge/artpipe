@@ -1,0 +1,21 @@
+{
+  "category": "3d",
+  "look_for": "The Body part is gone and the other named parts remain.",
+  "inputs": {
+    "model": {
+      "make": "figure",
+      "apart": true
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "partedit",
+      "model": "$model",
+      "part": "Body"
+    }
+  ],
+  "show": [
+    "model.glb"
+  ]
+}

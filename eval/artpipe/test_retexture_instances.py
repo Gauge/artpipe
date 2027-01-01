@@ -8,11 +8,32 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/artpipe"))
 
-from capabilities.retexture import run
+from capabilities.retexture import mesh, run
 from spatial import GLBuffer
 
 
 class RetextureInstances(unittest.TestCase):
+    def test_opt_in_loader_reads_mirrored_placements_and_world_tangents(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "panel.glb"
+            buffer = GLBuffer()
+            points = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype="<f4")
+            tangents = np.tile(np.array([1, 0, 0, 1], dtype="<f4"), (3, 1))
+            doc = {"asset": {"version": "2.0"}, "scenes": [{"nodes": [0, 1]}],
+                   "nodes": [{"name": "plain", "mesh": 0}, {"name": "mirror", "mesh": 0, "scale": [-2, 1, 1]}],
+                   "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "TANGENT": 1}}]}],
+                   "accessors": [{"bufferView": buffer.append(points.tobytes()), "componentType": 5126,
+                                  "count": 3, "type": "VEC3", "min": [0, 0, 0], "max": [1, 1, 0]},
+                                 {"bufferView": buffer.append(tangents.tobytes()), "componentType": 5126,
+                                  "count": 3, "type": "VEC4"}]}
+            buffer.write(path, doc)
+            (painted,) = mesh.load(path).parts
+            self.assertIsNone(painted.tangent)
+            parts = {part.name: part for part in mesh.load(path, instances=True, tangents=True).parts}
+            np.testing.assert_array_equal(parts["plain"].tangent, tangents)
+            np.testing.assert_array_equal(parts["mirror"].tangent, tangents * [-1, 1, 1, -1])
+            np.testing.assert_array_equal(parts["mirror"].tris, parts["plain"].tris[:, [0, 2, 1]])
+
     def test_retexture_says_that_a_shared_mesh_has_several_placements(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

@@ -7,8 +7,13 @@ Usage (comfyui venv python, transformers 5):
   python -I reviewer_ocr_r12.py score --ocr OCR.json --truth TRUTH.json [--thresholds 0.6,0.7,0.8,0.9]
 TRUTH.json rows carry "id", "defect" and "kinds" (a "text" kind marks a lettering defect).
 """
-import argparse, json, re
+import argparse, json, re, sys
 from pathlib import Path
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
 
 
 def norm(s):

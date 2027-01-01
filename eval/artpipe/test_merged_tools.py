@@ -240,7 +240,7 @@ class MergedToolsTests(unittest.TestCase):
             self.assertTrue(planned["ok"], goal)
 
     def test_route_and_describe_aliases_defaults_and_prompt_facts(self):
-        code, route_all = _cli("route")
+        code, route_all = _cli("route", "--full")
         self.assertEqual(code, 0)
         listed = {name for rows in route_all["blocks"].values() for name in rows}
         self.assertLessEqual({"image", "repaint", "foley"}, listed)
@@ -250,7 +250,7 @@ class MergedToolsTests(unittest.TestCase):
         _, char_route = _cli("route", "character", "--full")
         self.assertEqual(char_route["alias_for"], {"kind": "image", "size": [832, 1216]})
 
-        code, desc_all = _cli("describe")
+        code, desc_all = _cli("describe", "--all")
         self.assertEqual(code, 0)
         sf = desc_all["step_fields"]
         self.assertTrue({"image", "repair", "audio"} <= sf.keys())

@@ -96,6 +96,21 @@ def of_run(record):
     return of_folder(record.folder, [s["id"] for s in record.steps if s["kind"] == "layerise"])
 
 
+def pending(folder):
+    """A completed checkpoint can still need a choice before the split is done."""
+    try:
+        with (Path(folder) / "report.json").open(encoding="utf-8") as stream:
+            report = json.load(stream)
+    except (OSError, ValueError):
+        return None
+    review = report.get("review_round")
+    if isinstance(review, dict) and (review.get("next_round") is not None or " waits " in report.get("state", "")):
+        questions = [item for item in report.get("questions") or ()
+                     if isinstance(item, dict) and item.get("field") == "changes" and item.get("ask")]
+        return {**review, **({"order_questions": questions} if questions else {})}
+    return None
+
+
 def of_folder(folder, names):
     out = None
     for name in names:

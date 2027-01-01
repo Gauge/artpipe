@@ -1,7 +1,6 @@
 """One page per character, made from its folder: the six steps in pictures, their verdicts, repairs and costs."""
 from html import escape
 from pathlib import Path
-import os
 
 import six_steps as six
 
@@ -183,8 +182,17 @@ def look_here(root, own, most=12):
     return head + (f"<ul>{item(rows[:most])}</ul>" if rows else "") + (f"<details><summary>{len(rows) - most} more</summary><ul>{item(rows[most:])}</ul></details>" if rows[most:] else "")
 
 
+def preflight(root):
+    """Check the shared page and the private thumbnail tree before rebuilding either."""
+    from owned_paths import recorded_files, report_folder
+    page = recorded_files(root, "character-page", ["page.html"])
+    previews = report_folder(root / "_page", "character-previews", create=False)
+    return page, previews
+
+
 def write(root, rows, say):
     root = Path(root)
+    finish, previews = preflight(root)
     c, verdicts, body = six.read(root / "character.json"), {r["step"]: r for r in rows}, []
     for step in six.made():
         r = verdicts.get(step, {"verdict": "open", "reason": "Waits for the step before."})
@@ -198,7 +206,9 @@ def write(root, rows, say):
     text = (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{escape(str(c["id"]))} in {('three', 'six')[len(six.made()) == len(six.STEPS)]} steps</title>'
             f"<style>{STYLE}</style><h1>{escape(str(c['id']))} in {('three', 'six')[len(six.made()) == len(six.STEPS)]} steps</h1><p>{escape(str(c.get('words', '')))}</p><p><b>{escape(say)}</b></p>"
             + (f"<p>Decided:</p><ul>{decided}</ul>" if decided else "") + "".join(body) + table(root) + "</html>\n")
-    part = root / f"page.html.{os.getpid()}.part"
-    part.write_text(text, encoding="utf-8")
-    os.replace(part, root / "page.html")
+    from owned_paths import atomic_text
+    atomic_text(root / "page.html", text)
+    if (root / "_page").is_dir():
+        previews()
+    finish()
     return root / "page.html"

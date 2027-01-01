@@ -22,6 +22,7 @@ import comfy_policy
 import comfy_smoke
 import portable
 from paths import BOOTSTRAP_PLACEMENT, code_root, runtime_home as ROOT
+from startup_env import REPORTING_OFF
 from render_lock import render_lock
 
 
@@ -83,7 +84,7 @@ def environment(root):
     for var in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON"):
         env.pop(var, None)
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", HF_HUB_OFFLINE="1",
-               TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
+               TRANSFORMERS_OFFLINE="1", **REPORTING_OFF,
                HOME=str(base / "home"), USERPROFILE=str(base / "home"),
                XDG_BIN_HOME=str(base / "bin"), XDG_DATA_HOME=str(base / "share"),
                XDG_CONFIG_HOME=str(base / "config"),

@@ -2,7 +2,7 @@
 
 Track one performer with MediaPipe Pose and animate a skinned humanoid GLB.
 
-Supply MP4 or WebM of one upright person and a skinned humanoid rig. Frame the whole performer in a square crop. Provide `mapping` if the rig uses different joint names. Unseen legs keep their rest pose. Review `motionqa.json` and `preview.webp` for low-confidence spans, slipping feet and depth flips. Use `./art install mocap` for the pose model.
+Supply MP4 or WebM of one upright person and a skinned humanoid rig. Frame the whole performer in a square crop. Provide `mapping` if the rig uses different joint names. Unseen legs keep their rest pose. Review `motionqa.json` and `preview.webp` for low-confidence spans, slipping feet and depth flips. The mocap installer supplies the pose model.
 
 Use `contacts` with actual joint names and inclusive output frames. Hold each endpoint’s first position and orientation or provide a fixed world target in glTF metres. Leave room for `blend`. The solve can translate hips. Check before/after errors and playback before transferring the result.
 

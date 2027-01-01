@@ -222,9 +222,14 @@ if __name__ == "__main__":
     parser.add_argument("key")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    from owned_paths import check_tree, component, unlinked
+    component(args.key)
+    unlinked(args.root)
+    check_tree(args.root / "2-layers")
     cv.setNumThreads(1)
     spec = layer(args.root, args.key)
     if args.out:
-        args.out.mkdir(parents=True, exist_ok=True)
+        from owned_paths import empty_folder
+        empty_folder(args.out)
     names = write(args.root/"2-layers"/args.key, spec, args.out)
     print(json.dumps(dict(ok=bool(names), files=names)))

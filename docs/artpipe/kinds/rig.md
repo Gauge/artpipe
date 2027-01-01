@@ -8,17 +8,13 @@ Read when: binding a static character or adding shapes to a rest skin
 
 Supply a self-contained binary glTF file (`.glb`) without skins, animation or morph targets for binding. Check `./art describe rig --full` for fields. `rigged.glb` or its step reference feeds [retarget](retarget.md).
 
-```sh
-./art make rig '{"input":"input/body.glb","seed":17,"skinning":"heat","max_fallback_fraction":0.05}'
-```
-
 UniRig predicts joints and Blender binds the mesh. Heat binding can fall back on a voxel proxy for a partly covered mesh. Choose `skinning: "proxy"` to use a proxy for every vertex. `proxy_resolution` is measured along its longest axis. A higher resolution can help separate touching sleeves and skirts. Check `binding` and `bend` in `skeleton.json`. `max_fallback_fraction` can reject excessive distance fallback under heat or proxy binding. The bend check warns if more than 3% of a joint’s affected skin comes apart in a 30-degree bend. Review seams, feet and the front and side of a walk. A sleeve can tear even with no warning.
 
 For separately moving shells, `skinning: "island"` binds each connected shell to one nearby bone. A welded body would follow one bone. For explicit attachments use `rigid_parts`, for example `{"Badge":"chest"}`. Split a panel that spans a moving joint first with [meshparts](../../../tools/artpipe/capabilities/meshparts/README.md). Separate pieces above both shoulders can lose arm weights to keep them still in an arms-down pose. Long hair or collars reaching the shoulders can retain arm weights. Check `binding.free_of_arms` and inspect the motion. If binding fails, read `skeleton.json` before trying another method.
 
 ## UniRig
 
-Default prediction uses `device: "cuda"`. An unavailable or failed graphics worker stops the step. Select `device: "cpu"` explicitly for processor prediction. Use `./art setup rig`, or install the worker with `./art setup --tools --stage unirig` for the processor or `./art setup --tools --stage unirig-cuda` for a graphics processor (Linux x86-64, 6.6 GB on disk, about 6.7 GB of card memory). Install weights with `./art install rig`. Use doctor to check requirements.
+Default prediction uses `device: "cuda"`. An unavailable or failed graphics worker stops the step. Select `device: "cpu"` explicitly for processor prediction. Use `./art setup --tools --stage unirig` for CPU prediction or `./art setup --tools --stage unirig-cuda` for CUDA (Linux x86-64, 6.6 GB on disk, about 6.7 GB of card memory). Use `./art install rig` for the pinned weights and doctor to check the job.
 
 For binding without prediction weights, use `skeleton: "humanoid"` for a T-pose facing Blender’s −Y, or provide ordered `template` landmarks instead of `skeleton`. Review any out-of-body joints.
 

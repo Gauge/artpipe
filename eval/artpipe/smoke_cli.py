@@ -38,7 +38,7 @@ def art(*args, data=None, exit_code=0):
 def main():
     assert art("setup")["ask"]
     assert art("list")["kinds"]
-    assert art("route")["blocks"]
+    assert art("route", "--full")["blocks"]
     assert art("route", "image")["goal"] == "image"
     assert "image" in art("describe", "image")["step_fields"]
     job = "first-picture"

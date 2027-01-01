@@ -278,7 +278,9 @@ if __name__ == "__main__":
     parser.add_argument("layer")
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
-    source = args.root/"2-layers"/args.layer
+    from owned_paths import component, unused
+    unused(args.destination / "strip.png")
+    source = args.root/"2-layers"/component(args.layer)
     ok = write_strip(source, item_profile.inventory(source)[args.layer], args.destination)
     print(json.dumps(dict(ok=ok, files=["strip.png"] if ok else [])))
     raise SystemExit(0 if ok else 1)

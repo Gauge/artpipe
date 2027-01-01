@@ -44,8 +44,9 @@ class TwoCards(unittest.TestCase):
         self.assertEqual(host_info.resolve_runtime_device("cuda:1", cuda_count=1, configured="cuda:1"), ("cuda:0", 0))
         with self.assertRaises(RuntimeError):
             host_info.resolve_runtime_device("cuda:0", cuda_count=1, configured="cuda:1")
-        with patch("subprocess.check_output", return_value="GPU-1, 24000, 23000, 1") as query:
-            self.assertEqual(gpu_admission.physical_sample()["total_vram_mib"], 24000)
+        with patch("subprocess.check_output", return_value="1, GPU-1, 24000, 23000, 1") as query:
+            sample = gpu_admission.physical_sample()
+            self.assertEqual((sample["card"], sample["total_vram_mib"]), ("cuda:1", 24000))
             self.assertIn("--id=GPU-1", query.call_args.args[0])
         with patch.object(probe, "pcie"):
             info = probe.enrich_hardware(self.home, {"devices": [{"name": "cuda:0 Same card", "type": "cuda"}]})
@@ -97,7 +98,7 @@ class TwoCards(unittest.TestCase):
         with patch.object(host_info, "_physical_ram_mib", return_value=15000):
             self.assertIsNone(second.claim("second", None, []))
             self.assertEqual(second.status(key)["usage"]["blocked_reason"], "shared_ram")
-        with patch.object(host_info, "_physical_ram_mib", return_value=17000):
+        with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 24000 if available else 64000):
             b = second.claim("second", None, [])
         self.assertTrue(b)
         self.assertTrue(render_lock.holder(self.home / "data/artpipe/render.lock"))
@@ -133,7 +134,7 @@ class TwoCards(unittest.TestCase):
         return key, lambda: queue.claim({"name": name, "job_id": key}, None, [])
 
     def test_idle_server_gives_its_models_back_before_a_job_waits(self):
-        pool, first, second = self.idle_servers(40000, {"cuda:1": 14500})
+        pool, first, second = self.idle_servers(41000, {"cuda:1": 14500})
         _, claim = self.start(first, "a")
         lease = claim()
         self.assertTrue(lease)
@@ -147,12 +148,12 @@ class TwoCards(unittest.TestCase):
         self.assertEqual(pool.unloads, ["cuda:1"])
 
     def test_server_keeps_its_models_when_they_would_not_be_enough(self):
-        pool, first, second = self.idle_servers(30000, {"cuda:1": 14500})
+        pool, first, second = self.idle_servers(33000, {"cuda:1": 14500})
         self.assertTrue(self.start(first, "a")[1]())
         key, claim = self.start(second, "b")
         self.assertIsNone(claim())
         self.assertEqual(pool.unloads, [])
-        self.assertIn("21200 MiB short", second.status(key)["usage"]["reason"])
+        self.assertIn("22296 MiB short", second.status(key)["usage"]["reason"])
         with patch.object(comfy_server, "releasable_ram_mib", return_value=14500):
             row = dict(verdict="now", vram_mib=12000, ram_mib=22528)
             broker.Broker.mark_ram_waits(self.home, [row])
@@ -161,7 +162,7 @@ class TwoCards(unittest.TestCase):
     def test_two_starts_at_once_do_not_count_the_same_memory(self):
         import threading
 
-        for free, kept, started in ((26000, 10000, 1), (32000, 20000, 2)):
+        for free, kept, started in ((33000, 10000, 1), (35500, 20000, 2)):
             with self.subTest(kept=kept):
                 pool, *queues = self.idle_servers(free, {"cuda:0": kept, "cuda:1": kept})
                 keys, claims = zip(*(self.start(q, f"job-{i}") for i, q in enumerate(queues)))
@@ -179,7 +180,7 @@ class TwoCards(unittest.TestCase):
                 # The later one may have looked before the other had its lease. It asks again, as in the queue.
                 leases = [lease or claim() for lease, claim in zip(leases, claims)]
                 self.assertEqual(sum(map(bool, leases)), started)
-                self.assertGreaterEqual(pool.free, 22528 * started)
+                self.assertGreaterEqual(pool.free, 22528 * started + 10240)
                 self.assertLessEqual(len(pool.unloads), 1)     # never the server of the card that already works
                 for q, key, lease in zip(queues, keys, leases):
                     q.finish(lease, {"ok": True}) if lease else q.cancel(key)
@@ -261,7 +262,7 @@ class TwoCards(unittest.TestCase):
                 self.assertEqual(result.get("lease_ram_mib"), 32000 if n < 2 else None)
                 self.assertEqual(result.get("server_ram_mib"), 36000 - lease_ram.SERVER_EMPTY_MIB if n < 2 else None)
             key = q.submit(job)
-            self.assertEqual(q.status(key)["job"]["resources"]["ram_mib"], 35328)
+            self.assertEqual(q.status(key)["job"]["resources"]["ram_mib"], lease_ram._pad(36000 - lease_ram.SERVER_EMPTY_MIB))
             q.cancel(key)
 
     def test_a_graph_on_a_warm_server_records_all_that_the_server_held(self):
@@ -360,7 +361,7 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         self.assertEqual(set(asked), {1})       # the first `free` serves every try
         broker_runner._tried.clear()
 
-    def test_a_search_alone_only_waives_its_cushion(self):
+    def test_a_search_alone_keeps_its_reservation_and_headroom(self):
         now = [1000.0]
         q = broker.Broker(self.home, clock=lambda: now[0], server=SimpleNamespace(PORT=8190, releasable_ram_mib=lambda: 0))
         self.addCleanup(q.close)
@@ -370,7 +371,8 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
             key = q.submit(dict(job, client=broker.owner()))        # it never had a check before and would wait every time
             self.assertIsNone(q.claim({"name": "me", "job_id": key}, None, None))
             q.cancel(key)
-        with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 7000 if available else 32000):
+        free = [7000]
+        with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: free[0] if available else 32000):
             key = q.submit(dict(job, client=broker.owner()))
             me = {"name": "me", "job_id": key}
             self.assertIsNone(q.claim(me, None, None))
@@ -379,9 +381,11 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
                 now[0] += 5
                 self.assertIsNone(q.claim(me, None, None))
             now[0] += 5
-            # 7000 is less than the 8192 it reserves, but more than such a search was ever measured to take.
+            self.assertIsNone(q.claim(me, None, None))
+            free[0] = 12192
             lease = q.claim(me, None, None)
-            self.assertIn("Started alone with 7000 MiB", lease["usage"]["ram_note"])
+            self.assertIsNotNone(lease)
+            self.assertNotIn("ram_note", lease["usage"])
             q.finish(lease, {"ok": True})
         with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 9000 if available else 32000):
             key = q.submit(dict(job, client=broker.owner()))
@@ -392,10 +396,8 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
                 now[0] += 5
                 self.assertIsNone(q.claim(me, None, None))
             now[0] += 5
-            # Alone for a minute with its own need free (9000 >= 8192): waives the extra reserve and goes on.
-            lease = q.claim(me, None, None)
-            self.assertEqual(lease["id"], key)
-            q.finish(lease, {"ok": True})
+            self.assertIsNone(q.claim(me, None, None))
+            q.cancel(key)
             with patch("comfy_memory.held_mib", return_value=7400):     # a warm helper already holds most of what it needs
                 key = q.submit(dict(job, client=broker.owner()))
                 lease = q.claim({"name": "me", "job_id": key, "ticket": True}, None, None)
@@ -419,32 +421,32 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
             reason = broker.Broker.ram_wait(job, [], home=self.home)
             self.assertIsNotNone(reason)
             self.assertIn("10000 MiB available", reason)
-            # The figure is an estimate, so it starts after a minute alone, and says so.
+            # An estimate alone does not waive its reserve or the system headroom.
             self.assertIsNotNone(broker.Broker.ram_wait(job, [], home=self.home, waited=59))
             why, alone, note = broker.Broker.ram_check(job, [], home=self.home, waited=60)
-            self.assertEqual((why, alone), (None, True))
-            self.assertIn("10000 MiB of free main RAM, less than the 19500 MiB estimated", note)
+            self.assertTrue(alone)
+            self.assertIn("19740 MiB short", why)
+            self.assertIsNone(note)
 
-        # 3. With a peer whose RAM is not yet allocated (taken=0) on a >=24 GiB host, keep rest (6144 MiB) free.
+        # 3. The unallocated peer reservation and the 10 GiB floor both count on a large host.
         peer_fresh = dict(id="p2", card="cuda:0", job=json.dumps({"name": "a", "transient": True, "resources": {"ram_mib": 20000}}),
                           prompt_id=None, usage="{}", process=json.dumps(broker.owner()))
         with patch("comfy_memory.held_mib", return_value=0), \
                 patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 40000 if available else 94000):
-            # 20000 + 19500 = 39500 <= 40000, leaving only 500 MiB (< 6144 MiB rest): must wait!
+            # 20000 + 19500 = 39500 <= 40000, leaving only 500 MiB: must wait.
             self.assertIsNotNone(broker.Broker.ram_wait(job, [peer_fresh], home=self.home))
         with patch("comfy_memory.held_mib", return_value=0), \
-                patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 46000 if available else 94000):
-            # 20000 + 19500 + 6144 = 45644 <= 46000: fits with full 6144 MiB reserve!
+                patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 49740 if available else 94000):
             self.assertIsNone(broker.Broker.ram_wait(job, [peer_fresh], home=self.home))
 
-    def test_a_larger_machine_keeps_six_gigabytes_free_beside_two_jobs(self):
+    def test_two_jobs_keep_the_size_based_headroom(self):
         first, lease, second, key = self.pair()
         for total, needed in ((16000, 16000), (32000, 16000), (94000, 16000)):       # nothing loaded: both in full
             with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: needed - 1 if available else total):
                 self.assertIsNone(second.claim({"name": "second", "job_id": key}, None, []))
         first.heartbeat(lease, {"prompt_id": "sent"})
         with patch.object(comfy_server, "server_pid", return_value=5), patch("comfy_memory.held_mib", return_value=8000 + 6144):
-            for total, rest in ((16000, 4096), (20000, 5000), (32000, 6144), (94000, 6144)):
+            for total, rest in ((19000, 2375), (20000, 2500), (32000, 4000), (94000, 10240)):
                 for free in (8000 + rest - 1, 8000 + rest):
                     with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: free if available else total):
                         reason = broker.Broker.ram_wait({"resources": {"ram_mib": 8000}}, second._peers(self.home, second.path), home=self.home)
@@ -624,7 +626,8 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
                 job={"steps": [dict(id="drift", kind="guidedvideo", engine="vace")]},
                 steps=[dict(id="drift", state="running", graphs=[{"queue_id": key}])]))
             with patch.object(sys, "argv", ["art", "status", "halo"]):
-                self.assertEqual(main.main()["warning"], position["reason"])
+                self.assertEqual(main.main()["warning"],
+                                 position["reason"] + " It starts when memory is free. Leave other jobs running.")
             with patch.object(sys, "argv", ["art", "doctor", "--run", "halo"]), patch.object(
                     main, "doctor", return_value={"ok": True}):
                 self.assertIn(position["reason"], main.main()["warnings"])
@@ -673,17 +676,17 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
 
         def claim(queue, who, worker, free):
             with patch.object(broker, "owner", return_value=who), patch.object(broker, "owner_exited", return_value=False), \
-                    patch.object(host_info, "_physical_ram_mib", return_value=free):
+                    patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: free if available else 64000):
                 lease = queue.claim(worker, None, [])
                 if lease:
                     queue.heartbeat(lease, {})
                 return lease
 
         other.submit({"resources": {"ram_mib": 8000}})
-        busy = claim(other, broker.owner(), "other", 17500)
-        self.assertTrue(claim(one, owners[0], shared(one, owners[0], ram_mib=8000), 17500)["usage"]["shared_gpu"])
+        busy = claim(other, broker.owner(), "other", 24500)
+        self.assertTrue(claim(one, owners[0], shared(one, owners[0], ram_mib=8000), 24500)["usage"]["shared_gpu"])
         worker = shared(two, owners[1], ram_mib=8000)
-        self.assertIsNone(claim(two, owners[1], worker, 17500))     # 24000 in all
+        self.assertIsNone(claim(two, owners[1], worker, 24500))     # 24000 plus headroom
         other.finish(busy, {"ok": True})
         self.assertIsNone(claim(two, owners[1], worker, 15000))     # the worker beside it counts without another card
         with sqlite3.connect(two.path) as db:
@@ -693,7 +696,7 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         with sqlite3.connect(two.path) as db:
             db.execute("UPDATE jobs SET job=json_set(job,'$.resources.ram_mib',8000) WHERE id=?", (worker["job_id"],))
         db.close()
-        self.assertTrue(claim(two, owners[1], worker, 17500)["usage"]["shared_gpu"])
+        self.assertTrue(claim(two, owners[1], worker, 24500)["usage"]["shared_gpu"])
 
     def alone(self, gib, free, job):
         """(seconds until a job alone starts or None, last reason or the refusal, the note of its lease) on a machine of `gib` GiB."""
@@ -730,15 +733,15 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
             started, _, note = self.alone(gib, free, edit)
             self.assertEqual(started, 0, gib)
             if gib < 32:
-                self.assertIn(f"Started alone with {free} MiB of free main RAM, less than the 25600 MiB estimated (17408 MiB", note)
+                self.assertIn("17408 MiB of mapped weights", note)
             else:
                 self.assertIsNone(note)
-        # An estimate that is too large for the machine starts alone after a short wait.
-        for gib, free, after in ((16, 12000, 10), (24, 20000, 60), (32, 27000, 60)):
-            started, why, note = self.alone(gib, free, guess)
-            self.assertEqual(started, after, gib)
-            self.assertIn(f"{free} MiB available). It starts alone after", why)
-            self.assertIn("less than the 28192 MiB estimated.", note)
+        # An estimate that never fits within the headroom ends with a reason.
+        for gib, free in ((16, 12000), (24, 20000), (32, 27000)):
+            started, why, ended = self.alone(gib, free, guess)
+            self.assertEqual((started, ended), (None, 3600), gib)
+            self.assertIn("28192 MiB", why)
+            self.assertIn("headroom", why)
         # With chunked SAM 3 search, heavy search now fits on a 16 GB machine and starts at once.
         self.assertEqual(self.alone(16, 14000, search("heavy"))[0], 0)
         self.assertEqual(self.alone(16, 14000, search("many"))[0], 0)
@@ -748,11 +751,11 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         self.assertEqual((started, second), (None, None))
         for detail in ("4297 MiB", "4096 MiB installed"):
             self.assertIn(detail, why)
-        # Where the reading fits, only the margin above it is waived. Without the measured memory it ends with an error.
-        self.assertEqual(self.alone(24, 5000, search("heavy"))[0], 60)
+        # Both the measured workload's reservation and the headroom have to fit.
+        self.assertEqual(self.alone(24, 9216, search("heavy"))[0], 0)
         started, why, second = self.alone(24, 3500, search("heavy"))
         self.assertEqual((started, second), (None, 3600))
-        for detail in ("Programs outside the queue hold it", "3998 MiB of it were measured", "3500 MiB available"):
+        for detail in ("waited alone for 60 minutes", "3500 MiB available", "3072 MiB headroom"):
             self.assertIn(detail, why)
         self.assertEqual(self.alone(16, 14000, search("heavy"))[0::2], (0, None))
 
@@ -764,7 +767,7 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         for q in (first, second, beside):
             q.ttl = 50000       # nobody keeps these leases alive here
             self.addCleanup(q.close)
-        free = [3000]
+        free = [13000]
         self.enterContext(patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: free[0] if available else 94000))
         big = second.submit({"model": "sam3", "transient": True, "ram_hint": {"size": "large", "prompts": "heavy", "sam3_chunked": 1}, "client": broker.owner()})
         small = {"resources": {"ram_mib": 2000}, "client": broker.owner()}
@@ -846,7 +849,7 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         for q in (first, second):
             q.ttl = 5000        # nobody keeps these leases alive here
             self.addCleanup(q.close)
-        self.enterContext(patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 21000 if available else 24576))
+        self.enterContext(patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 23500 if available else 24576))
         big = second.submit({"resources": {"ram_mib": 20000}, "client": broker.owner()})
         small = {"resources": {"ram_mib": 8000}, "client": broker.owner()}
         ask = lambda q, key: q.claim({"name": "me", "job_id": key}, None, [])  # noqa: E731
@@ -961,21 +964,18 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         return first, second, waiting, small, running, ask
 
     def test_a_job_that_waited_long_holds_back_its_own_card_too(self):
-        free = [30000]
+        free = [45000]
         first, second, big, small, running, ask = self.turn(free, 34000, 40000)
         beside = first.submit(small)
-        self.assertIsNone(ask(first, beside))       # 30000 free and 6000 to come back: enough for the big one
+        self.assertIsNone(ask(first, beside))       # 45000 free and 6000 to come back: enough for the big one plus headroom
         self.assertIn("so that big on cuda:0 gets its turn", first.status(beside)["usage"]["reason"])
         second.finish(running, {"ok": True})
-        free[0] = 36000
+        free[0] = 51000
         following = second.submit(small)
         self.assertIsNone(ask(second, following))
-        self.assertIsNone(ask(first, big, 1))       # alone now, with what was measured but not its whole figure: it starts after a minute
-        self.assertIsNone(ask(first, beside, 1))    # and nobody takes the memory in that minute
+        self.assertIsNone(ask(first, beside, 1))
         self.assertIsNone(ask(second, following, 1))
-        for _ in range(20):
-            if lease := ask(first, big, 4):
-                break
+        lease = ask(first, big, 1)
         self.assertTrue(lease)
         first.finish(lease, {"ok": True})
         self.assertTrue(ask(first, beside, 1))
@@ -988,18 +988,18 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         self.assertIn("MiB short", first.status(big)["usage"]["reason"])
 
     def test_a_program_that_lives_and_no_longer_asks_loses_its_turn(self):
-        free = [30000]
+        free = [45000]
         first, second, big, small, running, ask = self.turn(free, 34000, 40000)
         beside, following = first.submit(small), second.submit(small)
         second.finish(running, {"ok": True})
-        free[0] = 36000
+        free[0] = 51000
         self.assertIsNone(ask(first, beside, 10))
         self.assertIsNone(ask(second, following, 10))
         lease = ask(first, beside, 50)              # its owner is this living process, silent for more than a minute
         self.assertTrue(lease)
         self.assertTrue(ask(second, following))
         # It asks again: the 15 minutes start anew, and only then does it hold the others back once more.
-        free[0] = 30000
+        free[0] = 45000
         first.finish(lease, {"ok": True})
         self.assertIsNone(ask(first, big, 5))
         lease = ask(first, beside := first.submit(small), 1)
@@ -1087,7 +1087,7 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         import comfy_memory
 
         first, lease, second, key = self.pair()
-        self.assertIn("1000 MiB short", second.status(key)["usage"]["reason"])
+        self.assertIn("3500 MiB short", second.status(key)["usage"]["reason"])
         me = {"name": "second", "job_id": key}
         held = {}
         self.enterContext(patch.object(comfy_server, "server_pid", side_effect=lambda home, port: port))
@@ -1103,19 +1103,19 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         held[8188] = 9000
         self.assertEqual(doctor(15999), "here")     # an older cache, this lease has not sent its prompt
         first.heartbeat(lease, {"prompt_id": "sent"})
-        for taken, needed in ((None, 16000),        # unreadable: in full, as before
-                              (0, 16000),           # not loaded yet
-                              (3000, 16000),        # the reserve never asks for more than the full reservation
-                              (6000, 15000),        # half loaded
-                              (8000, 13000),        # loaded: own need and the reserve
-                              (30000, 13000)):      # another model beside it is not credited
+        for taken, needed in ((None, 18500),        # unreadable: count the full reservation
+                              (0, 18500),           # not loaded yet
+                              (3000, 15500),        # some already held
+                              (6000, 12500),        # most already held
+                              (8000, 10500),        # loaded: own need and the headroom
+                              (30000, 10500)):      # another model beside it is not credited
             with self.subTest(taken=taken):
                 held[8188] = taken and taken + comfy_memory.SERVER_REST_MIB
                 self.assertEqual((doctor(needed - 1), doctor(needed)), ("here", "now"))
                 with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: needed - 1 if available else 20000):
                     self.assertIsNone(second.claim(me, None, []))
         self.assertIn("8000 MiB reserved, 8000 MiB of it in use", second.status(key)["usage"]["reason"])
-        with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 13000 if available else 20000):
+        with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 10500 if available else 20000):
             self.assertTrue(second.claim(me, None, []))
 
     def test_a_sandbox_child_counts_its_own_memory_and_two_leases_share_one_server(self):
@@ -1128,10 +1128,10 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         job = {"resources": {"ram_mib": 8000}}
         with (patch.object(comfy_server, "server_pid", return_value=5),
               patch.object(comfy_memory, "held_mib", side_effect={5: 10000 + comfy_memory.SERVER_REST_MIB, 6: 7000}.get)):
-            for peers, needed in (([row("a", {"sandbox_child": dict(broker.owner(), pid=6)})], 8000 + 1000 + 6144),
-                                  ([row("a"), row("b")], 8000 + 6000 + 6144)):
+            for peers, needed in (([row("a", {"sandbox_child": dict(broker.owner(), pid=6)})], 8000 + 1000 + 4096),
+                                  ([row("a"), row("b")], 8000 + 6000 + 4096)):
                 for free in (needed - 1, needed):
-                    with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: free if available else 24576):
+                    with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: free if available else 32768):
                         self.assertEqual(broker.Broker.ram_wait(job, peers, home=self.home) is None, free == needed)
 
     def test_pixelmatte_checks_file_cache_headroom_on_both_host_sizes(self):
@@ -1173,7 +1173,8 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
         self.assertTrue(second.claim({"name": "second", "job_id": key}, lambda: None, []))
         # What waits on the second card never holds the first one back.
         self.assertTrue(first.submit({"resources": {"ram_mib": 5000}}))
-        self.assertTrue(first.claim("first", None, []))
+        with patch.object(host_info, "_physical_ram_mib", side_effect=lambda available=False: 16000 if available else 20000):
+            self.assertTrue(first.claim("first", None, []))
 
     def test_sandbox_child_keeps_ram_after_parent_exit(self):
         first, lease, second, key = self.pair()
@@ -1454,15 +1455,21 @@ with broker_runner.gpu(json.loads(sys.argv[1]), 3, None, ticket=sys.argv[2], ste
                         guarded()
                         clock[0] += 30
 
-        # Jobs without vram_floor_mib keep exact 7f3a52d2a fit() behavior: a cold server with measured_cold=6500,
-        # free_vram_mib=6000 and no available_vram_mib cache accounting is not blocked.
+        # Measured graphs can evict cache whose size is unknown. Direct workers and fixed budgets cannot.
         plain_cold = {"lane": "sandbox", "resources": {"vram_mib": 6500, "source": "measured_cold"}}
-        plain_res = gpu_admission.fit(plain_cold, {"total_vram_mib": 16000, "free_vram_mib": 6000})
+        capacity = {"total_vram_mib": 16000, "free_vram_mib": 6000}
+        plain_res = gpu_admission.fit(plain_cold, capacity)
         self.assertNotIn("blocked_reason", plain_res)
         self.assertEqual(plain_res["required_vram_mib"], 6500 + gpu_admission.MEASURED_MARGIN_MIB)
-        # Main lane without a floor also leaves available_vram_mib=None unblocked.
         plain_main = {"lane": "main", "resources": {"vram_mib": 6500, "successful_start_mib": 6500, "source": "measured_cold"}}
-        self.assertNotIn("blocked_reason", gpu_admission.fit(plain_main, {"total_vram_mib": 16000, "free_vram_mib": 6000}))
+        for job in (plain_cold, plain_main):
+            with self.subTest(lane=job["lane"]):
+                self.assertNotIn("blocked_reason", gpu_admission.fit(job, capacity))
+                self.assertEqual(gpu_admission.fit({**job, "transient": True}, capacity)["blocked_reason"],
+                                 "insufficient_available_vram")
+                fixed = {**job, "resources": {**job["resources"], "hard_limit": True}}
+                self.assertEqual(gpu_admission.fit(fixed, capacity)["blocked_reason"], "insufficient_available_vram")
+                self.assertNotIn("blocked_reason", gpu_admission.fit(fixed, {**capacity, "available_vram_mib": 8000}))
 
     def test_flux3_small_cards_offload_with_note_and_16gb_enforces_floor(self):
         import broker_runner

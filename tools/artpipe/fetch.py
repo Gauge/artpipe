@@ -20,7 +20,8 @@ def download(row):
     ):
         raise ValueError(row["path"])
     dest.parent.mkdir(exist_ok=True, parents=True)
-    part = dest.with_suffix(dest.suffix + ".partial")
+    from owned_paths import destination
+    part = destination(ROOT, dest.with_suffix(dest.suffix + ".partial").relative_to(ROOT))
     if dest.exists():
         with dest.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() == row["sha256"]:

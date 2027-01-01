@@ -27,6 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
 
 SCHEMA = "artpipe.fastdiag_cases/1"
 PROJECT = "project (derived by eval/artpipe/fastdiag/fastdiag_bench.py)"

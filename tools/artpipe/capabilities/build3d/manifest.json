@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "kind": "build3d",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "build3d": "registered sheet or form to editable 3D parts"
+    }
+  },
+  "summary": "Propose a form or build named 3D parts.",
+  "inputs": {
+    "sheet": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Registered sheet_views.json. Keep its pictures beside it."
+    },
+    "form": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Form JSON with named parts."
+    },
+    "questions": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "The preceding form.questions.json output."
+    },
+    "script": {
+      "types": [
+        "script"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "inputs": {
+      "types": [
+        "directory"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "evidence": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "seed_mesh": {
+      "types": [
+        "obj"
+      ],
+      "help": "Path to the workbench input."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "propose",
+        "build",
+        "fit",
+        "script",
+        "carved",
+        "refine",
+        "track"
+      ],
+      "help": "Use build for a supplied form. Otherwise the default is propose."
+    },
+    "answers": {
+      "type": "object",
+      "help": "Question number to answer. Supply the questions output too.",
+      "default": null
+    },
+    "to": {
+      "type": "str",
+      "help": "Build to shape, finish or compare.",
+      "default": null,
+      "enum": [
+        "shape",
+        "finish",
+        "compare"
+      ]
+    },
+    "engine": {
+      "type": "str",
+      "help": "Run a cad or blender script in its work area.",
+      "default": null,
+      "enum": [
+        "cad",
+        "blender"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "default": null,
+      "help": "Extra fields listed for the selected mode."
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "sheet": "$sheet"
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Build from registered pictures](../../../../docs/artpipe/3D-FROM-PICTURE.md)"
+}

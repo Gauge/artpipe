@@ -41,9 +41,12 @@ class HostInfoContracts(unittest.TestCase):
         with patch.object(Path, "read_text", side_effect=OSError), \
                 patch.object(host.os, "sysconf", side_effect=OSError, create=True):
             with patch.object(host.sys, "platform", "darwin"), \
-                    patch.object(host.ctypes, "CDLL", return_value=SimpleNamespace(sysctlbyname=sysctl)) as library:
+                    patch.object(host.ctypes, "CDLL", return_value=SimpleNamespace(sysctlbyname=sysctl)) as library, \
+                    patch.dict(sys.modules, psutil=SimpleNamespace(virtual_memory=lambda: SimpleNamespace(available=48 * 2**20))):
                 self.assertEqual(host._physical_ram_mib(), 128)
-                self.assertIsNone(host._physical_ram_mib(available=True))
+                self.assertEqual(host._physical_ram_mib(available=True), 48)
+                with patch.dict(sys.modules, psutil=None):
+                    self.assertIsNone(host._physical_ram_mib(available=True))
             library.assert_called_once_with("libc.dylib")
             with patch.object(host.sys, "platform", "win32"), \
                     patch.object(host.ctypes, "windll", SimpleNamespace(

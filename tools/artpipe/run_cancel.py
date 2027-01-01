@@ -1,4 +1,5 @@
 """Take back one run: end its own process, then its own tickets. Never a process that also does other work, never the server."""
+from contextlib import ExitStack, closing
 import os
 import signal
 import time
@@ -41,39 +42,78 @@ def _settle(queue, tickets):
         pass
 
 
-def cancel(record, inner=None):
-    process = record.state.get("owner") or {}
-    # A saved name of an inner run is believed only where the same process draws it, else its ticket is somebody else's.
-    mine = inner and all((inner.state.get("owner") or {}).get(key) == process.get(key) for key in ("host", "pid", "birth"))
-    runs = [record, *([inner] if mine else ())]
-    stopped, note = False, None
-    if record.observed()["state"] in ("ok", "failed", "interrupted"):
-        note = "The run had ended before."
-    elif record.runner()["alive"]:
-        if process.get("alone") and process["pid"] != os.getpid():
-            stopped = _stop(process, record.folder)
-        else:
-            note = (f"Process {process['pid']} also does other work, so it goes on and only this run's tickets are taken back. "
-                    "A saved job may be tried again, see ./art queue status.")
+def _queues(runs):
     import gpu_cards
 
-    taken, unconfirmed = [], []
     extra_devices = sorted({d for run in runs if (d := (run.state.get("config") or {}).get("small_gpu_device"))
                             and gpu_cards.index(d) is not None and d != run.state.get("card")})
     for root in {run.root for run in runs}:
-        for device in (None, *extra_devices):
-            queue = broker.Broker(root, device=device) if device is not None else broker.Broker(root)
-            try:
-                for row in queue.list():
-                    scope = str(row["job"].get("step_scope") or "")
-                    if row["id"] in [run.queue_id() for run in runs] or any(scope.startswith(run.state["id"] + "/") for run in runs):
-                        try:
-                            (taken if queue.cancel(row["id"]) else unconfirmed).append(row["id"])
-                        except OSError:         # the server does not answer
-                            unconfirmed.append(row["id"])
-                _settle(queue, taken)
-            finally:
-                queue.close()
+        devices = [None, *extra_devices]
+        if (root / "data/artpipe/cpu/broker.sqlite3").is_file():
+            devices.append("cpu")
+        for device in devices:
+            yield broker.Broker(root, device=device)
+
+
+def _matches(runs, key, job):
+    scope = str(job.get("step_scope") or "")
+    return any(key == run.queue_id() or scope.startswith(run.state["id"] + "/") for run in runs)
+
+
+def _same_process(process, other):
+    return isinstance(other, dict) and all(other.get(key) == process.get(key) for key in ("host", "pid", "birth"))
+
+
+def _owns_runner(process, runs, queues):
+    # The runtime, even when it is itself a checkout, can hold another project's manifest.
+    verified = process.get("checkout") == str(runs[0].store.root)
+    if "checkout" in process and not verified:
+        return False
+    for queue in queues:
+        for key, job in queue.unfinished_jobs():
+            if not _matches(runs, key, job):
+                continue
+            if not broker._owns_ticket(job):
+                return False
+            # Older manifests lack a checkout. A matching scope alone doesn't identify the process.
+            if _same_process(process, job.get("owner") or job.get("client")):
+                verified = True
+    return verified
+
+
+def cancel(record, inner=None):
+    process = record.state.get("owner") or {}
+    # A saved name of an inner run is believed only where the same process draws it, else its ticket is somebody else's.
+    mine = inner and _same_process(process, inner.state.get("owner"))
+    runs = [record, *([inner] if mine else ())]
+    stopped, note = False, None
+    taken, unconfirmed = [], []
+    with ExitStack() as stack:
+        queues = [stack.enter_context(closing(queue)) for queue in _queues(runs)]
+        if record.observed()["state"] in ("ok", "failed", "interrupted"):
+            note = "The run had ended before."
+        elif record.runner()["alive"]:
+            if not process.get("alone") or process["pid"] == os.getpid():
+                note = (f"Process {process['pid']} also does other work, so it goes on and only this run's tickets are taken back. "
+                        "A saved job may be tried again, see ./art queue status.")
+            elif _owns_runner(process, runs, queues):
+                stopped = _stop(process, record.folder)
+            else:
+                note = (f"Runner ownership could not be verified. Use ./art cancel {record.state['id']} from the checkout "
+                        "that started the run. Older runs need an active ticket that identifies the runner.")
+
+        # The runner may have submitted one more ticket before stopping. Check each ticket again at cancellation.
+        for queue in queues:
+            for row in queue.list():
+                if _matches(runs, row["id"], row["job"]):
+                    try:
+                        (taken if queue.cancel(row["id"]) else unconfirmed).append(row["id"])
+                    except broker.TicketOwnershipError as error:
+                        unconfirmed.append(row["id"])
+                        note = f"{note} {error}" if note else str(error)
+                    except OSError:         # the server does not answer
+                        unconfirmed.append(row["id"])
+            _settle(queue, taken)
     now = Run(record.root, record.state["id"], record.store.home)
     if stopped and now.state["state"] in ("ok", "failed"):       # it ended by itself in the same moment
         asked(record.folder)

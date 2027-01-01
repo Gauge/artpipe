@@ -94,7 +94,7 @@ FIELDS = {
     "dirsprite": dirsprite.FIELDS,
     "video": video.FIELDS,
     "interpolate": interpolate.FIELDS,
-    "mesh": "input front left back right faces material matte texture_size resolution remesh allow_open glbpack",
+    "mesh": "input front left back right faces material matte texture_size resolution remesh allow_open glbpack loading",
     "meshprep": "input low cage pivot uv_set uv_tile decal bake_maps " + " ".join(MESHPREP_DEFAULTS) + " glbpack",
     "impostor": "input " + " ".join(impostor.DEFAULTS),
     "parallax": "layers spacing height depths crop glbpack",
@@ -460,11 +460,13 @@ def describe(*, deprecations=None):
         }
     fields["mesh"].update(required=["input or front"],
                           help={"front": "Replace input with front and one or more of left, back, right for Pixal3D. In left the figure looks left.",
-                                "faces": "At resolution 1024 the default is 64000 faces and solid repair uses 512 cells."},
+                                "faces": "At resolution 1024 the default is 64000 faces and solid repair uses 512 cells.",
+                                "loading": "Choose lean with model=pixal3d for a PBR mesh from one transparent cutout "
+                                           "on Linux with CUDA. For multiple views use comfy with model=pixal3d."},
                           defaults=dict(faces=16000, material="pbr", matte="auto", texture_size=1024,
-                                        resolution=512, remesh=False, allow_open=False, model="mesh", batch_size=1),
+                                        resolution=512, remesh=False, allow_open=False, model="mesh", batch_size=1, loading="comfy"),
                           choices=dict(material=["pbr", "clay", "vertex"], matte=["auto", "alpha", "birefnet"],
-                                       resolution=[512, 1024], texture_size=[1024, 2048]))
+                                       resolution=[512, 1024], texture_size=[1024, 2048], loading=["comfy", "lean"]))
     fields["particles"].update(
         choices={"effect": list(sprites.PARTICLE_EFFECTS)},
         defaults={k: list(v) if isinstance(v, list) else v for k, v in sprites.PARTICLE_DEFAULTS.items()},
@@ -537,15 +539,18 @@ def step(j, used, local, slots=None, *, inspect_media=False):
         error = ValueError(f"{name}: unsupported keys {sorted(extras)}. "
                            f"{remedy + ' ' if remedy else ''}See {command} for accepted fields.")
         error.fix_cmd = command
+        error.valid = sorted({*FIELDS[k].split(), "id", "seed"})
         raise error
     if k == "mesh":
         import mesh_views
+        from capabilities.mesh import run as mesh_runner
         views = mesh_views.pictures(j)
+        mesh_runner.validate(j)
         if views and ("front" not in views or "input" in j):
             raise ValueError("mesh needs front with named views. Use input only for a single picture.")
         if len(views) > 1 and (j.get("variant", "pixal3d") != "pixal3d" or j.get("model", "mesh") not in ("mesh", "pixal3d")):
             raise ValueError("Multiple mesh views require Pixal3D")
-        if len(views) <= 1 and (j.get("model") == "pixal3d" or j.get("variant") == "pixal3d"):
+        if not mesh_runner.selected(j) and len(views) <= 1 and (j.get("model") == "pixal3d" or j.get("variant") == "pixal3d"):
             raise ValueError("Pixal3D needs front and one or more of left, back and right")
         if len(views) > 1 and j.get("matte") == "birefnet":
             raise ValueError("Use cutout first for multiple mesh views.")
@@ -794,7 +799,9 @@ def step(j, used, local, slots=None, *, inspect_media=False):
             looklock.inside(j, local)
         handoffs.validate(j, used, local)
     except (TypeError, KeyError, ValueError, OSError, AttributeError, IndexError) as exc:
-        raise ValueError(f"{name}: {caller_files.explain(j, local, exc)}") from exc
+        problem = ValueError(f"{name}: {caller_files.explain(j, local, exc)}")
+        vars(problem).update(vars(exc))
+        raise problem from exc
 
 
 def paths(j):
@@ -1585,7 +1592,7 @@ def check_inputs(j, used, local, slots=None, *, inspect_media=False):
         else:
             f = local(p)
         if not f.exists():
-            raise FileNotFoundError(f"missing {p}")
+            raise caller_files.absent(f, p)
         if k == "dircheck":
             import_module("dircheck").check_path(f, inspect_media=inspect_media, image_header=_image_header)
             continue
@@ -1614,6 +1621,9 @@ def check_inputs(j, used, local, slots=None, *, inspect_media=False):
             if f.is_dir() or f.suffix.lower() == ".json":
                 continue
             raise ValueError(f"{p} needs a removal folder or removal.json")
+        if ("directory" in types and f.is_dir() and plugin
+                and (accept_directory := registry.hook(k, "accept_directory")) and accept_directory(role, f)):
+            continue
         if "directory" in types and f.is_dir():
             if not vid2sheet.png_sequence(f):
                 raise ValueError(f"{p} needs a directory of PNG frames")
@@ -1778,6 +1788,9 @@ def settings(j):
     for field in ("prompt", "text", "voice", "language", "instruction", "sampler", "scheduler"):
         if field in j and (not isinstance(j[field], str) or not j[field].strip()):
             raise ValueError(f"{field} must be nonempty text")
+    if k != "pixelize" and ("sampler" in j or "scheduler" in j):
+        from choice import check_names
+        check_names(j)
     for field in ("style", "negative"):
         if field in j and not isinstance(j[field], str):
             raise ValueError(f"{field} must be text")

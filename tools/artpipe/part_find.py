@@ -442,7 +442,8 @@ def hand_points(rgb, hand, side, points=None, *, session=None):
 
 
 def hand_model(threads=4):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
     import refpose
     path = refpose.find(*HAND_MODEL)
     opts = ort.SessionOptions()
@@ -452,6 +453,9 @@ def hand_model(threads=4):
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from startup_env import disable_reporting
+    disable_reporting()
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--worker", required=True, type=Path)
     _work(ap.parse_args().worker)

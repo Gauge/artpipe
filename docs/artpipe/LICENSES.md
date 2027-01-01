@@ -5,10 +5,9 @@
 Artpipe's own code, guides and workflow files are under the [MIT License](../../LICENSE). Copyright 2026 the Artpipe contributors.
 Code taken from other projects keeps its licence, as the [third-party notices](../../THIRD_PARTY_NOTICES.md) say. Models, tools and packages that Artpipe downloads are not part of it: each has its own terms below.
 
-## Restricted terms on installed weights
+## Restricted terms on optional weights
 
-Three non-commercial licences cover weights that are present on disk right now, so they block
-commercial delivery until they are replaced.
+Check these restrictions when choosing weights for a job. Use `./art models NAME` to see whether a weight is installed in your runtime.
 
 | Local file | Terms | Commercial weights | Commercial outputs |
 |---|---|---|---|
@@ -25,7 +24,7 @@ Project policy in `AGENTS.md` limits Anima (`engine=anime`) to non-commercial, n
 Entries elsewhere in this file marked `Review pending`, or with `unknown` commercial columns, are
 not cleared for commercial use. The NC and research-only rows in
 [Tools, distributions and other reviewed models](#tools-distributions-and-other-reviewed-models)
-are alternatives that are not installed on this host; do not download them for commercial work.
+should be skipped for commercial work.
 
 Voice rights and consent for a cloned or synthetic speaker are separate from any weight licence
 and are not settled anywhere in this file.
@@ -71,29 +70,18 @@ This summary consolidates every pinned model, tool, node pack and Python package
 - **2x-AnimeSharpV4 RCAN (`upscale.animesharp-rcan`)**: CC-BY-NC-SA-4.0 weights; **output commercial status unknown**.
 - **SAM 3 (`sam3`)**: pinned from an unofficial Hugging Face mirror (`AEmotionStudio/sam3`) because Meta's repo is gated without hashes.
 
-### Licence risks raised by the body-sculpt research
+### Licence checks for body reconstruction and pose estimation
 
-`docs/dev/research/BODY-SCULPT.md` (branch `p3dbody`, `37c6e6a`) parks three licence risks.
-Each was checked against the source and the model cards rather than copied from that document.
-None of the three is installed on this host, so none blocks a current delivery. All three block
-adoption of the body-sculpt approaches until they are resolved.
+The source and model terms below concern separate routes. Check advisories against the route and weights actually used.
 
-**TRELLIS.2 GLB export and nvdiffrast.** Not used by the default install, so this is a
-note rather than an open risk. The `mesh` kind reaches TRELLIS.2 through
-`tools/artpipe/spatial.py:trellis`, which builds a ComfyUI graph and ends in the core `SaveGLB`
-node at `spatial.py:85` and `spatial.py:105`. `nvdiffrast` is **not** referenced anywhere in this
-repository, is **not** installed in the ComfyUI virtualenv at `comfyui/.venv`, and **no** custom
-node under `comfyui/custom_nodes` references it, so the upstream dependency in TRELLIS.2's own GLB
-export never reaches an Artpipe code path. The registry already lists `trellis2.int8`,
-`trellis2.shape-vae` and `trellis2.texture-vae` as MIT, and that is unchanged. Re-check after any
-ComfyUI node change, and prefer the raw geometry where an nvdiffrast-dependent export is involved.
-Research recommends the same.
+**TRELLIS.2 GLB export and nvdiffrast.** Artpipe's TRELLIS.2 graph in `tools/artpipe/spatial.py`
+uses ComfyUI's `SaveGLB` and avoids the upstream exporter’s `nvdiffrast` dependency. The registry lists
+`trellis2.int8`, `trellis2.shape-vae` and `trellis2.texture-vae` as MIT. Check custom export nodes separately.
 
-**DWPose, RTMW and ViTPose training data.** `DWPose` is already logged as Apache-2.0 in
+**DWPose training data.** `DWPose` is logged as Apache-2.0 in
 [Tools, distributions and other reviewed models](#tools-distributions-and-other-reviewed-models).
 The code licence does not cover the training data. DWPose-L returns 133 COCO-WholeBody
-keypoints. COCO-WholeBody and UBody are research-only. **Status unclear: ask before using these weights commercially.** RTMW and ViTPose
-appear nowhere in this repository, so nothing is staged for them today.
+keypoints. COCO-WholeBody and UBody are research-only. **Status unclear: ask before using these weights commercially.**
 
 Install both CPU ONNX files with `./art install --component dwpose` only after that question is settled for the use at hand.
 
@@ -194,8 +182,9 @@ Primary licence texts verified directly from the downloaded files:
 |---|---|---:|---|
 | [Three.js 0.160.1 npm tarball](https://registry.npmjs.org/three/-/three-0.160.1.tgz) | MIT, license retained in tools/dev/review_ui/three (its meshopt_decoder.module.js: meshoptimizer 0.18, MIT, notice in the file) | 9,406,353 | `d462f9bb4a53d0a75f5ebba49ec1c69847f166cd1bd6cbfdd98ce0b5b7988609` |
 
-Vendored the minified module, GLTFLoader, OrbitControls and BufferGeometryUtils.
-The three add-ons use local relative imports and have trailing whitespace removed.
+The gallery and 3D viewer share the minified module, `GLTFLoader.js`, `OrbitControls.js` and `BufferGeometryUtils.js`.
+The viewer also uses `OBJLoader.js`, `STLLoader.js` and `PLYLoader.js` from `package/examples/jsm/loaders/` in the pinned tarball.
+The add-ons use local relative imports and have trailing whitespace removed.
 
 ## Procedural fracture
 
@@ -955,6 +944,10 @@ synthetic speaker are a separate question that this file does not settle.
 | meshoptimizer / gltfpack v1.3 (Linux archive) | `packages/gltfpack/gltfpack-ubuntu.zip` | MIT | 1977681 | `0666d9dc40d60fe5b9a45f3fc24f8e6ca87112974bd5de9ca57152aa13d06017` | [v1.3 release](https://github.com/zeux/meshoptimizer/releases/download/v1.3/gltfpack-ubuntu.zip) |
 | meshoptimizer / gltfpack v1.3 (`gltfpack` binary) | `packages/gltfpack/gltfpack` | MIT | 4120144 | `595441045457bf3d069ec14fa807b1034d324db003bd66ac6377977cc11e7da3` | Extracted from `gltfpack-ubuntu.zip` |
 
+## CAD material wheel
+
+`threejs-materials==1.2.5` identifies its Python package as Apache-2.0. Its bundled wood presets use local `wood_src` maps. The wheel records their source as `custom` and leaves the asset URL and license blank. Original asset provenance and redistribution terms are unresolved. CAD setup omits those maps from the installed worker, and the closed CAD runner masks them on existing installs. [Pinned wheel](https://pypi.org/project/threejs-materials/1.2.5/) · [Bundle recipe](https://github.com/build123d/threejs-materials/blob/v1.2.5/scripts/build_bundle.py#L291-L305) · [CAD texture details](CAD-TEXTURES.md).
+
 ## Linux x86_64 setup downloads
 
 Checked 2026-12-16. [Archive pins](../../setup.lock.json) include exact URLs, sizes in bytes and digests.
@@ -971,7 +964,7 @@ Use each package's bundled notices for redistribution.
 | MV-Adapter source 4277e00, UniRig source 6793c66 | Apache-2.0, MIT respectively | [MV-Adapter](https://github.com/huanngzh/MV-Adapter/tree/4277e0018232bac82bb2c103caf0893cedb711be), [UniRig](https://github.com/VAST-AI-Research/UniRig/tree/6793c6640ff01c8fb389f3993434124bb43d2933) |
 | CTranslate2 4.9.4, CPython 3.12 Linux x86-64 wheel (28,791,074 bytes, SHA-256 `8bd37fe8d5146685c38b3f09f9d01d4f061096383b3a9f44a7fb8a07d1c78d6c`) | MIT | [Wheel](https://files.pythonhosted.org/packages/af/bf/2e1916033f06b1e5db8f2f2c66b9bbbcd99084dd0dfe3bce65ab1929d22a/ctranslate2-4.9.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl), [release and license](https://github.com/OpenNMT/CTranslate2/tree/v4.9.4) |
 | Python SoX wrapper 1.5.0 | BSD-3-Clause | [PyPI source](https://pypi.org/project/sox/1.5.0/) |
-| Isolated Python tools, CPython 3.12 | Per-file license, bytes and SHA-256 in each requirements list | [PyPI](https://pypi.org/simple/) unless explicitly linked in [cli](../../workflows/artpipe/setup/cli.txt), [voice](../../workflows/artpipe/setup/voice.txt), [audioqa](../../workflows/artpipe/setup/audioqa.txt), [acestep](../../workflows/artpipe/setup/acestep.txt), [RIFE](../../workflows/artpipe/setup/rife.txt), [UniRig](../../workflows/artpipe/setup/unirig.txt), [UniRig with CUDA](../../workflows/artpipe/setup/unirig-cuda.txt), [MV-Adapter](../../workflows/artpipe/setup/mvadapter.txt) |
+| Isolated Python tools, CPython 3.12 | Per-file license, bytes and SHA-256 in each requirements list | [PyPI](https://pypi.org/simple/) unless explicitly linked in [cli](../../workflows/artpipe/setup/cli.txt), [voice](../../workflows/artpipe/setup/voice.txt), [audioqa](../../workflows/artpipe/setup/audioqa.txt), [CAD](../../workflows/artpipe/setup/cad.txt), [acestep](../../workflows/artpipe/setup/acestep.txt), [RIFE](../../workflows/artpipe/setup/rife.txt), [UniRig](../../workflows/artpipe/setup/unirig.txt), [UniRig with CUDA](../../workflows/artpipe/setup/unirig-cuda.txt), [MV-Adapter](../../workflows/artpipe/setup/mvadapter.txt) |
 | ComfyUI core, [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager), [ComfyUI_IPAdapter_plus](https://github.com/cubiq/ComfyUI_IPAdapter_plus), [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux) | GPL-3.0 for the first three, Apache-2.0 for the last (commercial use permitted; GPL-3.0 source obligations apply if redistributing software) | [Exact Git URLs and commits](../../comfyui.lock.json), [ComfyUI-Manager](https://github.com/Comfy-Org/ComfyUI-Manager/tree/07b89ca515c29a2ee1f2fb735b96f9402430f76e), [auxiliary node license](https://github.com/Fannovel16/comfyui_controlnet_aux/blob/c2655d2970d810d8a3d71deed204cdf416b66132/LICENSE.txt) |
 | ComfyUI 0.50.0 core `908b255d84823bcd8449ce149bdd1ef3706a6490` (pinned) and ControlNet auxiliary `31f5a0558a8453ba1305d5fc10b4f75ed8f82b7c` (planned, not pinned) | GPL-3.0 and Apache-2.0, respectively | [Core source and license](https://github.com/Comfy-Org/ComfyUI/blob/908b255d84823bcd8449ce149bdd1ef3706a6490/LICENSE), [auxiliary source and license](https://github.com/Fannovel16/comfyui_controlnet_aux/blob/31f5a0558a8453ba1305d5fc10b4f75ed8f82b7c/LICENSE.txt) |
 | torch 2.14.1, torchaudio 2.11.0, torchvision 0.29.1 (+cu130) | Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSL-1.0 and MIT for torch, BSD for the other two, and bundled notices | [PyTorch cu130 index](https://download.pytorch.org/whl/cu130/) |
@@ -1782,6 +1775,21 @@ Recorded by `./art licenses --download ID ...` from verified entries in the runt
 | [`models/fastdiag-safety/preprocessor_config.json`](<https://huggingface.co/d0gr/falconsai-nsfw-detector-onnx/resolve/7b38a3b35c797361399bcabbea95aa6f4ca87908/preprocessor_config.json>) | Apache-2.0 | 325 | `a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d` |
 | [`comfyui/models/diffusion_models/pixal3d_multiview_int8_convrot.safetensors`](<https://huggingface.co/Comfy-Org/Pixal3D/resolve/18e1dedea2294d98e81a74897e6e760fb268ac07/diffusion_models/pixal3d_multiview_int8_convrot.safetensors>) | MIT (Pixal3D) | 5,584,555,824 | `6b1eb3328930d921d3b57508d9c46cceec1c174dcedeebc14f176ab67d49f477` |
 | [`comfyui/models/clip_vision/dino_v3_L_naf_fp32.safetensors`](<https://huggingface.co/Comfy-Org/Pixal3D/resolve/18e1dedea2294d98e81a74897e6e760fb268ac07/clip_vision/dino_v3_L_naf_fp32.safetensors>) | DINOv3 License, Meta AI; NAF packaged by Comfy-Org under Pixal3D MIT | 1,215,214,176 | `4ad2ec4e0879a5b5b04cd97325cc37da954a7b6edca5170b86510f17f2b2290f` |
+| [`tmp/x11-3d-edit/sources/wooden_spoon/wooden_spoon_1k.gltf`](<https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_spoon/wooden_spoon_1k.gltf>) | CC0-1.0 | 2,773 | `a52eb77766cc5fa4327c307dcc343ad5810f1c756c1d00a361faa929c496e1d9` |
+| [`tmp/x11-3d-edit/sources/wooden_spoon/textures/wooden_spoon_arm_1k.jpg`](<https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_spoon/wooden_spoon_arm_1k.jpg>) | CC0-1.0 | 550,279 | `6ed31d6e211975d3181bc512f1617e8898821cab70f8ed8fc6cf2f91a5dfc6a2` |
+| [`tmp/x11-3d-edit/sources/wooden_spoon/textures/wooden_spoon_diff_1k.jpg`](<https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_spoon/wooden_spoon_diff_1k.jpg>) | CC0-1.0 | 416,433 | `3eff89d7363e54e2476749b4caa03e28547d86f6194e4c6db138ce78343de41b` |
+| [`tmp/x11-3d-edit/sources/wooden_spoon/wooden_spoon.bin`](<https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_spoon/wooden_spoon.bin>) | CC0-1.0 | 153,184 | `c5127424529569f326cdd5290ebce748f2e2947a584df28c6d8f01cb63a93535` |
+| [`tmp/x11-3d-edit/sources/wooden_spoon/textures/wooden_spoon_nor_gl_1k.jpg`](<https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_spoon/wooden_spoon_nor_gl_1k.jpg>) | CC0-1.0 | 851,908 | `89968d316e323070dcfe598fec9c86c7586764ff83e9a413f83e52b4d6c84f5a` |
+| [`tmp/x11-3d-edit/sources/rock_09/rock_09_1k.gltf`](<https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_09/rock_09_1k.gltf>) | CC0-1.0 | 2,745 | `636e57eb0090889627da18edaec202ff9f65f83101b94f91b7da4d21dc080ab9` |
+| [`tmp/x11-3d-edit/sources/rock_09/textures/rock_09_arm_1k.jpg`](<https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_09/rock_09_arm_1k.jpg>) | CC0-1.0 | 322,950 | `594e2cec49e6bb40bd9bab2649e37dcc261079456cf4d6f680f56770c19db5ea` |
+| [`tmp/x11-3d-edit/sources/rock_09/textures/rock_09_nor_gl_1k.jpg`](<https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_09/rock_09_nor_gl_1k.jpg>) | CC0-1.0 | 757,031 | `2195b5c7da3a23af2a5f93dbb20f38bc069028509b106397bc8d2aee0bc55729` |
+| [`tmp/x11-3d-edit/sources/rock_09/textures/rock_09_diff_1k.jpg`](<https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_09/rock_09_diff_1k.jpg>) | CC0-1.0 | 595,103 | `afb7ae5ae82238d304aba589391ac6bc87f7cf1dbfe50980c21f762cfdd87efd` |
+| [`tmp/x11-3d-edit/sources/rock_09/rock_09.bin`](<https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_09/rock_09.bin>) | CC0-1.0 | 286,592 | `780c37d6fc11ca3a01c3763535ef883908b6007271a46bd446d2289ded820751` |
+| [`packages/fitviews/wheels/mitsuba-3.10.0-cp310-abi3-manylinux_2_28_x86_64.whl`](<https://files.pythonhosted.org/packages/09/c7/74f78447c541322989a27457232f92d4ad08a2a852c3e806ba1a4a7fee4b/mitsuba-3.10.0-cp310-abi3-manylinux_2_28_x86_64.whl>) | BSD-3-Clause | 66,326,425 | `710ae87e2a42f13b2662a570ec0bc83b86135fee05327de0f538a5bae826ed9e` |
+| [`packages/fitviews/wheels/drjit-1.6.0-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl`](<https://files.pythonhosted.org/packages/5f/09/3e2d2fefc9e5989c4b40c8dddae4138f965192b484c1b2d3e24fdb2fa3fd/drjit-1.6.0-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl>) | BSD-3-Clause | 5,424,421 | `5687513e63bbc6354fe0920f5068462b915afc8bf72f1e1e064dcf93ee7cf305` |
+| [`packages/fitviews/wheels/nanobind_backend-1.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl`](<https://files.pythonhosted.org/packages/b9/2c/7fb13ecb1e8c0c268e26c6bc44be4a7f51996b2a3c006749ce6fc4fd7da2/nanobind_backend-1.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl>) | BSD-3-Clause | 106,063 | `6aa9864050cc5fd1ff59d1f9b79740efa278515eed27af848efae07125c029b8` |
+| [`data/artpipe/printprep/wheels/libigl-2.6.3-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl`](<https://files.pythonhosted.org/packages/d9/8b/b7301db9fbe233aeec747287b258a80ae13849aeb154bce5a77cec465ec7/libigl-2.6.3-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl>) | MPL-2.0 and GPL-3.0-or-later (CGAL module) | 13,899,966 | `a27f0bb4b8b4d09b663c2b3ec7dfd40269f5f7be08ac5cdd56d8973caf20bbe3` |
+| [`packages/gltf-validator-2.0.0-dev.3.10/gltf_validator-2.0.0-dev.3.10-linux64.tar.xz`](<https://github.com/KhronosGroup/glTF-Validator/releases/download/2.0.0-dev.3.10/gltf_validator-2.0.0-dev.3.10-linux64.tar.xz>) | Apache-2.0 | 2,082,740 | `168eba887964125abe17ae97899b38d0b3cfd73c266c78424c194929ddcbc522` |
 | [`output/character-test-1226/source/figure.png`](<https://haruhitv-anniversary.com/images/chara/chara/a_001.png>) | Copyrighted reference image. No reuse licence stated on the official character page. Redistribution and commercial use not cleared. | 337,214 | `7331143e6f1f61107fa5d42b674a0d19827d64dd6c989a3997b819a94d6f82ff` |
 | [`models/moss-vae-safetensors/diffusion_pytorch_model.safetensors`](<https://huggingface.co/AEmotionStudio/moss-soundeffect-models/resolve/41a7f2b0b829dfc8a043dd644a38d7fc71827470/vae/diffusion_pytorch_model.safetensors>) | Apache-2.0 | 1,486,388,976 | `2a083b245fae0c76c61dc40d13726b879b31a1b1f8c979644423aa967b5b2f28` |
 | [`models/moss-vae-safetensors/config.json`](<https://huggingface.co/AEmotionStudio/moss-soundeffect-models/resolve/41a7f2b0b829dfc8a043dd644a38d7fc71827470/vae/config.json>) | Apache-2.0 | 661 | `d80341bb61a8e1c7562fde7c2a14c630252afc0755303136a8cdb657980837dc` |

@@ -19,11 +19,14 @@ import shutil
 import sys
 import time
 
-import numpy as np
-from PIL import Image
-
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 import refcheck  # noqa: E402
 
 # Which check should catch each case.

@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "group": "spatial",
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md). Native evidence is saved beside the answer.",
+  "review": "Read the verdict and inspect the proposal or verification evidence.",
+  "kind": "separate3d",
+  "summary": "Propose named parts, then cut along stored triangle edges.",
+  "job": {
+    "3d models": {
+      "separate3d": "propose and cut named parts in one skin"
+    }
+  },
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "One static, self-contained uncompressed GLB."
+    },
+    "proposal": {
+      "types": [
+        "directory"
+      ],
+      "help": "The data output of a separate3d proposal."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": "propose",
+      "help": "Proposal or approved split.",
+      "enum": [
+        "propose",
+        "cut"
+      ]
+    },
+    "parts": {
+      "type": "list",
+      "default": null,
+      "help": "Part names, or rows with words or [view, x, y] points. A point-only row can omit its name. Omit parts for numbered textured views."
+    },
+    "nodes": {
+      "type": "list",
+      "default": null,
+      "help": "Only these named mesh nodes."
+    },
+    "views": {
+      "type": "list",
+      "default": null,
+      "help": "Camera pairs, each yaw and pitch in degrees."
+    },
+    "rest": {
+      "type": "str",
+      "default": null,
+      "help": "Name for unclaimed surface. Defaults to rest."
+    },
+    "changes": {
+      "type": "list",
+      "default": null,
+      "help": "Patch assignments with patch number and part name."
+    },
+    "answers": {
+      "type": "object",
+      "default": null,
+      "help": "Question numbers from proposal.json mapped to accepted part names."
+    },
+    "closer": {
+      "type": "int",
+      "default": null,
+      "help": "Maximum rounds of close views at uncertain borders."
+    },
+    "loose": {
+      "type": "str",
+      "default": null,
+      "enum": ["whole", "cut"],
+      "help": "Keep loose pieces whole, or let different names share a loose piece."
+    },
+    "unsure": {
+      "type": "str",
+      "default": null,
+      "help": "Keep undecided surface separate, or use its strongest name.",
+      "enum": [
+        "separate",
+        "best"
+      ]
+    },
+    "pieces": {
+      "type": "bool",
+      "default": null,
+      "help": "Also export a GLB per part."
+    }
+  },
+  "example": {
+    "model": "$model",
+    "parts": [
+      "body",
+      "handle"
+    ]
+  },
+  "short_guide": true,
+  "guide_doc": "[Split and fill](../../../../docs/artpipe/PARTS-3D.md)"
+}

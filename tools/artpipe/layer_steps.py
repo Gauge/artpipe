@@ -3154,6 +3154,9 @@ def proposal(path):
     import numpy as np
 
     folder = Path(path) if Path(path).is_dir() else Path(path).parent
+    if not (folder / "elements.json").is_file() and (folder / "layerset.json").is_file():
+        raise ValueError("tree needs a layerfind proposal. To continue a layerise run, use its resume checkpoint. "
+                         "Run ./art next RUN/STEP for the ready order.")
     tree = layer_tree.load(folder / "tree.json")
     parts = {p["name"]: p for p in tree["parts"]}
     masks, _ = layer_discover.load_elements(folder / "elements.json")
@@ -3838,6 +3841,8 @@ def apply_round_changes(tree, rows, changes, resolve, *, find=False):
     import copy
     import layer_tree
     import numpy as np
+
+    layer_tree.check_changes(changes, allow_paths=True)
     from PIL import Image
 
     changes = copy.deepcopy(changes)

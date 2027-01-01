@@ -223,11 +223,16 @@ class RotationBoundaryTests(unittest.TestCase):
             with Image.open(mask) as image:
                 self.assertEqual((image.mode, image.size), ("L", (240, 320)))
                 self.assertEqual(image.getextrema(), (0, 255))
+            first_report = report.read_bytes()
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                ROT.main(["drift", str(first), str(first), "--json", str(report)])
+            self.assertEqual(report.read_bytes(), first_report)
+            drift_report = root / "drift.json"
             stream = StringIO()
             with redirect_stdout(stream):
-                code = ROT.main(["drift", str(first), str(first), "--json", str(report)])
+                code = ROT.main(["drift", str(first), str(first), "--json", str(drift_report)])
             self.assertEqual(code, 0)
-            self.assertEqual(stream.getvalue(), report.read_text())
+            self.assertEqual(stream.getvalue(), drift_report.read_text())
             self.assertTrue(json.loads(stream.getvalue())["ok"])
             gray = root / "grayscale.png"
             Image.new("L", (2, 3), 15).save(gray)

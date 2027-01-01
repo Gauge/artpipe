@@ -6,13 +6,7 @@ verified: 573d3c586
 # retarget: transfer motion to a rigged model
 Read when: applying a motion clip to a character or repairing contact
 
-Use a skinned binary glTF (`.glb`) from [rig](rig.md) or a compatible external rig. Read `./art describe retarget --full` for fields.
-
-```sh
-./art motions list
-./art motions fetch walk
-./art make retarget '{"input":"input/rigged.glb","library":"walk","root_motion":false,"loop":true,"fps":24}'
-```
+Use a skinned binary glTF (`.glb`) from [rig](rig.md) or a compatible external rig. Select a motion from the library and fetch it before using its name as `library`. Read `./art describe retarget --full` for fields.
 
 Choose `library` or `motion`. Use approved BVH, FBX or GLB motion files and select a unique named `clip` when a GLB or FBX contains several actions. `trim` uses seconds and `scale` changes root translation. For unmatched joints, use a one-to-one `bone_map` from source to target, for example `{"LeftArm":"upperarm.l"}`. Set `auto_map: false` to use that map alone. Check `mapping.json` for missed joints, warnings and the final clip name. Retarget appends a take and gives colliding names a numeric suffix.
 

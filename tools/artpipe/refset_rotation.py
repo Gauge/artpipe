@@ -253,6 +253,9 @@ def _load_rgb(path: str | Path):
 
 
 def main(argv: list[str] | None = None) -> int:
+    from startup_env import disable_reporting
+    disable_reporting()
+
     import numpy as np
     from PIL import Image
 
@@ -268,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
     p_dr.add_argument("end360")
     p_dr.add_argument("--json")
     args = ap.parse_args(argv)
+    from owned_paths import new_text, unused
+    unused(*(path for path in (args.json, getattr(args, "mask_out", None),) if path))
     if args.cmd == "disagree":
         ra, rb = _load_rgb(args.view_a), _load_rgb(args.view_b)
         res = row_disagreement(ra, rb)
@@ -280,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     txt = json.dumps(res, indent=1)
     print(txt)
     if args.json:
-        Path(args.json).write_text(txt + "\n", encoding="utf-8")
+        new_text(args.json, txt + "\n")
     return 0 if res["ok"] else 1
 
 

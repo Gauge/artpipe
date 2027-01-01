@@ -135,7 +135,8 @@ def run(step, dest, resolve, render):
             source = square(resolve(step["input"]), folder)
             return pixelize.pixelize(dict(kind="pixelize", input=step["input"], seed=step["seed"],
                                           size=[32, 32]), dest, lambda _: source, render)
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
 
     features = condition(wording(step["prompt"], prompt_prefix=step.get("prompt_prefix", DEFAULT_PROMPT_PREFIX)))
     options = ort.SessionOptions()

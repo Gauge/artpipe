@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure whether a local model can choose a goal from the route catalogue."""
+"""Measure whether a local model can choose a goal from a route menu or catalogue."""
 import argparse
 import json
 import re
@@ -13,8 +13,8 @@ import art_config
 import vlm_client
 
 PROMPT = (
-    "Choose the single Artpipe goal or kind that best meets the request, using the catalogue. "
-    "Return only its name. If the catalogue offers no suitable goal, return NONE."
+    "Choose the single Artpipe goal or kind that best meets the request, using the route listing. "
+    "Return only its name. If the listing offers no suitable goal, return NONE."
 )
 
 
@@ -31,17 +31,18 @@ def cases(path):
             yield str(number), line, []
 
 
-def catalogue():
+def route_menu():
     proc = subprocess.run([str(ROOT / "art"), "route", "an ordinary description of a request"],
                           cwd=ROOT, capture_output=True, text=True, check=False)
     answer = json.loads(proc.stdout)
-    if answer.get("code") != "unknown_goal" or "blocks" not in answer:
-        raise RuntimeError("The checked-out route command did not return the catalogue.")
+    if (proc.returncode != 0 or answer.get("ok") is not True
+            or answer.get("action") != "choose_first_step" or not answer.get("menu")):
+        raise RuntimeError("The checked-out route command did not return the first-step menu.")
     return proc.stdout.strip()
 
 
 def choose(role, answer, sentence):
-    prompt = f"{PROMPT}\n\nCatalogue:\n{answer}\n\nRequest:\n{sentence}\n\nOne goal name or NONE:"
+    prompt = f"{PROMPT}\n\nRoute listing:\n{answer}\n\nRequest:\n{sentence}\n\nOne goal name or NONE:"
     with vlm_client.use_role(role):
         result = vlm_client.ask_result(prompt, images=(), max_tokens=32, timeout=120,
                                        temperature=0, thinking=False, cache=False)
@@ -54,13 +55,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("requests", type=Path)
     parser.add_argument("results", type=Path, help="JSONL file. Existing rows are kept on resume.")
-    parser.add_argument("--catalogue", type=Path, help="Use a saved route response.")
+    parser.add_argument("--catalogue", type=Path, help="Use a saved menu or catalogue response.")
     parser.add_argument("--role", choices=("vision", "describe", "judge", "gate"), default="vision",
                         help="An existing Artpipe role for the text endpoint.")
     parser.add_argument("--model", default="qwen4-swift", help="Expected model on that role.")
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
-    answer = args.catalogue.read_text(encoding="utf-8").strip() if args.catalogue else catalogue()
+    answer = args.catalogue.read_text(encoding="utf-8").strip() if args.catalogue else route_menu()
     rows = list(cases(args.requests))
     if args.limit is not None:
         rows = rows[:args.limit]

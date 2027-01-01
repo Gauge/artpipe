@@ -16,11 +16,14 @@ from __future__ import annotations
 import argparse, json, math, sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1] / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 import reviewer_tools_r7 as T  # noqa: E402
 
 SIDE = 448

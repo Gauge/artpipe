@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 import sys
 
-import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -12,6 +11,7 @@ from mathutils.interpolate import poly_3d_calc
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from meshprep_scene import weld
+from workbench.inside.mesh_reduce import collapsed, fused, pieces
 
 
 def export(objects, path):
@@ -25,28 +25,6 @@ def export(objects, path):
 
 SMALL = .04, .02  # loose pieces below this share of the model's size may vanish, up to this share of its surface
 STRAY = .02  # how far the surface may move from where it was, as a share of the model
-
-
-def collapsed(mesh, ratio):
-    """A collapsed copy of the mesh. Small shells can fold flat, which leaves the same triangle twice."""
-    obj = bpy.data.objects.new("Reduce", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    mod = obj.modifiers.new("Reduce", "DECIMATE")
-    mod.ratio = ratio
-    mod.use_collapse_triangulate = True
-    small = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(obj)
-    bm = bmesh.new()
-    bm.from_mesh(small)
-    seen, twice = set(), []
-    for face in bm.faces:
-        key = frozenset(tuple(round(c, 6) for c in v.co) for v in face.verts)
-        (twice.append(face) if key in seen else seen.add(key))
-    if twice:
-        bmesh.ops.delete(bm, geom=twice, context="FACES")
-        bm.to_mesh(small)
-    bm.free()
-    return small
 
 
 def spots(mesh, count=1000):
@@ -70,37 +48,6 @@ def tree(mesh):
 def stray(points, near, reach):
     """Largest way from points of one surface to another surface, up to `reach`."""
     return max((hit[3] if (hit := near.find_nearest(Vector(p), reach))[0] else reach) for p in points)
-
-
-def pieces(mesh):
-    """One mesh for each connected piece."""
-    obj = bpy.data.objects.new("Whole", mesh.copy())
-    bpy.context.scene.collection.objects.link(obj)
-    bpy.ops.object.select_all(action="DESELECT")
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.mesh.separate(type="LOOSE")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    found = []
-    for part in list(bpy.context.selected_objects):
-        found += [part.data] if part.data.polygons else []
-        bpy.data.objects.remove(part)
-    return found
-
-
-def fused(meshes):
-    if len(meshes) == 1:
-        return meshes[0]
-    objects = [bpy.data.objects.new("Piece", m) for m in meshes]
-    for obj in objects:
-        bpy.context.scene.collection.objects.link(obj)
-    with bpy.context.temp_override(active_object=objects[0], selected_editable_objects=objects):
-        bpy.ops.object.join()
-    mesh = objects[0].data
-    bpy.data.objects.remove(objects[0])
-    return mesh
 
 
 def reduced(shells, ratio, size):

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "joints3d",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "joints3d": "reversible mesh joins and named rigid joints"
+    }
+  },
+  "summary": "Join named parts reversibly or separate at a joint.",
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "Self-contained GLB."
+    },
+    "bundle": {
+      "types": [
+        "directory"
+      ],
+      "help": "Named join directory or a print bundle, according to kind."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "join",
+        "restore",
+        "recover",
+        "separate"
+      ],
+      "help": "Select the operation."
+    },
+    "parts": {
+      "type": "list",
+      "help": "Part names or verify3d before/after mapping rows.",
+      "default": null
+    },
+    "moving": {
+      "type": "list",
+      "help": "Names of moving mesh nodes.",
+      "default": null
+    },
+    "name": {
+      "type": "str",
+      "help": "Output node name.",
+      "default": null
+    },
+    "joint": {
+      "type": "object",
+      "help": "A name and a given frame or mesh witness.",
+      "default": null
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "model": "$model",
+    "parts": [
+      "body",
+      "cover"
+    ],
+    "name": "assembly"
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Joins and joints](../../../../docs/artpipe/3D-JOINTS.md)"
+}

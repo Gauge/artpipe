@@ -18,6 +18,10 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 
 import gap_embed

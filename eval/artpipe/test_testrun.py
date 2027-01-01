@@ -1,5 +1,6 @@
 """Regression tests for discovery, impact selection, scheduling and timing history."""
 from concurrent.futures import Future
+from concurrent.futures.process import BrokenProcessPool
 import json
 import math
 import os
@@ -42,6 +43,11 @@ class TestRunner(unittest.TestCase):
         gates[Path("test_tools.py")] = ('os.environ.get("ARTPIPE_XVFB")\nos.environ["ARTPIPE_PYTHON"]'
                                         '\nos.environ.get("ARTPIPE_TEST_ENGINES")')
         gates[Path("test_live.py")] = 'os.environ.get("ARTPIPE_TEST_COMFY_PORT")'
+        gates[Path("test_workbench.py")] = ('os.getenv("ARTPIPE_TEST_CROSSING_PYTHON")'
+                                           '\nos.getenv("ARTPIPE_WINDOWS_WORKBENCH_SMOKE")')
+        gates[Path("test_printprep_runtime.py")] = 'os.environ.get("ARTPIPE_TEST_PRINTPREP_CACHE")'
+        gates[Path("test_configuration.py")] = ('os.environ["ARTPIPE_PROJECT"] = "demo"'
+                                               '\nos.environ.get("ARTPIPE_GPU_DEVICE")')
         self.assertFalse(testrun.gate_errors(gates))
         gates[Path("test_other.py")] = 'os.environ.get("ARTPIPE_OTHER")'
         error, = testrun.gate_errors(gates)
@@ -50,10 +56,11 @@ class TestRunner(unittest.TestCase):
     def test_tool_environment(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "data/artpipe/tmp") as tmp:
             root = Path(tmp)
-            tool = root / "Godot_v4.6-stable_linux.x86_64"
+            tool = root / ("Godot_v4.6-stable_win64.exe" if os.name == "nt" else "Godot_v4.6-stable_linux.x86_64")
             tool.touch()
             tool.chmod(0o700)
-            env = {"PATH": "", "ARTPIPE_XVFB": sys.executable, "ARTPIPE_TEST_ENGINES": "1"}
+            env = {"PATH": "", "ARTPIPE_XVFB": sys.executable, "ARTPIPE_TEST_ENGINES": "1",
+                   "ARTPIPE_TEST_CROSSING_PYTHON": sys.executable}
             with (mock.patch.dict(os.environ, env, clear=True),
                   mock.patch.object(testrun, "runtime_path", return_value=root),
                   mock.patch.object(testrun.capacity, "blender_command", return_value=[sys.executable]) as blender):
@@ -63,6 +70,7 @@ class TestRunner(unittest.TestCase):
             self.assertEqual(tools["ARTPIPE_BLENDER"], sys.executable)
             self.assertEqual(tools["ARTPIPE_XVFB"], sys.executable)
             self.assertEqual(tools["ARTPIPE_PYTHON"], sys.executable)
+            self.assertEqual(tools["ARTPIPE_TEST_CROSSING_PYTHON"], sys.executable)
 
     def test_plugin_run_without_blender_skips_detection(self):
         with (mock.patch.dict(os.environ, ARTPIPE_TEST_ENGINES=""),
@@ -71,6 +79,18 @@ class TestRunner(unittest.TestCase):
             self.assertEqual(tools["ARTPIPE_PYTHON"], sys.executable)
             self.assertNotIn("ARTPIPE_BLENDER", tools)
             probe.assert_not_called()
+
+    def test_runner_uses_managed_blender_when_the_override_is_unset(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "data/artpipe/tmp") as tmp:
+            portable = Path(tmp) / ("blender.exe" if os.name == "nt" else "blender")
+            portable.write_bytes(b"fixture")
+            portable.chmod(0o700)
+            with (mock.patch.dict(os.environ, {"ARTPIPE_BLENDER": ""}, clear=True),
+                  mock.patch.object(testrun, "runtime_path", return_value=portable) as locate,
+                  mock.patch.object(testrun.capacity, "blender_command") as fallback):
+                self.assertEqual(testrun.detect_tools(Path(tmp))["ARTPIPE_BLENDER"], str(portable))
+            locate.assert_called_once_with(f"packages/blender/{portable.name}")
+            fallback.assert_not_called()
 
     def test_plugin_preflight_checks_its_recipes_and_declared_models(self):
         import main
@@ -95,6 +115,7 @@ class TestRunner(unittest.TestCase):
 
     def test_engine_policy_ignores_configured_editors_without_opt_in(self):
         with (mock.patch.object(testrun, "detect_engines") as engines,
+              mock.patch.object(testrun, "runtime_path", return_value=ROOT / "absent-blender"),
               mock.patch.object(testrun.capacity, "blender_command", return_value=[sys.executable])):
             for opt in (None, "", "0", "false", "yes"):
                 for configured in (False, True):
@@ -295,12 +316,215 @@ class TestRunner(unittest.TestCase):
         def submit(fn, name, cover):
             calls.append(name)
             future = Future()
-            future.set_result(name)
+            future.set_result({"module": name.as_posix()})
             return future
 
         pool.submit.side_effect = submit
-        self.assertCountEqual(testrun.schedule(pool, tests, 2, 1, False), tests)
+        self.assertCountEqual((Path(row["module"]) for row in testrun.schedule(pool, tests, 2, 1, False)), tests)
         self.assertEqual(calls, [Path("a"), Path("c"), Path("b"), Path("d")])
+
+    def test_fixture_store_keeps_its_lock_until_the_merge_is_published(self):
+        from render_lock import file_lock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixtures.zip"
+            testrun.save_fixtures(path, {"first": b"first"})
+            original = os.replace
+
+            def replace(temporary, target):
+                with self.assertRaises(BlockingIOError):
+                    with file_lock(path.with_name(path.name + ".lock"), blocking=False, track=False):
+                        pass
+                original(temporary, target)
+
+            with mock.patch.object(testrun.os, "replace", side_effect=replace):
+                testrun.save_fixtures(path, {"second": b"second"})
+            self.assertEqual(testrun.read_fixtures(path), {"first": b"first", "second": b"second"})
+
+    def test_schedule_honors_two_blender_slots_when_memory_fits(self):
+        tests = {Path("blend-a"): "import blender_session", Path("blend-b"): "import blender_session",
+                 Path("large"): ""}
+        pool = mock.Mock()
+
+        def submit(fn, path, cover):
+            future = Future()
+            future.set_result({"module": path.as_posix()})
+            return future
+
+        pool.submit.side_effect = submit
+        with mock.patch.object(testrun.host_info, "_physical_ram_mib", return_value=8192):
+            run = testrun.schedule(pool, tests, 3, 2, False, reserve=2048, peaks={"large": 1536})
+            first = next(run)
+            self.assertIn(first["module"], ["blend-a", "blend-b"])
+            self.assertEqual(pool.submit.call_count, 2)
+            self.assertCountEqual([Path(row["module"]) for row in (first, *run)], tests)
+
+    def test_memory_headroom_respects_the_machine_floor(self):
+        with (mock.patch.object(testrun.host_info, "_physical_ram_mib", return_value=16 * 1024),
+              mock.patch.object(testrun.lease_ram, "queue_policy", return_value={})):
+            self.assertEqual(testrun.memory_headroom(), 2048)
+        with mock.patch.object(testrun.lease_ram, "queue_policy", return_value={"ram_headroom_mib": 15360}):
+            self.assertEqual(testrun.memory_headroom(4096), 15360)
+            self.assertEqual(testrun.memory_headroom(16000), 16000)
+
+    def test_schedule_rechecks_memory_before_dispatching_the_next_module(self):
+        tests = {Path("large"): "", Path("small"): "", Path("another"): ""}
+        calls = []
+
+        def submit(fn, path, cover):
+            calls.append(path)
+            future = Future()
+            future.set_result({"module": path.as_posix()})
+            return future
+
+        pool = mock.Mock()
+        pool.submit.side_effect = submit
+        # 16 GiB installed, only 3 GiB available above what the rest of the machine uses.
+        # The first large job fits by itself, then another program uses the free space.
+        with mock.patch.object(testrun.host_info, "_physical_ram_mib", side_effect=(3072, 2559)):
+            run = testrun.schedule(pool, tests, 4, 1, False, reserve=2048, peaks={"large": 1024})
+            self.assertEqual(next(run)["module"], "large")
+            with self.assertRaises(StopIteration) as stopped:
+                next(run)
+        self.assertEqual(calls, [Path("large")])
+        missing, stalled = stopped.exception.value
+        self.assertFalse(stalled)
+        reason = "2559 MiB available, need 512 MiB for a module plus 2048 MiB kept free"
+        self.assertEqual(missing, {Path("another"): reason, Path("small"): reason})
+
+    def test_full_schedule_waits_for_a_temporary_memory_shortage(self):
+        module = Path("queued")
+        pool = mock.Mock()
+        future = Future()
+        future.set_result({"module": module.as_posix()})
+        pool.submit.return_value = future
+        with (mock.patch.object(testrun.host_info, "_physical_ram_mib", side_effect=[2000, 16384, 3000]),
+              mock.patch.object(testrun.time, "sleep") as sleep):
+            self.assertEqual(list(testrun.schedule(pool, {module: ""}, 1, 0, False,
+                                                   reserve=2048, wait_for_ram=True)), [{"module": "queued"}])
+        sleep.assert_called_once_with(.25)
+        pool.submit.assert_called_once()
+
+    def test_full_schedule_sends_large_jobs_to_the_separate_pool(self):
+        def submit(run, path, cover):
+            future = Future()
+            future.set_result({"module": path.as_posix()})
+            return future
+
+        small = mock.Mock()
+        large = mock.Mock()
+        small.submit.side_effect = large.submit.side_effect = submit
+        tests = dict.fromkeys(map(Path, ("render", "helper")), "")
+        rows = testrun.schedule(small, tests, 2, 1, False, peaks={"render": 1536}, large_pool=large)
+        self.assertCountEqual((Path(row["module"]) for row in rows), tests)
+        small.submit.assert_called_once_with(testrun.run_module, Path("helper"), False)
+        large.submit.assert_called_once_with(testrun.run_module, Path("render"), False)
+
+    def test_worker_exit_preserves_finished_results_and_names_unfinished_modules(self):
+        finished = Future()
+        finished.set_result({"module": "finished"})
+        lost = Future()
+        lost.set_exception(BrokenProcessPool())
+        pool = mock.Mock()
+        pool.submit.side_effect = [finished, lost]
+        tests = dict.fromkeys(map(Path, ("finished", "lost", "never_started")), "")
+        iterator = testrun.schedule(pool, tests, 1, 0, False)
+        self.assertEqual(next(iterator)["module"], "finished")
+        with self.assertRaises(StopIteration) as stopped:
+            next(iterator)
+        self.assertEqual(stopped.exception.value, ({Path("lost"): "BrokenProcessPool: ",
+                                                   Path("never_started"): "A test worker exited unexpectedly"}, False))
+
+    def test_dispatch_never_loses_a_path_when_the_executor_reuses_a_future(self):
+        future = Future()
+        future.set_result({"module": "eval/a/test_names.py"})
+        pool = mock.Mock()
+        pool.submit.return_value = future
+        a, b = map(Path, ("eval/a/test_names.py", "eval/b/test_names.py"))
+        run = testrun.schedule(pool, {a: "", b: ""}, 2, 0, False)
+        self.assertEqual(next(run)["module"], a.as_posix())
+        with self.assertRaises(StopIteration) as stopped:
+            next(run)
+        self.assertEqual(stopped.exception.value, ({b: f"Executor reused the Future for {a.as_posix()}"}, False))
+
+    def test_submit_error_and_cancelled_result_are_named(self):
+        path = Path("eval/test_transport.py")
+        future = Future()
+        future.cancel()
+        for outcome, message in ((OSError("cannot spawn"), "Could not submit module: OSError: cannot spawn"),
+                                 (future, "Test work was cancelled")):
+            with self.subTest(message=message):
+                pool = mock.Mock()
+                pool.submit.side_effect = [outcome]
+                run = testrun.schedule(pool, {path: ""}, 1, 0, False)
+                with self.assertRaises(StopIteration) as stopped:
+                    next(run)
+                self.assertEqual(stopped.exception.value, ({path: message}, False))
+
+    def test_accounting_names_missing_duplicate_and_unexpected_module_paths(self):
+        a, b = map(Path, ("eval/a/test_names.py", "eval/b/test_names.py"))
+        results = [{"module": a.as_posix()}, {"module": a.as_posix()}, {"module": "eval/c/test_names.py"}]
+        rows, missing, errors = testrun.account_modules({a: "", b: ""}, results, {})
+        self.assertEqual(rows, [])
+        self.assertEqual(missing, [a.as_posix(), b.as_posix()])
+        self.assertIn("2 results", dict(errors)[a.as_posix()])
+        self.assertIn("no result", dict(errors)[b.as_posix()])
+        self.assertIn("Unexpected", dict(errors)["eval/c/test_names.py"])
+
+    def test_deadlines_name_stalled_worker_and_memory_wait(self):
+        from concurrent import futures
+
+        for waits_for_ram in (False, True):
+            with self.subTest(waits_for_ram=waits_for_ram):
+                time = 0
+
+                def advance(delay):
+                    nonlocal time
+                    self.assertGreater(delay, 0)
+                    time += delay
+
+                def wait(_pending, *, timeout, return_when):
+                    advance(timeout)
+
+                def ram(available=False):
+                    return 0 if available and waits_for_ram else 16384
+
+                path = Path("eval/test_waits.py")
+                pool = mock.Mock()
+                pool.submit.return_value = Future()
+                with (mock.patch.object(testrun.time, "monotonic", side_effect=lambda: time),
+                      mock.patch.object(testrun.time, "sleep", side_effect=advance),
+                      mock.patch.object(futures, "wait", side_effect=wait),
+                      mock.patch.object(testrun.host_info, "_physical_ram_mib", side_effect=ram),
+                      mock.patch.multiple(testrun, MODULE_WAIT_S=2, MEMORY_WAIT_S=2)):
+                    run = testrun.schedule(pool, {path: ""}, 1, 0, False, reserve=1, wait_for_ram=True)
+                    with self.assertRaises(StopIteration) as stopped:
+                        next(run)
+                errors, stalled = stopped.exception.value
+                self.assertEqual(time, 2)
+                self.assertIs(stalled, not waits_for_ram)
+                self.assertIn("deadline expired" if waits_for_ram else "did not return", errors[path])
+
+    def test_measured_costs_update_duration_and_keep_the_tree_reservation(self):
+        history = Path("history")
+        initial = {"eval/test_small.py": [1.0, 256], "eval/test_render.py": [12.0, 1408]}
+        measured = {"by_module": [
+            {"module": "eval/test_render.py", "wall_s": 8.5, "process_peak_mib": 400.4, "memory_peak_scope": "worker"},
+            {"module": "eval/test_small.py", "wall_s": .25, "process_peak_mib": 272.5, "memory_peak_scope": "module"},
+        ]}
+        with (mock.patch.object(testrun.Path, "read_text", return_value=json.dumps(initial)),
+              mock.patch.object(testrun, "recent", return_value=[measured]) as rows):
+            times, peaks = testrun.measured_costs(history)
+        rows.assert_called_once_with(history)
+        self.assertEqual(times, {"eval/test_small.py": .25, "eval/test_render.py": 8.5})
+        self.assertEqual(peaks, {"eval/test_small.py": 273, "eval/test_render.py": 1408})
+
+    def test_full_output_puts_failures_before_the_compact_summary(self):
+        summary = dict(failures=[("first", "cause"), ("second", "another cause")],
+                       passed=5, executed=7, skipped=2, modules=3, wall_s=19.5)
+        lines = list(testrun.full_lines(summary))
+        self.assertEqual(lines[:2], ["FAIL first\ncause", "FAIL second\nanother cause"])
+        self.assertEqual(lines[2], "5/7 executed tests passed, 2 skipped in 3 modules, 19.5s")
 
     def test_limits_allow_two_cpu_blenders_only_with_headroom(self):
         with (mock.patch.object(testrun.capacity, "available_cpus", return_value=32),
@@ -339,9 +563,79 @@ class TestRunner(unittest.TestCase):
             self.assertEqual(report["changed_lines"], {"a.py": [[70, 100], [74, 100]]})
 
     def test_failures_are_reported(self):
-        with mock.patch("testrun.importlib.import_module", side_effect=ImportError("missing")):
+        with mock.patch.object(testrun, "import_test_module", side_effect=ImportError("missing")):
             result = testrun.run_module(Path("missing.py"), False)
         self.assertIn("ImportError: missing", result["failures"][0][1])
+
+    def test_importing_an_optional_module_reports_its_skip_reason(self):
+        with mock.patch.object(testrun, "import_test_module", side_effect=unittest.SkipTest("needs a fixture")):
+            result = testrun.run_module(Path("eval/test_optional.py"), False)
+        self.assertEqual(result["failures"], [])
+        self.assertEqual(result["skipped_tests"], {"eval.test_optional": "needs a fixture"})
+
+    def test_runtime_discards_a_bare_helper_from_a_private_test_directory(self):
+        helper = type(sys)("score")
+        helper.__file__ = str(ROOT / "tools/dev/buildtrial/score.py")
+        test_module = type(sys)("eval.test_search")
+        with (mock.patch.dict(sys.modules, {"score": helper}),
+              mock.patch.object(testrun, "import_test_module", return_value=test_module)):
+            result = testrun.run_module(Path("eval/test_search.py"), False)
+            self.assertEqual(result["failures"], [])
+            self.assertIsNone(sys.modules.get("score"))
+
+    def test_dotted_folder_and_nested_folder_run_distinct_test_files(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "data/artpipe/tmp") as temp:
+            root = Path(temp)
+            paths = {Path("eval/accounting.t45/test_names.py"): "dotted",
+                     Path("eval/accounting/t45/test_names.py"): "nested"}
+            for path, case in paths.items():
+                (root / path).parent.mkdir(parents=True)
+                (root / path).write_text(f"import unittest\nclass T(unittest.TestCase):\n def test_{case}(self): pass\n")
+            with (mock.patch.object(testrun, "ROOT", root), mock.patch.dict(sys.modules),
+                  mock.patch.object(sys, "path", [str(root), *sys.path])):
+                self.assertCountEqual(testrun.discover(root), paths)
+                for path, case in paths.items():
+                    result = testrun.run_module(path, False)
+                    self.assertEqual(result["failures"], [])
+                    self.assertEqual(result["module"], path.as_posix())
+                    self.assertEqual([t["test"].rsplit(".", 1)[-1] for t in result["timings"]], [f"test_{case}"])
+
+    def test_runtime_reset_restores_only_the_approved_fixture(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "data/artpipe/tmp") as temp:
+            base = Path(temp)
+            staged = base / "pinned"
+            staged.write_bytes(b"fixture")
+            home = base / "runtime"
+            home.mkdir()
+            local = Path("packages/pinned/library")
+            with (mock.patch.object(testrun, "_test_home", home),
+                  mock.patch.object(testrun, "_runtime_fixtures", ((staged, local),))):
+                result = testrun.Results()
+
+                def check():
+                    self.assertEqual((home / local).read_bytes(), b"fixture")
+                    self.assertFalse((home / "scratch").exists())
+                    (home / "scratch").touch()
+                    (home / local).unlink()
+
+                unittest.TestSuite([unittest.FunctionTestCase(check) for _ in range(2)]).run(result)
+            self.assertTrue(result.wasSuccessful(), result.failures)
+            self.assertEqual(staged.read_bytes(), b"fixture")
+
+    def test_offline_compiler_fixture_is_a_private_copy(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "data/artpipe/tmp") as temp:
+            base = Path(temp)
+            home = base / "installation"
+            source = home / "packages/altvisual/lib/numba/__init__.py"
+            source.parent.mkdir(parents=True)
+            source.write_text("fixture", encoding="utf-8")
+            with (mock.patch.object(testrun, "runtime_path", side_effect=lambda path: home / path),
+                  mock.patch("capabilities.fracture.plan.needs", return_value={"commands": [str(home / "missing.so")]})):
+                testrun.stage_runtime_fixtures(base)
+            staged = base / "compiler-fixture/lib/numba/__init__.py"
+            self.assertEqual(staged.read_text(encoding="utf-8"), "fixture")
+            staged.unlink()
+            self.assertTrue(source.is_file())
 
     def test_fixture_cache_survives_workers_and_rejects_stale_inputs(self):
         with (tempfile.TemporaryDirectory(dir=ROOT / "data/artpipe/tmp") as temp,
@@ -412,6 +706,9 @@ class TestRunner(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "shared runtime"):
                 testrun.guard(ROOT / path, shared)
         testrun.guard(ROOT / "data/artpipe/tmp/isolated/data/artpipe/render.lock", ROOT)
+        testrun.guard(shared / "models_lookalike" / "fixture.bin", shared)
+        with self.assertRaises(AssertionError):
+            testrun.guard(ROOT / "data/artpipe/tmp-adjacent/file", ROOT)
         with self.assertRaisesRegex(AssertionError, "Mock ComfyUI"):
             testrun.audit("socket.connect", (None, ("127.0.0.1", 8188)))
 

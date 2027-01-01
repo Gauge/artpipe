@@ -7,7 +7,6 @@ import signal
 import sys
 import tempfile
 import threading
-import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -67,31 +66,52 @@ class HoldTests(unittest.TestCase):
 
     def test_a_stop_request_starts_the_servers_before_leaving(self):
         with self.assertRaises(SystemExit), window.hold(self.root):
-            os.kill(os.getpid(), signal.SIGTERM)
-            time.sleep(1)
+            signal.raise_signal(signal.SIGTERM)
         self.assertEqual(self.events, ["stop", "start"])
 
     def test_a_running_step_ends_first_and_a_long_one_gives_the_other_card_back(self):
         taken, let_go, seen = threading.Event(), threading.Event(), []
+        now = [1.0]
 
         def step():
             with file_lock(self.cards[1] / "render.lock"):
                 taken.set()
-                let_go.wait(5)
+                let_go.wait()
+
+        def advance(seconds):
+            now[0] += seconds
+
         worker = threading.Thread(target=step)
         worker.start()
-        taken.wait(5)
-        with self.assertRaisesRegex(window.Busy, "still runs on cuda-1.*Nothing was changed"), \
-                window.hold(self.root, patience=.05, limit=.15):
-            self.fail("the card was busy")
-        self.assertEqual((self.events, self.free(self.cards[0])), ([], True))
-        threading.Timer(.1, lambda: (seen.append("step ended"), let_go.set())).start()
-        with window.hold(self.root, patience=5):
-            self.assertEqual(seen, ["step ended"])
-        worker.join()
+        try:
+            self.assertTrue(taken.wait(5))
+            clock = SimpleNamespace(monotonic=lambda: now[0], sleep=advance)
+            with (patch.object(window, "time", clock),
+                  self.assertRaisesRegex(window.Busy, "still runs on cuda-1.*Nothing was changed"),
+                  window.hold(self.root, patience=.05, limit=.15)):
+                self.fail("the card was busy")
+            self.assertEqual((self.events, self.free(self.cards[0])), ([], True))
+
+            def finish_on_wait(seconds):
+                advance(seconds)
+                if not let_go.is_set():
+                    seen.append("step ended")
+                    let_go.set()
+                    worker.join()
+
+            clock.sleep = finish_on_wait
+            with patch.object(window, "time", clock), window.hold(self.root, patience=5):
+                self.assertEqual(seen, ["step ended"])
+        finally:
+            let_go.set()
+            worker.join()
 
     def test_a_prompt_sent_past_the_queue_is_waited_for(self):
         answers = [[8190], [8190], []]
+        now = [1.0]
+        def advance(seconds):
+            now[0] += seconds
+        self.enterContext(patch.object(window, "time", SimpleNamespace(monotonic=lambda: now[0], sleep=advance)))
         with patch.object(window, "_prompts", lambda servers: answers.pop(0)), window.hold(self.root):
             self.assertEqual((answers, self.events), ([], ["stop"]))
         with patch.object(window, "_prompts", lambda servers: [8190]), \

@@ -12,6 +12,8 @@ import sys
 import threading
 import time
 
+from startup_env import REPORTING_OFF
+
 ENV = "ARTPIPE_CALLERS"
 LOOK_SECONDS = 1
 END_SECONDS = 3         # for a worker that tidies up on SIGTERM
@@ -49,11 +51,11 @@ def environment(env):
     me, before = process(), chain()
     if not before or before[-1]["pid"] != me["pid"] or before[-1].get("birth") != me["birth"]:
         before = [*before, me]
-    return dict(env, **{ENV: json.dumps(before, separators=(",", ":"))})
+    return dict(env, **REPORTING_OFF, **{ENV: json.dumps(before, separators=(",", ":"))})
 
 
 def detached(env):
-    return {k: v for k, v in env.items() if k != ENV}
+    return {k: v for k, v in env.items() if k != ENV} | REPORTING_OFF
 
 
 def exited(caller):

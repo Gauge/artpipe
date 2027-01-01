@@ -483,7 +483,8 @@ def _detect_pixel_grid(rgb) -> int:
 
 @lru_cache(maxsize=2)
 def _ppocr_sessions(model_dir_str: str):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
 
     model_dir = Path(model_dir_str)
     opts = ort.SessionOptions()
@@ -511,7 +512,8 @@ _SCRIPT_TO_V5 = {
 
 @lru_cache(maxsize=2)
 def _ppocr_v5_sessions(model_dir_str: str):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
 
     model_dir = Path(model_dir_str)
     opts = ort.SessionOptions()
@@ -529,7 +531,8 @@ def _ppocr_v5_sessions(model_dir_str: str):
 
 @lru_cache(maxsize=2)
 def _lama_session(model_path_str: str):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
 
     opts = ort.SessionOptions()
     threads = max(1, min(4, int(os.environ.get("ARTPIPE_THREADS") or os.environ.get("OMP_NUM_THREADS") or 4)))

@@ -21,16 +21,25 @@ import main  # noqa: E402,F401 - the command line reads the same positions
 import warm_worker  # noqa: E402
 
 TOOLS = str(ROOT / "tools/artpipe")
-# One call into C for minutes, as a search in torch on the processor: no Python runs in this thread meanwhile.
+# Enter one blocking native call, so the computing thread never returns to Python on its own.
 COMPUTE = """
-import hashlib, os, sys
+import os, sys
+from pathlib import Path
 from unittest import mock
 sys.path.insert(0, %r)
 import broker_runner, host_info, residency
 host_info._physical_ram_mib = lambda available=False: 64000
 def compute():
     with mock.patch.object(residency, "observe", return_value=None), broker_runner.gpu({"model": "segment:fake", "transient": True}, 2, None):
-        hashlib.pbkdf2_hmac("sha256", b"a", b"b", 2 * 10**9)
+        reader, writer = os.pipe()
+        try:
+            marked = Path(os.environ["ARTPIPE_HOME"]) / "native-ready"
+            marked.with_suffix(".tmp").write_text(str(os.getpid()))
+            marked.with_suffix(".tmp").replace(marked)
+            os.read(reader, 1)
+        finally:
+            os.close(reader)
+            os.close(writer)
 """ % TOOLS
 HELPER = COMPUTE + """
 import warm_worker
@@ -85,24 +94,26 @@ class CallerGone(unittest.TestCase):
         for p in (mock.patch.dict(os.environ, {"ARTPIPE_GPU_DEVICE": card}), mock.patch("residency.observe", return_value=None)):
             p.start()
             self.addCleanup(p.stop)
-        queue = broker.Broker(Path(folder.name), server=SERVED)
+        self.now = time.time()
+        queue = broker.Broker(Path(folder.name), clock=lambda: self.now, server=SERVED)
         self.assertEqual(queue.path.parent, Path(folder.name) / ("data/artpipe" + ("/cuda-1" if card == "cuda:1" else "")))
         self.addCleanup(queue.close)
         asker = subprocess.Popen([sys.executable, "-c", ask, compute], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.addCleanup(asker.wait)
         self.addCleanup(asker.kill)
+        marker = Path(folder.name) / "native-ready"
         until = time.monotonic() + 60
-        while time.monotonic() < until:
+        while time.monotonic() < until and asker.poll() is None:
             with queue._db() as db:
                 row = db.execute("SELECT * FROM jobs WHERE state IN ('leased','running')").fetchone()
-            if row:
+            if row and marker.exists():
                 holder = json.loads(row["process"])
                 self.addCleanup(lambda: alive(holder["pid"]) and os.kill(holder["pid"], signal.SIGKILL))
                 self.assertNotEqual(holder["pid"], asker.pid)
-                time.sleep(1)                                        # well inside the computation
+                self.assertEqual(int(marker.read_text()), holder["pid"])
                 return queue, asker, row, holder["pid"]
-            time.sleep(.1)
-        self.fail("no lease was taken")
+            time.sleep(.02)
+        self.fail("worker did not enter the native call under its lease")
 
     def gone(self, pid, seconds):
         until = time.monotonic() + seconds
@@ -150,6 +161,7 @@ class CallerGone(unittest.TestCase):
                 asker.wait()
                 self.assertIsNone(queue.claim("next", None, []))
                 self.assertTrue(alive(pid))                          # it gets time to end in order
+                self.now += broker.ORPHAN_SECONDS + 1                # expire the queue's grace period
                 until, lease = time.monotonic() + 15, None
                 while not lease and time.monotonic() < until:
                     time.sleep(.25)
@@ -166,10 +178,9 @@ class CallerGone(unittest.TestCase):
                     db.execute("UPDATE jobs SET claimed=claimed-600, usage=? WHERE id=?",
                                (json.dumps({"gpu_idle": {"sampled_seconds": 590, "utilization_at_most_pct": 5}}), row["id"]))
                 queue._orphans = {row["id"]: 0}
-                until = time.monotonic() + 3
-                while time.monotonic() < until:
+                for delay in (0, 1, broker.ORPHAN_SECONDS + 1):
+                    self.now += delay
                     self.assertIsNone(queue.claim("next", None, []))
-                    time.sleep(.25)
                 self.assertTrue(alive(pid))
                 info = broker.positions(queue.home, [key])[key]
                 self.assertEqual((info["holder"]["pid"], info["holder"]["callers"][-1]["pid"], info["holder"]["gpu_idle_seconds"]), (pid, asker.pid, 590))
@@ -294,30 +305,55 @@ class OrphanSafety(unittest.TestCase):
 
 
 class Watch(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "warm workers use Linux abstract Unix sockets")
     def test_a_lost_connection_ends_the_helper_and_an_answer_does_not(self):
         import threading
-        left, go = threading.Event(), threading.Event()
+
+        left, go, listening, entered = (threading.Event() for _ in range(4))
         name = f"lease-caller-{os.getpid()}-{time.monotonic_ns()}"
-        one = threading.Thread(daemon=True, target=lambda: warm_worker.serve(name, lambda said: go.wait(20) and {}, idle=.5, short=lambda: False, crowded=lambda: False,
-                                                                             wanted=lambda since: False, leave=left.set))
-        one.start()
-        for cancelled in (False, True):
-            with warm_worker._connect("\0" + name, 10) as s, s.makefile("rw") as line:
-                line.readline()
-                line.write(json.dumps({"kind": "segment", "job": {}, "env": {}, "priority": 1}) + "\n")
-                line.flush()
-                if not cancelled:
-                    go.set()
-                    self.assertEqual(json.loads(line.readline()), {"answer": {}})
-                else:
-                    time.sleep(.5)                                   # the answer is being made when the connection ends
-            if not cancelled:
-                time.sleep(.3)
-                self.assertFalse(left.is_set())
-                go.clear()
-        self.assertTrue(left.wait(5))
-        go.set()
-        one.join(10)
+
+        def answer(said):
+            entered.set()
+            go.wait()
+            return {}
+
+        clock = mock.Mock(wraps=time)
+        now, finishing = [1000.0], threading.Event()
+
+        def monotonic():
+            if threading.current_thread() is helper:
+                listening.set()
+            if finishing.is_set():
+                now[0] += 1
+            return now[0]
+
+        clock.monotonic.side_effect = monotonic
+        helper = threading.Thread(daemon=True, target=lambda: warm_worker.serve(
+            name, answer, idle=.5, short=lambda: False, crowded=lambda: False,
+            wanted=lambda since: False, leave=left.set))
+        with mock.patch.object(warm_worker, "time", clock):
+            helper.start()
+            try:
+                self.assertTrue(listening.wait(5))
+                for cancelled in (False, True):
+                    entered.clear()
+                    go.clear()
+                    with warm_worker._connect("\0" + name) as s:
+                        s.settimeout(10)
+                        with s.makefile("rw") as line:
+                            line.readline()
+                            line.write(json.dumps({"kind": "segment", "job": {}, "env": {}, "priority": 1}) + "\n")
+                            line.flush()
+                            self.assertTrue(entered.wait(5))
+                            self.assertFalse(left.is_set())
+                            if not cancelled:
+                                go.set()
+                                self.assertEqual(json.loads(line.readline()), {"answer": {}})
+                self.assertTrue(left.wait(5))
+            finally:
+                finishing.set()
+                go.set()
+                helper.join(10)
 
     def test_the_whole_chain_is_handed_on_and_a_detached_run_starts_without_it(self):
         me, outer = broker.owner(), dict(broker.owner(os.getppid()), command="art run")

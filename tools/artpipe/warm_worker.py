@@ -23,6 +23,9 @@ import time
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
 
 import callers  # noqa: E402
 from broker_runner import Cancelled, WorkerNotAdmitted  # noqa: E402

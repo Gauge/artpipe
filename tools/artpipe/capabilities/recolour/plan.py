@@ -2,6 +2,14 @@
 
 import recolour
 
+# The value of each shift field that leaves the picture as it is.
+STILL = {"hue": 0, "chroma": 0, "chroma_scale": 1, "lightness": 0}
+TARGETS = ("color", "palette", "tint", "match_image")
+
+
+def _moves(step):
+    return any(step.get("shift") or ()) or any(step.get(name, still) not in (None, still) for name, still in STILL.items())
+
 
 def validate(step):
     mode = step.get("mode", "shift")
@@ -16,6 +24,12 @@ def validate(step):
         if space == "oklab" and any(abs(v) > 1 for v in (*(step.get("shift") or ()), step.get("chroma", 0))):
             raise ValueError("In space oklab shift and chroma count from -1 to 1 (a strong colour has a chroma of about 0.3). "
                              "Name smaller values, or space lab for steps of -200 to 200.")
+        if given := [name for name in TARGETS if step.get(name) is not None]:
+            raise ValueError(f"mode shift does not read {', '.join(given)}. Use \"mode\":\"map\" to reach a named colour.")
+        if not _moves(step):
+            raise ValueError("mode shift names no change, so the picture would stay as it is. Name shift, hue, chroma, chroma_scale or "
+                             'lightness, or use "mode":"map" with "color":"#RRGGBB" to reach a named colour. '
+                             "To change one thing in a picture also name its mask.")
     elif mode == "map":
         sources = sum(
             [

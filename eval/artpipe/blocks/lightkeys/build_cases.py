@@ -10,12 +10,15 @@ from multiprocessing import get_context
 from pathlib import Path
 import sys
 
-import numpy as np
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path[:0] = [str(HERE), str(HERE.parent), str(ROOT / "tools/artpipe")]
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 
 import flatlit  # noqa: E402
 import harness  # noqa: E402

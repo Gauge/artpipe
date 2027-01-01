@@ -527,8 +527,9 @@ def check(folder, images, *, out=None, view="front", masks_from=None, mask_paths
     # A blocking gate must also be measurable for a pass.
     required = [n for n in ("figure", "colours", "items", "proportions", "style") if n in blocks]
     p = plan(doc, home, view)
+    from owned_paths import report_folder
     out = Path(out) if out else home / "checks"
-    out.mkdir(parents=True, exist_ok=True)
+    finish = report_folder(out, "brief-check", [*images, *(mask_paths or {}).values(), refbrief.brief_path(folder)])
     keys = {f"img{k}": Path(img) for k, img in enumerate(images)}
     els = phrases(p, extra_phrases)
     jobs = {k: (path, {**els, HANDS: ["hand"]} if p["hands"] else els) for k, path in keys.items()}
@@ -584,6 +585,7 @@ def check(folder, images, *, out=None, view="front", masks_from=None, mask_paths
                "blocking": sorted(blocks), "advisory": sorted(set(GATES) - blocks),
                "phrases": els, "results": results}
     (out / "check.json").write_text(json.dumps(doc_out, indent=1, default=_plain) + "\n")
+    finish()
     return doc_out
 
 
@@ -686,22 +688,37 @@ def fix_colours(folder, image, out_path, *, mask_path=None, extra_phrases=None, 
     home = refbrief.brief_path(folder).parent
     lim = {**LIMITS, **(limits or {})}
     p = plan(doc, home)
+    from owned_paths import empty_folder, new_text, unlinked, unused
     out_path = Path(out_path)
+    report = out_path.with_suffix(".json")
+    mask_dir = out_path.parent / (out_path.stem + "-recolor")
+    for path in (out_path, report, mask_dir):
+        unlinked(path)
+    if report == out_path or out_path.resolve() == Path(image).resolve():
+        raise ValueError("Choose a new recolour picture path")
+    if masks_from is None:
+        unused(out_path, report, mask_dir, out_path.parent / (out_path.stem + "-masks"))
     rgba = _rgba(image)
     fg = figure_mask(rgba, mask_path)
     if masks_from is None:
         els = {k: v for k, v in phrases(p, extra_phrases).items() if k in p["palette"]}
         masks_from = sam3_masks({"img": (Path(image), els)}, out_path.parent / (out_path.stem + "-masks"), predictor)
     fixed, done, layers = recolour(rgba, fg, masks_from.get("img", {}), p, lim)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(fixed).save(out_path)
-    mask_dir = out_path.parent / (out_path.stem + "-recolor")
-    mask_dir.mkdir(exist_ok=True)
-    for entry, weight in layers:
-        Image.fromarray(weight).save(mask_dir / entry["mask"])
     step = {"kind": "edit", "input": str(image),
             "recolor": [{**e, "mask": str(mask_dir / e["mask"])} for e, _ in layers]} if layers else None
     rec = {"ok": True, "image": str(image), "out": str(out_path), "fix": "recolour", "items": done,
            "limit": lim["colour_de"], "step": step}
-    out_path.with_suffix(".json").write_text(json.dumps(rec, indent=1) + "\n")
+    targets = [mask_dir / entry["mask"] for entry, weight in layers]
+    # An identical, already completed result is a read-only success.
+    if (report.is_file() and json.loads(report.read_text()) == rec and out_path.is_file()
+            and np.array_equal(_rgba(out_path), fixed)
+            and all(path.is_file() and np.array_equal(np.asarray(Image.open(path)), weight)
+                    for path, (_, weight) in zip(targets, layers))):
+        return rec
+    unused(out_path, report, *targets)
+    empty_folder(mask_dir)
+    Image.fromarray(fixed).save(out_path)
+    for path, (_, weight) in zip(targets, layers):
+        Image.fromarray(weight).save(path)
+    new_text(report, json.dumps(rec, indent=1) + "\n")
     return rec

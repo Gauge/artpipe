@@ -541,9 +541,16 @@ def main():
     cv.setNumThreads(1)
     if args.run and args.out.exists() and any(args.out.iterdir()):
         parser.error("Use a fresh output folder for a new take.")
+    from owned_paths import check_tree, empty_folder, unused
+    if args.bake or args.front:
+        check_tree(args.out)
+    else:
+        empty_folder(args.out)
     if args.bake:
+        unused(args.out / "_shape")
         bake(args.out, args.bake)
     elif args.front:
+        unused(*(args.out / name for name in ("000.png", "090.png", "180.png", "270.png", "shape.json")))
         complete(args.out, args.front, args.seed)
     else:
         prepare(

@@ -10,6 +10,23 @@ def _repeat(count):
     return row, np.arange(len(row)) - np.repeat(np.cumsum(count) - count, count)
 
 
+def _blocks(counts):
+    """Group adjacent spans within the batch limit, splitting an oversized span."""
+    ends = np.cumsum(counts)
+    start = 0
+    while start < len(counts):
+        base = ends[start - 1] if start else 0
+        stop = int(np.searchsorted(ends, base + CHUNK, "right"))
+        if stop > start:
+            yield start, counts[start:stop], 0
+            start = stop
+            continue
+        length = int(counts[start])
+        for offset in range(0, length, CHUNK):
+            yield start, np.array([min(CHUNK, length - offset)]), offset
+        start += 1
+
+
 def _pixels(tri, size, tolerance=1e-7):
     """Yield (triangle, pixel index, barycentric (n, 3)) of the pixel centres inside 2D triangles, in blocks.
     `tri` is (T, 3, 2) in pixels, x right and y down; `size` is (width, height)."""
@@ -18,11 +35,21 @@ def _pixels(tri, size, tolerance=1e-7):
     rows = np.maximum(np.clip(np.floor(tri[..., 1].max(1) - 0.5) + 1, 0, h).astype(np.int64) - top, 0)
     a, u, v = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
     det = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
-    rows[np.abs(det) <= 1e-12] = 0
+    left, right = tri[..., 0].min(1), tri[..., 0].max(1)
+    margin = tolerance * (right - left) * 2
+    rows[(np.abs(det) <= 1e-12) | (right + margin < .5) | (left - margin > w - .5)] = 0
+    # Bound the scanline arrays independently of the number of covered pixels.
+    for first, counts, offset in _blocks(rows):
+        part = slice(first, first + len(counts))
+        yield from _scanlines(top[part], counts, a[part], u[part], v[part],
+                              det[part], w, tolerance, first, offset)
+
+
+def _scanlines(top, rows, a, u, v, det, w, tolerance, first, offset):
     t, k = _repeat(rows)
     if not len(t):
         return
-    y = top[t] + k
+    y = top[t] + k + offset
     dy, inv = y + 0.5 - a[t, 1], 1 / det[t]
     # The second and third barycentric are linear along a row: value at x = 0 and step per pixel.
     s0, ds = (-a[t, 0] * v[t, 1] - dy * v[t, 0]) * inv, v[t, 1] * inv
@@ -36,18 +63,13 @@ def _pixels(tri, size, tolerance=1e-7):
         hi = np.where((np.abs(step) <= 1e-14) & (base < -tolerance), -1, hi)
     x0 = np.ceil(np.clip(lo, 0, w) - 0.5).astype(np.int64)
     count = np.maximum(np.floor(np.clip(hi, -1, w) - 0.5).astype(np.int64) + 1 - x0, 0)
-    ends = np.cumsum(count)
-    start = 0
-    while start < len(t):
-        base = ends[start - 1] if start else 0
-        stop = max(start + 1, int(np.searchsorted(ends, base + CHUNK, "right")))
-        row, k = _repeat(count[start:stop])
+    for start, counts, offset in _blocks(count):
+        row, k = _repeat(counts)
         row += start
-        x = x0[row] + k
+        x = x0[row] + k + offset
         s = (s0[row] + (x + 0.5) * ds[row]).astype(np.float32)
         r = (r0[row] + (x + 0.5) * dr[row]).astype(np.float32)
-        yield t[row], y[row] * w + x, np.stack((1 - s - r, s, r), -1)
-        start = stop
+        yield first + t[row], y[row] * w + x, np.stack((1 - s - r, s, r), -1)
 
 
 def fill(tri, size, depth=None, *, alpha=None):

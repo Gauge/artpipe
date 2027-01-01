@@ -7,6 +7,13 @@ import sys
 
 
 def main():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from startup_env import disable_reporting
+    finally:
+        sys.path.pop(0)
+    disable_reporting()
+
     runtime, server, *args = sys.argv[1:]
     sys.argv[:] = [server, *args]
     sys.path.insert(0, str(Path(server).parent))

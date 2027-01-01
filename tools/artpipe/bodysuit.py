@@ -14,6 +14,10 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -127,7 +131,6 @@ def draw(f, a, seeds, rounds=2):
             share = round(float((hair & now["figure"]).sum() / max(1, now["figure"].sum())), 4)
             now["figure"] = trunk_only(now["figure"] & ~peel.near(hair, 1))
             facts = {**measure(was, now, pic), "hair": share}
-            Path(got[t["id"]]).unlink(missing_ok=True)               # what stays is the even picture below
             if any(facts.get(k, 0) > 3 * LIMITS[k] for k in ("face_moved", "outside", "height", "colour")) or a == "180" and now["face"].sum() > .006 * now["figure"].sum():
                 log["tries"].append({"seed": t["seed"], **facts, "faults": ["another view, another stance or not the suit"], "thrown_away": True})
                 print(json.dumps({"view": a, **log["tries"][-1]}), flush=True)

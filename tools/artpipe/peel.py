@@ -23,6 +23,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import cv2
 import numpy as np
 import scipy.ndimage as nd
@@ -65,11 +69,44 @@ def read(p):
     return np.array(im.convert("RGB")).astype("float32")
 
 
+def _ownership(path):
+    from owned_paths import recorded_files
+    return recorded_files(path.parent, "peel-" + path.name, [path.name])
+
+
+@contextlib.contextmanager
+def _output(path):
+    """Publish only to a new name or over an unchanged Peel artifact."""
+    from owned_paths import spare
+    path = Path(path)
+    finish = _ownership(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = spare(path.with_name("." + path.name + ".part"))
+    with part.open("xb") as stream:
+        yield stream
+    _ownership(path)
+    part.replace(path)
+    finish()
+
+
+def _text(path, text):
+    with _output(path) as stream:
+        stream.write(text.encode("utf-8"))
+
+
 def save(a, p):
-    Path(p).parent.mkdir(parents=True, exist_ok=True)
-    part = Path(p).with_name("." + Path(p).name)                     # a stopped run leaves no half picture behind
-    Image.fromarray(np.clip(a, 0, 255).round().astype("uint8")).save(part, "PNG")
-    part.replace(p)
+    with _output(p) as stream:
+        Image.fromarray(np.clip(a, 0, 255).round().astype("uint8")).save(stream, "PNG")
+
+
+def _optional(path, pixels=None):
+    """An absent result retires only the unchanged picture we generated."""
+    if pixels is not None:
+        save(pixels, path)
+    elif path.exists():
+        finish = _ownership(path)
+        path.unlink()
+        finish()
 
 
 def blur(a, s):
@@ -125,7 +162,10 @@ def stages(f):
 
 
 def scratch(f):
-    return Path(f["work"]) / "2-layers" / "_work"
+    from owned_paths import destination, unlinked
+    work = Path(f["work"])
+    unlinked(work)
+    return destination(work, "2-layers/_work")
 
 
 def words(f, n):
@@ -932,45 +972,63 @@ def cards(i=None):
 
 def art(f, name, steps):
     """all pictures of one call as one ./art run, so that the model is loaded once; PEEL_CARDS spreads them over several cards. Returns {step: result path}"""
-    inside = ROOT / "input" / "peel"
+    from owned_paths import component, destination, new_text, spare, unlinked
+    component(name)
+    many = max(1, min(len(steps), len(os.environ.get("PEEL_CARDS", "").split())))
+    groups = [steps[k::many] for k in range(many)]
+    folder = destination(scratch(f), "jobs")
+    jobs = [folder / f"{name}{f'-{i}' if i else ''}.json" for i in range(many)]
+    for job in jobs:
+        component(f"{f['figure']}-{job.name}")
+        for path in (job, job.with_suffix(".out.json"), job.with_suffix(".log")):
+            _ownership(path)
+    inside = destination(ROOT, "input/peel")
     inside.mkdir(parents=True, exist_ok=True)
     home = Path(os.environ.get("ARTPIPE_HOME") or ROOT)
+    copy_lock = threading.Lock()
 
     def bring(v):
         if isinstance(v, list):
             return [bring(q) for q in v]
         if isinstance(v, str) and v.startswith("/") and Path(v).is_file():
-            to = inside / f"{hashlib.sha1(Path(v).read_bytes()).hexdigest()[:12]}{Path(v).suffix}"
-            to.is_file() or shutil.copy(v, to)
+            data = Path(v).read_bytes()
+            to = inside / f"{hashlib.sha1(data).hexdigest()[:12]}{Path(v).suffix}"
+            with copy_lock:  # Several groups in this job may share an input.
+                if unlinked(to) is None:
+                    with to.open("xb") as stream:
+                        stream.write(data)
+                elif not to.is_file() or to.read_bytes() != data:
+                    raise ValueError(f"Unexpected Peel input at {to}")
             return str(to)
         return v
 
     def one(i, group):
-        job = scratch(f) / "jobs" / f"{name}{f'-{i}' if i else ''}.json"
-        out = job.with_suffix(".out.json")
+        job = jobs[i]
+        out, log_path = job.with_suffix(".out.json"), job.with_suffix(".log")
         if not (out.is_file() and json.loads(out.read_text() or "{}").get("ok")):
-            job.parent.mkdir(parents=True, exist_ok=True)
-            job.write_text(json.dumps({"name": f"peel-{f['figure']}-{name}", "steps": [{k: bring(v) for k, v in step.items()} for step in group]}, indent=1))
-            send = inside / f"{f['figure']}-{job.name}"
-            shutil.copy(job, send)
+            _text(job, json.dumps({"name": f"peel-{f['figure']}-{name}", "steps": [{k: bring(v) for k, v in step.items()} for step in group]}, indent=1))
+            send = spare(inside / f"{f['figure']}-{job.name}")
+            new_text(send, job.read_text())
             from paths import cli_command
 
             cmd = shlex.split(os.environ.get("PEEL_THROUGH", "")) + cli_command(
                 "run", "--priority", os.environ.get("PEEL_PRIORITY", "2"), send, root=ROOT)
             t0, got = time.time(), None
             for again in (True, False):                              # a run that lost its server or its turn gets a second one
-                with open(job.with_suffix(".log"), "a") as log:
-                    got = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=log, encoding="utf-8", env=cards(i))
+                finish = _ownership(log_path)
+                try:
+                    with log_path.open("a") as log:
+                        got = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=log, encoding="utf-8", env=cards(i))
+                finally:
+                    finish()
                 if not got.returncode and json.loads(got.stdout or "{}").get("ok"):
                     break
                 if not again:
                     raise SystemExit(f"{name}: the drawing job failed, see {job.with_suffix('.log')}: {got.stdout[-400:]}")
-            out.write_text(got.stdout)
+            _text(out, got.stdout)
             WAITED[cards(i).get("ARTPIPE_GPU_DEVICE")] = time.time() - t0
         results = json.loads(out.read_text())["results"]
         return {step["id"]: home / results[step["id"]] for step in group}
-    many = max(1, min(len(steps), len(os.environ.get("PEEL_CARDS", "").split())))
-    groups = [steps[k::many] for k in range(many)]
     with ThreadPoolExecutor(many) as pool:
         return {k: v for got in pool.map(one, range(many), groups) for k, v in got.items()}
 
@@ -1018,22 +1076,44 @@ def solid(mark, pic):
     return np.where(np.isin(lb, ids[shut]), 255, mark).astype("uint8")
 
 
+def _label_targets(ask, items):
+    """Check the request, worker sidecars and every mask directory as one batch."""
+    from owned_paths import component, report_folder
+    reserved = {"ask.json", "runtime.json", "log.txt", "done"}
+    for name in reserved:
+        _ownership(ask.with_name(name))
+    sources = [row["image"] for row in items]
+    targets = {}
+    for row in items:
+        folder = Path(row["out"])
+        if (folder.parent != ask.parent or component(folder.name) in reserved
+                or folder.name.startswith(".artpipe-") or folder in targets):
+            raise ValueError(f"Expected a separate mask folder beside {ask}: {folder}")
+        for key in row["parts"]:
+            component(key)
+        targets[folder] = report_folder(folder, "peel-masks", sources, create=False)
+    return targets
+
+
 def label(f, name, images, what, gone=None):
     """named masks for several pictures under one turn on the card: {key: {part: soft mask}}. gone is the layer that was just taken off: its fixed places no longer count"""
-    d = scratch(f) / "found" / name
+    from owned_paths import component, destination
+    d = destination(scratch(f), Path("found") / component(name))
     ask = d / "ask.json"
+    items = [{"image": str(p), "out": str(d / component(k)), "parts": what} for k, p in images.items()]
+    # A completion marker can only skip dispatch after checking it and the masks it covers.
+    _label_targets(ask, items)
     if not (d / "done").is_file():
-        d.mkdir(parents=True, exist_ok=True)
-        ask.write_text(json.dumps([{"image": str(p), "out": str(d / k), "parts": what} for k, p in images.items()]))
+        _text(ask, json.dumps(items))
         cmd = shlex.split(os.environ.get("PEEL_THROUGH", "")) + [
             os.environ.get("ARTPIPE_ML_PYTHON") or sys.executable, str(Path(__file__).resolve()), "--label", str(ask)]
         t0 = time.time()
         got = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=(env := callers.environment(cards())))
         WAITED[env.get("ARTPIPE_GPU_DEVICE")] = time.time() - t0
-        (d / "log.txt").write_text(got.stdout)
+        _text(d / "log.txt", got.stdout)
         if got.returncode:
             raise SystemExit(f"{name}: the label run failed: {got.stdout[-600:]}")
-        (d / "done").write_text("")
+        _text(d / "done", "")
     out = {}
     for k, p in images.items():
         shape = read(p).shape[:2]
@@ -1084,12 +1164,23 @@ def label(f, name, images, what, gone=None):
 
 
 def label_now(ask):
+    ask = Path(ask)
+    if ask.name != "ask.json":
+        raise ValueError("Expected a Peel label request named ask.json")
+    _ownership(ask)
+    items = json.loads(ask.read_text())
+    targets = _label_targets(ask, items)
     import gpu_cards
     gpu_cards.bind()
     import segment
-    _, facts = segment.segment_batch(json.loads(Path(ask).read_text()), engine="sam3", mask_mode="soft", overlap="allow",
-                                     clip_foreground="none", priority=int(os.environ.get("PEEL_PRIORITY", "2")), return_metrics=True)
-    Path(ask).with_name("runtime.json").write_text(json.dumps(facts))
+    try:
+        _, facts = segment.segment_batch(items, engine="sam3", mask_mode="soft", overlap="allow",
+                                         clip_foreground="none", priority=int(os.environ.get("PEEL_PRIORITY", "2")), return_metrics=True)
+    finally:
+        for folder, finish in targets.items():
+            if folder.is_dir():
+                finish()
+    _text(ask.with_name("runtime.json"), json.dumps(facts))
 
 
 # ---------------------------------------------------------------- one drawing: set in and checked
@@ -2101,8 +2192,8 @@ def offers(before, drafts, area, path, also=""):
         page.paste(Image.fromarray(np.clip(pic[box], 0, 255).round().astype("uint8")), (i * (w + 8), 0))
         for k, line in enumerate(lines[i]):
             pen.text((i * (w + 8) + 2, h + 4 + 17 * k), line, "black", font)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    page.save(path)
+    with _output(path) as stream:
+        page.save(stream, "PNG")
 
 
 def second_look(before, after, off, x):
@@ -2493,7 +2584,34 @@ class Peel:
     """2-layers/ID/{without,seen,covered,removed,changed}_VIEW.png with labels/VIEW/, 3-base/{base,cut}_VIEW.png.
     The names are those of docs/artpipe/PEEL.md; what only this loop needs lies in 2-layers/_work."""
 
-    def __init__(self, f, ask=False):
+    def __init__(self, f, ask=False, source=None):
+        from owned_paths import check_tree, component, unlinked
+        work = Path(f["work"])
+        unlinked(work)
+        inputs = [p for k in ("views", "body", "trunk", "arm") for p in (f.get(k) or {}).values()]
+        if source:
+            inputs.append(source)
+        for row in (*f["layers"], *f.get("grown", [])):
+            inputs.extend((row.get("without") or {}).values())
+            inputs.extend(ROOT / p for p in (row.get("area") or {}).values() if p)
+        for folder in ("2-layers", "3-base"):
+            check_tree(work / folder)
+            output = (work / folder).resolve()
+            for path in inputs:
+                if path and Path(path).resolve().is_relative_to(output):
+                    raise ValueError(f"Move the input {path} outside the Peel output folder {output}.")
+        for key in (*f["views"], *f.get("keep", {}), *f.get("body", {})):
+            component(key)
+        for name in ("peel.json", "layers.json"):
+            _ownership(scratch(f) / name)
+        for row in f["layers"]:
+            component(row["id"])
+            for key in row.get("parts", {}):
+                component(key)
+            for a in f["views"]:
+                for kind in ("inside", "shadow"):
+                    _ownership(work / "2-layers" / row["id"] / f"{kind}_{a}.png")
+                _ownership(scratch(f) / "mend" / f"{row['id']}_{a}_mended.png")
         self.bodies = {}
         self.ask, self.held, self.stop, self.lock = ask, {}, None, threading.RLock()
         self.big, self.laid, self.lies, self.further, self.seam, self.lost = {}, {}, {}, {}, {}, {}
@@ -2509,9 +2627,7 @@ class Peel:
         self.log.setdefault("layers", {})
 
     def write(self):
-        self.book.parent.mkdir(parents=True, exist_ok=True)
         with self.lock:
-            part = self.book.with_suffix(".part")
             text = None
             for _ in range(9):
                 try:                                                 # the other chain may add a try at this very moment
@@ -2519,8 +2635,7 @@ class Peel:
                     break
                 except RuntimeError:
                     time.sleep(.05)
-            part.write_text(text if text is not None else json.dumps(self.log, indent=1))
-            part.replace(self.book)
+            _text(self.book, text if text is not None else json.dumps(self.log, indent=1))
 
     def at(self, n):
         return self.work / ("2-layers/_work/00-dressed" if n < 0 else f"2-layers/{self.f['layers'][n]['id']}")
@@ -2544,7 +2659,18 @@ class Peel:
 
     def keep(self, n, view, pic, labels):
         d = self.at(n) / "labels" / view
-        shutil.rmtree(d, ignore_errors=True)
+        from owned_paths import component, spare
+        _ownership(self.picture(n, view))
+        for key in labels:
+            component(key)
+        previous = {old: _ownership(old) for old in d.glob("*.png") if old.stem not in labels}
+        for key in labels:
+            _ownership(d / f"{key}.png")
+        for old, finish in previous.items():
+            backup = spare(d / "_previous" / old.name)
+            backup.parent.mkdir(exist_ok=True)
+            old.rename(backup)
+            finish()
         for k, v in labels.items():
             save(v if v.dtype != bool else v * 255, d / f"{k}.png")
         save(pic, self.picture(n, view))
@@ -2936,13 +3062,18 @@ class Peel:
         if res is not None and alone.any() and not x.get("bare") and x.get("kind") != "hair":
             rgba, shade = lifted(cur, res, off, over & ~off, surface.scale(old["figure"] > 127))
         save(rgba, self.at(n) / f"seen_{a}.png")
-        path = self.at(n) / f"shadow_{a}.png"
-        path.unlink(missing_ok=True)
-        if shade is not None:
-            save(shade, path)
+        _optional(self.at(n) / f"shadow_{a}.png", shade)
         hull = cv2.morphologyEx(np.pad(off, 80).astype("uint8"), cv2.MORPH_CLOSE,
                                 cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (121, 121)))[80:-80, 80:-80] > 0
         save((over & hull & ~off) * 255, self.at(n) / f"covered_{a}.png")
+
+    def check_whole(self, n, views):
+        """Check all views before even the first cut or optional shadow change."""
+        from owned_paths import report_folder
+        report_folder(self.at(n) / "cut", "peel-cut", create=False)
+        for a in views:
+            for kind in ("opening", "whole", "made", "worn", "alone", "shadow", "inside", "whole_drafts", "inside_drafts"):
+                _ownership(self.at(n) / f"{kind}_{a}.png")
 
     def whole_piece(self, n, a, seeds=2):
         """the piece of one view as a layer of its own: as it was lifted, and what an arm before it hides from a drawing of the piece alone"""
@@ -2961,7 +3092,14 @@ class Peel:
         front = arms | hands
         cover, said, made = cover_of(piece, nd.binary_closing(front, iterations=3) & ~piece, u), {}, piece & False
         wrong, bare = np.any(wrong or [piece & False], 0), read(self.picture(n, a)).round().astype("uint8")
-        cut = lambda jobs: layer_matte.cut_marked(jobs, workdir=self.at(n) / "cut", priority=int(os.environ.get("PEEL_PRIORITY", 1)))
+        def cut(jobs):
+            from owned_paths import report_folder
+            folder = self.at(n) / "cut"
+            finish = report_folder(folder, "peel-cut")
+            try:
+                return layer_matte.cut_marked(jobs, workdir=folder, priority=int(os.environ.get("PEEL_PRIORITY", 1)))
+            finally:
+                finish()
         was = cur.round().astype("uint8")
         gaps = gaps_in(was, bare, piece, ~near(piece | (old["figure"] > 127), 6 * u), u)
         if work := [old[q] > 127 for q in x.get("open_work", []) if q in old]:
@@ -3022,7 +3160,7 @@ class Peel:
         if a in x.get("without", {}) and (shadow := self.at(n) / f"shadow_{a}.png").is_file():      # two given pictures differ in their ground too: that is no shadow
             shade = np.array(Image.open(shadow))
             shade[~(old["figure"] > 127) | piece, 3] = 0
-            save(shade, shadow)
+            _optional(shadow, shade)
         save(made * 255, self.at(n) / f"made_{a}.png")
         shade = np.array(Image.open(shadow)).astype("float32") if (shadow := self.at(n) / f"shadow_{a}.png").is_file() else None
         bare = read(x["without"][a]) if a in x.get("without", {}) else read(self.picture(n, a))
@@ -3035,7 +3173,7 @@ class Peel:
         x, steps, gaps = self.f["layers"][n], [], {}
         for a in views:
             words, gap = inside_words(x, a), read(self.at(n) / f"opening_{a}.png")[..., 0] > 127 if (self.at(n) / f"opening_{a}.png").is_file() else None
-            (self.at(n) / f"inside_{a}.png").unlink(missing_ok=True)
+            _optional(self.at(n) / f"inside_{a}.png")
             if not words or gap is None or not gap.any():
                 continue
             gaps[a] = gap
@@ -3072,7 +3210,7 @@ class Peel:
             grey, chosen, sheet = np.full((*piece.shape, 3), 192.), (x.get("take_inside") or {}).get(a), self.at(n) / f"inside_drafts_{a}.png"
             offers(on(grey, rgba), [(d[0], on(on(grey, d[1]), rgba), d[2]) for d in drafts], piece | gap, sheet)
             best = next((d for d in drafts if d[0] == chosen), drafts[0])
-            save(best[1], self.at(n) / f"inside_{a}.png")
+            _optional(self.at(n) / f"inside_{a}.png", best[1])
             save(on(on(grey, best[1]), rgba), self.at(n) / f"alone_{a}.png")
             said.append({"view": a, "inside": str(self.at(n) / f"inside_{a}.png"), "seed": best[0], "drafts": str(sheet), "look": "taken by the caller" if best[0] == chosen else UNSEEN, "notes": best[2]})
         return said
@@ -3093,7 +3231,8 @@ class Peel:
                              colour=y.get("colour"), under=under, seed=first.get("seed"), **({"open": open_} if open_ else {}),
                              **({"refused": why} if (why := self.log["layers"].get(y["id"], {}).get("refused")) else {}), **y.get("row", {})))
             rows += [dict(under=under, seed=first.get("seed")) | extra for extra in y.get("also", [])]
-        (scratch(self.f) / "layers.json").write_text(json.dumps(rows, indent=1))
+        with self.lock:
+            _text(scratch(self.f) / "layers.json", json.dumps(rows, indent=1))
 
     def under(self, n):
         """the layers this one lies on: those whose place in the next pictures was under its cut-out"""
@@ -3593,12 +3732,13 @@ class Peel:
         """a draft with all it needs to be taken later without a card"""
         flag = lambda m: np.asarray(m) if np.asarray(m).dtype == bool else np.asarray(m) > 127
         path = self.offer(n, a, t["seed"])
-        path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(path, res=np.clip(t["res"], 0, 255).round().astype("uint8"), off=t["off"], allowed=t["allowed"], still=t["still"], pic=t["pic"], big=str(self.big.get(t["pic"], "")),
-                            said=json.dumps({"facts": t["facts"], "notes": t["notes"]}, default=float), **{f"lbl_{p}": flag(m) for p, m in t["lbl"].items()})
+        with _output(path) as stream:
+            np.savez_compressed(stream, res=np.clip(t["res"], 0, 255).round().astype("uint8"), off=t["off"], allowed=t["allowed"], still=t["still"], pic=t["pic"], big=str(self.big.get(t["pic"], "")),
+                                said=json.dumps({"facts": t["facts"], "notes": t["notes"]}, default=float), **{f"lbl_{p}": flag(m) for p, m in t["lbl"].items()})
 
     def offer(self, n, a, seed):
-        return scratch(self.f) / "tries" / self.at(n).name / f"{a}_{seed}.npz"
+        from owned_paths import component
+        return scratch(self.f) / "tries" / self.at(n).name / component(f"{a}_{seed}.npz")
 
     def use(self, n, a, t):
         """one draft becomes the picture of this view"""
@@ -3642,8 +3782,8 @@ class Peel:
             kept = {p: p.read_bytes() for p in (self.at(n) / f"drafts_{a}.png",) if p.is_file()}
             self.move_away(n, a, scratch(self.f) / "aside" / f"{layer}_{a}")
             for p, data in kept.items():
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(data)
+                with _output(p) as stream:
+                    stream.write(data)
             v = self.log["layers"][layer]["views"][a] = {k: v[k] for k in ("tries", "rounds", "drafts") if k in v}
             v["look"] = "taken by the caller"
             if name == "plain":
@@ -3805,7 +3945,7 @@ class Peel:
         has = share(new)
         v["mended"] = {"share_before": round(had, 3), "share_after": round(has, 3), "taken": has < .5 * had}
         if has >= .5 * had:                                          # it did not help: the piece stays named as open
-            (scratch(self.f) / "mend" / f"{x['id']}_{a}_mended.png").unlink()
+            _optional(scratch(self.f) / "mend" / f"{x['id']}_{a}_mended.png")
             v["open"] = [*v.get("open", []), "a piece is left, the second pass did not take it away"]
         v.pop("owes_mend", None)
         self.write()
@@ -3823,7 +3963,7 @@ class Peel:
             new = cv2.resize(new, pic.shape[1::-1], interpolation=cv2.INTER_LANCZOS4)
         soft = np.clip(blur(nd.binary_erosion(zone, iterations=5), 3) * 1.0, 0, 1)[..., None] * zone[..., None]
         out = np.where(soft > 0, pic * (1 - soft) + new * soft, pic).round()
-        save(out, d / f"{x['id']}_{a}_mended.png")
+        _optional(d / f"{x['id']}_{a}_mended.png", out)
         return out
 
     def spot(self, layer, a, box, say):
@@ -3842,12 +3982,12 @@ class Peel:
                 share = np.maximum(blur(inner * 1., 9), 1e-3)[..., None]
                 plain = light + new - blur(new * inner[..., None], 9) / share
                 t = np.clip(blur(nd.binary_erosion(inner, iterations=4), 3), 0, 1)[..., None] * inner[..., None]
-                save(np.where(t > 0, pic * (1 - t) + plain * t, pic).round(), keep)
+                _optional(keep, np.where(t > 0, pic * (1 - t) + plain * t, pic).round())
                 self.log["layers"][layer]["views"][a]["mended_by_hand"] = {"box": list(box), "say": say}
                 self.write()
                 self.carry()
                 return True
-        keep.unlink()                                                # it did not help: the picture stays as it was
+        _optional(keep)                                              # it did not help: the picture stays as it was
         return False
 
     def agree(self):
@@ -3942,18 +4082,22 @@ class Peel:
     def files(self, n, a):
         """what this program made for one view of a stage; the things drawn alone lie in the same folder and are not its own"""
         d, name = self.at(n), stages(self.f)[n]["id"]
-        return [p for p in [*(d / f"{k}_{a}.png" for k in ("without", "seen", "removed", "changed", "covered", "drafts")), d / "labels" / a, d / "_head" / f"{a}.png",
-                            *(scratch(self.f) / "mend").glob(f"{name}_{a}_*.png")] if p.exists()]
+        return [p for p in [*(d / f"{k}_{a}.png" for k in ("without", "seen", "removed", "changed", "covered", "drafts")),
+                            *(d / "labels" / a).glob("*.png"), d / "_head" / f"{a}.png",
+                            *(scratch(self.f) / "mend" / f"{name}_{a}_{kind}.png" for kind in ("from", "place", "mended"))] if p.exists()]
 
     def move_away(self, n, a, to):
         """one view of a stage and of all that was drawn on it goes into another folder: the log entries of it"""
-        shutil.rmtree(to, ignore_errors=True)
+        from owned_paths import spare
+        to = spare(to)
+        moves = [(p, _ownership(p)) for m in range(n, len(stages(self.f))) for p in self.files(m, a)]
+        for p, finish in moves:
+            target = to / p.relative_to(self.work)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            p.rename(target)
+            finish()
         views = {}
         for m in range(n, len(stages(self.f))):
-            for p in self.files(m, a):
-                target = to / p.relative_to(self.work)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                p.replace(target)
             name = stages(self.f)[m]["id"]
             if a in self.log["layers"].get(name, {}).get("views", {}):
                 views[name] = self.log["layers"][name]["views"].pop(a)
@@ -4231,7 +4375,9 @@ class Peel:
                 print(json.dumps({"stage": "3-base", "ok": False, "refused": wrong}), flush=True) if wrong else None
             self.note(bare[-1])
         camera = self.work / "1-sheet" / "camera.json"
-        camera.is_file() and shutil.copy(camera, out / "camera.json")
+        if camera.is_file():
+            with _output(out / "camera.json") as stream, camera.open("rb") as source:
+                shutil.copyfileobj(source, stream)
         self.log["base"] = {a: f"3-base/base_{a}.png" for a in self.f["views"]}
         self.log["skin"] = {"middle": [round(float(v), 1) for v in lead[0]] if lead else None, "led": skins}
         legs = [{"views": [a], "place": f"the legs under {x['id']}", "difference": None, "unit": None, "limit": None, "what": f"this view has a stance of its own, somebody wrote: {said}"} for x in self.f["layers"] for a, said in (x.get("stand") or {}).items()]
@@ -4242,6 +4388,7 @@ class Peel:
         self.write()
 
     def sheet(self, out=None):
+        out = Path(out or self.work / "2-layers" / "sheet.png")
         views = list(self.f["views"])
         rows = [n for n in range(-1, len(stages(self.f))) if self.picture(n, "000").is_file()]
         w, h = 260, 380
@@ -4250,8 +4397,8 @@ class Peel:
             for j, a in enumerate(views):
                 if self.picture(n, a).is_file():
                     page.paste(Image.open(self.picture(n, a)).resize((w, h), Image.LANCZOS), (i * w, j * h))
-        out = Path(out or self.work / "2-layers" / "sheet.png")
-        page.save(out)
+        with _output(out) as stream:
+            page.save(stream, "PNG")
         return out
 
 
@@ -4274,7 +4421,11 @@ def main():
     o = p.parse_args()
     cv2.setNumThreads(3)
     f = load(o.figure)
-    run = Peel(f, o.ask)
+    if o.spot and o.spot[1] not in f["views"]:
+        raise ValueError("Unknown repair view")
+    run = Peel(f, o.ask, source=o.figure)
+    if not (o.spot or o.whole or o.take or o.again or o.marks):
+        _ownership(run.work / "2-layers" / "sheet.png")
     if o.spot:
         layer, a, box, say = o.spot
         if not run.spot(layer, a, [int(v) for v in box.split(",")], say):
@@ -4286,6 +4437,7 @@ def main():
         views = [a for a in f["views"] if (run.at(n) / f"seen_{a}.png").is_file()]
         if not views:
             raise SystemExit(json.dumps({"ok": False, "why": f"{o.whole} was not taken off yet", "next": f"--until {o.whole}"}))
+        run.check_whole(n, views)
         views.sort(key=lambda a: a != f["layers"][n].get("colour_from"))      # the view whose colours hold comes first
         got = [run.whole_piece(n, a) for a in views] + run.inner_sides(n, views)
         return print(json.dumps({"ok": True, "whole": got, "next": "Look at each one alone and over the figure. Use `take_whole` such as {\"090\":\"SEED\"} for the join or {\"090\":\"SEED-whole\"} for the fitted draft. Run --whole again."}))

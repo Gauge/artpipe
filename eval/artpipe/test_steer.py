@@ -81,7 +81,8 @@ class SteeringTests(unittest.TestCase):
                     error = json.loads(output.call_args.args[0])
                 self.assertEqual(error["code"], "invalid_request")
                 self.assertIn(str(home / "data/artpipe/jobs/unsaved.json"), error["error"])
-                self.assertIn("plan INPUT --save unsaved", error["error"])
+                self.assertIn("on standard input", error["error"])
+                self.assertEqual(error["next"], "./art plan - --save unsaved")
                 result = main.plan({"goal": "fx", "seed": 17}, save="take1")
                 saved = home / result["job"]
                 self.assertTrue(saved.is_file())

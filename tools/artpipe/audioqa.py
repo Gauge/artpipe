@@ -11,6 +11,7 @@ import re
 import sys
 import unicodedata
 
+from startup_env import disable_reporting
 import wavcheck
 
 
@@ -849,7 +850,7 @@ def transcribe_samples(pcm, sr: int, *, language: str | None = None, device: str
 
     _ensure_audioqa_packages()
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+    disable_reporting()
     from faster_whisper import WhisperModel
 
     def _run_on(dev: str, ordinal: int = 0) -> dict:
@@ -945,6 +946,7 @@ def analyze_speech(path: Path, opts: dict, *, transcriber=None) -> tuple[dict, l
 def clap_embeddings(clips, texts, *, device: str = "auto") -> tuple[list, object, str]:
     """Offline LAION CLAP unit vectors: chunks x d per (samples, rate) clip, texts x d, and the device used."""
     import numpy as np
+    disable_reporting()
     import torch
     from transformers import ClapModel, ClapProcessor
     import capacity
@@ -958,7 +960,6 @@ def clap_embeddings(clips, texts, *, device: str = "auto") -> tuple[list, object
 
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     try:

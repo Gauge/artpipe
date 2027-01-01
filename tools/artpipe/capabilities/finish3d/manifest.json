@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "kind": "finish3d",
+  "group": "spatial",
+  "job": {
+    "3d models": {
+      "finish3d": "bake maps or fit finish to registered views"
+    }
+  },
+  "summary": "Bake, project or render a model's finish.",
+  "inputs": {
+    "model": {
+      "types": [
+        "glb"
+      ],
+      "help": "Self-contained GLB."
+    },
+    "settings": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "low": {
+      "types": [
+        "glb"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "high": {
+      "types": [
+        "glb"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "views": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "look": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "light": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "qualification": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Path to the workbench input."
+    },
+    "spec": {
+      "types": [
+        "json",
+        "metadata"
+      ],
+      "help": "Existing workbench evidence or order JSON."
+    }
+  },
+  "options": {
+    "mode": {
+      "type": "str",
+      "default": null,
+      "enum": [
+        "bake",
+        "photos",
+        "project",
+        "lights",
+        "direction",
+        "render"
+      ],
+      "help": "Select the operation."
+    },
+    "options": {
+      "type": "object",
+      "default": null,
+      "help": "Extra fields listed for the selected mode."
+    }
+  },
+  "primary": "answer.json",
+  "outputs": {
+    "answer.json": {
+      "type": "json",
+      "deliver": true
+    },
+    "evidence.json": {
+      "type": "json",
+      "deliver": true
+    }
+  },
+  "backend": "python",
+  "needs": {},
+  "models": [],
+  "cacheable": false,
+  "resources": {
+    "vram_mib": 0,
+    "ram_mib": null,
+    "disk_mib": null,
+    "seconds": null
+  },
+  "checks": {},
+  "tests": [
+    "eval/artpipe/test_workbench_jobs.py"
+  ],
+  "example": {
+    "settings": "$settings",
+    "low": "$low",
+    "high": "$high"
+  },
+  "doc": "See [3D jobs](../../../../docs/artpipe/3D-JOBS.md) for orders and verdicts. Native evidence is saved beside the answer. Available artifacts depend on the mode and verdict.",
+  "review": "Read the verdict and the evidence for the selected mode.",
+  "short_guide": true,
+  "guide_doc": "[Finish and lighting](../../../../docs/artpipe/FITVIEWS.md)"
+}

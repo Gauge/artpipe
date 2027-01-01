@@ -24,15 +24,18 @@ import shutil
 import subprocess
 import sys
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 if str(ROOT / "tools" / "artpipe") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools" / "artpipe"))
 if str(HERE.parent) not in sys.path:
     sys.path.insert(0, str(HERE.parent))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 SET = "textblock_cases"
 STYLES = ("cel_anime", "painterly", "flat_vector", "pixel_art", "photoreal")

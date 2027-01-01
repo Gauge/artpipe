@@ -156,6 +156,10 @@ def declarations(step, backend, *, device_vram_mib=None):
     resource = plugin.get("resources", {})
     engines = plugin.get("engines", {})
     vram, ram = resource.get("vram_mib"), resource.get("ram_mib")
+    if kind == "mesh" and step.get("loading") == "lean":
+        from capabilities.mesh import run as mesh_runner
+
+        return backend, mesh_runner.VRAM_MIB, mesh_runner.RAM_MIB
     if kind == "mesh":
         ram = max(ram or 0, mesh_finishing_mib(step))
     pick = registry.hook(kind, "chosen")
@@ -501,6 +505,8 @@ def rows(steps, host, selections, backend, *, issues=(), inventory=None, server_
          comfy_cache_mib=None, cache_checked=True, measurements=(), reachable_mib=None, ram_known=None,
          resolve=None, home=None, locks=None, busy=False, after=None):
     """`busy`: the card is taken, and `after` says what comes free then (`after_jobs`)."""
+    from capabilities.mesh import run as mesh_runner
+
     device = (host.get("device_resolution") or {}).get("device") or {}
     total, free = device.get("vram_mib"), device.get("free_mib")
     ram, free_ram = host.get("ram_mib"), host.get("ram_available_mib")
@@ -510,6 +516,11 @@ def rows(steps, host, selections, backend, *, issues=(), inventory=None, server_
     for step in steps:
         kind = step["kind"]
         key = step.get("id", kind)
+        if fault := mesh_runner.preflight(step):
+            reason, fix = fault
+            result.append({"id": key, "vram_mib": None, "ram_mib": None, "verdict": "never",
+                           "reason": reason, "fix_cmd": fix})
+            continue
         group = backend(step)
         engine, vram, need_ram = declarations(step, group, device_vram_mib=total)
         none = not device and not host.get("hardware_probe") and not host.get("devices")
@@ -638,7 +649,7 @@ def rows(steps, host, selections, backend, *, issues=(), inventory=None, server_
             src = proven.get("source") or f"peak on a card with {proven['vram_gib']} GiB, default settings"
             memory_source = f"{src}; ComfyUI keeps what does not fit in system memory"
         row = {"id": key, "vram_mib": vram, "ram_mib": need_ram}
-        if kind == "mesh":
+        if kind == "mesh" and step.get("loading") != "lean":
             row["finishing_ram_mib"] = mesh_finishing_mib(step)
             if step.get("resolution") == 1024:
                 row["target_triangles"] = step.get("faces", 64000)
@@ -647,7 +658,7 @@ def rows(steps, host, selections, backend, *, issues=(), inventory=None, server_
         if delta:
             # Keep the full declared need or the observed increase plus 10%, rounded up.
             # A mesh finishes after its card ticket is back, so the ticket reserves only what the model passes use.
-            held = 0 if kind == "mesh" else need_ram or 0
+            held = 0 if kind == "mesh" and step.get("loading") != "lean" else need_ram or 0
             row["ram_floor_mib"] = math.ceil(delta * 1.1 / 1024) * 1024
             row["ram_reservation_mib"] = max(held, row["ram_floor_mib"])
         if need_ram or delta:
@@ -758,7 +769,7 @@ def rows(steps, host, selections, backend, *, issues=(), inventory=None, server_
                 reason += " and install required files or tools"
             if not cache_checked and (comfy_gpu or worker_cache):
                 reason += CACHE_UNSEEN
-        elif kind == "mesh" and free_ram is not None and free_ram + reclaim_ram < row["finishing_ram_mib"]:
+        elif row.get("finishing_ram_mib") and free_ram is not None and free_ram + reclaim_ram < row["finishing_ram_mib"]:
             verdict, reason = "here", f"mesh finishing needs {row['finishing_ram_mib']} MiB of free main RAM"
         elif said := pixelmatte_need(step, host):
             verdict, reason = "here", said
@@ -816,7 +827,8 @@ def refuse_inputs(rows, steps, resolve):
 
     refused = []
     for row, step in zip(rows, steps):
-        if step["kind"] == "rig" and (fault := rigging.input_fault(step, resolve)):
+        check = rigging.input_fault if step["kind"] == "rig" else registry.hook(step["kind"], "input_fault")
+        if check and (fault := check(step, resolve)):
             row.pop("options", None)
             row.update(verdict="never", reason=fault)
             refused.append(row["id"])

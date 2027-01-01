@@ -1088,9 +1088,17 @@ class Whole(unittest.TestCase):
         self.step = {}
         with mock.patch.object(wardrobe, "more", side_effect=AssertionError):
             self.assertEqual(self.go()[0], character)
-        book.write_text(json.dumps({k: v for k, v in kept.items() if k not in ("like", "unsaid")}))      # a list from before
+        # Simulate a checkpoint from a run before behavior questions. An
+        # unrecorded outside edit must instead stop the next writer.
+        from owned_paths import managed_work
+        with managed_work(self.root, "output/w", "wardrobe"):
+            book.write_text(json.dumps({k: v for k, v in kept.items() if k not in ("like", "unsaid")}))
         with mock.patch.object(wardrobe, "more", lambda pictures, words, seed=0: say(words, pictures)):
             self.assertEqual(self.go()[0], character)
+        book.write_text("unrelated")
+        with self.assertRaisesRegex(ValueError, "edited files"):
+            self.go()
+        self.assertEqual(book.read_text(), "unrelated")
 
     def test_what_a_written_list_lacks_is_said_before_any_work(self):
         with self.assertRaisesRegex(ValueError, "coat lacks name, .*take_off say.*PEEL.md"):
@@ -1218,7 +1226,7 @@ class Whole(unittest.TestCase):
         import peel
         with mock.patch.object(peel, "ROOT", self.root), mock.patch.object(peel, "scratch", lambda f: self.root / "s"):
             (self.root / "s/found/n").mkdir(parents=True)
-            (self.root / "s/found/n/done").touch()
+            peel._text(self.root / "s/found/n/done", "")
             f = {"layers": [{"id": "plates", **rows["plates"]}]}
             got = peel.label(f, "n", {"000": self.root / "sheet/view_000.png", "090": self.root / "sheet/view_090.png"}, rows["plates"]["parts"])
             gone = peel.label(f, "n", {"000": self.root / "sheet/view_000.png"}, rows["plates"]["parts"], "plates")

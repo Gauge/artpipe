@@ -21,6 +21,12 @@ import argparse
 import json
 from pathlib import Path
 
+if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/artpipe"))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from PIL import Image
 

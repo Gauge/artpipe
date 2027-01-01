@@ -14,12 +14,15 @@ from __future__ import annotations
 import argparse, json, math, sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
 import reviewer_tools_r7 as T  # noqa: E402
 
 COLOURS = {"red", "blue", "green", "black", "white", "yellow", "pink", "purple", "orange", "brown", "grey", "gray", "blonde", "silver", "aqua", "teal"}
@@ -124,7 +127,8 @@ def describe_geometry(det, rgb):
 
 
 def tagger_session(home):
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
     f = Path(home) / "models/wd-swinv2-tagger-v3-r8"
     sess = ort.InferenceSession(str(f / "model.onnx"), providers=["CPUExecutionProvider"])
     import csv

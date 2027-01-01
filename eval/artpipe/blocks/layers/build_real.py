@@ -20,15 +20,18 @@ from pathlib import Path
 import shutil
 import sys
 
-import numpy as np
-from PIL import Image
-from scipy import ndimage
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(ROOT / "tools/artpipe"))
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
 
 import layer_scenes  # noqa: E402
 import layerset  # noqa: E402

@@ -16,7 +16,9 @@ THREE_D = frozenset(
     "basemesh charrig charfit charlook charpaint dress_stack dresslook garmentextract objectfit openends "
     "rig retarget motionlayer mocap textmotion faceanim clothbake fracture "
     "cardrig environment litscene objectviews pixelanim turn3d "
-    "dirsprite impostor vat lod collision glbpack glbcheck".split()
+    "dirsprite impostor vat lod collision glbpack glbcheck "
+    "photosheet build3d finish3d check3d partedit verify3d joints3d scenepeel printprep measure3d delivery3d "
+    "separate3d complete3d".split()
 )
 SHARED = frozenset(
     "accessibility animqa colordeliver comfygraph copyreview dircheck ktx2 lookreview "

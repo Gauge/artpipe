@@ -1,0 +1,23 @@
+{
+  "category": "delivery",
+  "look_for": "Compare the reduced outline and the triangle count with the input.",
+  "inputs": {
+    "model": {
+      "make": "model",
+      "min_triangles": 7000,
+      "max_triangles": 14000
+    }
+  },
+  "steps": [
+    {
+      "id": "sample",
+      "kind": "delivery3d",
+      "model": "$model",
+      "triangles": 5000
+    }
+  ],
+  "show": [
+    "data/report.json",
+    "data/*.glb"
+  ]
+}

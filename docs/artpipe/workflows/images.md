@@ -12,6 +12,8 @@ Read [how a picture is made](how-a-picture-is-made.md) before generating from wo
 
 Run `./art route GOAL` for ways and machine fit. Use `./art describe KIND` for a starter plan and `./art describe KIND --field size` for the field. Image sizes are multiples of 16 and at least 64.
 
+When `plan` asks for a model, follow `next` to compare ways. Add `--choice-details` to the original command for the full choice evidence. When it asks for settings, `form` shows example JSON values to put in the job. Use separate `sampler` and `scheduler` fields. Picture dimensions can also be written as `"832x1216"` and are saved as `[832,1216]`.
+
 - **Generate:** `image`, `background`, `backdrop` (scene and depth), `portrait`, `character`, `icon`, `prop`, `texture`, `illustration`, `sprite` (inspect before `cutout`), `pixel` (pixel-style draft, not a real grid; cut out and run `pixelize` with `size` in cells).
 - **Refine & edit:** `second_pass`, `detail`, `enlarge`, `finish`, `cutout`, [edit](../kinds/edit.md#add-or-replace-one-thing) (`keep_unchanged: true`, or `mask` from `segment` for [protected edits](../kinds/edit.md#protected-edits-and-colour-without-a-model)), [removal](../REMOVALS.md), [repaint](../kinds/repaint.md) (choose one of `element`, `mask`, `box` or `pad`), [repair](../kinds/repair.md) (`mode: img2img` for full pass).
 - **Layers & motion:** `layerfind` (review `changes` and `tree`), `layerise` (draft Photoshop PSD, OpenRaster ORA and parts; uncompletable hidden areas stay open in `left_open`), `layers`, `parallax`, `maskparts`, `livesplash` (requires an aligned standard RGB `layerset` from `layerise` or `layerfill`; for MP4 with sound use `./art route chain_moving_picture`).

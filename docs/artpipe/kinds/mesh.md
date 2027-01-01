@@ -6,15 +6,9 @@ verified: 573d3c586
 # mesh: a three-dimensional model from a picture
 Read when: reconstructing a mesh or diagnosing a reconstruction failure
 
-Start from words with the `model` goal or from a picture with `reconstruct`. Use `./art describe mesh --full` for fields and `./art doctor --job JOB` for dependencies and fit. The shape model runs in ComfyUI and Blender finishes the decoded surface. A single isolated three-quarter cutout works well. Inspect `subject.png` for what the shape model sees. Transparent sources keep their cutout. For opaque images Artpipe tries to separate the subject first.
+Start from words with the `model` goal or from a picture with `reconstruct`. Use the full description for fields and doctor for dependencies and fit. The shape model runs in ComfyUI and Blender finishes the decoded surface. A single isolated three-quarter cutout works well. Inspect `subject.png` for what the shape model sees. Transparent sources keep their cutout. For opaque images Artpipe tries to separate the subject first.
 
 For two to four views, replace `input` with `front` and one or more of `left`, `right` and `back`. This selects Pixal3D with a DINOv3 encoder. Check their terms with `./art models`. In `left` the figure looks left in the picture. Use aligned cutouts or pure black backgrounds, equal canvases, one pose and consistent scale. Cut out dark figures first. Keep heights within 8% and ground lines within 4% of front height. Use [objectviews](../../../tools/artpipe/capabilities/objectviews/README.md) to align the crops. Compare `view_iou` in `mesh.json` for outline overlap across views.
-
-```sh
-./art plan '{"goal":"reconstruct","input":"input/prop.png","seed":17,"material":"clay"}' --save prop-mesh
-./art doctor --job prop-mesh
-./art install --dry-run --job prop-mesh
-```
 
 ## Check shape before colour
 

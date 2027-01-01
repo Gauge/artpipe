@@ -4,7 +4,7 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import sys
 import tempfile
 import unittest
@@ -22,6 +22,7 @@ import paths
 import registry
 import setup_runtime
 import setup_windows
+import workbench_jobs
 
 Registry = model_registry.Registry
 
@@ -34,6 +35,93 @@ def response(data, status=200, interval=None):
 
 
 class InstallTests(unittest.TestCase):
+    def test_vector_text_install_action_quotes_the_selected_python(self):
+        for platform, executable, home, expected in (
+            ("linux", "/caller python/bin/python", PurePosixPath("/art project"),
+             "uv --cache-dir '/art project/data/artpipe/cache/uv' pip install --python "
+             "'/caller python/bin/python' --only-binary=:all: matplotlib==3.11.2"),
+            ("win32", r"C:\caller python\Scripts\python.exe", PureWindowsPath(r"C:\art project"),
+             r'uv --cache-dir "C:\art project\data\artpipe\cache\uv" pip install --python '
+             r'"C:\caller python\Scripts\python.exe" --only-binary=:all: matplotlib==3.11.2'),
+        ):
+            with self.subTest(platform=platform), mock.patch.object(
+                    workbench_jobs, "sys", mock.Mock(platform=platform, executable=executable)):
+                self.assertEqual(workbench_jobs.relief_text_install_command(home), expected)
+
+    def test_dresslook_doctor_offers_advisory_vision_configuration(self):
+        with mock.patch.dict(os.environ, {"ARTPIPE_VLM_URL": "", "ARTPIPE_VLM_MODEL": ""}):
+            report = self.cli("doctor", "--plan", "dresslook")
+        self.assertFalse(report.get("needs_config"), report)
+        advice, = report["advice"]
+        self.assertIn("Optional Dresslook vision", advice["detail"])
+        self.assertIn("./art config --set roles.vision=NAME", advice["configure"])
+
+    def test_optional_crossing_setup_names_action_without_a_managed_install(self):
+        import printprep_runtime
+
+        step = {"id": "solid", "kind": "printprep", "mode": "solidify", "crossing_python": sys.executable}
+        with mock.patch.object(printprep_runtime, "import_fault", side_effect=["is missing igl", "", ""]) as probe:
+            report = install.Plan(self.home, self.db, [step], lambda names: []).report()
+        self.assertTrue(probe.call_args_list[0].kwargs["isolated"])
+        self.assertTrue(report["ready"])
+        self.assertNotIn("setup_fix_cmd", report)
+        advice, = report["advice"]
+        for detail in ("is missing igl", "separate Python", "GPL lane", "repaired source mesh"):
+            self.assertIn(detail, advice["detail"])
+
+        del step["crossing_python"]
+        with mock.patch.object(printprep_runtime, "import_fault", return_value="") as probe:
+            report = install.Plan(self.home, self.db, [step], lambda names: []).report()
+        self.assertTrue(report["ready"])
+        self.assertNotIn("advice", report)
+        self.assertTrue(all(not call.kwargs for call in probe.call_args_list))
+
+    def test_newton_manual_action_requires_a_supported_python(self):
+        path = str(self.home / install.NEWTON_PYTHON)
+        req = {"files": [], "packages": [], "commands": [path], "blender": False, "qwen": False}
+        with mock.patch.object(install, "sys", mock.Mock(platform="linux")), \
+                mock.patch.object(install.steer, "dependencies", return_value=req):
+            report = install.Plan(self.home, self.db, [], lambda names: []).report()
+        command = report["fix_cmd"]
+        self.assertIn("python3.11 -m venv", command)
+        self.assertIn("sys.version_info < (3, 11)", command)
+        self.assertIn("Python >=3.11", report["advice"][0]["detail"])
+
+    def test_windows_newton_reports_unsupported_in_doctor_and_install_preview(self):
+        from capabilities.clothbake import plan
+
+        job = json.dumps({"goal": "clothbake", "solver": "newton", "pins": [0, 4, 8]})
+        python = self.home / install.NEWTON_PYTHON
+        with mock.patch.object(install, "sys", mock.Mock(platform="win32", executable=sys.executable)), \
+                mock.patch.object(plan, "newton_python", return_value=python):
+            for missing in ([], ["numpy"]):
+                with self.subTest(missing=missing), mock.patch.object(main, "missing_packages", return_value=missing):
+                    doctor = self.cli("doctor", "--job", job, ok=False)
+                    full = self.cli("doctor", "--job", job, "--full", ok=False)
+                    preview = self.cli("install", "--dry-run", "--job", job, "--full")
+                    self.assertFalse(preview["ready"])
+                    for report in (doctor, full, preview):
+                        self.assertNotIn("command -v python3.11", json.dumps(report))
+                        self.assertNotIn("/bin/pip install newton", json.dumps(report))
+                    for report in (doctor, full["install_plan"], preview):
+                        self.assertNotIn("fix_cmd", report)
+                        self.assertNotIn("setup_fix_cmd", report)
+                        advice, = report["advice"]
+                        self.assertIn("does not support the Newton solver on Windows", advice["detail"])
+                        self.assertIn('"pbd"', advice["detail"])
+
+    def test_printprep_import_timeout_has_no_setup_action(self):
+        import printprep_runtime
+
+        model = self.home / "model.glb"
+        model.write_bytes(b"glTF")
+        job = {"goal": "printprep", "mode": "check", "model": str(model), "wall_mm": 1}
+        with mock.patch.object(printprep_runtime, "import_fault", return_value=printprep_runtime.PROBE_TIMEOUT):
+            report = self.cli("doctor", "--job", json.dumps(job), ok=False)
+        self.assertNotIn("setup_fix_cmd", report)
+        self.assertNotIn("fix_cmd", report)
+        self.assertIn("Retry doctor", report["runnability"][0]["reason"])
+
     def test_route_names_system_packages_alongside_setup_and_weights(self):
         import ways
         voice = main.validate({"goal": "voice", "engine": "kokoro", "text": "Hello"}, slots={})["steps"][0]
@@ -56,6 +144,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(row["verdict"], "never")
         self.assertIn("2048 MiB declared, 1024 MiB installed", row["reason"])
         self.assertTrue(any("split" in reason and row["reason"] in reason for reason in result["not_ok"]))
+        self.assertEqual(result["next"], "./art route")
 
     def test_doctor_leaves_the_card_and_memory_of_a_remote_comfyui_to_that_server(self):
         import comfy_server
@@ -816,7 +905,7 @@ class InstallTests(unittest.TestCase):
         fail = self.cli("run", json.dumps({"goal": "prop", "prompt": "ceramic vase", **KLEIN}), ok=False)
         self.assertEqual(report["fix_cmd"], "./art install prop")
         self.assertEqual(fail["fix_cmd"], report["fix_cmd"])
-        self.assertIn(str(expected["download_bytes"]), fail["detail"])
+        self.assertIn(str(expected["download_bytes"]), fail["error"])
         for field in ("models", "tools", "disk_bytes", "download_bytes"):
             self.assertEqual(report["install_plan"][field], expected[field])
         self.http.assert_not_called()
@@ -1242,6 +1331,55 @@ class InstallTests(unittest.TestCase):
                     if [name for name in plan.problems if name not in install.SYSTEM]:
                         self.assertTrue(plan.fix())
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "bubblewrap is the Linux work area")
+    def test_workbench_names_bubblewrap_as_a_system_package(self):
+        with mock.patch.object(paths, "find_command", return_value=None):
+            for kind in ("delivery3d", "finish3d"):
+                with self.subTest(kind=kind):
+                    plan = install.Plan(self.home, self.db, install.defaults([kind]), lambda packages: [])
+                    report = plan.report()
+                    tool = next(row for row in report["tools"] if row["id"] == "bwrap")
+                    self.assertEqual((tool["state"], tool["provider"]), ("missing", "system"))
+                    self.assertIn("bubblewrap", report["system_packages"])
+
+    def test_scripted_build_preview_matches_doctor_for_missing_cad_python(self):
+        from workbench import closed
+
+        def check(engine, *, missing):
+            job = json.dumps({"goal": "build3d", "mode": "script", "engine": engine,
+                              "script": "tools/artpipe/workbench/inside/quads.py"})
+            doctor = self.cli("doctor", "--job", job, ok=not missing)
+            preview = self.cli("install", "--dry-run", "--job", job)
+            row, = doctor["runnability"]
+            if missing:
+                self.assertEqual(row["verdict"], "never")
+                self.assertIn("CAD Python is missing", row["reason"])
+            self.assertIs(preview["ready"], not missing, preview)
+            expected = [{"step": row["id"], "detail": row["reason"]}] if missing else []
+            self.assertEqual(preview.get("advice", []), expected)
+            self.assertEqual(preview["downloaded_bytes"], 0)
+            self.assertNotIn("setup_fix_cmd", preview)
+
+        override = self.home / "custom cad/python.exe"
+        with mock.patch.object(paths, "runtime_home", self.home), \
+                mock.patch.object(paths, "find_command", return_value="bwrap"), \
+                mock.patch.object(install.capacity, "blender_available", return_value=True), \
+                mock.patch.object(install.capacity, "blender_command", return_value=["blender"]):
+            for platform, python, configured in (
+                ("linux", self.home / "packages/cad/.venv/bin/python", sys.executable),
+                ("win32", self.home / "packages/cad/.venv/Scripts/python.exe", ""),
+                ("win32", override, str(override)),
+            ):
+                with self.subTest(platform=platform, override=bool(configured)), \
+                        mock.patch.object(closed, "sys", mock.Mock(wraps=sys, platform=platform)), \
+                        mock.patch.object(workbench_jobs, "sys", mock.Mock(wraps=sys, platform=platform)), \
+                        mock.patch.dict(os.environ, {"ARTPIPE_CAD_PYTHON": configured}):
+                    check("cad", missing=True)
+                    check("blender", missing=False)
+                    python.parent.mkdir(parents=True, exist_ok=True)
+                    python.touch()
+                    check("cad", missing=False)
+
     def test_audioqa_announces_its_speech_and_prompt_models_before_the_run(self):
         def files(**options):
             step = {"kind": "audioqa", "id": "qa", "input": "$clip", **options}
@@ -1487,6 +1625,8 @@ class InstallTests(unittest.TestCase):
               mock.patch.object(capacity, "blender_available", return_value=True),
               mock.patch.object(capacity, "blender_command", return_value=["/usr/bin/blender"]),
               mock.patch.object(main, "diagnostic_hardware", return_value=host),
+              mock.patch("host_info._physical_ram_mib",
+                         side_effect=lambda available=False: host["ram_available_mib" if available else "ram_mib"]),
               mock.patch.object(main, "api", side_effect=ConnectionRefusedError("offline"))):
             missing = main.doctor(False, [step])
             self.assertFalse(missing["ok"])

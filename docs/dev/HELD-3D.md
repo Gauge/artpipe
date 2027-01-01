@@ -10,17 +10,12 @@ Read when: adding a kind, goal or chain, or hiding 3D in tests or an install
 
 ## Hiding 3D
 
-3D is enabled by default (`three_d=true`). Hide it per install or per command:
-
-```sh
-./art config --set three_d=false     # stored in data/artpipe/setup.json
-ARTPIPE_THREE_D=0 ./art route mesh   # single command (safer with linked worktrees)
-```
+3D is enabled by default. Set `three_d=false` in installation settings or `ARTPIPE_THREE_D=0` for one command. Prefer the environment setting in linked worktrees.
 
 When `three_d` is false:
 - `steer.expand` and CLI commands reject 3D kinds, goals, chains, weights (`held.MODELS`, keeping `held.SHARED` `dino_v3_vit_l.safetensors` for 2D checks) and stages (`held.STAGES`; `manifold` stays available for 2D contours).
-- `greybody` remains usable inside character steps `2-layers` and `3-base` (`held.INNER`), and `./art character` stops after `3-base`.
-- `tools/dev/art-dev test --three-d-off` runs with `ARTPIPE_THREE_D=0` against `eval/artpipe/held_tests.txt` ([Testing](process/TESTING.md)).
+- `greybody` remains usable inside character steps `2-layers` and `3-base` (`held.INNER`). The character workflow stops after `3-base`.
+- The [3D-off test suite](process/TESTING.md) sets `ARTPIPE_THREE_D=0` and uses `eval/artpipe/held_tests.txt`.
 - `./art check` still validates 3D recipes via `held.opened()`.
 
 ## Classification rule

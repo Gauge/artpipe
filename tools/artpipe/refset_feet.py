@@ -190,6 +190,9 @@ def measure(ref, view, side_on: bool) -> dict:
 
 
 def main(argv=None):
+    from startup_env import disable_reporting
+    disable_reporting()
+
     ap = argparse.ArgumentParser()
     ap.add_argument("ref")
     ap.add_argument("ref_mask")

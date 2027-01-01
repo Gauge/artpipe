@@ -2,7 +2,6 @@
 # FILE FUNCTION() NAME. A place covers its whole function: read it again when you change how that name gets its value.
 tools/artpipe/audiopack.py _encode() levels
 tools/artpipe/autotile_edges.py tiles() offsets
-tools/artpipe/broker.py positions() elapsed
 tools/artpipe/capabilities/branching/run.py run() leaves
 tools/artpipe/capabilities/charfit/run.py customize() mats
 tools/artpipe/capabilities/charlook/palette.py extract() label
@@ -97,7 +96,6 @@ tools/artpipe/main.py validate() repaint
 tools/artpipe/main.py validate() upscale
 tools/artpipe/meshprep_scene.py bake() ids
 tools/artpipe/meshprep_scene.py bake() slots
-tools/artpipe/meshprep_scene.py emission_pass() unlit
 tools/artpipe/meshprep_scene.py main() low
 tools/artpipe/meshprep_scene.py main() repaired
 tools/artpipe/meshprep_scene.py main() wall

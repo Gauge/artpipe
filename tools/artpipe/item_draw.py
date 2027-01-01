@@ -44,7 +44,10 @@ SIDE = dict(zip(ANGLES, ("front", "left profile facing left", "rear from behind"
 
 def stage_folder(key):
     """Where the inputs of one drawing lie, so that a finished drawing is found again."""
-    return ROOT/"input"/"item-draw"/key
+    from owned_paths import check_tree, component, destination
+    folder = destination(ROOT, Path("input/item-draw") / component(key))
+    check_tree(folder)
+    return folder
 
 
 def write(path, data):
@@ -3244,6 +3247,10 @@ if __name__ == "__main__":
     parser.add_argument("--collar-shadow",action="store_true",
                         help="With --paint-to, soften only the registered collar shadow")
     args = parser.parse_args()
+    from owned_paths import check_tree, component, unlinked
+    component(args.id)
+    unlinked(args.root)
+    check_tree(args.root / "2-layers")
     if args.collar_shadow and args.paint_to is None:
         parser.error("--collar-shadow requires --paint-to")
     try:

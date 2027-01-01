@@ -11,6 +11,10 @@ for _p in (_HERE, _ROOT / "tools/artpipe"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 # Only an explicit test invocation can load optional image libraries early.
 if __name__ == "__main__" and sys.argv[1:2] == ["test"]:
     import testrun
@@ -162,6 +166,11 @@ def cli():
         codes = getattr(e.__cause__ or e, "codes", None)
         if codes:
             result["codes"] = codes
+    if sys.argv[1:2] == ["test"] and "--full" in sys.argv[2:]:
+        import testrun
+        for line in testrun.full_lines(result):
+            print(line, flush=True)
+        return 0 if result["ok"] else 1
     print(json.dumps(result, ensure_ascii=False, separators=(",", ":")), flush=True)
     if "skip_reasons" in result:
         import testrun

@@ -21,6 +21,7 @@ No prompt, image or account detail goes anywhere but these folders.
 from __future__ import annotations
 
 import argparse
+from owned_paths import atomic_text, destination, unlinked, unused
 import hashlib
 import json
 import os
@@ -252,9 +253,7 @@ class Api:
                     doc = json.load(resp)
                 self.live += 1
                 path.parent.mkdir(parents=True, exist_ok=True)
-                tmp = path.with_suffix(".tmp")
-                tmp.write_text(json.dumps(doc))
-                tmp.replace(path)
+                atomic_text(path, json.dumps(doc))
                 return doc
             except urllib.error.HTTPError as exc:
                 self.last_status = exc.code
@@ -356,9 +355,7 @@ def cmd_pool(root: Path, args: argparse.Namespace) -> None:
     t0 = time.time()
 
     def flush() -> None:
-        tmp = pool_path.with_suffix(".tmp")
-        tmp.write_text("".join(json.dumps(r) + "\n" for r in out.values()))
-        tmp.replace(pool_path)
+        atomic_text(pool_path, "".join(json.dumps(r) + "\n" for r in out.values()))
 
     families = FAMILIES if not args.only or "family" in args.only else []
     for fam in families:
@@ -653,11 +650,7 @@ def cmd_select(root: Path, args: argparse.Namespace, *, tier: str = "liked",
                 taken[r["id"]] = r
     rows_out = sorted(taken.values(), key=lambda r: -r["weight"])
     dest = root / "corpus.jsonl"
-    tmp = dest.with_suffix(".tmp")
-    with tmp.open("w") as fh:
-        for r in rows_out:
-            fh.write(json.dumps(r) + "\n")
-    tmp.replace(dest)
+    atomic_text(dest, "".join(json.dumps(r) + "\n" for r in rows_out))
     summary = {
         "n": len(rows_out), f"n_{tier}": n_main, "n_niche_supplement": len(rows_out) - n_main, "pool": len(rows),
         "min_weight": args.min_weight,
@@ -667,7 +660,7 @@ def cmd_select(root: Path, args: argparse.Namespace, *, tier: str = "liked",
         "streams": len({s for r in rows_out for s in r["streams"]}),
         "prefer_image_tags": args.prefer_image_tags, "fill_caps": args.fill_caps,
     }
-    (root / "select_summary.json").write_text(json.dumps(summary, indent=1))
+    atomic_text(root / "select_summary.json", json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
 
 
@@ -676,7 +669,9 @@ def _download_one(root: Path, row: dict[str, Any]) -> tuple[int, str]:
     m = re.search(r"\.([A-Za-z0-9]{3,4})(?:\?|$)", row["url"])
     if m:
         ext = "." + m.group(1).lower()
-    dest = root / "images" / f"{row['id']}{ext}"
+    if type(row["id"]) is not int or row["id"] <= 0:
+        raise ValueError("Expected a numeric image id")
+    dest = destination(root, Path("images") / f"{row['id']}{ext}")
     if dest.is_file() and dest.stat().st_size > 1000:
         return row["id"], dest.name
     for attempt in range(5):
@@ -690,9 +685,9 @@ def _download_one(root: Path, row: dict[str, Any]) -> tuple[int, str]:
             if "webp" in ctype and ext != ".webp":
                 dest = dest.with_suffix(".webp")
             dest.parent.mkdir(parents=True, exist_ok=True)
-            tmp = dest.with_suffix(dest.suffix + ".tmp")
-            tmp.write_bytes(data)
-            tmp.replace(dest)
+            unused(dest)
+            with dest.open("xb") as target:
+                target.write(data)
             return row["id"], dest.name
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
@@ -704,6 +699,7 @@ def _download_one(root: Path, row: dict[str, Any]) -> tuple[int, str]:
 
 
 def cmd_download(root: Path, args: argparse.Namespace) -> None:
+    unlinked(root / "corpus.jsonl")
     rows = [json.loads(line) for line in (root / "corpus.jsonl").read_text().splitlines()]
     files: dict[int, str] = {}
     t0 = time.time()
@@ -716,9 +712,7 @@ def cmd_download(root: Path, args: argparse.Namespace) -> None:
     ok = [r for r in rows if files.get(r["id"])]
     for r in ok:
         r["file"] = f"images/{files[r['id']]}"
-    with (root / "corpus.jsonl").open("w") as fh:
-        for r in ok:
-            fh.write(json.dumps(r) + "\n")
+    atomic_text(root / "corpus.jsonl", "".join(json.dumps(r) + "\n" for r in ok))
     print(json.dumps({"downloaded": len(ok), "failed": len(rows) - len(ok)}))
 
 

@@ -19,12 +19,17 @@ from __future__ import annotations
 import argparse, json, os, sys, time
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parents[2] / "tools/artpipe"
+if __name__ == "__main__":
+    sys.path.insert(0, str(TOOLS))
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from PIL import Image
 
 WORK = 384
-HERE = Path(__file__).resolve().parent
-TOOLS = HERE.parents[2] / "tools/artpipe"
 
 
 def work_size(w, h):

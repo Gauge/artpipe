@@ -1,6 +1,8 @@
 """Per-result health. Import no codecs or numerical packages during planning."""
 import json
 import math
+from pathlib import Path
+import re
 import time
 
 import depth_map
@@ -151,6 +153,98 @@ def record(path, step, *, analysis=None, image=None, size=None, pcm=None, input_
         result["unavailable"] = missing
     result["elapsed_ms"] = round((time.perf_counter() - start) * 1000, 3)
     return result
+
+
+SAME = "Nothing changed: this picture equals {} in every pixel. Correct this step and run it again."
+
+
+def same_picture(source, path):
+    """Whether a finished picture shows exactly what its source shows."""
+    comparison = picture_change(source, path)
+    return comparison is not None and comparison.get("changed_pixels") == 0
+
+
+def picture_change(source, path, *, color=None):
+    """Compare decoded single-frame raster pixels. Bounds are half-open."""
+    if source is None:
+        return None
+    source, path = Path(source), Path(path)
+    if not {source.suffix.lower(), path.suffix.lower()} <= {".png", ".jpg", ".jpeg", ".webp"} or not source.is_file():
+        return None
+    from PIL import Image, ImageChops, ImageColor
+
+    target = ImageColor.getrgb(color) if isinstance(color, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", color) else None
+
+    with Image.open(source) as before, Image.open(path) as after:
+        if max(getattr(before, "n_frames", 1), getattr(after, "n_frames", 1)) > 1:
+            return None
+        if before.size != after.size:
+            return {"source_size": list(before.size), "output_size": list(after.size)}
+        width, height = after.size
+        before, after = depth_map.eight_bit(before), depth_map.eight_bit(after)
+        count, matching, boxes = 0, 0, []
+        for top in range(0, height, 256):
+            region = (0, top, width, min(top + 256, height))
+            observed = after.crop(region).convert("RGBA")
+            diff = ImageChops.difference(before.crop(region).convert("RGBA"), observed)
+            red, green, blue, alpha = diff.split()
+            changed = ImageChops.lighter(ImageChops.lighter(red, green), ImageChops.lighter(blue, alpha))
+            if box := changed.getbbox():
+                boxes.append((box[0], top + box[1], box[2], top + box[3]))
+                count += changed.width * changed.height - changed.histogram()[0]
+                if target:
+                    rgb = ImageChops.difference(observed.convert("RGB"), Image.new("RGB", observed.size, target))
+                    r, g, b = rgb.split()
+                    matches = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda level: 0 if level else 255)
+                    visible = ImageChops.darker(observed.getchannel("A"), changed)
+                    matching += visible.width * visible.height - ImageChops.darker(visible, matches).histogram()[0]
+        result = {"changed_pixels": count, "pixels": width * height}
+        if boxes:
+            result["bounds"] = [min(box[0] for box in boxes), min(box[1] for box in boxes),
+                                max(box[2] for box in boxes), max(box[3] for box in boxes)]
+        if target:
+            result["color_match"] = {"color": color, "changed_pixels": matching}
+        return result
+
+
+def measured(result, kind):
+    """One factual summary for a reviewer. It does not grade the result."""
+    comparison = result.get("comparison") or {}
+    data = result.get("health") or {}
+    values = data.get("metrics") or {}
+    lines = []
+    if "changed_pixels" in comparison:
+        count = comparison["changed_pixels"]
+        if count:
+            box = ", ".join(map(str, comparison["bounds"]))
+            lines.append(f"{count / comparison['pixels']:.2%} of pixels changed in [{box}]")
+        else:
+            lines.append("No pixels changed")
+    elif "source_size" in comparison:
+        shapes = ["×".join(map(str, comparison[key])) for key in ("source_size", "output_size")]
+        lines.append(f"Size changed from {shapes[0]} to {shapes[1]}")
+    if kind == "cutout":
+        alpha_shape = result.get("alpha_shape") or {}
+        if "holes" in alpha_shape:
+            lines.append(f"{alpha_shape['holes']} enclosed transparent regions")
+        if touches := alpha_shape.get("touches_border"):
+            lines.append("Foreground touches " + ", ".join(touches))
+        if (alpha := values.get("alpha_coverage")) is not None:
+            lines.append(f"{alpha:.1%} foreground coverage")
+        if not alpha_shape and (edge := values.get("edge_coverage")) is not None:
+            lines.append(f"{edge:.1%} foreground at the canvas edge")
+    elif data.get("media") == "audio":
+        if (silent := values.get("silence_ratio")) is not None:
+            lines.append(f"{silent:.1%} silent samples")
+        if (clipped := values.get("clipped_samples")) is not None:
+            lines.append(f"{clipped} clipped samples")
+    if not lines and values.get("width") and values.get("height"):
+        lines.append(f"{values['width']}×{values['height']} px")
+    if not lines and values.get("seconds") is not None:
+        lines.append(f"{values['seconds']:.2f} s")
+    if match := comparison.get("color_match"):
+        lines.append(f"{match['changed_pixels']} changed pixels exactly match {match['color']}")
+    return ". ".join(lines) + "." if lines else None
 
 
 def brief(rows):

@@ -16,6 +16,7 @@ import layer_matte  # noqa: E402
 import item_tone  # noqa: E402
 import peel  # noqa: E402
 import peel_body  # noqa: E402
+from owned_paths import report_folder  # noqa: E402
 
 
 def figure(coat=True, bare=False, lift=0, seed=0):
@@ -72,18 +73,21 @@ class Settle(unittest.TestCase):
             f = {"work": d, "layers": [{"id": "cross", "parts": {"cross": "straps"}, "less": ["belt"]}, {"id": "belt", "parts": {"belt": "belt"}}]}
             Image.new("RGB", (20, 20)).save(Path(d) / "a.png")
             at = peel.scratch(f) / "found/t"
-            (at / "000").mkdir(parents=True)
-            (at / "done").write_text("")
+            finish = report_folder(at / "000", "peel-masks")
             for n, rows in (("cross", (*range(12), 14)), ("belt", range(10, 14))):      # row 14 is a seam below the belt
                 m = np.zeros((20, 20), "uint8")
                 m[list(rows)] = 255
                 Image.fromarray(m).save(at / f"000/{n}.png")
+            finish()
+            peel._text(at / "done", "")
             got = peel.label(f, "t", {"000": Path(d) / "a.png"}, {"cross": "straps", "belt": "belt"})["000"]
+            finish = report_folder(at / "000", "peel-masks")
             f["layers"][1:] = [{"id": "belt", "parts": {"belt": "tunic"}}]
             m = np.zeros((20, 20), "uint8")
             m[2:] = 255                                                 # a tunic the straps lie on takes nothing from them
             Image.fromarray(m).save(at / "000/belt.png")
             Image.fromarray(np.where(np.arange(20) < 6, np.array(Image.open(at / "000/cross.png")), 0).astype("uint8")).save(at / "000/cross.png")
+            finish()
             worn = peel.label(f, "t", {"000": Path(d) / "a.png"}, {"cross": "straps", "belt": "tunic"})["000"]
         self.assertEqual([int((got[n] > 0).any(1).sum()) for n in ("cross", "belt")], [10, 4])
         self.assertEqual(int((worn["cross"] > 0).any(1).sum()), 13)
@@ -103,9 +107,10 @@ class Settle(unittest.TestCase):
                 Image.fromarray(sheet).save(d / f"v{a}.png")
                 Image.fromarray(now).save(d / f"n{a}.png")
                 at = peel.scratch(f) / f"found/t/s{a}"
-                at.mkdir(parents=True)
+                finish = report_folder(at, "peel-masks")
                 Image.fromarray(hit).save(at / "shirt.png")
-            (at.parent / "done").write_text("")
+                finish()
+            peel._text(at.parent / "done", "")
             got = peel.label(f, "t", {f"s{a}": d / f"n{a}.png" for a in ("000", "180")}, {"shirt": "shirt"})
             for a in ("000", "180") if (got["s000"]["shirt"] > 0).any() else ("000",):
                 m = got[f"s{a}"]["shirt"] > 127
@@ -130,10 +135,11 @@ class Settle(unittest.TestCase):
             f = {"work": str(d), "views": {"000": str(d / "sheet.png")},
                  "layers": [{"id": "shirt", "parts": {"shirt": "shirt"}, "only_area": True, "less": ["trousers"], "area": {"000": str(d / "mark.png")}}]}
             at = peel.scratch(f) / "found/t/s000"
-            at.mkdir(parents=True)
+            finish = report_folder(at, "peel-masks")
             for n, m in (("shirt", hit), ("trousers", legs)):
                 Image.fromarray(m).save(at / f"{n}.png")
-            (at.parent / "done").write_text("")
+            finish()
+            peel._text(at.parent / "done", "")
             got = peel.label(f, "t", {"s000": d / "now.png"}, {"shirt": "shirt", "trousers": "trousers"})["s000"]["shirt"] > 127
             self.assertEqual((got[22:48, 12:48].mean(), got[52:88].any()), (1, False))
             self.assertTrue(got[12:18, 12:48].all())                 # nothing is cut out of the marked place

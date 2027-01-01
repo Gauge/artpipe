@@ -226,8 +226,25 @@ def _route_ways(info):
     return []
 
 
+def way_rank(row):
+    """Prefer measured fit and reviewed commercial terms for a suggested way."""
+    verdict = row.get("verdict", "")
+    if row.get("commercial") == "yes":
+        if verdict == "now":
+            return 0
+        if verdict.startswith("here: install") or verdict.startswith("here:") and row.get("download_bytes"):
+            return 1
+    return 3 if verdict.startswith("never") else 2
+
+
 def quick_route(info):
     if not info["ok"]:
+        if "blocks" in info:
+            info = {key: value for key, value in info.items() if key not in ("blocks", "tools", "workflows", "all_kinds")}
+        if command := info.get("fix_cmd"):
+            return {**info, "next": command}
+        if info.get("closest"):
+            return {**info, "next": f"./art route {info['closest']}"}
         return info
     goal = info["goal"]
     command = f"./art route {goal}"
@@ -239,26 +256,43 @@ def quick_route(info):
                                         "description", "verdict", "missing_kinds") if info.get(key) is not None}
     if slots := _recipe_slots(info):
         result["inputs"] = slots
-    if len(ways) > 10 or len(compact_json(info.get("brief"))) > 700:
+    has_ranges = any("liked" in row for row in ways)
+    numbered = sorted(enumerate(ways, 1), key=lambda item: way_rank(item[1]))
+    if len(compact_json(info.get("brief"))) > 700 or (len(ways) > 10 and not has_ranges):
         result.pop("brief", None)
         result["plan"] = f"./art describe {goal}"
     if ways:
         many = len(ways) > 10
+        first_number, first = numbered[0]
+        if way_rank(first) < 2:
+            result["next"] = f"{command} --way {first_number}"
+            result["message"] = (f"Way {first_number} is ready to try." if way_rank(first) == 0
+                                 else f"Way {first_number} can fit after setup. Check what it needs.")
+        elif all(way_rank(row) == 3 for row in ways):
+            result.update(next="./art route", message="No listed way fits this machine. Choose another goal.")
+        else:
+            result.update(next=f"{command} --way {first_number}", message="Check fit and terms before choosing this way.")
+        result["way_count"] = len(ways)
         result["way_columns"] = ["set", "good for", "fit", "details"]
         result["ways"] = [
             [_way_set(row), _words(row.get("good", "").split("; hard construction:", 1)[0],
                                    4 if many else 9) or "this goal",
              _way_fit(row, many=many), f"{command} --way {number}"]
-            for number, row in enumerate(ways, 1)
+            for number, row in numbered[:5]
         ]
-    if any("liked" in row for row in ways):
-        result["sampling"] = "Choose settings from the way’s liked-picture ranges. Check its terms."
+    if has_ranges:
+        result["sampling"] = "Choose a set and values from liked; --way N gives its terms."
+        result["liked"] = {str(number): row["liked"] for number, row in numbered[:3] if "liked" in row}
+        if result.get("brief"):
+            result["save"] = "./art plan JSON --save NAME --receipt"
+        result.pop("read_first", None)
     elif info.get("public_workflows"):
         result["sampling"] = f"{command} --full gives ranges for this stage."
     elif info.get("other_choices"):
         result["choices"] = [row["ways"] for row in info["other_choices"]]
     if not ways and info.get("check"):
         result["check"] = info["check"]
+        result["next"] = f"./art describe {goal}"
     result["more"] = details(command)
     return result
 
@@ -268,44 +302,57 @@ def one_way(info, number):
         return info
     ways = _route_ways(info)
     if not 1 <= number <= len(ways):
-        raise ValueError(f"Choose a way from ./art route {info['goal']} (1 through {len(ways)})" if ways
-                         else f"No numbered ways for {info['goal']}. See ./art route {info['goal']} --full")
-    return {"ok": True, "goal": info["goal"], "number": number, "way": ways[number - 1]}
+        goal = info["goal"]
+        error = ValueError(f"Choose a way from 1 through {len(ways)} for {goal}." if ways
+                           else f"No numbered ways for {goal}.")
+        error.fix_cmd = shlex.join(["./art", "route", goal])
+        raise error
+    return {"ok": True, "goal": info["goal"], "number": number, "way": ways[number - 1],
+            **({"next": "./art plan JSON --save NAME --receipt"} if info.get("brief")
+               else {"next": f"./art describe {info['goal']}"})}
 
 
 def quick_description(kind, schema, route):
+    import choice
+
     required = route.get("required", schema.get("required", []))
     slots = _recipe_slots(route)
     required_names = required if isinstance(required, list) else required.keys()
     types = schema.get("types", {})
+    brief = route.get("brief", {})
+    example_steps = route.get("steps")
+    if kind == "video":
+        brief = route.get("examples", {}).get("from existing picture", brief)
+        example_steps = ["video"]
+    first = (example_steps or [kind])[0]
+    chooses_picture = first in choice.KINDS or kind in ("edit", "identity", "refset")
+    if chooses_picture:
+        brief = choice.open_brief(brief)
     names = list(dict.fromkeys([*required_names, *QUICK_FIELDS.get(kind, "").split(),
-                                *route.get("brief", {}), *COMMON]))
+                                *brief, *COMMON]))
     picked = {name: types[name] for name in names if name in types and name not in required_names}
     result = {"required": required,
               "types": {**{name: types[name] for name in required_names if name in types},
-                        **dict(list(picked.items())[:7])},
-              "plan": plan_example(kind, route.get("brief"), slots),
+                        **dict(list(picked.items())[:5])},
+              "plan": plan_example(kind, brief, slots),
               "review": route.get("review"),
-              "guide": schema.get("guide") or next(iter(route.get("guides", ())), None)}
-    if route.get("read_first"):
-        result["read_first"] = route["read_first"]
+              "guide": route.get("read_first") or schema.get("guide") or next(iter(route.get("guides", ())), None)}
     if route.get("recipe"):
         result["recipe"] = route["recipe"]
     if slots:
         result["inputs"] = slots
-    if "job" not in route and route.get("steps"):
-        result["steps"] = route["steps"]
+    if "job" not in route and example_steps:
+        result["steps"] = example_steps
     if "limitations" in route:
         result["limitations"] = route["limitations"]
     if outputs := route.get("outputs"):
         result["outputs"] = dict(list(outputs.items())[:6])
     elif bundle := route.get("bundle"):
         result["outputs"] = {step: files[:3] for step, files in list(bundle.items())[:4]}
-    else:
-        result["outputs"] = "./art plan JOB lists its outputs"
-    if route.get("read_first") and route.get("brief", {}).keys() & {"steps", "picture", "engine"}:
-        target = "image" if kind == "model" else kind
-        result["choose"] = f"Example settings. Choose your own from ./art route {target}."
+    if kind == "video":
+        result["start"] = 'Use input for an approved still or "start":"words" for direct text-to-video.'
+    elif chooses_picture and brief.keys() & {"steps", "picture", "engine"}:
+        result["choose"] = f"Choose a model and liked settings with ./art route {kind}"
     return {key: value for key, value in result.items() if value is not None and (value or key == "required")}
 
 

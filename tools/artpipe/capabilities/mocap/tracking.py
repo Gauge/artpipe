@@ -10,7 +10,8 @@ import vid2sheet
 
 def estimate(step, source, dest):
     import numpy as np
-    import onnxruntime as ort
+    from startup_env import load_onnxruntime
+    ort = load_onnxruntime()
     from PIL import Image
 
     weights = model_registry.resolve("mediapipe-pose")["components"][0]

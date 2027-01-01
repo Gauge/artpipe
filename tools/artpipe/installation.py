@@ -23,16 +23,18 @@ import held
 import interpolate
 import model_profiles as profiles
 import paths
+import printprep_runtime
 import registry
 import rigging
 from render_lock import render_lock
 from step_cache import sha
 import steer
 import weight_pins
+from workbench_jobs import RELIEF_TEXT_PACKAGE, cad_python_fault, relief_packages, relief_text_install_command
 
 LOG = "data/artpipe/downloads.jsonl"
 # Programs only the operating system provides, and the package that has them.
-SYSTEM = {"espeak-ng": "espeak-ng", "fc-match": "fontconfig"}
+SYSTEM = {"espeak-ng": "espeak-ng", "fc-match": "fontconfig", "bwrap": "bubblewrap"}
 MAPPING_FIX = "./art comfy selfcontain --models-only --apply"
 PIN = re.compile(r"https://(?:(?:huggingface\.co/[\w.-]+/[\w.-]+/resolve|"
                  r"raw\.githubusercontent\.com/[\w.-]+/[\w.-]+)/[a-f0-9]{40}/[^?#\s]+|"
@@ -120,9 +122,11 @@ def alternatives(steps):
 def tool_states(home, req, missing_packages):
     missing = set(missing_packages(req["packages"]))
     for name in dict.fromkeys([*req["packages"], *sorted(missing)]):
-        yield name, name not in missing, "setup"
+        yield name, name not in missing, "manual" if name == RELIEF_TEXT_PACKAGE else "setup"
     for cmd in req["commands"]:
-        provider = "system" if cmd in SYSTEM else "manual" if manual_install(cmd) else "setup"
+        provider = "system" if cmd in SYSTEM else "setup"
+        if manual_key(cmd):
+            provider = "unsupported" if sys.platform == "win32" else "manual"
         yield cmd, bool(paths.find_command(cmd, home=home)), provider
     if req["blender"]:
         name = "Blender"
@@ -161,19 +165,23 @@ def tools(home, req, missing_packages, terms):
         pin = {**terms.get(name, {}), **archives().get(key, {})}
         if meta := MANUAL_TOOLS.get(manual_key(name)):
             pin = {**meta, **pin}
+        if name == RELIEF_TEXT_PACKAGE:
+            pin.update(license="Matplotlib", commercial_use="yes")
+        if provider == "unsupported":
+            pin.update(detail=NEWTON_WINDOWS_UNSUPPORTED, bytes=None)
         yield {"id": name, "state": "present" if present else "missing", "provider": provider,
                "bytes": pin.get("bytes"), "license": pin.get("license", "unknown"),
-               "commercial_use": pin.get("commercial_use", "unknown")}
+               "commercial_use": pin.get("commercial_use", "unknown"),
+               **({"detail": pin["detail"]} if "detail" in pin else {})}
 
 
 CLI_PACKAGES = frozenset({"PIL", "numpy", "scipy", "cv2", "onnxruntime", "regex", "psutil", "yaml", "trimesh"})
-NEWTON_INSTALL = (
-    "python3 -m venv packages/newton-cpu/.venv && "
-    "packages/newton-cpu/.venv/bin/pip install newton==1.9.0 warp-lang==1.20.1"
-)
+NEWTON_PYTHON = "packages/newton-cpu/.venv/bin/python"
+NEWTON_REQUIREMENT = "Newton requires Python >=3.11. Install Python 3.11 for the setup command."
+NEWTON_WINDOWS_UNSUPPORTED = 'Artpipe does not support the Newton solver on Windows. Use solver "pbd" or run the job on Linux.'
 MANUAL_TOOLS = {
-    "packages/newton-cpu/.venv/bin/python": {
-        "command": NEWTON_INSTALL,
+    NEWTON_PYTHON: {
+        "detail": NEWTON_REQUIREMENT,
         "bytes": 159849464,
         "license": "Apache-2.0",
         "commercial_use": "yes",
@@ -187,11 +195,36 @@ def manual_key(name):
 
 
 def manual_install(name):
-    meta = MANUAL_TOOLS.get(manual_key(name))
-    return meta["command"] if meta else None
+    if sys.platform != "win32" and manual_key(name) == NEWTON_PYTHON:
+        target = Path(name).parent.parent
+        venv = shlex.quote(str(target.relative_to(paths.code_root) if target.is_relative_to(paths.code_root) else target))
+        version_check = shlex.quote("import sys; sys.exit(sys.version_info < (3, 11))")
+        return (f"(if command -v python3.11 >/dev/null; then python3.11 -m venv {venv}; "
+                f"else python3 -c {version_check} && python3 -m venv {venv}; fi) && "
+                f"{venv}/bin/pip install newton==1.9.0 warp-lang==1.20.1")
+
+
+def optional_setup(steps, home):
+    import art_config
+
+    cfg = None
+    for step in steps:
+        if detail := printprep_runtime.crossing_advice(step):
+            yield {"step": step.get("id", step["kind"]), "detail": detail}
+        if step["kind"] == "dresslook":
+            cfg = cfg or art_config.load(home)
+            try:
+                art_config.resolve("vision", cfg)
+            except art_config.ConfigProblem as problem:
+                yield {"step": step.get("id", step["kind"]), "detail": f"Optional Dresslook vision: {problem.fact}.",
+                       "configure": problem.fix}
 
 
 def setup_stage(name, req):
+    if name == RELIEF_TEXT_PACKAGE:
+        return None  # Install into the caller Python, independent of ComfyUI setup.
+    if name == printprep_runtime.TOOL:
+        return printprep_runtime.STAGE if printprep_runtime.can_setup() else None
     if name.startswith("Blender"):
         return "blender"
     if name in ("ffmpeg", "ffprobe") or name.startswith("ffmpeg encoder "):
@@ -516,8 +549,9 @@ class Plan:
     def __init__(self, home, models, steps, missing_packages, *, kinds=None,
                  components=(), deep=False, optional=False, force=False, check_tools=True):
         self.home, self.models, self.steps = home, models, list(steps or ())
+        self._relief_inputs = {}
         self.kinds = list(dict.fromkeys(kinds or [s["kind"] for s in steps or ()]))
-        self.req = steer.dependencies(steps, models.rows)
+        self.req = self._dependencies(steps)
         for name in dict.fromkeys(components):
             if name in models.by_id:
                 component_paths = [models.by_id[name]["path"]]
@@ -564,7 +598,17 @@ class Plan:
 
         include(self.req, False)
         self.step_codecs = {}
+        self.advice = []
         if check_tools:
+            self.advice.extend(optional_setup(self.steps, home))
+            if any(printprep_runtime.needs_geometry(step) for step in self.steps):
+                python = printprep_runtime.worker_python(home)
+                detail = printprep_runtime.worker_fault(python)
+                timed_out = printprep_runtime.import_fault(python) == printprep_runtime.PROBE_TIMEOUT
+                state = "unverified" if timed_out else "missing" if detail else "present"
+                self.tools.append({"id": printprep_runtime.TOOL, "state": state,
+                                   "provider": "setup" if printprep_runtime.can_setup() else "manual",
+                                   "python": python, **({"detail": detail} if detail else {})})
             for step in self.steps:
                 key = step.get("id", step["kind"])
                 self.step_codecs.setdefault(key, set()).update(film_encode.required_encoders(step, home))
@@ -578,16 +622,16 @@ class Plan:
         if optional:
             variants = list(alternatives(steps))
             if variants:
-                include(steer.dependencies(variants, models.rows), True)
+                include(self._dependencies(variants), True)
         existing = next(p for p in (home, *home.parents) if p.is_dir())
         self.free = shutil.disk_usage(existing).free
         self.download = sum(i.download for i in self.required)
         self.disk = sum(i.row.get("bytes", 0) for i in self.required)
-        self.missing_tools = [t["id"] for t in self.tools if t["state"] == "missing" and not t.get("optional")]
+        self.missing_tools = [t["id"] for t in self.tools if t["state"] in {"missing", "unverified"} and not t.get("optional")]
         packages = {*self.req["packages"], *(tool["id"] for tool in self.tools if tool["id"] in CLI_PACKAGES)}
         self.missing_packages = [name for name in self.missing_tools if name in packages]
-        stages = ({stage for name in self.missing_tools
-                                    if (stage := setup_stage(name, self.req))}
+        stages = ({stage for tool in self.tools if tool["state"] == "missing" and not tool.get("optional")
+                                    if (stage := setup_stage(tool["id"], self.req))}
                                    | {i.stage for i in self.required if i.state == "missing" and i.stage})
         if "voice" in stages and not (home / "comfyui/main.py").is_file():
             stages.add("comfy")
@@ -603,6 +647,29 @@ class Plan:
         self.problems = [i.row["path"] for i in self.required if i.state != "present" or i.mapping or i.row["path"] in unknown]
         self.problems.extend(self.missing_tools)
         self.problems.extend(f"{n['step']}: {n['model']}" for n in self.model_needs if "fallback" in n)
+
+    def _relief_input(self, value):
+        if value.startswith("$"):
+            return None
+        if value not in self._relief_inputs:
+            try:
+                if value.startswith("@"):
+                    from runs import Bindings
+
+                    path = Bindings(paths.code_root, self.home).bind(value)
+                else:
+                    path = paths.Store(paths.code_root, self.home).local(value)
+            except (OSError, ValueError):
+                path = None  # Unavailable sources are handled by input validation.
+            self._relief_inputs[value] = path
+        return self._relief_inputs[value]
+
+    def _dependencies(self, steps):
+        req = steer.dependencies(steps, self.models.rows)
+        extra = [name for step in steps or () for name in relief_packages(step, self._relief_input)]
+        if extra:
+            req["packages"] = list(dict.fromkeys([*req["packages"], *extra]))
+        return req
 
     def model_folders(self):
         return sorted({Path(item.row["path"]).parts[2] for item in self.required if item.mapping})
@@ -687,6 +754,10 @@ class Plan:
         return block
 
     def setup_command(self):
+        if sys.platform == "win32" and any(manual_key(name) == NEWTON_PYTHON for name in self.missing_tools):
+            return None  # Installing other dependencies cannot make the selected solver available.
+        if printprep_runtime.STAGE in self.setup_stages:
+            return printprep_runtime.setup_command(self.setup_stages)
         if self.setup_stages:
             return shlex.join(["./art", "setup", "--tools",
                                *(arg for name in self.setup_stages for arg in ("--stage", name))])
@@ -716,6 +787,11 @@ class Plan:
             info["system_packages"] = note
         if self.model_needs:
             info["model_needs"] = self.model_needs
+        newton_detail = NEWTON_WINDOWS_UNSUPPORTED if sys.platform == "win32" else NEWTON_REQUIREMENT
+        advice = [*self.advice, *({"detail": newton_detail} for name in self.missing_tools
+                                  if manual_key(name) == NEWTON_PYTHON)]
+        if advice:
+            info["advice"] = advice
         if missing_local := [i.row["path"] for i in self.required if i.unavailable]:
             info["missing_local_models"] = missing_local
             info["local_model_fallback"] = LOCAL_MODEL_HELP
@@ -729,6 +805,12 @@ class Plan:
 
     def manual_command(self):
         cmds = list(dict.fromkeys(cmd for name in self.missing_tools if (cmd := manual_install(name))))
+        if RELIEF_TEXT_PACKAGE in self.missing_tools:
+            cmds.append(relief_text_install_command(self.home))
+        if "mitsuba" in self.missing_tools:
+            from workbench_jobs import fit_install_command
+
+            cmds.append(fit_install_command(workbench_job=True))
         return " && ".join(cmds) if cmds else None
 
     def fix(self):
@@ -781,12 +863,14 @@ class Plan:
         if not self.problems:
             return []
         key = step.get("id", step["kind"])
-        req = steer.dependencies([step], self.models.rows)
+        req = self._dependencies([step])
         needed = ({r["path"] for r in req["files"]} | set(req["packages"]) | set(req["commands"])
                   | set(interpolate.environment_problems([step]))
                   | set(rigging.problems([step], home=self.home))
                   | {f"{n['step']}: {n['model']}" for n in self.model_needs if n.get("step") == key})
         needed.update(f"ffmpeg encoder {codec}" for codec in self.step_codecs.get(key, ()))
+        if printprep_runtime.needs_geometry(step):
+            needed.add(printprep_runtime.TOOL)
         # In a mixed job Turbo provides the encoder and VAE for stems and Base.
         # Checking those steps alone would instead look for separate files.
         if len(self.steps) > 1 and profiles.ace_parts(step):
@@ -1002,6 +1086,10 @@ def dry_run(plan):
         errors.append(block["detail"])
     errors.extend(n["detail"] for n in plan.model_needs if "fallback" in n)
     report = plan.report()
+    for step in plan.steps:
+        if registry.hook(step["kind"], "workbench") and (fault := cad_python_fault(step)):
+            report["ready"] = False
+            report.setdefault("advice", []).append({"step": step.get("id", step["kind"]), "detail": fault})
     if plan.mapping and (plan.home / "comfyui/main.py").is_file():
         import comfy_env
 
@@ -1019,6 +1107,69 @@ def dry_run(plan):
         report["warnings"] = notes
     report.update(ok=not errors, dry_run=True, checks=checks, errors=errors, downloaded_bytes=0)
     return report
+
+
+def prerequisite_action(info, setup_command=None):
+    if storage := info.get("storage_error"):
+        if command := storage.get("fix_cmd"):
+            return {"next": command}
+        return {"action": "free_disk", "message": storage["detail"]}
+    if info.get("model_paths_restart") or info.get("server_probe") == "comfyui_busy":
+        return {"next": "./art comfy health"}
+    env = info.get("comfy_env") or {}
+    if env.get("ok") is False and env.get("fix_cmd"):
+        return {"next": env["fix_cmd"]}
+    if setup_command:
+        return {"next": setup_command}
+    if advice := info.get("install_plan", {}).get("advice"):
+        return {"advice": advice}
+    return {}
+
+
+def preview_action(info, home, command, after, *, user_confirmed):
+    import setup_settings
+
+    storage = info.get("storage_error")
+    if not info["ok"] and (not storage or any(error != storage["detail"] for error in info.get("errors", ()))):
+        return {"action": "review_install_errors", "message": "Resolve the reported pin or file errors before installing."}
+    if action := prerequisite_action(info, info.get("setup_fix_cmd")):
+        return action
+    if info.get("system_packages"):
+        return {"action": "install_system_packages", "message": info["system_packages"]}
+    if info["download_bytes"]:
+        permission = setup_settings.get("downloads", home=home)
+        if permission == "ask_each_time":
+            confirmed = f"{command} --user-confirmed"
+            if user_confirmed:
+                return {"next": confirmed}
+            return {"action": "confirm_with_user", "confirm_cmd": confirmed,
+                    "message": "Ask the owner to confirm this download before using confirm_cmd."}
+        if permission == "no":
+            return {"action": "downloads_disabled", "message": "Setup disables model downloads. Ask the owner how to proceed."}
+        if permission != "yes" or setup_settings.get("model_storage_gb", home=home) is None:
+            return {"next": "./art setup"}
+        return {"next": command}
+    if not info.get("ready"):
+        if mapping := info.get("mapping_fix_cmd"):
+            return {"next": mapping}
+    return after
+
+
+def preview_summary(info, details):
+    """Keep short previews and make the original arrays available intact."""
+    limit = 3
+    large = {key: len(info.get(key, ())) for key in ("checks", "models", "tools", "errors") if len(info.get(key, ())) > limit}
+    if not large:
+        return info
+    rows = info.get("checks") or info.get("models") or []
+    out = {key: value for key, value in info.items() if key not in large}
+    out.update(counts=large, details=details)
+    if rows:
+        out["preview"] = [{key: row[key] for key in ("id", "state") if key in row} for row in rows[:limit]]
+        out["one_component"] = shlex.join(["./art", "install", "--dry-run", "--component", rows[0]["id"], "--full"])
+    if "errors" in large:
+        out["issues"] = info["errors"][:limit]
+    return out
 
 
 def require_download_permission(home, download_bytes, *, user_confirmed=False, command=None):
@@ -1039,7 +1190,7 @@ def require_download_permission(home, download_bytes, *, user_confirmed=False, c
             fix_cmd=command + " --user-confirmed" if command else None, download_bytes=download_bytes)
 
 
-def install(build, home, event, *, register=True, user_confirmed=False):
+def install(build, home, event, *, register=True, user_confirmed=False, command=None):
     """Recheck after waiting so concurrent installs cannot download the same pin twice."""
     with render_lock(paths.contained(home, "data/artpipe/install.lock")):
         plan = build(deep=True)
@@ -1054,7 +1205,7 @@ def install(build, home, event, *, register=True, user_confirmed=False):
             raise exc
         pending = [i for i in plan.required if i.state == "missing" and i.url]
         require_download_permission(home, plan.download, user_confirmed=user_confirmed,
-                                    command=plan.install_command())
+                                    command=command or plan.install_command())
         mapping = None
         if plan.mapping and (home / "comfyui/main.py").is_file():
             if not register:

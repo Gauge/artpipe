@@ -299,7 +299,8 @@ with gpu({"model": "sam3", "transient": True}, 1, None):
         with patch("lease_ram.tree_mib", return_value=9000):
             for _ in range(2):
                 self.worker("helper", 3000, 2000, resources={"ram_mib": 8000})
-        self.assertEqual(self.worker("helper", 3000, 2000, resources={"ram_mib": 8000})["ram_mib"], 9984)
+        # The 9000 MiB reading gets 20 percent headroom, rounded up to 256 MiB.
+        self.assertEqual(self.worker("helper", 3000, 2000, resources={"ram_mib": 8000})["ram_mib"], 11008)
         self.assertEqual(self.worker("helper", 3000, 2000, resources={"ram_mib": 13000})["ram_mib"], 13000)
 
     def test_a_small_worker_beside_a_large_drawing_never_waits_for_the_steps_peak(self):

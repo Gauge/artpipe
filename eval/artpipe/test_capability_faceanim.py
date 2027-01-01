@@ -263,12 +263,25 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual(shapes.doubt(dict(face, mouth=[0, -.83], by="marks"), muzzle), "")
 
     def test_a_doubtful_mouth_stays_shut_and_the_block_asks_for_marks(self):
+        import numpy as np
         from capabilities.faceanim import shapes
 
         with tempfile.TemporaryDirectory() as tmp:
             src, dst = Path(tmp) / "head.glb", Path(tmp) / "shaped.glb"
             head(src)
-            side = shapes.View(shapes.Head(src)).side
+            source = shapes.Head(src)
+            front = shapes.View(source)
+            side = front.side
+            for image in (front.rgb, front.bare, front.depth):
+                image.setflags(write=False)
+            render = shapes.View
+
+            def front_for_same_mesh(mesh, box=None):
+                if box is not None:
+                    return render(mesh, box)
+                np.testing.assert_array_equal(mesh.points, source.points)
+                np.testing.assert_array_equal(mesh.faces, source.faces)
+                return front
             at = lambda q: [q[0] * side, q[1] * side]  # noqa: E731
 
             def shaped(mouth=MARKS["mouth"], width=MARKS["width"], eyes=MARKS["eyes"], by="words"):
@@ -281,13 +294,16 @@ class ShapeTests(unittest.TestCase):
             self.assertEqual(shaped(by="points")["notes"], [])
             x, y = MARKS["mouth"]
             top = MARKS["eyes"][0][1]
-            for wrong, said in ((dict(mouth=[x + .2, y]), "between the eyes"), (dict(mouth=[x, top + .01]), "too near"), (dict(width=.9), "too wide"),
-                                (dict(eyes=MARKS["eyes"][:1]), "only one eye")):
-                for by in ("words", "points"):
-                    report = shaped(by=by, **wrong)
-                    self.assertIsNone(report["mouth"], wrong)
-                    self.assertNotIn("Jaw", report["names"])
-                    self.assertRegex(" ".join(report["notes"]), f"not sure of the mouth.*{said}.*marks")
+            # Each rejected mark is tested against the same unmodified raster.
+            # The accepted marks above still invoke the complete render path.
+            with patch.object(shapes, "View", side_effect=front_for_same_mesh):
+                for wrong, said in ((dict(mouth=[x + .2, y]), "between the eyes"), (dict(mouth=[x, top + .01]), "too near"), (dict(width=.9), "too wide"),
+                                    (dict(eyes=MARKS["eyes"][:1]), "only one eye")):
+                    for by in ("words", "points"):
+                        report = shaped(by=by, **wrong)
+                        self.assertIsNone(report["mouth"], wrong)
+                        self.assertNotIn("Jaw", report["names"])
+                        self.assertRegex(" ".join(report["notes"]), f"not sure of the mouth.*{said}.*marks")
 
     def test_an_eyeball_gets_lids_and_keeps_its_shape(self):
         import numpy as np

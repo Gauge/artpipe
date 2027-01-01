@@ -10,8 +10,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 from pathlib import Path
+
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
 
 import numpy as np
 
@@ -131,6 +134,7 @@ def main() -> None:
     ap.add_argument("--gpu", action="store_true")
     ap.add_argument("-k", type=int, default=48)
     a = ap.parse_args()
+    from owned_paths import check_tree
     root = Path(a.root)
     if a.cmd == "bench":
         # Our own images, for the coverage comparison: bench renders, validation sets, Civitai-derived tuning references.
@@ -153,6 +157,7 @@ def main() -> None:
         files = [p for g in groups.values() for p in g]
         names = [g for g, v in groups.items() for _ in v]
         out = root / "bench"
+        check_tree(out)
         out.mkdir(exist_ok=True)
         (out / "index.json").write_text(json.dumps({"groups": names, "paths": files}))
         print({g: len(v) for g, v in groups.items()}, flush=True)
@@ -161,6 +166,10 @@ def main() -> None:
         print("saved", e.shape)
         return
     if a.cmd == "embed-list":
+        from owned_paths import unused
+        if not a.out or not a.list:
+            ap.error("embed-list requires --list and --out")
+        unused(a.out if str(a.out).endswith(".npy") else str(a.out) + ".npy")
         files = [Path(x) for x in Path(a.list).read_text().split("\n") if x.strip()]
         e = embed_images(files, gpu=a.gpu, threads=a.threads)
         np.save(a.out, e.astype(np.float16))
@@ -169,6 +178,7 @@ def main() -> None:
     rows = [json.loads(line) for line in (root / "corpus.jsonl").read_text().splitlines()]
     rows = [r for r in rows if r.get("file")]
     emb_dir = root / "embeddings"
+    check_tree(emb_dir)
     emb_dir.mkdir(exist_ok=True)
     if a.cmd == "embed":
         # Reuse vectors already computed for an image id (earlier corpus versions), embed only the rest.

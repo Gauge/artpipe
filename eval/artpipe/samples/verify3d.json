@@ -1,0 +1,5 @@
+{
+  "category": "check",
+  "look_for": "Not sampled.",
+  "skip": "Use a paired edit with a known changed region and a known change outside it."
+}

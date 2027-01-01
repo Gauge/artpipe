@@ -109,7 +109,7 @@ class StdlibTests(unittest.TestCase):
 
     def test_catalogs_and_core_check(self):
         self.assertIn("wave", self.cli("route", "pose", "--full")["poses"])
-        self.assertIn("normalmap", self.cli("describe")["step_fields"])
+        self.assertIn("normalmap", self.cli("describe", "--all")["step_fields"])
         self.assertIn("visual", self.cli("list")["kinds"])
         catalog = self.cli("models")
         self.assertIn("sdxl", catalog["base"])

@@ -35,7 +35,7 @@ class CutoutTests(unittest.TestCase):
         self.home, self.tree = base / "runtime", base / "checkout"
         self.tree.mkdir()
         self.home.mkdir()
-        image = Image.new("RGBA", (2, 2))
+        image = Image.new("RGBA", (2, 2), (0, 0, 0, 255))
         image.putpixel((0, 0), (255, 0, 10, 255))
         image.save(self.tree / "input.png")
         self.step = {"goal": "cutout", "engine": "birefnet", "input": "input.png", "seed": 17}
@@ -56,7 +56,11 @@ class CutoutTests(unittest.TestCase):
     def draw(self, graph, dest, report, checkpoint, *runtime, fresh=False):
         self.assertFalse(fresh)
         self.assertIn("RemoveBackground", {node["class_type"] for node in graph.values()})
-        return Path(shutil.copyfile(self.tree / "input.png", dest / "pass-01.png"))
+        with Image.open(self.tree / "input.png") as image:
+            image.putalpha(Image.frombytes("L", image.size, bytes([255, 0, 0, 0])))
+            path = dest / "pass-01.png"
+            image.save(path)
+        return path
 
     def run_step(self, cache=True, **options):
         result = main.run({**self.step, **options}, cache=cache)
@@ -92,6 +96,7 @@ class CutoutTests(unittest.TestCase):
         first = self.run_step()
         self.assertFalse((self.tree / "output").exists())
         source = first.verified("asset")
+        cutout_digest = sha(source)
         relative = source.relative_to(self.home).as_posix()
         self.assertEqual(upstream(source, relative), first.done["asset"]["provenance"])
         package = first.verified("asset", "25d.json")
@@ -130,7 +135,7 @@ class CutoutTests(unittest.TestCase):
         rebound["provenance"]["models"].pop(1)
         with self.assertRaisesRegex(ValueError, "Unknown model parent"):
             main.asset25d.validate(rebound)
-        self.assertEqual(sha(second.verified("another")), sha(other / "input.png"))
+        self.assertEqual(sha(second.verified("another")), cutout_digest)
         review = self.home / second.bundle(["another"])["review"]
         self.assertTrue((review.parent / "another/25d.json").is_file())
         self.assertNotIn("cache", self.run_step(cache=False).done["asset"])

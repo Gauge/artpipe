@@ -496,27 +496,32 @@ def summary(folder, *, seconds=None, vlm_calls=0, sam3_batches=0) -> dict:
     prop = ((doc.get("merged") or {}).get("proportions") or {}).get("proportions", {}).get("values") or {}
     heads = prop.get("heads") if isinstance(prop, dict) else None
     conflicts = [{"topic": c["topic"], "values": c["values"], "default": c.get("decision"),
-                  "change": f"./art brief decide DIR {c['topic']} --use SOURCE --reason TEXT"}
+                  "change": refbrief.command("decide", folder, c["topic"], "--use", "SOURCE", "--reason", "TEXT")}
                  for c in doc["conflicts"]]
     gaps = sorted({g["what"] for g in doc["gaps"]})
     info = doc.get("intake") or {}
+    def cmd(action, *args):
+        return refbrief.command(action, folder, *args)
+
+    reject_role = cmd("edit", "ROLE_ID", '{"status":"rejected"}')
+    add_role = cmd("role", '{"ref":"REF","view":"VIEW","role":"ROLE"}')
+    refresh = cmd("intake")
     choices = [
         {"choice": "roles (* = default, not from a note)", "default": "as in refs",
-         "change": "./art brief edit DIR ROLE_ID '{\"status\":\"rejected\"}' or ./art brief role DIR "
-                   "'{\"ref\":REF,\"view\":VIEW,\"role\":ROLE}'; ROLE_ID is REF-ROLE[-VIEW]"},
+         "change": reject_role, "add": add_role, "hint": "ROLE_ID is REF-ROLE[-VIEW]."},
         {"choice": "design source (outfit, colours, body)", "default": info.get("design"), "change": "roles"},
         {"choice": "style source (one image only)", "default": info.get("style"), "change": "roles"},
         {"choice": "style text (art style, rendering, lighting words)",
          "default": "none needed: generation gets the style image and its crops themselves",
-         "change": "./art brief extract DIR --ref STYLE_REF --describe (vision calls, counted)"},
+         "change": cmd("extract", "--ref", "STYLE_REF", "--describe"), "hint": "This uses counted vision calls."},
         {"choice": "items", "default": info.get("items_from", "SAM 3 sweep"),
-         "change": "./art brief edit DIR ROLE_ID '{\"items\":[...]}'"},
+         "change": cmd("edit", "ROLE_ID", '{"items":["ITEM"]}')},
         {"choice": "answer keys", "default": [f"{a['ref']}/{a.get('view') or 'all'}" for a in doc["answer_keys"]],
-         "change": "./art brief edit DIR REF '{\"answer_key\":false}' (or a view name)"},
+         "change": cmd("edit", "REF", '{"answer_key":false}'), "hint": "A view name can keep just that view as an answer key."},
         {"choice": "unnamed regions (figure parts no item covers)", "default": "left out of the items",
-         "change": "./art brief edit DIR ROLE_ID '{\"items\":[...current items, \"NAME\"]}' then ./art brief intake DIR"},
+         "change": cmd("edit", "ROLE_ID", '{"items":["EXISTING_ITEM","NEW_ITEM"]}'), "after_change": refresh},
         {"choice": "gaps", "default": "generate options at the stage that needs them; the reviewer picks"},
-        {"choice": "board image (humans only)", "default": "not rendered", "change": "./art brief board DIR --out DIR/board"},
+        {"choice": "board image (humans only)", "default": "not rendered", "change": cmd("board", "--out", str(Path(d) / "board"))},
     ]
     try:
         import setup_settings
@@ -526,7 +531,6 @@ def summary(folder, *, seconds=None, vlm_calls=0, sam3_batches=0) -> dict:
             out_setup = None
     except Exception:   # never block intake on the settings file
         out_setup = None
-    approved = doc["approval"].get("status") == "approved"
     out = {"ok": True, "DIR": d, "refs": refs, "items": items, "palette": pal}
     if info.get("unnamed"):
         out["unnamed"] = info["unnamed"]
@@ -538,6 +542,5 @@ def summary(folder, *, seconds=None, vlm_calls=0, sam3_batches=0) -> dict:
                cost={"seconds": round(seconds, 1) if seconds is not None else None, "sam3_batches": sam3_batches,
                      "vlm_calls": vlm_calls, "image_views_needed": 0},
                approval=doc["approval"].get("status"),
-               after_a_change="./art brief intake DIR",
-               next=None if approved else "./art brief approve DIR --reviewer agent")
+               after_a_change=refresh, **refbrief.approval_action(folder, doc))
     return out

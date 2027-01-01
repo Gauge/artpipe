@@ -81,9 +81,9 @@ class CorpusTests(unittest.TestCase):
                                         ("Illustrious", 100), ("Animagine", 80)])
 
     def test_download_validates_dimensions_and_preserves_alpha(self):
-        path = self.root / "nested" / "image.png"
         for size, mode in [((128, 256), "RGBA"), ((4096, 128), "L"), ((127, 128), "RGB"), ((4097, 128), "RGB")]:
             with self.subTest(size=size):
+                path = self.root / "nested" / f"{size[0]}.png"
                 source = io.BytesIO()
                 Image.new(mode, size).save(source, format="PNG")
                 payload = source.getvalue()
@@ -262,6 +262,6 @@ class CorpusTests(unittest.TestCase):
             unrelated = manifest.with_suffix("")
             unrelated.write_bytes(b"keep")
             report = corpus.build_style_exemplars(cache_dir=cache_dir, subject_quotas=quotas, max_total_bytes=0)
-            self.assertEqual((report["reused"], report["downloaded"], report["dropped_stale_files"]), (4, 0, 1))
-            self.assertFalse(stale.exists())
+            self.assertEqual((report["reused"], report["downloaded"], report["dropped_stale_files"]), (4, 0, 0))
+            self.assertEqual(stale.read_bytes(), b"old")
             self.assertEqual(unrelated.read_bytes(), b"keep")

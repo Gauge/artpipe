@@ -6,7 +6,7 @@ verified: 7752c897f
 # Error codes
 Read when: an Artpipe command reports a `code`
 
-Read `detail`, `retryable` and any `fix_cmd`. `retryable` is true only after a timeout or a dropped connection, when the same command can succeed. Returned diagnostics can have fewer fields than raised errors. For a failed run, start with `./art status MANIFEST` and `error.log`, then follow [recovery and collection](RUNS.md#status-and-recover).
+Read `error` and follow `next` when present. If the answer asks for an owner decision, resolve it before running the proposed command. `usage` shows the syntax for the named command and `replace` explains guide placeholders used as arguments. `fix_cmd` and detailed diagnostics remain available. Callers that need an identical `detail` beside `error` can set `ARTPIPE_ERROR_DETAILS=1`. `retryable` marks a timeout or dropped connection. For a failed run, start with the returned status command and `error.log`, then follow [recovery and collection](RUNS.md#status-and-recover).
 
 | Code or condition | Next action |
 |---|---|

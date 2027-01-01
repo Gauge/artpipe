@@ -351,6 +351,11 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("key", nargs="?", default="beard")
     args = parser.parse_args()
+    from owned_paths import check_tree, component, unlinked
+    component(args.key)
+    unlinked(args.root)
+    check_tree(args.root / "2-layers")
+    check_tree(args.root / "6-objects")
     cv.setNumThreads(1)
     make(args.root, args.key)
     from beard_proof import proof

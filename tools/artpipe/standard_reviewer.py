@@ -23,6 +23,10 @@ from pathlib import Path
 import re
 import threading
 
+if __name__ == "__main__":
+    from startup_env import disable_reporting
+    disable_reporting()
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -1224,6 +1228,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--checks", help="JSON file of the candidate's measured checks, stored with the review")
     ap.add_argument("--out", help="write JSON result(s) to this path")
     args = ap.parse_args(argv)
+    if args.save_panels:
+        from owned_paths import empty_folder
+        empty_folder(args.save_panels)
+    from owned_paths import new_text, unused
+    if args.out:
+        unused(args.out)
 
     prompt = args.prompt
     if args.prompt_file:
@@ -1274,7 +1284,7 @@ def main(argv: list[str] | None = None) -> int:
 
     text = json.dumps(out_obj, indent=2, ensure_ascii=False)
     if args.out:
-        Path(args.out).write_text(text + "\n", encoding="utf-8")
+        new_text(args.out, text + "\n")
         print(json.dumps({"ok": ok, "out": args.out}))
     else:
         print(text)

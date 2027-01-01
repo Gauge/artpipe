@@ -19,16 +19,18 @@ import registry
 HOST_DEPENDENT = set("""
 accessibility adaptive audiopack audiorepair branching clothbake colordeliver glbcheck glbmaps
 glbpack haircards ktx2 modular scene3d spatialsound vat vectorise vid2sheet videocut videoexport videofoley
+check3d complete3d joints3d partedit printprep scenepeel separate3d verify3d
 """.split())
 
+# These workbench paths require the closed renderer, a native builder or photo intake.
 OUTSIDE_WALK = set("""
-audio audio2midi audioupscale background basemesh billboardfx camfit cardrig cast character
-charfit charlook charpaint charrig collision comfygraph depth dialoguebank diorama dirsprite
-dress_stack dresslook environment faceanim foliage fontatlas fracture garmentextract greybody
+audio audio2midi audioupscale background basemesh billboardfx build3d camfit cardrig cast character
+charfit charlook charpaint charrig collision comfygraph delivery3d depth dialoguebank diorama dirsprite
+dress_stack dresslook environment faceanim finish3d foliage fontatlas fracture garmentextract greybody
 guidedvideo icon illustration image img2img impostor inpaint interpolate isolate keypoints
 lathe layerfind layerise light_split lipsync litscene lod lookreview loraprep loratrain machine
 machine_read maskparts materialset mesh meshdetail meshfix meshimport meshprep meshsplit mocap
-motionlayer multiview music objectfit objectviews openends outpaint parallax partsplit photoscan
+motionlayer multiview music objectfit objectviews openends outpaint parallax partsplit photoscan photosheet
 pixelanim pixelicon portrait portraitset pose prop provider refset refsheet region_variant
 repaint repair retarget retexture rig segment sfx sfx_moss shadowproxy skybox soundpick splatgen
 symbolic textmotion texture tile3d trace transcriptalign turn3d undress vfx3d video videodepth
@@ -44,6 +46,47 @@ ADDRESSABLE = {
     "inkpaint": {"layout.json"},
     "layerexport": {"masks"},
 }
+
+
+def workbench_cases(folder):
+    import hashlib
+    import numpy as np
+    from eval.artpipe.test_workbench_part_edit import q
+    from eval.artpipe.test_workbench_scene_peel import OBJECTS, VIEWS, fixture
+    from workbench import separate
+
+    model = folder / "assembly.glb"
+    q.write(model, {"body": q.block((12, 12, 4), (0, 0, 2)),
+                    "cover": q.block((6, 6, 1), (0, 0, 4.5))})
+    scene, _ = fixture(folder, welded=False)
+    cameras = folder / "cameras.json"
+    cameras.write_text(json.dumps(VIEWS))
+
+    whole = folder / "whole.glb"
+    q.write(whole, {"whole": q.block((10, 10, 6), (0, 0, 3))})
+    proposal = folder / "proposal"
+    proposal.mkdir()
+    order_file = proposal / "order.json"
+    order_file.write_text(json.dumps({"model": str(whole), "parts": ["body", "cap"]}))
+    selected = separate.read_order(order_file)
+    (proposal / "proposal.json").write_text(json.dumps({
+        "model_sha256": hashlib.sha256(whole.read_bytes()).hexdigest(), "names": list(selected["parts"]),
+        "selection": separate.selection(selected), "questions": [], "not_found": [],
+    }))
+    owners = np.array([1] * 2 + [0] * 10)
+    np.savez_compressed(proposal / "proposal.npz", label=owners, unsure=np.zeros(12, dtype=bool),
+                        patch=owners, hidden=np.zeros(12, dtype=bool))
+
+    return [
+        ("check3d_contact", {"kind": "check3d", "mode": "contact", "model": str(model)}),
+        ("complete3d_propose", {"kind": "complete3d", "model": str(model), "without": ["cover"]}),
+        ("joints3d_join", {"kind": "joints3d", "model": str(model), "parts": ["body", "cover"], "name": "assembly"}),
+        ("partedit_remove", {"kind": "partedit", "model": str(model), "part": "cover"}),
+        ("printprep_check", {"kind": "printprep", "model": str(model), "wall_mm": 0.5}),
+        ("scenepeel_named", {"kind": "scenepeel", "model": str(scene), "objects": OBJECTS, "cameras": str(cameras)}),
+        ("separate3d_cut", {"kind": "separate3d", "mode": "cut", "proposal": str(proposal)}),
+        ("verify3d_same", {"kind": "verify3d", "before": str(model), "after": str(model), "parts": ["body", "cover"]}),
+    ]
 
 
 class WrittenFilesTests(unittest.TestCase):
@@ -319,7 +362,7 @@ class WrittenFilesTests(unittest.TestCase):
                 "count": 4, "fps": 8, "loop": True,
             }),
             ("damage", {"kind": "damage", "images": [str(rgba)], "decals": [str(rgba2)], "stamps": [{"state": "worn", "uv": [0.2, 0.2, 0.5, 0.5], "paint": {"albedo": 0}}]}),
-            ("finish", {"kind": "finish", "input": str(rgb)}),
+            ("finish", {"kind": "finish", "input": str(rgb), "sharpen": 0.4}),
             ("inkpaint_keys", {"kind": "inkpaint", "input": str(rgba), "key_ink": str(rgba), "key_paint": str(rgb)}),
             ("inkpaint_extract", {"kind": "inkpaint", "input": str(rgba), "extract": {"paper_tolerance": 20, "ink_min": 100, "gap_px": 2}}),
             ("layerclean", {"kind": "layerclean", "layerset": str(real_layerset), "input": str(rgb)}),
@@ -347,7 +390,7 @@ class WrittenFilesTests(unittest.TestCase):
             }),
             ("pairedanim", {"kind": "pairedanim", "a": str(real_sockets), "b": str(real_sockets), "contacts": [{"a": 0, "b": 0, "points": [["hand", "grip"]]}]}),
             ("phototile", {"kind": "phototile", "input": str(rgb), "corners": [[4, 4], [60, 4], [60, 60], [4, 60]], "metres": [0.2, 0.2], "ppm": 160}),
-            ("recolour", {"kind": "recolour", "input": str(rgba), "mask": str(mask), "edits": [{"name": "body", "hue": 90}]}),
+            ("recolour", {"kind": "recolour", "input": str(rgba), "mask": str(mask), "hue": 90}),
             ("relight", {"kind": "relight", "input": str(rgb), "albedo": str(rgb), "normal": str(normal), "depth": str(depth), "lights": [{"direction": [-0.5, 0.5, 0.6], "colour": "#ffd9a0", "intensity": 0.8}], "ambient": [0.2, 0.2, 0.3]}),
             ("sampleedit", {"kind": "sampleedit", "input": str(wav)}),
             ("secmotion", {
@@ -377,8 +420,10 @@ class WrittenFilesTests(unittest.TestCase):
                                       "bones": {"root": {"pivot": [32, 32]},
                                                 "arm_b": {"parent": "root", "pivot": [40, 32]}}}),
             ("layerexport_ora_only", {"kind": "layerexport", "layerset": str(real_layerset), "formats": ["ora"]}),
+            ("measure3d_picture", {"kind": "measure3d", "picture": str(rgba)}),
         ])
         if glb is not None:
+            cases.extend(workbench_cases(td))
             cases.extend([
                 ("glbcheck", {"kind": "glbcheck", "input": str(glb)}),
                 ("branching", {"kind": "branching"}),

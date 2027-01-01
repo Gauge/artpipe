@@ -1,6 +1,7 @@
 """Offline tests for the standard vision reviewer tool (eval/artpipe/refset/reviewer.py)."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -69,7 +70,7 @@ class _MockVisionServer:
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.httpd.server_address[1]
-        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread = threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": .01}, daemon=True)
 
     def __enter__(self):
         self.thread.start()
@@ -290,10 +291,13 @@ class ReviewerClientTest(unittest.TestCase):
         self.assertEqual(len(reviews[0]["refs"]), 1)
 
     def test_batch_respects_concurrency_cap_and_preserves_order(self):
+        together = threading.Barrier(2)
+
         def reply(path, auth, body):
-            time.sleep(0.025)
             prompt = body["messages"][0]["content"][0]["text"]
             idx = int(prompt.split("#")[-1])
+            if idx < 2:
+                together.wait(5)
             return 200, {
                 "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"idx": idx})}}],
             }
@@ -310,8 +314,20 @@ class ReviewerClientTest(unittest.TestCase):
             self.assertEqual([r["parsed"]["idx"] for r in out], list(range(7)))
 
     def test_machine_wide_file_lock_semaphore_caps_across_processes(self):
+        from render_lock import file_lock
+
+        entered, release, received = threading.Event(), threading.Event(), threading.Lock()
+        arrivals = 0
+
         def reply(path, auth, body):
-            time.sleep(0.06)
+            nonlocal arrivals
+            with received:
+                arrivals += 1
+                place = arrivals
+                if place == 2:
+                    entered.set()
+            if place <= 2:
+                release.wait()
             return 200, {"choices": [{"finish_reason": "stop", "message": {"content": "{\"ok\": 1}"}}]}
 
         locks = self.tmp / "shared_locks"
@@ -334,6 +350,13 @@ class ReviewerClientTest(unittest.TestCase):
                                   stdout=subprocess.PIPE) as p1, \
                  subprocess.Popen([*cmd, "--base-url", srv.base_url, "--out", str(self.tmp / "o2.json")],
                                   stdout=subprocess.PIPE) as p2:
+                try:
+                    self.assertTrue(entered.wait(15))
+                    for slot in range(2):
+                        with self.assertRaises(BlockingIOError), file_lock(locks / f"vlm.{slot}.lock", blocking=False):
+                            pass
+                finally:
+                    release.set()
                 for process in (p1, p2):
                     try:
                         stdout, _ = process.communicate(timeout=15)
@@ -402,63 +425,96 @@ class ReviewerClientTest(unittest.TestCase):
         self.assertIsNone(RV.ReviewerClient(lock_dir=self.tmp / "locks").timeout)
 
     def test_slot_wait_does_not_count_against_the_attempt_limit(self):
-        def reply(path, auth, body):
-            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": '{"score": 7}'}}]}
-
         locks = self.tmp / "locks"
-        held = threading.Event()
+        held, release = threading.Event(), threading.Event()
+        clock = mock.Mock(wraps=time)
+        now = [100.0]
+        clock.monotonic.side_effect = lambda: now[0]
+        slot = RV.vlm_client.slot
 
         def hold():
-            with RV.vlm_client.slot(locks, 1):
+            with slot(locks, 1):
                 held.set()
-                time.sleep(0.6)
+                release.wait()
+
+        @contextmanager
+        def waited(*args, **kwargs):
+            now[0] += .6
+            release.set()
+            with slot(*args, **kwargs):
+                yield
+
+        def reply(request, deadline):
+            self.assertAlmostEqual(deadline - now[0], .3)
+            return {"choices": [{"finish_reason": "stop", "message": {"content": '{"score": 7}'}}]}, None
 
         holder = threading.Thread(target=hold)
         holder.start()
         try:
             self.assertTrue(held.wait(5))
-            with _MockVisionServer(reply) as srv:
-                client = RV.ReviewerClient(srv.base_url, "test-model", max_slots=1, lock_dir=locks, log=None)
+            client = RV.ReviewerClient("http://127.0.0.1:1/v1", "test-model", max_slots=1, lock_dir=locks, log=None)
+            with (mock.patch.object(RV.vlm_client, "slot", waited),
+                  mock.patch.object(RV.vlm_client, "time", clock),
+                  mock.patch.object(RV.vlm_client, "_read_until", side_effect=reply)):
                 result = client.review("Judge.", timeout=0.3)
         finally:
+            release.set()
             holder.join()
         self.assertTrue(result["ok"])
-        self.assertGreaterEqual(result["slot_seconds"], 0.4)
+        self.assertEqual(result["slot_seconds"], 0.6)
         self.assertEqual(result["timeout"], 0.3)
         self.assertEqual([a["outcome"] for a in result["attempts"]], ["answered"])
 
     def test_wall_clock_limit_cancels_slow_body_and_skips_verdict(self):
-        disconnected = threading.Event()
+        partial, disconnected = threading.Event(), threading.Event()
+        now = [0.0]
+        clock = mock.Mock(wraps=time)
+        clock.monotonic.side_effect = lambda: now[0]
+        hooks = mock.Mock(wraps=threading)
+        owner = self
+
+        class ExchangeDone(threading.Event):
+            def wait(self, delay=None):
+                owner.assertTrue(partial.wait(5))
+                owner.assertAlmostEqual(delay, .2)
+                now[0] += delay
+                return self.is_set()
+
+        hooks.Event.side_effect = ExchangeDone
 
         class TrickleHandler(BaseHTTPRequestHandler):
             def do_POST(self):
                 self.rfile.read(int(self.headers["Content-Length"]))
                 self.send_response(200)
                 self.end_headers()
+                self.wfile.write(b" ")
+                self.wfile.flush()
+                partial.set()
                 try:
-                    for _ in range(100):
-                        self.wfile.write(b" ")
-                        time.sleep(0.02)
-                except (BrokenPipeError, ConnectionResetError):
+                    if self.connection.recv(1) == b"":
+                        disconnected.set()
+                except ConnectionResetError:
                     disconnected.set()
 
             def log_message(self, *args):
                 pass
 
         with ThreadingHTTPServer(("127.0.0.1", 0), TrickleHandler) as server:
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": .01}, daemon=True)
             thread.start()
             try:
                 client = RV.ReviewerClient(f"http://127.0.0.1:{server.server_port}/v1", "test-model",
                                            lock_dir=self.tmp / "locks", log=None)
-                result = client.review("Judge.", timeout=0.2)
+                with (mock.patch.object(RV.vlm_client, "time", clock),
+                      mock.patch.object(RV.vlm_client, "threading", hooks)):
+                    result = client.review("Judge.", timeout=0.2)
                 self.assertFalse(result["ok"])
                 self.assertEqual(result["outcome"], "stalled")
                 self.assertEqual(result["error"], "no complete reply within 0.2 s")
                 self.assertEqual([a["outcome"] for a in result["attempts"]], ["stalled"])
                 self.assertIsNone(result["parsed"])
                 self.assertNotIn("accept", result)
-                self.assertLess(result["seconds"], 1)
+                self.assertEqual(result["seconds"], .2)
                 self.assertTrue(disconnected.wait(1))
             finally:
                 server.shutdown()

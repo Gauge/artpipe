@@ -37,6 +37,11 @@ COMPANIONS = {
 }
 
 
+def status_command(manifest, *, wait=True):
+    """Use the run ID so the command works from another checkout of this runtime."""
+    return shlex.join(["./art", "status", Path(manifest).parent.name, *(["--wait"] if wait else [])])
+
+
 def deliverable(step):
     return step["kind"] not in NO_DELIVERY or (step["kind"] == "layers" and "indexed" in step)
 
@@ -307,10 +312,27 @@ def runner_exited(owner):
         return False
 
 
+def recent(store, job=None):
+    """The runs on record, newest first: {"run", "job", "state"}. `job` keeps those of one saved job. Reads only the head of each manifest."""
+    folders = {path.name: path for base in {store.home, store.root} if (base / "output/artpipe").is_dir()
+               for path in (base / "output/artpipe").iterdir()}
+    for name in sorted(folders, reverse=True):
+        try:
+            with open(folders[name] / "manifest.json", encoding="utf-8") as stream:
+                head = stream.read(8192)
+        except OSError:
+            continue
+        found = {key: match[1] if (match := re.search(rf'"{key}": ?"([^"]*)"', head)) else None for key in ("job_name", "state")}
+        if job is None or found["job_name"] == job:
+            yield {"run": name, "job": found["job_name"], "state": found["state"]}
+
+
 class Run:
     def __init__(self, root, arg, home=None):
         self.store = Store(root, home or resolve_runtime_home(root))
         root = self.store.root
+        if len(Path(arg).parts) == 1 and not any((base / "output/artpipe" / arg).exists() for base in (root, self.store.home)):
+            arg = next((row["run"] for row in recent(self.store, str(arg))), arg)      # the name of a saved job: its newest run
         arg = Path(arg)
         path = self.store.local(Path("output/artpipe") / arg if len(arg.parts) == 1 else arg)
         if path.is_dir():
@@ -368,6 +390,8 @@ class Run:
                 self.done[name] = row
             elif row["state"] == "failed" and "evidence" in row:
                 self.unanswered[row["id"]] = row
+        # A refused workbench action has evidence to inspect but cannot supply a completed step.
+        self.refused = {name: row for name, row in self.unanswered.items() if "answer" in row.get("result", {})}
         loose = [row for row in state.get("unpublished", []) if row["state"] != "ok"]
         # Every step that was begun and has no result. `current` is the one the run works on or stopped at, which after a
         # failure can be a later one that does not need the failed step.
@@ -420,11 +444,33 @@ class Run:
         return owners
 
     def observed(self):
+        if self.state["state"] == "ok" or self.orphaned and len(self.done) == len(self.steps):
+            if name := next((key for key in self.done if self.awaiting_review(key)), None):
+                return {**self.state, "state": "needs_review", "review_step": name}
+            if name := next((key for key in self.done if self.unchanged(key)), None):
+                return {**self.state, "state": "unchanged", "review_step": name}
         if self.orphaned:
             if self.steps and len(self.done) == len(self.steps):
                 return {**self.state, "state": "ok"}
             return {**self.state, "state": "interrupted", "error": "Owning runner exited before completion"}
         return self.state
+
+    def awaiting_review(self, name):
+        if self.step(name)["kind"] != "layerise":
+            return False
+        result = self.done[name].get("result") or {}
+        if "review_pending" in result:
+            return result["review_pending"]
+        from layer_stops import pending
+
+        return bool(pending(self.folder / name))
+
+    def unchanged(self, name):
+        result = self.done[name].get("result") or {}
+        comparison = result.get("comparison") or {}
+        if "changed_pixels" in comparison:
+            return comparison["changed_pixels"] == 0
+        return any(line.startswith("Nothing changed: this picture equals ") for line in result.get("warnings", ()))
 
     def runner(self):
         """Avoid treating a remote owner or a recycled PID as a live runner."""
@@ -463,11 +509,17 @@ class Run:
         return {name: run.done[name]["result"]["warnings"] for name, run in owners.items()
                 if run.done[name]["result"].get("warnings")}
 
+    def answers(self, owners=None):
+        owners = self.finished() if owners is None else owners
+        rows = {name: run.done[name] for name, run in owners.items()}
+        return {name: row["result"]["answer"] for name, row in (rows | self.refused).items()
+                if "answer" in row["result"]}
+
     def bundle_ids(self, owners=None):
         # Honor recorded plugin decisions even when a plugin has changed.
         owners = self.finished() if owners is None else owners
         return [name for name, run in owners.items() if deliverable(run.step(name))
-                and run.done[name].get("delivery", True)]
+                and run.done[name].get("delivery", True) and not run.awaiting_review(name) and not run.unchanged(name)]
 
     def summary(self, max_bytes=STATUS_BYTES, *, status=None, extra=None):
         """Bound compact CLI JSON, including UTF-8 encoding, escaping and newline."""
@@ -492,13 +544,22 @@ class Run:
                 omitted = True
 
         include("state", status)
+        extra = extra or {}
+        if "next" in extra:
+            include("next", extra["next"])
         include("manifest", self.store.openable(self.root / self.manifest))
         if card := self.card():
             include("card", card)
-        for key, value in (extra or {}).items():
-            include(key, value)
+        for key, value in extra.items():
+            if key != "next":
+                include(key, value)
         if self.current:
             include("step", self.current["id"])
+        if answers := self.answers(owners):
+            include("answers", answers)
+            if "answers" not in info:
+                name = next(reversed(answers))
+                include("answers", {name: {"status": answers[name]["status"]}})
         if self.unanswered:
             include("unanswered", {name: {k: row[k] for k in ("state", "error", "evidence") if k in row}
                                    for name, row in self.unanswered.items()})
@@ -545,6 +606,8 @@ class Run:
                 include("health", {latest: brief[latest]})
         if warnings:
             include("warnings", warnings)
+            if "warnings" not in info:      # the first of each step says more than none
+                include("warnings", {name: rows[:1] for name, rows in warnings.items()})
         if not omitted:
             del info["truncated"]
         return info
@@ -765,7 +828,8 @@ class Run:
             raise ValueError("No remaining steps")
         if notes is not None:
             notes += [f"{name} waits for an answer, and this plan draws it again with the same seed. To keep its drawing: {row['error']}"
-                      for name, row in self.unanswered.items() if row["state"] == "failed" and any(step["id"] == name for step in pending)]
+                      for name, row in self.unanswered.items() if row["state"] == "failed" and name not in self.refused
+                      and any(step["id"] == name for step in pending)]
         bindings = Bindings(self.store.root, self.store.home)
         for j in pending:
             if changed_source := next(self._changed_sources(j, finished), None):
@@ -993,7 +1057,7 @@ class Run:
         owners = self.finished()
         eligible = self.bundle_ids(owners)
         if not names or set(names) - set(eligible) or len(set(names))!=len(names):
-            message = "Select unique step IDs from bundle. Reports stay with the run."
+            message = "Select unique step IDs from bundle. Reports stay with the run unless declared as delivery files."
             if any("/" in name or "\\" in name for name in names):
                 message += " " + BUNDLE_STAGING
             error = ValueError(message)
