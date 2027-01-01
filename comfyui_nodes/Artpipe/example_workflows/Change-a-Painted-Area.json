@@ -4,14 +4,14 @@
   "nodes": [
     {
       "id": 1,
-      "type": "LoadImage",
+      "type": "ArtpipeLoadPaintedImage",
       "pos": [
         0,
         520
       ],
       "size": [
         286,
-        328
+        351
       ],
       "flags": {},
       "order": 1,
@@ -37,19 +37,21 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "LoadImage"
+        "Node name for S&R": "ArtpipeLoadPaintedImage"
       },
       "widgets_values": [
         "artpipe-example-painted-lemon.png",
+        "Use the painted file",
         "image"
-      ]
+      ],
+      "title": "Load Image"
     },
     {
       "id": 2,
       "type": "UNETLoader",
       "pos": [
         0,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -82,7 +84,7 @@
       "type": "CLIPLoader",
       "pos": [
         0,
-        1317
+        1340
       ],
       "size": [
         286,
@@ -116,7 +118,7 @@
       "type": "VAELoader",
       "pos": [
         360,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -149,7 +151,7 @@
       "type": "CLIPTextEncode",
       "pos": [
         360,
-        1294
+        1317
       ],
       "size": [
         286,
@@ -189,7 +191,7 @@
       "type": "ConditioningZeroOut",
       "pos": [
         720,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -222,10 +224,10 @@
     },
     {
       "id": 7,
-      "type": "ImageScaleToTotalPixels",
+      "type": "ArtpipeScaleEditImage",
       "pos": [
         0,
-        1492
+        1515
       ],
       "size": [
         286,
@@ -253,7 +255,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "ImageScaleToTotalPixels"
+        "Node name for S&R": "ArtpipeScaleEditImage"
       },
       "widgets_values": [
         "lanczos",
@@ -266,7 +268,7 @@
       "type": "GetImageSize",
       "pos": [
         1080,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -318,7 +320,7 @@
       "type": "VAEEncode",
       "pos": [
         720,
-        1271
+        1294
       ],
       "size": [
         286,
@@ -360,7 +362,7 @@
       "type": "ReferenceLatent",
       "pos": [
         1080,
-        1311
+        1334
       ],
       "size": [
         286,
@@ -401,7 +403,7 @@
       "type": "ReferenceLatent",
       "pos": [
         1080,
-        1437
+        1460
       ],
       "size": [
         286,
@@ -442,7 +444,7 @@
       "type": "EmptyFlux2LatentImage",
       "pos": [
         1440,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -493,7 +495,7 @@
       "type": "Flux2Scheduler",
       "pos": [
         1440,
-        1360
+        1383
       ],
       "size": [
         286,
@@ -544,7 +546,7 @@
       "type": "CFGGuider",
       "pos": [
         1440,
-        1555
+        1578
       ],
       "size": [
         286,
@@ -592,7 +594,7 @@
       "type": "KSamplerSelect",
       "pos": [
         720,
-        1397
+        1420
       ],
       "size": [
         286,
@@ -624,7 +626,7 @@
       "type": "RandomNoise",
       "pos": [
         360,
-        1487
+        1510
       ],
       "size": [
         286,
@@ -657,7 +659,7 @@
       "type": "SamplerCustomAdvanced",
       "pos": [
         1800,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -719,7 +721,7 @@
       "type": "VAEDecode",
       "pos": [
         2160,
-        1165
+        1188
       ],
       "size": [
         286,
@@ -761,7 +763,7 @@
       "type": "GetImageSize",
       "pos": [
         0,
-        1977
+        2000
       ],
       "size": [
         286,
@@ -809,7 +811,7 @@
       "type": "RepeatImageBatch",
       "pos": [
         360,
-        1977
+        2000
       ],
       "size": [
         286,
@@ -855,7 +857,7 @@
       "type": "ImageCompositeMasked",
       "pos": [
         720,
-        1977
+        2000
       ],
       "size": [
         286,
@@ -902,14 +904,14 @@
     },
     {
       "id": 22,
-      "type": "SaveImage",
+      "type": "SaveImageAdvanced",
       "pos": [
         1080,
-        1977
+        2000
       ],
       "size": [
         286,
-        255
+        347
       ],
       "flags": {},
       "order": 22,
@@ -930,10 +932,14 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "SaveImage"
+        "Node name for S&R": "SaveImageAdvanced"
       },
       "widgets_values": [
-        "artpipe/Change-a-Painted-Area/change"
+        "artpipe/Change-a-Painted-Area/change",
+        "png",
+        "16-bit",
+        "sRGB",
+        "auto"
       ],
       "title": "Save changed picture"
     },
@@ -980,7 +986,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "Choose an opaque picture, right-click Load Image, open the mask editor, paint over the area to change and save the mask. Without paint the picture stays as it is."
+        "Choose an opaque picture, right-click Load Image, open the mask editor, paint over the area to change and save the mask. For 16-bit art, choose the unpainted file in original and the mask editor's saved PNG in image to keep the original colors. Without paint the picture stays as it is."
       ],
       "color": "#355b74",
       "bgcolor": "#252a2d"
@@ -991,7 +997,7 @@
       "title": "How to use this stage: Generate the change",
       "pos": [
         0,
-        1013
+        1036
       ],
       "size": [
         860,
@@ -1004,7 +1010,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "Describe one visible change in Prompt. Try 4 steps. Fix the seed while comparing the words. Use batch size to choose among several results. Megapixels sets the working size: 1 is about 1024 by 1024 pixels."
+        "Describe one visible change in Prompt. Try 4 steps. Fix the seed while comparing the words. Use batch size to choose among several results. Megapixels sets the working size: 1 is about 1024 by 1024 pixels. If the short edge rounds to zero, increase megapixels or pad the short edge of the input image."
       ],
       "color": "#32695a",
       "bgcolor": "#252a2d"
@@ -1015,7 +1021,7 @@
       "title": "How to use this stage: Keep the rest",
       "pos": [
         0,
-        1825
+        1848
       ],
       "size": [
         860,
@@ -1295,7 +1301,7 @@
         -22,
         303,
         904,
-        573
+        596
       ]
     },
     {
@@ -1306,7 +1312,7 @@
       "flags": {},
       "bounding": [
         -22,
-        948,
+        971,
         2490,
         740
       ]
@@ -1319,9 +1325,9 @@
       "flags": {},
       "bounding": [
         -22,
-        1760,
+        1783,
         1410,
-        500
+        592
       ]
     }
   ],
@@ -1339,7 +1345,7 @@
         "id": 1,
         "pos": [
           342,
-          1331
+          1354
         ],
         "linkIds": [
           1
@@ -1349,7 +1355,7 @@
         "id": 2,
         "pos": [
           342,
-          1308
+          1331
         ],
         "linkIds": [
           1
@@ -1360,7 +1366,7 @@
         "id": 3,
         "pos": [
           702,
-          1308
+          1331
         ],
         "linkIds": [
           2,
@@ -1371,7 +1377,7 @@
         "id": 4,
         "pos": [
           702,
-          1179
+          1202
         ],
         "linkIds": [
           2
@@ -1393,7 +1399,7 @@
         "id": 6,
         "pos": [
           304,
-          939
+          962
         ],
         "linkIds": [
           3,
@@ -1405,7 +1411,7 @@
         "id": 7,
         "pos": [
           -26,
-          939
+          962
         ],
         "linkIds": [
           3
@@ -1416,7 +1422,7 @@
         "id": 8,
         "pos": [
           -26,
-          1506
+          1529
         ],
         "linkIds": [
           3
@@ -1427,7 +1433,7 @@
         "id": 9,
         "pos": [
           342,
-          1506
+          1529
         ],
         "linkIds": [
           4,
@@ -1438,7 +1444,7 @@
         "id": 10,
         "pos": [
           342,
-          1593
+          1616
         ],
         "linkIds": [
           4,
@@ -1450,7 +1456,7 @@
         "id": 11,
         "pos": [
           1062,
-          1593
+          1616
         ],
         "linkIds": [
           4
@@ -1461,7 +1467,7 @@
         "id": 12,
         "pos": [
           1062,
-          1179
+          1202
         ],
         "linkIds": [
           4
@@ -1472,7 +1478,7 @@
         "id": 13,
         "pos": [
           693,
-          1593
+          1616
         ],
         "linkIds": [
           5
@@ -1483,7 +1489,7 @@
         "id": 14,
         "pos": [
           693,
-          1285
+          1308
         ],
         "linkIds": [
           5
@@ -1494,7 +1500,7 @@
         "id": 15,
         "pos": [
           684,
-          1179
+          1202
         ],
         "linkIds": [
           6,
@@ -1505,7 +1511,7 @@
         "id": 16,
         "pos": [
           684,
-          1305
+          1328
         ],
         "linkIds": [
           6
@@ -1516,7 +1522,7 @@
         "id": 17,
         "pos": [
           702,
-          1480
+          1503
         ],
         "linkIds": [
           7
@@ -1527,7 +1533,7 @@
         "id": 18,
         "pos": [
           1053,
-          1480
+          1503
         ],
         "linkIds": [
           7
@@ -1538,7 +1544,7 @@
         "id": 19,
         "pos": [
           1053,
-          1325
+          1348
         ],
         "linkIds": [
           7
@@ -1549,7 +1555,7 @@
         "id": 20,
         "pos": [
           1044,
-          1285
+          1308
         ],
         "linkIds": [
           8,
@@ -1560,7 +1566,7 @@
         "id": 21,
         "pos": [
           1044,
-          1345
+          1368
         ],
         "linkIds": [
           8
@@ -1571,7 +1577,7 @@
         "id": 22,
         "pos": [
           1042,
-          1179
+          1202
         ],
         "linkIds": [
           9
@@ -1581,7 +1587,7 @@
         "id": 23,
         "pos": [
           1042,
-          1451
+          1474
         ],
         "linkIds": [
           9
@@ -1592,7 +1598,7 @@
         "id": 24,
         "pos": [
           1044,
-          1471
+          1494
         ],
         "linkIds": [
           10
@@ -1603,7 +1609,7 @@
         "id": 25,
         "pos": [
           1422,
-          1179
+          1202
         ],
         "linkIds": [
           13
@@ -1613,7 +1619,7 @@
         "id": 26,
         "pos": [
           1422,
-          1374
+          1397
         ],
         "linkIds": [
           13
@@ -1624,7 +1630,7 @@
         "id": 27,
         "pos": [
           1413,
-          1199
+          1222
         ],
         "linkIds": [
           14
@@ -1634,7 +1640,7 @@
         "id": 28,
         "pos": [
           1413,
-          1394
+          1417
         ],
         "linkIds": [
           14
@@ -1645,7 +1651,7 @@
         "id": 29,
         "pos": [
           333,
-          1179
+          1202
         ],
         "linkIds": [
           15
@@ -1655,7 +1661,7 @@
         "id": 30,
         "pos": [
           333,
-          1602
+          1625
         ],
         "linkIds": [
           15
@@ -1666,7 +1672,7 @@
         "id": 31,
         "pos": [
           1422,
-          1602
+          1625
         ],
         "linkIds": [
           15
@@ -1677,7 +1683,7 @@
         "id": 32,
         "pos": [
           1422,
-          1569
+          1592
         ],
         "linkIds": [
           15
@@ -1688,7 +1694,7 @@
         "id": 33,
         "pos": [
           1404,
-          1325
+          1348
         ],
         "linkIds": [
           16
@@ -1698,7 +1704,7 @@
         "id": 34,
         "pos": [
           1404,
-          1589
+          1612
         ],
         "linkIds": [
           16
@@ -1709,7 +1715,7 @@
         "id": 35,
         "pos": [
           1413,
-          1451
+          1474
         ],
         "linkIds": [
           17
@@ -1719,7 +1725,7 @@
         "id": 36,
         "pos": [
           1413,
-          1609
+          1632
         ],
         "linkIds": [
           17
@@ -1730,7 +1736,7 @@
         "id": 37,
         "pos": [
           1033,
-          1501
+          1524
         ],
         "linkIds": [
           18
@@ -1740,7 +1746,7 @@
         "id": 38,
         "pos": [
           1033,
-          1117
+          1140
         ],
         "linkIds": [
           18
@@ -1751,7 +1757,7 @@
         "id": 39,
         "pos": [
           1782,
-          1117
+          1140
         ],
         "linkIds": [
           18
@@ -1762,7 +1768,7 @@
         "id": 40,
         "pos": [
           1782,
-          1179
+          1202
         ],
         "linkIds": [
           18
@@ -1773,7 +1779,7 @@
         "id": 41,
         "pos": [
           1782,
-          1569
+          1592
         ],
         "linkIds": [
           19
@@ -1783,7 +1789,7 @@
         "id": 42,
         "pos": [
           1782,
-          1199
+          1222
         ],
         "linkIds": [
           19
@@ -1794,7 +1800,7 @@
         "id": 43,
         "pos": [
           1024,
-          1411
+          1434
         ],
         "linkIds": [
           20
@@ -1804,7 +1810,7 @@
         "id": 44,
         "pos": [
           1024,
-          1108
+          1131
         ],
         "linkIds": [
           20
@@ -1815,7 +1821,7 @@
         "id": 45,
         "pos": [
           1773,
-          1108
+          1131
         ],
         "linkIds": [
           20
@@ -1826,7 +1832,7 @@
         "id": 46,
         "pos": [
           1773,
-          1219
+          1242
         ],
         "linkIds": [
           20
@@ -1837,7 +1843,7 @@
         "id": 47,
         "pos": [
           1773,
-          1374
+          1397
         ],
         "linkIds": [
           21
@@ -1847,7 +1853,7 @@
         "id": 48,
         "pos": [
           1773,
-          1239
+          1262
         ],
         "linkIds": [
           21
@@ -1858,7 +1864,7 @@
         "id": 49,
         "pos": [
           1764,
-          1179
+          1202
         ],
         "linkIds": [
           22
@@ -1868,7 +1874,7 @@
         "id": 50,
         "pos": [
           1764,
-          1259
+          1282
         ],
         "linkIds": [
           22
@@ -1879,7 +1885,7 @@
         "id": 51,
         "pos": [
           684,
-          1517
+          1540
         ],
         "linkIds": [
           24
@@ -1890,7 +1896,7 @@
         "id": 52,
         "pos": [
           1402,
-          1517
+          1540
         ],
         "linkIds": [
           24
@@ -1901,7 +1907,7 @@
         "id": 53,
         "pos": [
           1402,
-          1099
+          1122
         ],
         "linkIds": [
           24
@@ -1912,7 +1918,7 @@
         "id": 54,
         "pos": [
           2142,
-          1099
+          1122
         ],
         "linkIds": [
           24
@@ -1923,7 +1929,7 @@
         "id": 55,
         "pos": [
           2142,
-          1199
+          1222
         ],
         "linkIds": [
           24
@@ -1934,7 +1940,7 @@
         "id": 56,
         "pos": [
           2464,
-          1179
+          1202
         ],
         "linkIds": [
           25,
@@ -1945,7 +1951,7 @@
         "id": 57,
         "pos": [
           2464,
-          1751
+          1774
         ],
         "linkIds": [
           25
@@ -1956,7 +1962,7 @@
         "id": 58,
         "pos": [
           -26,
-          1751
+          1774
         ],
         "linkIds": [
           25
@@ -1967,7 +1973,7 @@
         "id": 59,
         "pos": [
           -26,
-          1991
+          2014
         ],
         "linkIds": [
           25
@@ -1978,7 +1984,7 @@
         "id": 60,
         "pos": [
           -27,
-          939
+          962
         ],
         "linkIds": [
           26
@@ -1989,7 +1995,7 @@
         "id": 61,
         "pos": [
           -27,
-          2077
+          2100
         ],
         "linkIds": [
           26
@@ -2000,7 +2006,7 @@
         "id": 62,
         "pos": [
           342,
-          2077
+          2100
         ],
         "linkIds": [
           26
@@ -2011,7 +2017,7 @@
         "id": 63,
         "pos": [
           342,
-          1991
+          2014
         ],
         "linkIds": [
           26
@@ -2022,7 +2028,7 @@
         "id": 64,
         "pos": [
           333,
-          2031
+          2054
         ],
         "linkIds": [
           27
@@ -2032,7 +2038,7 @@
         "id": 65,
         "pos": [
           333,
-          2011
+          2034
         ],
         "linkIds": [
           27
@@ -2043,7 +2049,7 @@
         "id": 66,
         "pos": [
           2464,
-          1929
+          1952
         ],
         "linkIds": [
           29
@@ -2054,7 +2060,7 @@
         "id": 67,
         "pos": [
           1024,
-          1929
+          1952
         ],
         "linkIds": [
           29
@@ -2065,7 +2071,7 @@
         "id": 68,
         "pos": [
           1024,
-          2146
+          2169
         ],
         "linkIds": [
           29
@@ -2076,7 +2082,7 @@
         "id": 69,
         "pos": [
           702,
-          2146
+          2169
         ],
         "linkIds": [
           29
@@ -2087,7 +2093,7 @@
         "id": 70,
         "pos": [
           702,
-          2011
+          2034
         ],
         "linkIds": [
           29
@@ -2108,7 +2114,7 @@
         "id": 72,
         "pos": [
           313,
-          930
+          953
         ],
         "linkIds": [
           30
@@ -2119,7 +2125,7 @@
         "id": 73,
         "pos": [
           -35,
-          930
+          953
         ],
         "linkIds": [
           30
@@ -2130,7 +2136,7 @@
         "id": 74,
         "pos": [
           -35,
-          2080
+          2103
         ],
         "linkIds": [
           30
@@ -2141,7 +2147,7 @@
         "id": 75,
         "pos": [
           693,
-          2080
+          2103
         ],
         "linkIds": [
           30
@@ -2152,7 +2158,7 @@
         "id": 76,
         "pos": [
           693,
-          2031
+          2054
         ],
         "linkIds": [
           30

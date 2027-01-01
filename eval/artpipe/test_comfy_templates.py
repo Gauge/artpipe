@@ -50,7 +50,11 @@ class Templates(unittest.TestCase):
                     self.assertEqual(by_id[end]["inputs"][place]["type"], kind)
                 for node in doc["nodes"]:
                     if node["type"] not in {"Note", "MarkdownNote"}:
-                        self.assertRegex(SCHEMA[node["type"]]["python_module"], r"^(nodes$|comfy_extras\.)")
+                        module = SCHEMA[node["type"]]["python_module"]
+                        if node["type"] in make.IMAGE_LOADERS | {"ArtpipeScaleEditImage"}:
+                            self.assertEqual(module, "custom_nodes.Artpipe")
+                        else:
+                            self.assertRegex(module, r"^(nodes$|comfy_extras\.)")
                 prompt = make.prompt_from_template(doc, SCHEMA)
                 active_saves = []
                 for key, node in workflow.graph.data.items():
@@ -59,7 +63,7 @@ class Templates(unittest.TestCase):
                         continue
                     self.assertEqual(prompt[key]["class_type"], node["class_type"])
                     self.assertEqual({name: prompt[key]["inputs"][name] for name in node["inputs"]}, node["inputs"])
-                    if node["class_type"] == "SaveImage":
+                    if node["class_type"] in make.IMAGE_SAVERS:
                         active_saves.append(key)
                 self.assertEqual(len(active_saves), 1)
                 if workflow.name.startswith("Generate-"):
@@ -139,7 +143,7 @@ class Templates(unittest.TestCase):
             doc = json.loads(filename.read_text(encoding="utf-8"))
             with self.subTest(template=filename.stem):
                 for node in doc["nodes"]:
-                    if node["type"] not in {"Note", "MarkdownNote", "SaveImage", "PreviewImage"}:
+                    if node["type"] not in {"Note", "MarkdownNote", *make.IMAGE_SAVERS, "PreviewImage"}:
                         self.assertTrue(any(output["links"] for output in node["outputs"]), (node["id"], node["type"]))
                 points = {point["id"]: point for point in doc["extra"]["reroutes"]}
                 ends = {row["id"]: row["parentId"] for row in doc["extra"]["linkExtensions"]}
@@ -169,6 +173,14 @@ class Templates(unittest.TestCase):
         factor = (make.SAMPLE_MEGAPIXELS * 1024 * 1024 / (width * height)) ** 0.5
         self.assertEqual([round(side * factor / 16) * 16 for side in (width, height)], make.SAMPLE_SIZE)
 
+    def test_edit_graphs_validate_the_size_before_resizing(self):
+        for painted in (False, True):
+            graph = make.change(painted).graph.data
+            resize, = (entry for entry in graph.values() if entry["class_type"] in (
+                "ImageScaleToTotalPixels", "ArtpipeScaleEditImage"))
+            self.assertEqual(resize["class_type"], "ArtpipeScaleEditImage")
+            self.assertEqual(resize["inputs"]["resolution_steps"], 16)
+
     def test_painted_area_composites_every_generated_take(self):
         doc = json.loads((make.PACK / (comfy_workflows.PAINTED + ".json")).read_text(encoding="utf-8"))
         graph = make.prompt_from_template(doc, SCHEMA)
@@ -180,12 +192,39 @@ class Templates(unittest.TestCase):
         self.assertEqual(port, 2)
         self.assertEqual(graph[size], {"class_type": "GetImageSize", "inputs": {"image": composite["source"]}})
 
+    def test_painted_area_saves_png_without_an_eight_bit_round_trip(self):
+        doc = json.loads((make.PACK / (comfy_workflows.PAINTED + ".json")).read_text(encoding="utf-8"))
+        graph = make.prompt_from_template(doc, SCHEMA)
+        save = graph[str(next(node["id"] for node in doc["nodes"] if node.get("title") == "Save changed picture"))]
+        self.assertEqual(save["class_type"], "SaveImageAdvanced")
+        self.assertEqual(save["inputs"]["format"], "png")
+        self.assertEqual(save["inputs"]["format.bit_depth"], "16-bit")
+
+    def test_picture_inputs_can_load_small_grayscale_and_preserve_a_painted_original(self):
+        for workflow in make.all_workflows():
+            if workflow.name in comfy_workflows.DRAFT_NAMES.values():
+                continue
+            with self.subTest(template=workflow.name):
+                painted = workflow.name == comfy_workflows.PAINTED
+                kind = "ArtpipeLoadPaintedImage" if painted else "ArtpipeLoadImage"
+                self.assertEqual(sum(row["class_type"] == kind for row in workflow.graph.data.values()), 1)
+                self.assertTrue(SCHEMA[kind]["input"]["required"]["image"][1]["image_upload"])
+                if painted:
+                    self.assertEqual(SCHEMA[kind]["input"]["optional"]["original"][1]["default"], "Use the painted file")
+
+    def test_the_upload_button_comes_after_the_other_fields_as_in_the_page(self):
+        for name in comfy_workflows.PAINTED, comfy_workflows.FOREGROUND:
+            with self.subTest(template=name):
+                doc = json.loads((make.PACK / (name + ".json")).read_text(encoding="utf-8"))
+                values, = (node["widgets_values"] for node in doc["nodes"] if node["type"].startswith("ArtpipeLoad"))
+                self.assertEqual(values[1:], ["Use the painted file", "image"] if name == comfy_workflows.PAINTED else ["image"])
+
     def test_cutout_output_and_previews_apply_the_input_alpha(self):
         for name in (comfy_workflows.FOREGROUND, comfy_workflows.NAMED):
             with self.subTest(template=name):
                 doc = json.loads((make.PACK / (name + ".json")).read_text(encoding="utf-8"))
                 graph = make.prompt_from_template(doc, SCHEMA)
-                original, = (key for key, node in graph.items() if node["class_type"] == "LoadImage")
+                original, = (key for key, node in graph.items() if node["class_type"] == "ArtpipeLoadImage")
                 join, = (node["inputs"] for node in graph.values() if node["class_type"] == "JoinImageWithAlpha")
                 mask, = (node["inputs"]["mask"] for key, node in graph.items() if key == join["alpha"][0])
                 combined = graph[mask[0]]
@@ -227,6 +266,19 @@ class Templates(unittest.TestCase):
 
 
 class ManagedPack(unittest.TestCase):
+    def test_image_workers_select_the_installed_windows_ml_python(self):
+        import cutout
+        import segment
+
+        with tempfile.TemporaryDirectory() as home:
+            python = Path(home) / "comfyui/.venv/Scripts/python.exe"
+            python.parent.mkdir(parents=True)
+            python.touch()
+            with (mock.patch.dict(os.environ, {"ARTPIPE_HOME": home, "ARTPIPE_ML_PYTHON": ""}),
+                  mock.patch.object(comfy_launch, "PYTHON", Path("Scripts/python.exe"))):
+                self.assertEqual(cutout.ml_python(), python)
+                self.assertEqual(segment.ml_python(), python)
+
     def test_pack_config_is_specific_to_checkout_and_port(self):
         with tempfile.TemporaryDirectory() as home:
             files = {}

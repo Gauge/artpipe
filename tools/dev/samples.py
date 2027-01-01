@@ -22,7 +22,7 @@ import samples_choice
 import samples_inputs as si
 import samples_lead
 import samples_pool
-from paths import code_root, contained, runtime_home
+from paths import cli_command, code_root, contained, runtime_home
 
 BASE = os.environ.get("ARTPIPE_SAMPLES", "output/samples")  # an absolute folder keeps trials away from the reports and their ledger
 SCRATCH = code_root / "data/artpipe/tmp/samples"  # job inputs must lie inside the checkout
@@ -101,9 +101,20 @@ def real(steps):
 RUNNING, STOPPING = set(), threading.Event()  # the CLI calls in flight, and whether this run is being stopped
 
 
-def kill(proc, how):
+def kill(proc, *, force=False):
+    if os.name == "nt":
+        if proc.poll() is None:
+            # Workers can inherit the output pipes. End the tree before waiting for those pipes to close.
+            taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32/taskkill.exe"
+            with contextlib.suppress(FileNotFoundError):
+                result = subprocess.run([str(taskkill), "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+                if not result.returncode:
+                    return
+            if proc.poll() is None:
+                proc.kill()
+        return
     with contextlib.suppress(ProcessLookupError):
-        os.killpg(proc.pid, how)
+        os.killpg(proc.pid, signal.SIGKILL if force else signal.SIGTERM)
 
 
 def stop(number, frame=None):
@@ -111,12 +122,12 @@ def stop(number, frame=None):
     keep the card. Nothing is written for them: what is not finished stays planned and the next resume runs it."""
     STOPPING.set()
     for proc in list(RUNNING):
-        kill(proc, signal.SIGTERM)
+        kill(proc)
     end = time.monotonic() + 30
     while time.monotonic() < end and any(proc.poll() is None for proc in list(RUNNING)):
         time.sleep(.1)
     for proc in list(RUNNING):
-        kill(proc, signal.SIGKILL)
+        kill(proc, force=True)
     os._exit(128 + number)
 
 
@@ -129,19 +140,19 @@ def art(*args, env=None, limit=300):
     """The normal CLI, as a caller sees it: (result document, exit code, seconds)."""
     held_for_exit()
     start = time.monotonic()
-    proc = subprocess.Popen([str(code_root / "art"), *args], cwd=code_root, env=env, text=True, start_new_session=True,
+    proc = subprocess.Popen(cli_command(*args, root=code_root), cwd=code_root, env=env, encoding="utf-8", start_new_session=os.name == "posix",
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     RUNNING.add(proc)
     try:
         if STOPPING.is_set():  # stopped while it started
-            kill(proc, signal.SIGKILL)
+            kill(proc, force=True)
         out, err = proc.communicate(timeout=limit)
     except subprocess.TimeoutExpired:
-        os.killpg(proc.pid, signal.SIGTERM)
+        kill(proc)
         try:
             proc.communicate(timeout=30)
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
+            kill(proc, force=True)
             proc.communicate()
         return dict(ok=False, error=f"stopped after {limit} s", timeout=True), -1, time.monotonic() - start
     finally:
@@ -1597,8 +1608,9 @@ def command(args):
             add(folder, args, ledger)
     global PRIORITY
     PRIORITY = args.priority
-    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        if signal.getsignal(number) is not signal.SIG_IGN:  # nohup and background shells mean it
+    for name in ("SIGTERM", "SIGINT", "SIGHUP"):
+        number = getattr(signal, name, None)
+        if number is not None and signal.getsignal(number) is not signal.SIG_IGN:  # nohup and background shells mean it
             signal.signal(number, stop)
     report = Report(folder)
     if args.tickets < 1 and not args.on:

@@ -36,6 +36,8 @@ COLORS = ("#355b74", "#32695a", "#775733", "#72536f")
 # ComfyUI writes a stage title in the colour of its group, so these are lighter than the notes.
 GROUP_COLORS = ("#6fb1dc", "#5fc3a5", "#d99a5b", "#c78fc2")
 SAVE = "SaveImage"
+IMAGE_SAVERS = (SAVE, "SaveImageAdvanced")
+IMAGE_LOADERS = {"ArtpipeLoadImage", "ArtpipeLoadPaintedImage"}
 
 
 def link(value):
@@ -54,8 +56,19 @@ class Workflow:
     def stage(self, title, note, *, bypass=False):
         self.groups.append((title, note, len(self.graph.data) + 1, bypass))
 
-    def save(self, image, take, *, title=None):
-        result = self.graph(SAVE, images=image, filename_prefix=f"artpipe/{self.name}/{take}")
+    def load(self, image, *, painted=False):
+        source = self.graph("ArtpipeLoadPaintedImage" if painted else "ArtpipeLoadImage", image=image)
+        self.titles[source[0]] = "Load Image"
+        return source
+
+    def save(self, image, take, *, title=None, png16=False):
+        prefix = f"artpipe/{self.name}/{take}"
+        if png16:
+            result = self.graph("SaveImageAdvanced", images=image, filename_prefix=prefix,
+                                **{"format": "png", "format.bit_depth": "16-bit",
+                                   "format.input_color_space": "sRGB", "format.channels": "auto"})
+        else:
+            result = self.graph(SAVE, images=image, filename_prefix=prefix)
         self.titles[result[0]] = title or take.capitalize()
         return image
 
@@ -130,7 +143,7 @@ def swap_resize(graph, op, **settings):
 
 def follow_size(graph, megapixels):
     """Scale the picture to an area and let the latent and the scheduler take its size."""
-    resized, = swap_resize(graph, "ImageScaleToTotalPixels", megapixels=megapixels, resolution_steps=16)
+    resized, = swap_resize(graph, "ArtpipeScaleEditImage", megapixels=megapixels, resolution_steps=16)
     result = {}
     for key, node in graph.items():
         result[key] = node
@@ -218,15 +231,17 @@ def change(masked):
                  "Press **Run** to try the example, or choose your own picture in **Load Image**. "
                  "Say in **Prompt** what should change.", ["./art install edit"])
     w.stage("Picture", "Choose an opaque picture, right-click Load Image, open the mask editor, paint over the area to change and save the mask. "
+            "For 16-bit art, choose the unpainted file in original and the mask editor's saved PNG in image to keep the original colors. "
             "Without paint the picture stays as it is." if masked else
             "Choose a picture. The next stage scales it and keeps its proportions.")
     step = {**edit_step("@sample", masked=masked), "size": SAMPLE_SIZE}
     graph = follow_size(comfy_graphs.build(step), SAMPLE_MEGAPIXELS)
-    source = w.graph.load(comfy_workflows.MASKED_SAMPLE if masked else INPUT)
+    source = w.load(comfy_workflows.MASKED_SAMPLE if masked else INPUT, painted=masked)
     # The file used for painting a mask is also the reference image.
     # The Artpipe masked-edit graph makes a complete draft before the paste.
     w.stage("Generate the change", f"Describe one visible change in Prompt. Try {step['steps']} steps. Fix the seed while comparing the words. "
-            "Use batch size to choose among several results. Megapixels sets the working size: 1 is about 1024 by 1024 pixels.")
+            "Use batch size to choose among several results. Megapixels sets the working size: 1 is about 1024 by 1024 pixels. "
+            "If the short edge rounds to zero, increase megapixels or pad the short edge of the input image.")
     image = w.merge(graph, replace=lambda op, raw: source if op == "LoadImage" else None)
     if masked:
         w.stage("Keep the rest", "Compare the edge of the painted area with the original. Only that area receives new pixels.")
@@ -234,7 +249,7 @@ def change(masked):
         originals = w.graph("RepeatImageBatch", image=source, amount=[size[0], 2])
         image = w.graph("ImageCompositeMasked", destination=originals, source=image, mask=[source[0], 1],
                         x=0, y=0, resize_source=True)
-    w.save(image, "change", title="Save changed picture")
+    w.save(image, "change", title="Save changed picture", png16=masked)
     return w
 
 
@@ -261,7 +276,7 @@ def cutout(named):
         note = "Choose the picture and check thin edges. Try a working resolution of 768 to 1024 pixels."
     w.stage("Find the subject", note)
     g = w.graph
-    source = g.load(INPUT)
+    source = w.load(INPUT)
     if named:
         mask = w.merge(named_cut_graph(), replace=lambda op, raw: source if op == "LoadImage" else None)
     else:
@@ -287,7 +302,7 @@ def enlarge():
                  "Compare it with the original at full size.", ["./art install img2img --model sdxl"])
     scales, scale = interval("enlarge", "scale")
     w.stage("Enlarge", f"Choose the source picture. Set scale_by to {words(scales)} times the source size.")
-    result = larger(w.graph, w.graph.load(INPUT), scale)
+    result = larger(w.graph, w.load(INPUT), scale)
     strengths, denoise = interval("enlarge", "denoise")
     levels, steps = interval("enlarge", "steps")
     w.stage("Refine and save", f"Try {words(levels)} steps and denoise {words(strengths)}. "
@@ -325,16 +340,25 @@ def add_local(w, family, step, source, size, draft_family):
 WIDGETS = {"INT", "FLOAT", "STRING", "BOOLEAN", "COMBO", "COLOR"}
 
 
-def schema_fields(schema):
+def schema_fields(schema, values=None, prefix=""):
+    values = {} if values is None else values
     for section in ("required", "optional"):
         fields = schema["input"].get(section, {})
         for name in schema["input_order"].get(section, fields):
             kind, *settings = fields[name]
             options = (settings[0] or {}) if settings else {}
+            field = prefix + name
+            if kind == "COMFY_DYNAMICCOMBO_V3":
+                choices = options["options"]
+                yield field, "COMBO", {"default": choices[0]["key"]}
+                choice = values.get(field, choices[0]["key"])
+                branch = next(row["inputs"] for row in choices if row["key"] == choice)
+                yield from schema_fields({"input": branch, "input_order": {}}, values, field + ".")
+                continue
             if isinstance(kind, list):
                 options = {**options, "default": options.get("default", next(iter(kind), None))}
                 kind = "COMBO"
-            yield name, kind, options
+            yield field, kind, options
 
 
 def model_sources():
@@ -378,15 +402,13 @@ def document(workflow, catalog):
             op, values = entry["class_type"], entry["inputs"]
             schema = catalog[op]
             inputs, outputs, widgets = [], [], []
-            fields = list(schema_fields(schema))
+            fields = list(schema_fields(schema, values))
             for name, kind, options in fields:
                 value = values.get(name)
                 if kind in WIDGETS and not options.get("forceInput"):
                     widgets.append(options.get("default") if link(value) or name not in values else value)
                     if options.get("control_after_generate"):
                         widgets.append("fixed")
-                    if options.get("image_upload"):
-                        widgets.append("image")
                     if not link(value):
                         continue
                 edge = None
@@ -400,12 +422,14 @@ def document(workflow, catalog):
                 if kind in WIDGETS and not options.get("forceInput"):
                     socket["widget"] = {"name": name}
                 inputs.append(socket)
+            # The page puts the upload button behind every other field.
+            widgets.extend("image" for _, _, options in fields if options.get("image_upload"))
             for port, (kind, name) in enumerate(zip(schema["output"], schema["output_name"])):
                 outputs.append({"name": name, "type": kind, "slot_index": port, "links": []})
             output_nodes[i] = outputs
             multiline = any(options.get("multiline") for _, _, options in fields)
             height = max(36, max(len(inputs), len(outputs)) * 20 + len(widgets) * 23 + 22)
-            height += 64 if multiline else 220 if op == "LoadImage" else 190 if op in (SAVE, "PreviewImage") else 0
+            height += 64 if multiline else 220 if op in IMAGE_LOADERS else 190 if op in (*IMAGE_SAVERS, "PreviewImage") else 0
             node = dict(id=i, type=op, pos=[0, 0], size=[comfy_layout.WIDTH, height],
                         flags={}, order=i, mode=4 if bypass and op == SAVE else 0, inputs=inputs, outputs=outputs,
                         properties={"Node name for S&R": op}, widgets_values=widgets)
@@ -445,12 +469,12 @@ def prompt_from_template(document, catalog):
             continue
         values = iter(node["widgets_values"])
         inputs = {}
-        for name, kind, options in schema_fields(catalog[node["type"]]):
+        for name, kind, options in schema_fields(catalog[node["type"]], inputs):
             if kind in WIDGETS and not options.get("forceInput"):
                 value = next(values)
                 if value is not None:
                     inputs[name] = value
-                if options.get("control_after_generate") or options.get("image_upload"):
+                if options.get("control_after_generate"):
                     next(values)
         for socket in node["inputs"]:
             if socket["link"] is not None:
@@ -474,6 +498,8 @@ def fixture_catalog(catalog, workflows):
                 options = (settings[0] or {}) if settings else {}
                 keep = {key: options[key] for key in
                         ("default", "forceInput", "control_after_generate", "image_upload", "multiline") if key in options}
+                if kind == "COMFY_DYNAMICCOMBO_V3":
+                    keep["options"] = options["options"]
                 if isinstance(kind, list):
                     kind = ["default"] if name == "device" else []
                 inputs.setdefault(section, {})[name] = [kind, keep]

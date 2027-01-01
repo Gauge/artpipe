@@ -4,7 +4,7 @@
   "nodes": [
     {
       "id": 1,
-      "type": "LoadImage",
+      "type": "ArtpipeLoadImage",
       "pos": [
         0,
         520
@@ -34,12 +34,13 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "LoadImage"
+        "Node name for S&R": "ArtpipeLoadImage"
       },
       "widgets_values": [
         "artpipe-example-cup.jpg",
         "image"
-      ]
+      ],
+      "title": "Load Image"
     },
     {
       "id": 2,
@@ -219,7 +220,7 @@
     },
     {
       "id": 7,
-      "type": "ImageScaleToTotalPixels",
+      "type": "ArtpipeScaleEditImage",
       "pos": [
         0,
         1492
@@ -250,7 +251,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "ImageScaleToTotalPixels"
+        "Node name for S&R": "ArtpipeScaleEditImage"
       },
       "widgets_values": [
         "lanczos",
@@ -856,7 +857,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "Describe one visible change in Prompt. Try 4 steps. Fix the seed while comparing the words. Use batch size to choose among several results. Megapixels sets the working size: 1 is about 1024 by 1024 pixels."
+        "Describe one visible change in Prompt. Try 4 steps. Fix the seed while comparing the words. Use batch size to choose among several results. Megapixels sets the working size: 1 is about 1024 by 1024 pixels. If the short edge rounds to zero, increase megapixels or pad the short edge of the input image."
       ],
       "color": "#32695a",
       "bgcolor": "#252a2d"

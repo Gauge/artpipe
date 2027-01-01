@@ -4,7 +4,7 @@
   "nodes": [
     {
       "id": 1,
-      "type": "LoadImage",
+      "type": "ArtpipeLoadImage",
       "pos": [
         0,
         505
@@ -34,12 +34,13 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "LoadImage"
+        "Node name for S&R": "ArtpipeLoadImage"
       },
       "widgets_values": [
         "artpipe-example-cup.jpg",
         "image"
-      ]
+      ],
+      "title": "Load Image"
     },
     {
       "id": 2,
